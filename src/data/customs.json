@@ -1,0 +1,160 @@
+[
+  {
+    "id": "longzhou",
+    "name": "五通桥龙舟会",
+    "county": "wutongqiao",
+    "time": "每年端午节前后",
+    "category": "传统节庆",
+    "desc": "五通桥龙舟会是中国唯一以井盐文化为主题的龙舟会，起源于清顺治年间，至今已有300多年历史，乾隆年间因盐业鼎盛而兴盛。五通桥素有'小西湖'美誉，龙舟竞渡、抢鸭子、龙舟号子，盛况空前。",
+    "activity": "标准龙舟竞渡、龙舟号子展演、抢鸭子、夜间游江、水上民俗表演。2007年'龙舟竞技'列入四川省第一批非物质文化遗产，2026年外交部发言人毛宁向全球推介川派龙舟。",
+    "image": "/images/longzhou.jpg",
+    "source": "https://m.baike.com/wiki/%E4%BA%94%E9%80%9A%E6%A1%A5%E9%BE%99%E8%88%9F%E4%BC%9A/778616"
+  },
+  {
+    "id": "huobama",
+    "name": "小凉山火把节（马边彝族风情狂欢节）",
+    "county": "mabian",
+    "time": "每年8月20日至23日",
+    "category": "民族节庆",
+    "desc": "中国乐山·马边彝族风情狂欢节暨小凉山火把节，是小凉山彝族最盛大的传统节日，已连续举办十届。熊熊火把照亮边城，彝族高腔、达体舞、毕摩祈福，数万各族群众与游客彻夜狂欢。",
+    "activity": "大小凉山风情走廊民俗巡游、彝族高腔、达体舞、毕摩祈福、点火仪式、篝火狂欢、彝族选美、民族体育竞技、彝乡美食。",
+    "image": "/images/huobama.jpg",
+    "source": "https://wlt.sc.gov.cn/scwlt/hydt/2026/8/22/7ca26f0f8e454cb982836970a80c7aea.shtml"
+  },
+  {
+    "id": "huobae",
+    "name": "黑竹沟火把节",
+    "county": "ebian",
+    "time": "每年8月下旬",
+    "category": "民族节庆",
+    "desc": "黑竹沟火把节在峨边彝族自治县黑竹沟镇古井村举行，游客与彝族群众欢聚，在歌声与火光中沉浸式感受小凉山浓郁彝族风情，是传统民俗与秘境山水交织的文旅盛宴。",
+    "activity": "集体歌舞、毕摩祈福、点火把、篝火达体舞、彝族婚俗展示、黑竹沟秘境体验。",
+    "image": "/images/heizhugou.jpg",
+    "source": "https://www.scpublic.cn/news/wx/detail?newsid=876790"
+  },
+  {
+    "id": "chaoshan",
+    "name": "峨眉山朝山会（峨眉香会）",
+    "county": "emeishan",
+    "time": "端午节至八月十五，延续约四个月",
+    "category": "佛事民俗",
+    "desc": "峨眉朝山会是延续200多年、有组织地到峨眉山朝山拜佛的盛会，清代乾隆、嘉庆年间最为盛行。香客在大佛禅院整队，由各香会组成朝圣队伍，从山脚次第朝拜沿途寺院，最终于金顶圆满。",
+    "activity": "朝圣行脚、朝山拜佛、高僧法会、万盏明灯朝普贤、普贤文化节、开光祈福，集民俗、体育、旅游、宗教于一体。",
+    "image": "/images/emeishan.jpg",
+    "source": "http://www.emsfj.com/news/a/874ef07cd0233f3ce41e447b295d4e616406.html"
+  },
+  {
+    "id": "damiao",
+    "name": "峨眉山大庙庙会",
+    "county": "emeishan",
+    "time": "每年正月初八",
+    "category": "传统庙会",
+    "desc": "峨眉山大庙庙会在峨眉山市绥山镇大庙飞来殿举行，延续300多年。每年正月初八，乐山及周边数万民众自发集聚，祭祖、祈福、逛庙会，是川西地区重要的年俗庙会。",
+    "activity": "祭祖祈福、民俗展演、特色美食、民间杂耍、烧头香、飞来殿访古。",
+    "image": "/images/emeishan.jpg",
+    "source": "http://rb.lsrbs.net/index.php?m=home&c=Nparticle&a=view&aid=30066"
+  },
+  {
+    "id": "bingxue",
+    "name": "峨眉山冰雪温泉节",
+    "county": "emeishan",
+    "time": "每年1月至2月",
+    "category": "现代文旅节庆",
+    "desc": "峨眉山冰雪温泉节是四川冬季旅游的标志性活动，金顶雪景、高山雾凇、滑雪与温泉相映，'上冰雪、泡温泉、登金顶'成为南国冬游特色品牌。",
+    "activity": "高山滑雪、冰雪雕观赏、金顶赏雪、温泉养生、迎春祈福、灵猴互动。",
+    "image": "/images/emeishan.jpg",
+    "source": "http://www.thyoo.com:8080/info/info-2416.html"
+  },
+  {
+    "id": "moli-fest",
+    "name": "犍为茉莉花文化节",
+    "county": "qianwei",
+    "time": "每年夏季（茉莉花盛开期）",
+    "category": "产业文旅节庆",
+    "desc": "犍为茉莉花文化节以'中国茉莉之乡'为依托，茉莉花盛开时举办，游客赏花、品茶、体验非遗制茶，感受犍为'芬芳经济'与茉莉文化。",
+    "activity": "茉莉花田观光、花茶制作体验、茶艺表演、茉莉仙子评选、清溪古镇游、特色美食。",
+    "image": "/images/moli-field.jpg",
+    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html"
+  },
+  {
+    "id": "nianhua-fest",
+    "name": "夹江年画节",
+    "county": "jiajiang",
+    "time": "每年春节前后",
+    "category": "民俗节庆",
+    "desc": "夹江年画节依托国家级非遗夹江年画、夹江竹纸举办，春节期间年画展销、门神印制、民俗巡游，是川南地区富有年味的传统文化节庆。",
+    "activity": "年画印制体验、门神展销、竹纸制作展示、民俗巡游、写春联、迎春灯会。",
+    "image": "/images/nianhua.jpg",
+    "source": "http://www.lsswhg.org.cn/web/index"
+  },
+  {
+    "id": "jikong-fest",
+    "name": "犍为文庙祭孔大典",
+    "county": "qianwei",
+    "time": "每年春秋两季（孔子诞辰9月28日前后）",
+    "category": "祭典民俗",
+    "desc": "犍为文庙祭孔大典依托全国重点文物保护单位犍为文庙、省级非遗祭孔礼仪举办，礼承古制、礼乐兼备，再现古代祭孔盛况，是犍为'儒风雅韵'的核心文化活动。",
+    "activity": "敬献祭酒、佾舞表演、礼乐演奏、恭读祭文、成人礼、开笔礼、儒学讲座。",
+    "image": "/images/jikong.jpg",
+    "source": "http://www.qianwei.gov.cn/qwx/qwfywh/cf6665e2d22c41098d19d5b3b.html"
+  },
+  {
+    "id": "huaji",
+    "name": "嘉阳小火车花季之旅",
+    "county": "qianwei",
+    "time": "每年春季（2月至4月）",
+    "category": "现代文旅节庆",
+    "desc": "嘉阳小火车花季之旅在犍为芭沟镇举行，春暖花开时，全球绝版的窄轨蒸汽小火车穿行于油菜花、桐子花之间，'工业乡愁'与田园花海交融，是春季网红文旅品牌。",
+    "activity": "蒸汽小火车观光、芭沟古镇体验、黄村井井下探秘、油菜花田拍照、工业遗产研学。",
+    "image": "/images/train.jpg",
+    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html"
+  },
+  {
+    "id": "mabian-huashanjie",
+    "name": "小凉山苗族花山节",
+    "county": "mabian",
+    "time": "每年农历正月期间（各地节期略有差异）",
+    "category": "民族节庆",
+    "desc": "花山节是苗族最隆重的传统节日，流行于马边彝族自治县等小凉山苗族聚居区。节日期间在开阔坡地竖起高高的花杆，苗族群众身着盛装、银饰叮当，从四面八方汇聚而来，吹芦笙、跳芦笙舞、爬花杆、对唱山歌，青年男女借节相识择偶。马边“小凉山苗族花山节”已列入乐山市市级非物质文化遗产名录。",
+    "activity": "立花杆与祭花杆仪式、芦笙舞与芦笙演奏、爬花杆竞技、苗族服饰与银饰展示、青年对歌择偶。",
+    "image": "/images/mabian-huashanjie.jpg",
+    "imageNote": "示意图（水墨风格插画，非史料照片）",
+    "source": "http://www.scsqw.org.cn/scdqs/sxdq/lss/mbx/content_20588"
+  },
+  {
+    "id": "ebian-ganmo-jie",
+    "name": "甘嫫阿妞艺术节",
+    "county": "ebian",
+    "time": "2012 年起每年举办，2021 年后扩展为贯穿全年的'甘嫫阿妞艺术季'",
+    "category": "现代文旅节庆",
+    "desc": "以省级非遗'甘嫫阿妞的传说'为内核打造的民族文化节庆。2006 年峨边举办首届甘嫫阿妞选美大赛，2012 年起常态化举办艺术节，内容涵盖彝族服饰展示、选美比赛、歌舞展演与文旅推介，是峨边最亮丽的文化名片之一。",
+    "activity": "彝族服饰展演与选美、原生态民歌演唱、彝绣技艺展示、非遗市集、文旅形象大使选拔、音乐剧《美神·甘嫫阿妞》演出。",
+    "image": "/images/ebian-yishujie.jpg",
+    "source": "https://sc.news.cn/20241024/ad869da46e4d4e3ca251083bf52baabc/c.html",
+    "imageNote": "示意图（水墨风格插画，非史料照片）"
+  },
+  {
+    "id": "jkh-yilinian",
+    "name": "金口河彝历新年",
+    "county": "jinkouhe",
+    "time": "每年彝历新年（多在公历 11 月）",
+    "category": "民族节庆",
+    "desc": "金口河区居住着汉、彝、苗、藏等 13 个民族，每年彝历新年全区举办非遗巡游、篝火晚会与达体舞活动，各族群众手拉手、肩并肩共同庆祝，省级非遗'三雄夺魁'等項目在节庆中集中展演。",
+    "activity": "非遗巡游、篝火晚会、达体舞、传统竞技展演、民族团结联谊活动。",
+    "image": "/images/jkh-yilinian.jpg",
+    "source": "https://www.toutiao.com/article/7587286313259336219",
+    "imageNote": "示意图（水墨风格插画，非史料照片）"
+  },
+  {
+    "id": "jingyan-naoyuanxiao",
+    "name": "井研闹元宵",
+    "county": "jingyan",
+    "time": "每年正月十五前后",
+    "category": "传统节庆",
+    "desc": "井研民间狂欢节，是当地最具群众基础的年节民俗。元宵前后城乡张灯结彩，舞龙舞狮、高跷旱船、花灯巡游齐上阵，万人空巷，热闹非凡。与井研农民画、'农民篮球'联赛并列为井研三张群众文化名片。",
+    "activity": "舞龙舞狮、花灯巡游、高跷旱船、猜灯谜、放烟火、农民画展。",
+    "image": "/images/jingyan-yuanxiao.jpg",
+    "source": "http://www.jingyan.gov.cn/jyx/bmdt/202402/d2caf8d1cc524b228863a636c2ab790a.shtml",
+    "imageNote": "示意图（水墨风格插画，非史料照片）"
+  }
+]

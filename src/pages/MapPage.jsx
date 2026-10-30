@@ -1,0 +1,336 @@
+import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { MapContainer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import {
+  Search, ChevronRight, Landmark, Sparkles, RotateCcw, Layers, X,
+  Mountain, Utensils, Users,
+} from 'lucide-react'
+import counties from '../data/counties.json'
+import relics from '../data/relics.json'
+import heritage from '../data/heritage.json'
+import scenic from '../data/scenic.json'
+import foods from '../data/foods.json'
+import figures from '../data/figures.json'
+import geojson from '../data/leshan-bound.json'
+import 'leaflet/dist/leaflet.css'
+import './MapPage.css'
+
+// 区县英文 id → 行政区划代码
+const adcodeMap = {
+  shizhong: 511102, shawan: 511111, wutongqiao: 511112, jinkouhe: 511113,
+  qianwei: 511123, jingyan: 511124, jiajiang: 511126, muchuan: 511129,
+  ebian: 511132, mabian: 511133, emeishan: 511181,
+}
+const adcodeToId = Object.fromEntries(Object.entries(adcodeMap).map(([k, v]) => [v, k]))
+
+// 点位自定义圆点
+function makeDot(color, size = 20) {
+  return L.divIcon({
+    className: 'map-dot',
+    html: `<span style="--dot:${color};width:${size - 6}px;height:${size - 6}px"></span>`,
+    iconSize: [size, size],
+    iconAnchor: [size / 2, size / 2],
+    popupAnchor: [0, -size / 2],
+  })
+}
+const ICON = {
+  relics: makeDot('#c9a961'),
+  heritage: makeDot('#c04a3e'),
+  scenic: makeDot('#6fa0a6'),
+  foods: makeDot('#b07d4a', 16),
+  figures: makeDot('#7a6b8f', 16),
+}
+
+// 五类点位图例
+const TYPES = [
+  { key: 'all', label: '全部', icon: Layers },
+  { key: 'relics', label: '文物', icon: Landmark },
+  { key: 'heritage', label: '非遗', icon: Sparkles },
+  { key: 'scenic', label: '景点', icon: Mountain },
+  { key: 'foods', label: '美食', icon: Utensils },
+  { key: 'figures', label: '名人', icon: Users },
+]
+
+// 选中区县 → 地图飞行定位
+function MapController({ selectedCounty }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!selectedCounty) return
+    const c = counties.find(x => x.id === selectedCounty)
+    if (c) map.flyTo([c.lat, c.lng], 11, { duration: 1.1 })
+  }, [selectedCounty, map])
+  return null
+}
+
+// 重置视图
+function ResetButton({ onReset }) {
+  const map = useMap()
+  return (
+    <button
+      className="map-reset leaflet-control"
+      onClick={() => { map.flyTo([29.35, 103.72], 9, { duration: 1 }); onReset() }}
+      title="重置视图"
+    >
+      <RotateCcw size={16} />
+    </button>
+  )
+}
+
+/**
+ * 美食与名人是"品类/籍贯"，本身没有单一精确坐标。
+ * 这里按所属区县治所落点，并在同区县内做环形散开，避免标记完全重叠；
+ * 弹窗内会注明"按所属区县示意"，不冒充精确坐标。
+ */
+function buildAnchors(list, radius = 0.012) {
+  const out = []
+  counties.forEach((c) => {
+    const items = list.filter((x) => x.county === c.id)
+    items.forEach((it, i) => {
+      const n = items.length
+      const ang = (i / n) * Math.PI * 2
+      const r = n === 1 ? 0 : radius
+      out.push({
+        ...it,
+        _lat: c.lat + r * Math.sin(ang),
+        _lng: c.lng + r * Math.cos(ang),
+        _anchor: true,
+      })
+    })
+  })
+  return out
+}
+
+export default function MapPage() {
+  const navigate = useNavigate()
+  const [pointType, setPointType] = useState('all')
+  const [query, setQuery] = useState('')
+  const [selectedCounty, setSelectedCounty] = useState(null)
+  const geoLayerRef = useRef(null)
+
+  const foodAnchors = useMemo(() => buildAnchors(foods), [])
+  const figureAnchors = useMemo(() => buildAnchors(figures, 0.016), [])
+
+  // 搜索过滤点位
+  const q = query.trim().toLowerCase()
+  const match = useCallback((item) => {
+    if (!q) return true
+    const cname = counties.find(c => c.id === item.county)?.name || ''
+    const hay = [item.name, item.desc, cname, item.level, item.category, item.title, item.dynasty]
+      .filter(Boolean).join(' ')
+    return hay.toLowerCase().includes(q)
+  }, [q])
+  const relicPoints = useMemo(() => relics.filter(match), [match])
+  const heritagePoints = useMemo(() => heritage.filter(match), [match])
+  const scenicPoints = useMemo(() => scenic.filter(match), [match])
+  const foodPoints = useMemo(() => foodAnchors.filter(match), [match, foodAnchors])
+  const figurePoints = useMemo(() => figureAnchors.filter(match), [match, figureAnchors])
+
+  const show = (t) => pointType === 'all' || pointType === t
+
+  // 区县边界样式
+  const geoStyle = (feature) => {
+    const cid = adcodeToId[feature.properties.adcode]
+    const active = cid === selectedCounty
+    return {
+      fillColor: active ? '#c9a961' : '#6fa0a6',
+      fillOpacity: active ? 0.28 : 0.06,
+      color: '#c9a961',
+      weight: active ? 2.2 : 1.2,
+      opacity: active ? 0.95 : 0.55,
+    }
+  }
+
+  const onEachFeature = (feature, layer) => {
+    layer.bindTooltip(feature.properties.name, { className: 'map-tooltip', direction: 'top' })
+    layer.on({
+      click: () => setSelectedCounty(adcodeToId[feature.properties.adcode]),
+      mouseover: (e) => e.target.setStyle({ fillOpacity: 0.28, weight: 1.6 }),
+      mouseout: (e) => geoLayerRef.current && geoLayerRef.current.resetStyle(e.target),
+    })
+  }
+
+  // 区县条目上的资源总数（文物+非遗+景点+美食+名人）
+  const countyTotal = (id) =>
+    relics.filter(r => r.county === id).length +
+    heritage.filter(h => h.county === id).length +
+    scenic.filter(s => s.county === id).length +
+    foods.filter(f => f.county === id).length +
+    figures.filter(f => f.county === id).length
+
+  return (
+    <div className="map-page">
+      {/* 左栏 */}
+      <aside className="map-sidebar">
+        <div className="ms-head">
+          <h1>乐山文化地图</h1>
+          <p>11 区县 · {relics.length + heritage.length + scenic.length + foods.length + figures.length} 处文化点位</p>
+        </div>
+
+        <div className="ms-search">
+          <Search size={16} />
+          <input
+            value={query}
+            onChange={e => setQuery(e.target.value)}
+            placeholder="搜索古迹、非遗、景点、美食、名人……"
+          />
+          {query && <button className="ms-search-clear" onClick={() => setQuery('')}><X size={14} /></button>}
+        </div>
+
+        <div className="ms-filter">
+          {TYPES.map(({ key, label, icon: Icon }) => (
+            <button
+              key={key}
+              className={pointType === key ? 'on' : ''}
+              onClick={() => setPointType(key)}
+            >
+              <Icon size={14} /> {label}
+            </button>
+          ))}
+        </div>
+
+        <div className="ms-legend">
+          {TYPES.filter(t => t.key !== 'all').map(t => (
+            <span key={t.key} className="ms-legend-item">
+              <i style={{ background: { relics: '#c9a961', heritage: '#c04a3e', scenic: '#6fa0a6', foods: '#b07d4a', figures: '#7a6b8f' }[t.key] }} />
+              {t.label}
+            </span>
+          ))}
+        </div>
+
+        <div className="ms-counties">
+          {counties.map(c => (
+            <div
+              key={c.id}
+              className={'ms-county' + (selectedCounty === c.id ? ' on' : '')}
+              onClick={() => setSelectedCounty(c.id)}
+            >
+              <span className="ms-county-name">{c.name}</span>
+              <span className="ms-county-count">{countyTotal(c.id)} 项</span>
+              <button
+                className="ms-county-go"
+                onClick={(e) => { e.stopPropagation(); navigate(`/county/${c.id}`) }}
+                title="进入区县档案"
+              >
+                <ChevronRight size={14} />
+              </button>
+            </div>
+          ))}
+        </div>
+      </aside>
+
+      {/* 右侧地图 */}
+      <div className="map-stage">
+        <div className="map-vtitle">嘉州舆图</div>
+        <MapContainer
+          center={[29.35, 103.72]}
+          zoom={9}
+          minZoom={8}
+          maxZoom={16}
+          scrollWheelZoom
+          className="map-container"
+          zoomControl={false}
+          attributionControl={false}
+        >
+          <GeoJSON
+            ref={geoLayerRef}
+            key={selectedCounty || 'none'}
+            data={geojson}
+            style={geoStyle}
+            onEachFeature={onEachFeature}
+          />
+
+          {show('relics') && relicPoints.map(r => (
+            <Marker key={r.id} position={[r.lat, r.lng]} icon={ICON.relics}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+                <div className="map-pop">
+                  <img src={r.images[0]} alt={r.name} />
+                  <span className="map-pop-tag relic">{r.level.split('（')[0]}</span>
+                  <h3>{r.name}</h3>
+                  <p>{r.desc.slice(0, 110)}……</p>
+                  <button className="map-pop-btn" onClick={() => navigate(`/detail/relics/${r.id}`)}>
+                    查看详细档案 <ChevronRight size={14} />
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {show('heritage') && heritagePoints.map(h => (
+            <Marker key={h.id} position={[h.lat, h.lng]} icon={ICON.heritage}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+                <div className="map-pop">
+                  <img src={h.images[0]} alt={h.name} />
+                  <span className="map-pop-tag heritage">{h.level.split('（')[0]}</span>
+                  <h3>{h.name}</h3>
+                  <p>{h.desc.slice(0, 110)}……</p>
+                  <button className="map-pop-btn" onClick={() => navigate(`/detail/heritage/${h.id}`)}>
+                    查看详细档案 <ChevronRight size={14} />
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {show('scenic') && scenicPoints.map(s => (
+            <Marker key={s.id} position={[s.lat, s.lng]} icon={ICON.scenic}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+                <div className="map-pop">
+                  <img src={s.image} alt={s.name} />
+                  <span className="map-pop-tag scenic">{s.grade}</span>
+                  <h3>{s.name}</h3>
+                  <p>{(s.highlight || s.desc).slice(0, 110)}……</p>
+                  {s.coordNote && <p className="map-pop-note">{s.coordNote}</p>}
+                  <button className="map-pop-btn" onClick={() => navigate('/travel')}>
+                    查看文旅详情 <ChevronRight size={14} />
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {show('foods') && foodPoints.map(f => (
+            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.foods}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+                <div className="map-pop">
+                  <img src={f.image} alt={f.name} />
+                  <span className="map-pop-tag food">{f.category}</span>
+                  <h3>{f.name}</h3>
+                  <p>{f.desc.slice(0, 110)}……</p>
+                  <p className="map-pop-note">美食按所属区县标注，点位为区县治所示意</p>
+                  <button className="map-pop-btn" onClick={() => navigate('/travel')}>
+                    去尝鲜攻略 <ChevronRight size={14} />
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          {show('figures') && figurePoints.map(f => (
+            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.figures}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+                <div className="map-pop">
+                  <img src={f.image} alt={f.name} />
+                  <span className="map-pop-tag figure">{f.dynasty}</span>
+                  <h3>{f.name}</h3>
+                  <p>{(f.title || '') + '　' + f.desc.slice(0, 90)}……</p>
+                  <p className="map-pop-note">人物按籍贯区县标注，点位为区县治所示意</p>
+                  <button className="map-pop-btn" onClick={() => navigate(`/figures?p=${f.id}`)}>
+                    查看人物档案 <ChevronRight size={14} />
+                  </button>
+                </div>
+              </Popup>
+            </Marker>
+          ))}
+
+          <MapController selectedCounty={selectedCounty} />
+          <ResetButton onReset={() => setSelectedCounty(null)} />
+        </MapContainer>
+        <div className="map-compass">
+          <span className="map-compass-n">北</span>
+          <span className="map-compass-needle" />
+        </div>
+      </div>
+    </div>
+  )
+}

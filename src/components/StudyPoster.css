@@ -1,0 +1,99 @@
+.poster-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  background: rgba(16, 22, 24, 0.78);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  overflow: auto;
+}
+.poster-box {
+  background: var(--bg-card, #1c2426);
+  border: 1px solid var(--border, rgba(201, 169, 97, 0.28));
+  border-radius: 14px;
+  padding: 16px;
+  max-width: 460px;
+  width: 100%;
+}
+.poster-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+  color: var(--primary, #c9a961);
+  font-family: var(--serif);
+  font-size: 15px;
+  letter-spacing: 1px;
+}
+.poster-top span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.poster-close {
+  background: none;
+  border: none;
+  color: var(--text-dim);
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+}
+.poster-close:hover { color: var(--primary); }
+
+.poster-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+}
+
+.poster-actions {
+  margin-top: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.poster-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 11px 18px;
+  border-radius: 9px;
+  border: 1px solid var(--border, rgba(201, 169, 97, 0.3));
+  background: transparent;
+  color: var(--text);
+  font-family: var(--sans);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.22s;
+}
+.poster-btn.primary {
+  background: var(--primary, #c9a961);
+  color: #1a1a1a;
+  border-color: var(--primary, #c9a961);
+  font-weight: 600;
+}
+.poster-btn.primary:hover:not(:disabled) { filter: brightness(1.08); }
+.poster-btn:disabled { opacity: 0.5; cursor: not-allowed; }
+.poster-tip {
+  font-size: 11.5px;
+  color: var(--text-faint);
+  line-height: 1.7;
+  text-align: center;
+}
+.poster-err {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--cinnabar, #c04a3e);
+  text-align: center;
+}
+
+@media (max-width: 520px) {
+  .poster-mask { padding: 14px; align-items: flex-start; }
+  .poster-box { padding: 12px; }
+}

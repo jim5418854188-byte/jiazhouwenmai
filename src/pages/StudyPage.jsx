@@ -1,0 +1,536 @@
+import { useState, useEffect, useMemo, useCallback } from 'react'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { MapContainer, GeoJSON, Marker, Popup, Polyline, useMap } from 'react-leaflet'
+import L from 'leaflet'
+import { motion } from 'framer-motion'
+import {
+  GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
+  CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
+  Route as RouteIcon, BookOpen, ExternalLink, Layers,
+  Share2, Award, Circle,
+} from 'lucide-react'
+import routes from '../data/routes.json'
+import quiz from '../data/quiz.json'
+import geojson from '../data/leshan-bound.json'
+import counties from '../data/counties.json'
+import StudyPoster from '../components/StudyPoster'
+import 'leaflet/dist/leaflet.css'
+import './StudyPage.css'
+
+// 站点编号圆标
+function makePin(n) {
+  return L.divIcon({
+    className: 'study-pin',
+    html: `<span>${n}</span>`,
+    iconSize: [30, 30],
+    iconAnchor: [15, 15],
+    popupAnchor: [0, -14],
+  })
+}
+
+// 选中路线 → 自动缩放到该路线所有站点
+function FitBounds({ stops }) {
+  const map = useMap()
+  useEffect(() => {
+    if (!stops || stops.length === 0) return
+    const b = L.latLngBounds(stops.map((s) => [s.lat, s.lng]))
+    map.fitBounds(b, { padding: [60, 60], animate: true, duration: 0.9 })
+  }, [stops, map])
+  return null
+}
+
+const noteKey = (rid, order) => `jz-note-${rid}-${order}`
+const visitKey = (rid, order) => `jz-visit-${rid}-${order}`
+
+// 读取某条路线已保存在本机的研学笔记
+function readNotes(rid) {
+  const saved = {}
+  const r = routes.find((x) => x.id === rid)
+  if (r) {
+    r.stops.forEach((s) => {
+      const v = localStorage.getItem(noteKey(rid, s.order))
+      if (v) saved[s.order] = v
+    })
+  }
+  return saved
+}
+
+// 读取某条路线已打卡到访的站点
+function readVisits(rid) {
+  const set = new Set()
+  const r = routes.find((x) => x.id === rid)
+  if (r) {
+    r.stops.forEach((s) => {
+      if (localStorage.getItem(visitKey(rid, s.order)) === '1') set.add(s.order)
+    })
+  }
+  return set
+}
+
+export default function StudyPage() {
+  const navigate = useNavigate()
+  const [params, setParams] = useSearchParams()
+
+  // 支持 ?route=xxx 深链直接进入某条路线，便于分享与扫码
+  const fromUrl = params.get('route')
+  const initialRoute = routes.some((r) => r.id === fromUrl) ? fromUrl : routes[0].id
+
+  const [routeId, setRouteId] = useState(initialRoute)
+  const [answers, setAnswers] = useState({})
+  const [submitted, setSubmitted] = useState(false)
+  const [activeStop, setActiveStop] = useState(null)
+  const [notes, setNotes] = useState(() => readNotes(initialRoute))
+  const [visits, setVisits] = useState(() => readVisits(initialRoute))
+  const [noteDraft, setNoteDraft] = useState('')
+  const [showPoster, setShowPoster] = useState(false)
+  const [copied, setCopied] = useState('')
+
+  const route = useMemo(() => routes.find((r) => r.id === routeId), [routeId])
+  const questions = useMemo(() => quiz.filter((q) => q.route === routeId), [routeId])
+  const countyName = counties.find((c) => c.id === route.county)?.name || route.countyName
+
+  // 切换路线：清空答题与笔记草稿，并读入该路线已存的笔记与打卡记录
+  const selectRoute = useCallback((id) => {
+    setRouteId(id)
+    setAnswers({})
+    setSubmitted(false)
+    setActiveStop(null)
+    setNoteDraft('')
+    setNotes(readNotes(id))
+    setVisits(readVisits(id))
+    const next = new URLSearchParams(params)
+    next.set('route', id)
+    setParams(next, { replace: true })
+  }, [params, setParams])
+
+  // 到访打卡
+  const toggleVisit = (order) => {
+    setVisits((prev) => {
+      const n = new Set(prev)
+      if (n.has(order)) {
+        n.delete(order)
+        localStorage.removeItem(visitKey(routeId, order))
+      } else {
+        n.add(order)
+        localStorage.setItem(visitKey(routeId, order), '1')
+      }
+      return n
+    })
+  }
+
+  const shareLink = () => {
+    const link = `${window.location.origin}/study?route=${routeId}`
+    const done = () => { setCopied(link); setTimeout(() => setCopied(''), 2400) }
+    if (navigator.clipboard?.writeText) {
+      navigator.clipboard.writeText(link).then(done).catch(() => { setCopied(link) })
+    } else {
+      setCopied(link)
+    }
+  }
+
+  const totalMin = route.stops.reduce((a, s) => a + (s.minutes || 0), 0)
+  const correct = questions.filter((q) => answers[q.id] === q.answer).length
+  const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
+
+  const pickAnswer = (qid, idx) => {
+    if (submitted) return
+    setAnswers((p) => ({ ...p, [qid]: idx }))
+  }
+
+  const saveNote = (order) => {
+    const text = noteDraft.trim()
+    if (text) localStorage.setItem(noteKey(routeId, order), text)
+    else localStorage.removeItem(noteKey(routeId, order))
+    setNotes((p) => {
+      const n = { ...p }
+      if (text) n[order] = text
+      else delete n[order]
+      return n
+    })
+    setActiveStop(null)
+    setNoteDraft('')
+  }
+
+  const openNote = (order) => {
+    setActiveStop(order)
+    setNoteDraft(notes[order] || '')
+  }
+
+  return (
+    <div className="study-page">
+      {/* 页头 */}
+      <header className="sp-head">
+        <div className="container">
+          <div className="sp-head-inner">
+            <GraduationCap size={30} className="sp-head-icon" />
+            <div>
+              <h1>乡土研学</h1>
+              <p>
+                面向乐山本地中小学的乡土历史研学路线。每条路线串联真实点位，
+                配可打印任务卡与知识小测验，答案均出自已收录的地方志与非遗资料。
+              </p>
+            </div>
+          </div>
+          <div className="sp-head-meta">
+            <span><RouteIcon size={14} /> {routes.length} 条研学路线</span>
+            <span><MapPin size={14} /> {routes.reduce((a, r) => a + r.stops.length, 0)} 个研学点位</span>
+            <span><BookOpen size={14} /> {quiz.length} 道知识测验</span>
+          </div>
+        </div>
+      </header>
+
+      <div className="container">
+        <div className="sp-layout">
+          {/* 左栏：路线列表 */}
+          <aside className="sp-side">
+            <h2 className="sp-side-title">研学路线</h2>
+            {routes.map((r) => {
+              const cn = counties.find((c) => c.id === r.county)?.name || r.countyName
+              return (
+                <button
+                  key={r.id}
+                  className={'sp-route' + (r.id === routeId ? ' on' : '')}
+                  onClick={() => selectRoute(r.id)}
+                >
+                  <img src={r.cover} alt={r.name} />
+                  <div className="sp-route-body">
+                    <span className="sp-route-county">{cn}</span>
+                    <h3>{r.name}</h3>
+                    <p className="sp-route-theme">{r.theme}</p>
+                    <div className="sp-route-tags">
+                      <span><Clock size={12} /> {r.duration}</span>
+                      <span><Users size={12} /> {r.grade}</span>
+                      <span><MapPin size={12} /> {r.stops.length} 站</span>
+                    </div>
+                  </div>
+                </button>
+              )
+            })}
+          </aside>
+
+          {/* 右栏：详情 */}
+          <div className="sp-main">
+            {/* 路线概览 */}
+            <section className="sp-hero">
+              <img src={route.cover} alt={route.name} className="sp-hero-img" />
+              <div className="sp-hero-mask" />
+              <div className="sp-hero-text">
+                <span className="sp-hero-county">{countyName}</span>
+                <h2>{route.name}</h2>
+                <p>{route.desc}</p>
+                <div className="sp-hero-tags">
+                  <span><Clock size={13} /> {route.duration} · 约 {totalMin} 分钟</span>
+                  <span><Users size={13} /> {route.grade}</span>
+                  <span><MapPin size={13} /> {route.stops.length} 个站点</span>
+                  <span><Layers size={13} /> {route.theme}</span>
+                </div>
+              </div>
+            </section>
+
+            {/* 研学目标 */}
+            <section className="sp-goals">
+              <h3 className="sp-sec-title"><Target size={17} /> 研学目标</h3>
+              <ul>
+                {route.goals.map((g, i) => (
+                  <li key={i}>{g}</li>
+                ))}
+              </ul>
+            </section>
+
+            {/* 路线地图 */}
+            <section className="sp-map-sec">
+              <h3 className="sp-sec-title"><RouteIcon size={17} /> 路线走向</h3>
+              <div className="sp-map">
+                <MapContainer
+                  center={[29.35, 103.72]}
+                  zoom={9}
+                  minZoom={8}
+                  maxZoom={16}
+                  scrollWheelZoom
+                  className="sp-map-container"
+                  zoomControl={false}
+                  attributionControl={false}
+                >
+                  <GeoJSON
+                    data={geojson}
+                    style={() => ({ fillColor: '#6fa0a6', fillOpacity: 0.05, color: '#c9a961', weight: 1, opacity: 0.45 })}
+                  />
+                  <Polyline
+                    positions={route.stops.map((s) => [s.lat, s.lng])}
+                    pathOptions={{ color: '#c04a3e', weight: 3, opacity: 0.85, dashArray: '8 6' }}
+                  />
+                  {route.stops.map((s) => (
+                    <Marker key={s.order} position={[s.lat, s.lng]} icon={makePin(s.order)}>
+                      <Popup className="sp-popup" maxWidth={250} minWidth={220}>
+                        <div className="sp-pop">
+                          <span className="sp-pop-no">第 {s.order} 站</span>
+                          <h4>{s.name}</h4>
+                          <p>建议停留 {s.minutes} 分钟</p>
+                          <button
+                            className="sp-pop-btn"
+                            onClick={() => navigate(`/detail/${s.refType}/${s.refId}`)}
+                          >
+                            查看详细档案 <ChevronRight size={13} />
+                          </button>
+                        </div>
+                      </Popup>
+                    </Marker>
+                  ))}
+                  <FitBounds stops={route.stops} />
+                </MapContainer>
+              </div>
+            </section>
+
+            {/* 任务卡（可打印） */}
+            <section className="sp-print-area">
+              {/* 研学进度 */}
+              <div className="sp-progress">
+                <div className="sp-progress-head">
+                  <span>研学进度</span>
+                  <b>已到访 {visits.size} / {route.stops.length} 站</b>
+                </div>
+                <div className="sp-progress-bar">
+                  <i style={{ width: `${Math.round((visits.size / route.stops.length) * 100)}%` }} />
+                </div>
+                <p className="sp-progress-tip">
+                  到站点后点卡片上的「打卡」，系统会记下你的足迹；集齐后可生成研学成果海报。
+                </p>
+              </div>
+
+              {/* 打印封面（仅打印时出现） */}
+              <div className="sp-print-cover">
+                <h1>嘉州文脉 · 乡土研学手册</h1>
+                <h2>{route.name}</h2>
+                <p className="sp-cover-meta">{countyName} · {route.theme} · {route.duration} · 共 {route.stops.length} 站</p>
+                <div className="sp-cover-fill">
+                  <span>学校：<i /></span>
+                  <span>班级：<i /></span>
+                  <span>姓名：<i /></span>
+                  <span>日期：<i /></span>
+                </div>
+                <p className="sp-cover-tip">
+                  本手册由「嘉州文脉・乐山乡土文化智能数字地图平台」自动生成，内容依据地方志与本站已收录条目编写。
+                </p>
+              </div>
+
+              <div className="sp-sec-head">
+                <h3 className="sp-sec-title"><PenLine size={17} /> 研学任务卡</h3>
+                <div className="sp-exports">
+                  <button className="sp-print-btn" onClick={() => window.print()}>
+                    <Printer size={15} /> 打印 / 导出 PDF
+                  </button>
+                  <button className="sp-print-btn" onClick={() => setShowPoster(true)}>
+                    <Award size={15} /> 生成成果海报
+                  </button>
+                  <button className="sp-print-btn" onClick={shareLink}>
+                    <Share2 size={15} /> 复制分享链接
+                  </button>
+                </div>
+              </div>
+              {copied && <p className="sp-copied">链接已复制：{copied}</p>}
+              <p className="sp-print-tip">
+                路线：{route.name} · {countyName} · {route.duration} · 共 {route.stops.length} 站
+              </p>
+
+              <div className="sp-stops">
+                {route.stops.map((s, i) => (
+                  <motion.div
+                    key={s.order}
+                    className="sp-stop"
+                    initial={{ opacity: 0, y: 18 }}
+                    whileInView={{ opacity: 1, y: 0 }}
+                    viewport={{ once: true, amount: 0.2 }}
+                    transition={{ duration: 0.5, delay: i * 0.05 }}
+                  >
+                    <div className="sp-stop-no">{s.order}</div>
+                    <div className="sp-stop-body">
+                      <div className="sp-stop-head">
+                        <h4>{s.name}</h4>
+                        <span className="sp-stop-time"><Clock size={12} /> {s.minutes} 分钟</span>
+                        <Link to={`/detail/${s.refType}/${s.refId}`} className="sp-stop-link">
+                          档案 <ChevronRight size={12} />
+                        </Link>
+                        <button
+                          className={'sp-visit' + (visits.has(s.order) ? ' on' : '')}
+                          onClick={() => toggleVisit(s.order)}
+                        >
+                          {visits.has(s.order)
+                            ? <><CheckCircle2 size={13} /> 已到访</>
+                            : <><Circle size={13} /> 打卡</>}
+                        </button>
+                      </div>
+
+                      <div className="sp-stop-block">
+                        <span className="sp-stop-label">观察任务</span>
+                        <p>{s.task}</p>
+                      </div>
+
+                      <div className="sp-stop-block think">
+                        <span className="sp-stop-label"><Lightbulb size={12} /> 思考题</span>
+                        <p>{s.think}</p>
+                      </div>
+
+                      {/* 研学笔记 */}
+                      {notes[s.order] && activeStop !== s.order && (
+                        <div className="sp-note-view">
+                          <span className="sp-note-tag">我的笔记</span>
+                          <p>{notes[s.order]}</p>
+                          <button className="sp-note-edit" onClick={() => openNote(s.order)}>编辑</button>
+                        </div>
+                      )}
+
+                      {activeStop === s.order ? (
+                        <div className="sp-note-edit-box">
+                          <textarea
+                            value={noteDraft}
+                            onChange={(e) => setNoteDraft(e.target.value)}
+                            placeholder="写下你在这一站的观察、疑问或收获……"
+                            rows={3}
+                          />
+                          <div className="sp-note-actions">
+                            <button className="sp-note-save" onClick={() => saveNote(s.order)}>保存笔记</button>
+                            <button className="sp-note-cancel" onClick={() => { setActiveStop(null); setNoteDraft('') }}>
+                              取消
+                            </button>
+                          </div>
+                          <p className="sp-note-hint">笔记保存在本机浏览器（localStorage），二期将随账号同步至云端。</p>
+                        </div>
+                      ) : (
+                        !notes[s.order] && (
+                          <button className="sp-note-add" onClick={() => openNote(s.order)}>
+                            <PenLine size={13} /> 写研学笔记
+                          </button>
+                        )
+                      )}
+                    </div>
+                  </motion.div>
+                ))}
+              </div>
+            </section>
+
+            {/* 知识测验 */}
+            <section className="sp-quiz">
+              <div className="sp-sec-head">
+                <h3 className="sp-sec-title"><BookOpen size={17} /> 知识小测验</h3>
+                <span className="sp-quiz-count">共 {questions.length} 题</span>
+              </div>
+
+              {submitted && (
+                <div className="sp-score">
+                  <strong>{correct}</strong>
+                  <span>/ {questions.length}</span>
+                  <p>
+                    {correct === questions.length
+                      ? '全部答对，这一趟研学你做足了功课。'
+                      : `答对 ${correct} 题，答错 ${questions.length - correct} 题。看看解析，回到点位再走一遍。`}
+                  </p>
+                  <button onClick={() => { setAnswers({}); setSubmitted(false) }}>
+                    <RotateCcw size={14} /> 重新作答
+                  </button>
+                </div>
+              )}
+
+              <div className="sp-quiz-list">
+                {questions.map((q, i) => {
+                  const picked = answers[q.id]
+                  const done = submitted
+                  const right = picked === q.answer
+                  return (
+                    <div
+                      key={q.id}
+                      className={'sp-q' + (done ? (right ? ' right' : ' wrong') : '')}
+                    >
+                      <div className="sp-q-head">
+                        <span className="sp-q-no">{i + 1}</span>
+                        <h4>{q.q}</h4>
+                      </div>
+                      <div className="sp-q-options">
+                        {q.options.map((opt, oi) => {
+                          let cls = 'sp-q-opt'
+                          if (done) {
+                            if (oi === q.answer) cls += ' correct'
+                            else if (oi === picked) cls += ' picked-wrong'
+                          } else if (oi === picked) cls += ' picked'
+                          return (
+                            <button
+                              key={oi}
+                              className={cls}
+                              onClick={() => pickAnswer(q.id, oi)}
+                              disabled={done}
+                            >
+                              <span className="sp-q-letter">{['A', 'B', 'C', 'D'][oi]}</span>
+                              <span className="sp-q-text">{opt}</span>
+                              {done && oi === q.answer && <CheckCircle2 size={15} className="sp-q-mark" />}
+                              {done && oi === picked && oi !== q.answer && <XCircle size={15} className="sp-q-mark" />}
+                            </button>
+                          )
+                        })}
+                      </div>
+                      {done && (
+                        <div className="sp-q-explain">
+                          <span className="sp-q-ex-tag">{right ? '回答正确' : '正确答案：' + ['A', 'B', 'C', 'D'][q.answer]}</span>
+                          <p>{q.explain}</p>
+                          {q.source && q.source.startsWith('http') && (
+                            <a href={q.source} target="_blank" rel="noreferrer" className="sp-q-src">
+                              查看出处 <ExternalLink size={11} />
+                            </a>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+              </div>
+
+              {!submitted && (
+                <button
+                  className="sp-submit"
+                  disabled={answeredCount < questions.length}
+                  onClick={() => setSubmitted(true)}
+                >
+                  提交作答（已答 {answeredCount}/{questions.length}）
+                </button>
+              )}
+            </section>
+
+            {/* 出处 */}
+            <section className="sp-source">
+              <h3 className="sp-sec-title"><BookOpen size={16} /> 本路线资料出处</h3>
+              <a href={route.source} target="_blank" rel="noreferrer">
+                {route.sourceName} <ExternalLink size={12} />
+              </a>
+              <p className="sp-source-dim">
+                任务卡与测验答案均依据上述资料及本站已收录条目编写；AI 辅助解读内容以地方志原文为准。
+              </p>
+            </section>
+
+            {/* 打印页脚：记录完成情况 */}
+            <div className="sp-print-sign">
+              <div className="sp-sign-row">
+                <span>今日到访站点：<i /></span>
+                <span>知识测验得分：<i /></span>
+              </div>
+              <div className="sp-sign-row">
+                <span>随行教师签字：<i /></span>
+                <span>学生签名：<i /></span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      {showPoster && (
+        <StudyPoster
+          route={route}
+          countyName={countyName}
+          visited={visits.size}
+          stops={route.stops.length}
+          score={correct}
+          quizTotal={questions.length}
+          tested={submitted}
+          onClose={() => setShowPoster(false)}
+        />
+      )}
+    </div>
+  )
+}

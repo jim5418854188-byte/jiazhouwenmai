@@ -1,0 +1,224 @@
+.tl-page {
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 70px 24px 80px;
+}
+
+.tl-hero {
+  text-align: center;
+  margin-bottom: 40px;
+}
+
+.tl-hero h1 {
+  font-family: var(--serif);
+  font-size: 2.8rem;
+  color: var(--primary);
+  letter-spacing: 8px;
+  margin: 0 0 16px;
+}
+
+.tl-hero p {
+  color: var(--text-dim);
+  font-size: 1.02rem;
+  line-height: 1.9;
+  max-width: 640px;
+  margin: 0 auto;
+}
+
+.tl-filter {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+  margin-bottom: 56px;
+}
+
+.tl-filter button {
+  padding: 7px 18px;
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+  border-radius: 4px;
+  font-size: 0.9rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+
+.tl-filter button:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+.tl-filter button.active {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: #1a2428;
+}
+/* 按钮上的条目数角标 */
+.tl-filter button em {
+  font-style: normal;
+  font-size: 0.75rem;
+  opacity: 0.6;
+  margin-left: 3px;
+}
+.tl-filter button:disabled {
+  opacity: 0.32;
+  cursor: not-allowed;
+}
+.tl-filter button:disabled:hover {
+  border-color: var(--border);
+  color: var(--text-dim);
+}
+
+.tl-empty {
+  text-align: center;
+  padding: 44px 0;
+  color: var(--text-faint);
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+}
+
+.tl-track {
+  position: relative;
+  padding: 10px 0;
+}
+
+.tl-line {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    var(--border-strong) 8%,
+    var(--border-strong) 92%,
+    transparent
+  );
+}
+
+.tl-item {
+  position: relative;
+  width: 50%;
+  padding: 0 44px 44px;
+  box-sizing: border-box;
+}
+
+.tl-left {
+  left: 0;
+  text-align: right;
+}
+
+.tl-right {
+  left: 50%;
+  text-align: left;
+}
+
+.tl-dot {
+  position: absolute;
+  top: 8px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--bg-deep);
+  border: 2px solid var(--primary);
+  box-shadow: 0 0 0 4px rgba(201, 169, 97, 0.12);
+}
+
+.tl-left .tl-dot {
+  right: -7px;
+}
+
+.tl-right .tl-dot {
+  left: -7px;
+}
+
+.tl-card {
+  display: inline-block;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 18px 22px;
+  max-width: 420px;
+  text-align: left;
+  transition: all 0.3s;
+}
+
+.tl-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-2px);
+}
+
+.tl-year {
+  display: block;
+  font-family: var(--serif);
+  color: var(--primary);
+  font-size: 1.15rem;
+  font-weight: 600;
+  margin-bottom: 8px;
+  letter-spacing: 1px;
+}
+
+.tl-event {
+  color: var(--text);
+  font-size: 0.95rem;
+  line-height: 1.85;
+  margin: 0 0 12px;
+}
+
+.tl-county {
+  display: inline-block;
+  font-size: 0.8rem;
+  color: var(--water);
+  text-decoration: none;
+  border: 1px solid rgba(111, 160, 160, 0.35);
+  padding: 2px 10px;
+  border-radius: 3px;
+}
+
+.tl-county:hover {
+  background: rgba(111, 160, 160, 0.12);
+}
+
+.tl-foot {
+  text-align: center;
+  margin-top: 50px;
+}
+
+.tl-cta {
+  display: inline-block;
+  padding: 12px 34px;
+  border: 1px solid var(--primary);
+  color: var(--primary);
+  text-decoration: none;
+  border-radius: 4px;
+  letter-spacing: 2px;
+  transition: all 0.3s;
+}
+
+.tl-cta:hover {
+  background: var(--primary);
+  color: #1a2428;
+}
+
+@media (max-width: 720px) {
+  .tl-line {
+    left: 18px;
+  }
+  .tl-item {
+    width: 100%;
+    left: 0 !important;
+    text-align: left !important;
+    padding: 0 0 36px 46px;
+  }
+  .tl-left .tl-dot,
+  .tl-right .tl-dot {
+    left: 11px;
+    right: auto;
+  }
+  .tl-card {
+    max-width: 100%;
+  }
+}

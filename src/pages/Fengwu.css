@@ -1,0 +1,364 @@
+/* ============================================================
+   嘉州风物志 · 独立叙事页
+   抠图主体 + 左右交替 + 滚动动效
+   ============================================================ */
+
+.fengwu { width: 100%; }
+
+/* ---------- 页首引子 ---------- */
+.fw-intro {
+  min-height: 88vh;
+  display: flex;
+  align-items: center;
+  text-align: center;
+  padding: 120px 0 80px;
+}
+.fw-kicker {
+  font-size: 14px;
+  letter-spacing: 6px;
+  color: var(--text-dim);
+  margin-bottom: 18px;
+}
+.fw-h1 {
+  font-size: clamp(48px, 8vw, 92px);
+  letter-spacing: 10px;
+  color: var(--primary);
+  margin-bottom: 20px;
+}
+.fw-lead {
+  max-width: 620px;
+  margin: 28px auto 0;
+  color: var(--text-dim);
+  font-size: 16px;
+  line-height: 2;
+}
+.fw-scroll {
+  margin-top: 56px;
+  color: var(--primary);
+  animation: fw-bob 2s ease-in-out infinite;
+}
+@keyframes fw-bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(8px); }
+}
+
+/* ---------- 章节 ---------- */
+.fw-chapter {
+  padding: 50px 0;
+  position: relative;
+}
+.fw-chapter-inner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: start;
+  gap: 48px;
+}
+.fw-chapter.flip .fw-figure { order: 2; }
+.fw-chapter.flip .fw-panel { order: 1; }
+
+/* 图片容器（统一高度） */
+.fw-figure {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 360px;
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+/* 整图卡片（大佛） */
+.fw-photo {
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+}
+
+/* 抠图透明底（小火车） */
+.fw-figure:has(.fw-cut) {
+  background: radial-gradient(circle at 50% 50%,
+    var(--primary-soft), transparent 72%);
+  border: 1px solid var(--border);
+}
+.fw-halo {
+  position: absolute;
+  width: 62%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  border: 1px solid rgba(201, 169, 97, 0.14);
+}
+.fw-cut {
+  position: relative;
+  max-width: 88%;
+  max-height: 330px;
+  object-fit: contain;
+  filter: drop-shadow(0 16px 22px rgba(0, 0, 0, 0.4));
+}
+
+/* 整图虚化（小凉山） */
+.fw-blur-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  filter: blur(20px) saturate(1.1);
+  transform: scale(1.18);
+}
+.fw-blur-front {
+  position: relative;
+  width: 100%;
+  height: 360px;
+  object-fit: cover;
+  -webkit-mask-image: radial-gradient(ellipse 70% 72% at 50% 48%, #000 50%, transparent 96%);
+  mask-image: radial-gradient(ellipse 70% 72% at 50% 48%, #000 50%, transparent 96%);
+}
+
+/* 章节编号 */
+.fw-no {
+  position: absolute;
+  top: 8px;
+  font-family: var(--serif);
+  font-size: 72px;
+  color: transparent;
+  -webkit-text-stroke: 1px rgba(201, 169, 97, 0.32);
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+  z-index: 3;
+}
+.fw-chapter:not(.flip) .fw-no { right: 14px; }
+.fw-chapter.flip .fw-no { left: 14px; }
+
+/* 文字框 */
+.fw-panel {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  height: 360px;
+  overflow: hidden;
+  position: relative;
+}
+.fw-panel::before {
+  content: "";
+  position: absolute;
+  inset: 8px;
+  border: 1px solid rgba(201, 169, 97, 0.1);
+  border-radius: 8px;
+  pointer-events: none;
+  z-index: 2;
+}
+.fw-panel-scroll {
+  height: 100%;
+  overflow-y: auto;
+  padding: 28px 32px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-strong) transparent;
+}
+.fw-panel-scroll::-webkit-scrollbar { width: 6px; }
+.fw-panel-scroll::-webkit-scrollbar-track { background: transparent; }
+.fw-panel-scroll::-webkit-scrollbar-thumb {
+  background: var(--border-strong);
+  border-radius: 4px;
+}
+.fw-panel-scroll::-webkit-scrollbar-thumb:hover { background: var(--primary); }
+.fw-tag { margin-bottom: 14px; }
+.fw-title {
+  font-size: 32px;
+  letter-spacing: 4px;
+  margin-bottom: 8px;
+}
+.fw-subtitle {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--water);
+  font-size: 15px;
+  letter-spacing: 2px;
+  margin-bottom: 18px;
+}
+.fw-quote-icon { color: var(--primary); opacity: 0.7; }
+
+.fw-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 14px 0;
+  margin-bottom: 16px;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  font-size: 13.5px;
+  color: var(--text-dim);
+}
+.fw-meta span { display: flex; align-items: center; gap: 8px; }
+.fw-meta svg { color: var(--primary); flex-shrink: 0; }
+
+.fw-paras { display: flex; flex-direction: column; gap: 13px; }
+.fw-paras p {
+  font-size: 14.5px;
+  line-height: 1.95;
+  color: var(--text);
+  text-align: justify;
+}
+
+.fw-data {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin: 22px 0;
+}
+.fw-data-item {
+  text-align: center;
+  padding: 12px 6px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.fw-data-v {
+  display: block;
+  font-family: var(--serif);
+  font-size: 17px;
+  color: var(--primary);
+  font-weight: 600;
+  margin-bottom: 4px;
+}
+.fw-data-k {
+  font-size: 12px;
+  color: var(--text-faint);
+}
+
+.fw-related {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 22px;
+}
+.fw-related-label { font-size: 13px; color: var(--text-faint); }
+.fw-related-tag {
+  font-size: 12.5px;
+  padding: 3px 10px;
+  color: var(--text-dim);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+}
+.fw-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 15px;
+  color: var(--primary);
+  padding-bottom: 2px;
+  border-bottom: 1px solid var(--border-strong);
+}
+.fw-link:hover { color: var(--water); gap: 10px; }
+
+/* ---------- 查看更多 ---------- */
+.fw-more {
+  padding: 100px 0 70px;
+}
+.fw-more-head {
+  text-align: center;
+  margin-bottom: 50px;
+}
+.fw-more-head h2 {
+  font-size: 32px;
+  letter-spacing: 3px;
+  margin-bottom: 14px;
+}
+.fw-more-head p { color: var(--text-dim); }
+
+.fw-more-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 22px;
+}
+.fw-more-card {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+  transition: all 0.28s ease;
+}
+.fw-more-card:hover {
+  border-color: var(--border-strong);
+  transform: translateY(-5px);
+  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.32);
+}
+.fw-more-img {
+  aspect-ratio: 4 / 3;
+  overflow: hidden;
+}
+.fw-more-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+.fw-more-card:hover .fw-more-img img { transform: scale(1.08); }
+.fw-more-body { padding: 16px 18px 20px; }
+.fw-more-tag {
+  display: inline-block;
+  font-size: 11px;
+  letter-spacing: 1px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 4px;
+  padding: 2px 8px;
+  margin-bottom: 10px;
+}
+.fw-more-body h3 {
+  font-size: 18px;
+  margin-bottom: 8px;
+}
+.fw-more-body p {
+  font-size: 13px;
+  line-height: 1.7;
+  color: var(--text-dim);
+}
+.fw-more-foot {
+  text-align: center;
+  margin-top: 56px;
+}
+.fw-more-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 14px 38px;
+  font-size: 16px;
+  letter-spacing: 2px;
+  color: var(--bg-deep);
+  background: var(--primary);
+  border-radius: 6px;
+  transition: all 0.25s ease;
+}
+.fw-more-btn:hover {
+  background: var(--water);
+  color: #fff;
+  transform: translateY(-2px);
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .fw-more-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 700px) {
+  .fw-chapter-inner { grid-template-columns: 1fr; gap: 30px; }
+  .fw-chapter.flip .fw-figure { order: 1; }
+  .fw-chapter.flip .fw-panel { order: 2; }
+  .fw-figure { min-height: 320px; }
+  .fw-no { font-size: 80px; }
+  .fw-panel { padding: 28px 24px; }
+  .fw-data { grid-template-columns: repeat(2, 1fr); }
+  .fw-more-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+}
+@media (max-width: 480px) {
+  .fw-more-grid { grid-template-columns: 1fr; }
+}
