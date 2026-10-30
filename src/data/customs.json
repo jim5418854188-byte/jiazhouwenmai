@@ -8,7 +8,8 @@
     "desc": "五通桥龙舟会是中国唯一以井盐文化为主题的龙舟会，起源于清顺治年间，至今已有300多年历史，乾隆年间因盐业鼎盛而兴盛。五通桥素有'小西湖'美誉，龙舟竞渡、抢鸭子、龙舟号子，盛况空前。",
     "activity": "标准龙舟竞渡、龙舟号子展演、抢鸭子、夜间游江、水上民俗表演。2007年'龙舟竞技'列入四川省第一批非物质文化遗产，2026年外交部发言人毛宁向全球推介川派龙舟。",
     "image": "/images/longzhou.jpg",
-    "source": "https://m.baike.com/wiki/%E4%BA%94%E9%80%9A%E6%A1%A5%E9%BE%99%E8%88%9F%E4%BC%9A/778616"
+    "source": "https://m.baike.com/wiki/%E4%BA%94%E9%80%9A%E6%A1%A5%E9%BE%99%E8%88%9F%E4%BC%9A/778616",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "huobama",
@@ -19,7 +20,8 @@
     "desc": "中国乐山·马边彝族风情狂欢节暨小凉山火把节，是小凉山彝族最盛大的传统节日，已连续举办十届。熊熊火把照亮边城，彝族高腔、达体舞、毕摩祈福，数万各族群众与游客彻夜狂欢。",
     "activity": "大小凉山风情走廊民俗巡游、彝族高腔、达体舞、毕摩祈福、点火仪式、篝火狂欢、彝族选美、民族体育竞技、彝乡美食。",
     "image": "/images/huobama.jpg",
-    "source": "https://wlt.sc.gov.cn/scwlt/hydt/2026/8/22/7ca26f0f8e454cb982836970a80c7aea.shtml"
+    "source": "https://wlt.sc.gov.cn/scwlt/hydt/2026/8/22/7ca26f0f8e454cb982836970a80c7aea.shtml",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "huobae",
@@ -30,7 +32,8 @@
     "desc": "黑竹沟火把节在峨边彝族自治县黑竹沟镇古井村举行，游客与彝族群众欢聚，在歌声与火光中沉浸式感受小凉山浓郁彝族风情，是传统民俗与秘境山水交织的文旅盛宴。",
     "activity": "集体歌舞、毕摩祈福、点火把、篝火达体舞、彝族婚俗展示、黑竹沟秘境体验。",
     "image": "/images/heizhugou.jpg",
-    "source": "https://www.scpublic.cn/news/wx/detail?newsid=876790"
+    "source": "https://www.scpublic.cn/news/wx/detail?newsid=876790",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "chaoshan",
@@ -40,8 +43,9 @@
     "category": "佛事民俗",
     "desc": "峨眉朝山会是延续200多年、有组织地到峨眉山朝山拜佛的盛会，清代乾隆、嘉庆年间最为盛行。香客在大佛禅院整队，由各香会组成朝圣队伍，从山脚次第朝拜沿途寺院，最终于金顶圆满。",
     "activity": "朝圣行脚、朝山拜佛、高僧法会、万盏明灯朝普贤、普贤文化节、开光祈福，集民俗、体育、旅游、宗教于一体。",
-    "image": "/images/emeishan.jpg",
-    "source": "http://www.emsfj.com/news/a/874ef07cd0233f3ce41e447b295d4e616406.html"
+    "image": "/images/emei-chaoshanhui.jpg",
+    "source": "http://www.emsfj.com/news/a/874ef07cd0233f3ce41e447b295d4e616406.html",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）"
   },
   {
     "id": "damiao",
@@ -51,8 +55,9 @@
     "category": "传统庙会",
     "desc": "峨眉山大庙庙会在峨眉山市绥山镇大庙飞来殿举行，延续300多年。每年正月初八，乐山及周边数万民众自发集聚，祭祖、祈福、逛庙会，是川西地区重要的年俗庙会。",
     "activity": "祭祖祈福、民俗展演、特色美食、民间杂耍、烧头香、飞来殿访古。",
-    "image": "/images/emeishan.jpg",
-    "source": "http://rb.lsrbs.net/index.php?m=home&c=Nparticle&a=view&aid=30066"
+    "image": "/images/emei-miaohui.jpg",
+    "source": "http://rb.lsrbs.net/index.php?m=home&c=Nparticle&a=view&aid=30066",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）"
   },
   {
     "id": "bingxue",
@@ -62,8 +67,9 @@
     "category": "现代文旅节庆",
     "desc": "峨眉山冰雪温泉节是四川冬季旅游的标志性活动，金顶雪景、高山雾凇、滑雪与温泉相映，'上冰雪、泡温泉、登金顶'成为南国冬游特色品牌。",
     "activity": "高山滑雪、冰雪雕观赏、金顶赏雪、温泉养生、迎春祈福、灵猴互动。",
-    "image": "/images/emeishan.jpg",
-    "source": "http://www.thyoo.com:8080/info/info-2416.html"
+    "image": "/images/emei-bingxue-wenquan.jpg",
+    "source": "http://www.thyoo.com:8080/info/info-2416.html",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）"
   },
   {
     "id": "moli-fest",
@@ -74,7 +80,8 @@
     "desc": "犍为茉莉花文化节以'中国茉莉之乡'为依托，茉莉花盛开时举办，游客赏花、品茶、体验非遗制茶，感受犍为'芬芳经济'与茉莉文化。",
     "activity": "茉莉花田观光、花茶制作体验、茶艺表演、茉莉仙子评选、清溪古镇游、特色美食。",
     "image": "/images/moli-field.jpg",
-    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html"
+    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "nianhua-fest",
@@ -85,7 +92,8 @@
     "desc": "夹江年画节依托国家级非遗夹江年画、夹江竹纸举办，春节期间年画展销、门神印制、民俗巡游，是川南地区富有年味的传统文化节庆。",
     "activity": "年画印制体验、门神展销、竹纸制作展示、民俗巡游、写春联、迎春灯会。",
     "image": "/images/nianhua.jpg",
-    "source": "http://www.lsswhg.org.cn/web/index"
+    "source": "http://www.lsswhg.org.cn/web/index",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "jikong-fest",
@@ -96,7 +104,8 @@
     "desc": "犍为文庙祭孔大典依托全国重点文物保护单位犍为文庙、省级非遗祭孔礼仪举办，礼承古制、礼乐兼备，再现古代祭孔盛况，是犍为'儒风雅韵'的核心文化活动。",
     "activity": "敬献祭酒、佾舞表演、礼乐演奏、恭读祭文、成人礼、开笔礼、儒学讲座。",
     "image": "/images/jikong.jpg",
-    "source": "http://www.qianwei.gov.cn/qwx/qwfywh/cf6665e2d22c41098d19d5b3b.html"
+    "source": "http://www.qianwei.gov.cn/qwx/qwfywh/cf6665e2d22c41098d19d5b3b.html",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "huaji",
@@ -107,7 +116,8 @@
     "desc": "嘉阳小火车花季之旅在犍为芭沟镇举行，春暖花开时，全球绝版的窄轨蒸汽小火车穿行于油菜花、桐子花之间，'工业乡愁'与田园花海交融，是春季网红文旅品牌。",
     "activity": "蒸汽小火车观光、芭沟古镇体验、黄村井井下探秘、油菜花田拍照、工业遗产研学。",
     "image": "/images/train.jpg",
-    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html"
+    "source": "http://www.qianwei.gov.cn/qwx/zxwyta/848866024718405.html",
+    "imageNote": "配图来源见出处链接（图片与条目的对应关系尚未逐张人工复核）"
   },
   {
     "id": "mabian-huashanjie",
@@ -156,5 +166,41 @@
     "image": "/images/jingyan-yuanxiao.jpg",
     "source": "http://www.jingyan.gov.cn/jyx/bmdt/202402/d2caf8d1cc524b228863a636c2ab790a.shtml",
     "imageNote": "示意图（水墨风格插画，非史料照片）"
+  },
+  {
+    "id": "jiazhou-damiaohui",
+    "name": "嘉州大庙会",
+    "county": "shizhong",
+    "time": "每年春节期间（正月初一起，持续至元宵）",
+    "category": "传统节庆",
+    "desc": "嘉州大庙会是乐山市市中区春节期间规模最大的节日文化活动，自 2012 年起在嘉定坊、天街一带连续举办至今，每年吸引数十万游客和市民来乐山大佛景区拜大佛、逛庙会。庙会突出大佛文化、嘉州文化、三江文化主题，在保持浓郁地域特色的同时不断吸纳新元素，已跻身全省传统文化活动之列。2017 年，「嘉州大庙会」列入乐山市市级非物质文化遗产名录。",
+    "activity": "民俗巡游、非遗展演（向家班狮舞、凌云毛狮子等）、特色小吃市集、灯会祈福、沉浸式互动体验。",
+    "image": "/images/jiazhou-damiaohui.jpg",
+    "source": "https://szq.leshan.cn/Home/Article/bBo1ojPwjcGRM4zsD3oH7g==",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）"
+  },
+  {
+    "id": "tonghe-haozi",
+    "name": "铜河船工号子",
+    "county": "shawan",
+    "time": "传统行船劳作时（今以展演传承为主）",
+    "category": "民间音乐",
+    "desc": "铜河船工号子流传于大渡河（古称铜河）沙湾段，是船工在拉纤、撑篙、摇橹时为统一步调、协调发力而唱的劳动歌，一唱众和，歌词多就地取材、即兴编唱。大渡河峡谷滩险水急，号子既是劳动号令，也是船工抒怀的方式。铜河船工号子与岷江号子以「江河号子」之名列入四川省第二批非物质文化遗产名录，由沙湾区文化馆、犍为县文化馆申报。",
+    "activity": "号子合唱展演、纤夫拉纤实景表演、大渡河峡谷沿线民俗体验。",
+    "image": "/images/tonghe-haozi.jpg",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）"
+  },
+  {
+    "id": "muchuan-shuacaolong",
+    "name": "沐川耍草龙",
+    "county": "muchuan",
+    "time": "每年春节、元宵及重大节庆",
+    "category": "传统节庆",
+    "desc": "沐川草龙以本地慈竹、稻草扎制而成，是沐川最具代表性的民间灯舞。民间素有扎草龙、耍草龙贺岁祈年的习俗，草龙起舞时锣鼓开道、穿街过巷，祈愿风调雨顺、五谷丰登。沐川草龙编扎技艺已列入国家级非物质文化遗产名录（沐川县文化馆申报），是竹乡沐川的文化名片。",
+    "activity": "草龙扎制技艺展示、草龙巡游舞耍、锣鼓伴奏、元宵灯会展演。",
+    "image": "/images/caolong.jpg",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html",
+    "imageNote": "配图来源见出处链接；尚未逐张核实是否为该条目实地影像，复核后请更新本注"
   }
 ]
