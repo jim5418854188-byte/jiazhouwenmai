@@ -38,6 +38,7 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 - 禁止直接 `vite build` 清空 dist，重建须换输出目录或先备份。
 - 移动端导航不可用汉堡，必须横向滑动标签条。
 - 清理 public/images 前必须先 grep 引用（曾误删 train_cut.png）。
+- 给 flex item 设 height 前先查它的 flex-basis：列向（column）容器里 `flex:1` 的 basis 为 0，会压过 height 让高度塌成 0（2026-11-01 文化地图页手机端因此整个地图不可见，修法是在响应式里加 `flex:none`）。布局改动（order/height/flex）必须验证实际渲染，不能只凭 CSS 推断。
 
 ## 移动端偏好
 盲改易过犹不及；用户没点名具体别扭页面时只做共性补强（overflow-x:hidden 兜底、内边距收紧），被点名再做精修。
