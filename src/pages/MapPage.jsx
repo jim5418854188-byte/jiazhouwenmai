@@ -52,6 +52,9 @@ const TYPES = [
   { key: 'figures', label: '名人', icon: Users },
 ]
 
+// 手机窄屏初始层级更小，保证 11 区县全域可见
+const INITIAL_ZOOM = typeof window !== 'undefined' && window.innerWidth < 760 ? 8 : 9
+
 // 选中区县 → 地图飞行定位
 function MapController({ selectedCounty }) {
   const map = useMap()
@@ -107,6 +110,12 @@ export default function MapPage() {
   const [query, setQuery] = useState('')
   const [selectedCounty, setSelectedCounty] = useState(null)
   const geoLayerRef = useRef(null)
+
+  // 手机端地图置顶、区县列表在下方：点区县后把地图滚回视野，否则用户看不到飞行效果
+  const pickCounty = (id) => {
+    setSelectedCounty(id)
+    if (window.innerWidth < 760) window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
 
   const foodAnchors = useMemo(() => buildAnchors(foods), [])
   const figureAnchors = useMemo(() => buildAnchors(figures, 0.016), [])
@@ -203,7 +212,7 @@ export default function MapPage() {
             <div
               key={c.id}
               className={'ms-county' + (selectedCounty === c.id ? ' on' : '')}
-              onClick={() => setSelectedCounty(c.id)}
+              onClick={() => pickCounty(c.id)}
             >
               <span className="ms-county-name">{c.name}</span>
               <span className="ms-county-count">{countyTotal(c.id)} 项</span>
@@ -224,8 +233,8 @@ export default function MapPage() {
         <div className="map-vtitle">嘉州舆图</div>
         <MapContainer
           center={[29.35, 103.72]}
-          zoom={9}
-          minZoom={8}
+          zoom={INITIAL_ZOOM}
+          minZoom={7}
           maxZoom={16}
           scrollWheelZoom
           className="map-container"

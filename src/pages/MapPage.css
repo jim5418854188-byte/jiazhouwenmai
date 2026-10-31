@@ -354,13 +354,100 @@
 .map-pop-btn:hover { background: var(--water); color: #fff; }
 
 /* ---------- 响应式 ---------- */
+/* 中屏（≤1024px 导航变两行）补偿导航栏实际高度，避免整页被顶出滚动条 */
+@media (min-width: 761px) and (max-width: 1024px) {
+  .map-page { height: calc(100vh - 104px); }
+}
+
 @media (max-width: 760px) {
-  .map-page { flex-direction: column; height: auto; min-height: 100vh; }
+  /* 手机端：地图置顶（用 order 换位，不动 DOM 结构），检索面板下沉，整页单列自然滚动 */
+  .map-page {
+    flex-direction: column;
+    height: auto;
+    min-height: 100vh;
+  }
+  .map-stage {
+    order: 1;
+    height: 58vh;
+    min-height: 340px;
+  }
   .map-sidebar {
+    order: 2;
+    flex: none;
     width: 100%;
     border-right: none;
-    border-bottom: 1px solid var(--border);
+    border-top: 1px solid var(--border);
+    overflow: visible;
   }
-  .ms-counties { max-height: 200px; }
-  .map-stage { height: 62vh; min-height: 380px; }
+
+  /* 标题与搜索区收紧 */
+  .ms-head { padding: 18px 18px 14px; }
+  .ms-head h1 { font-size: 19px; letter-spacing: 2px; }
+  .ms-search { margin: 14px 18px 0; }
+
+  /* 类型筛选：横向滑动单行，省下近一半垂直空间 */
+  .ms-filter {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .ms-filter::-webkit-scrollbar { display: none; }
+  .ms-filter button {
+    flex: 0 0 auto;
+    padding: 8px 13px;
+  }
+
+  /* 区县列表：改横向 chips，取消嵌套纵向滚动（避免手指滑动被列表吃掉） */
+  .ms-counties {
+    display: flex;
+    flex: none;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    max-height: none;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin-top: 14px;
+    padding: 0 18px 16px;
+  }
+  .ms-counties::-webkit-scrollbar { display: none; }
+  .ms-county {
+    flex: 0 0 auto;
+    margin-bottom: 0;
+    padding: 9px 12px;
+    background: var(--bg-card);
+    border-color: var(--border);
+  }
+
+  /* 竖排标题、罗盘、重置按钮缩小，避免遮挡小屏地图 */
+  .map-vtitle {
+    right: 10px;
+    font-size: 16px;
+    letter-spacing: 5px;
+    opacity: 0.26;
+  }
+  .map-compass {
+    width: 46px;
+    height: 46px;
+    left: 12px;
+    bottom: 12px;
+  }
+  .map-compass-needle { height: 20px; }
+  .map-reset { top: 12px; right: 12px; padding: 8px; }
+
+  /* 弹窗改为自适应，避免固定 240px 在窄屏顶出可视区 */
+  .leaflet-popup-content {
+    width: auto !important;
+    max-width: 240px !important;
+  }
+  .map-pop {
+    width: 100%;
+    max-width: 240px;
+  }
+  .map-pop img { height: 104px; }
+  .map-pop h3 { font-size: 15px; }
 }
