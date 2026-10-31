@@ -36,6 +36,29 @@
 
 .ai-sub svg { color: var(--cinnabar); flex-shrink: 0; }
 
+/* 连接状态条：直连 DeepSeek / 本地模式 */
+.ai-conn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 0;
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+  letter-spacing: 0.5px;
+  border: 1px solid transparent;
+}
+.ai-conn.connected {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 35%, transparent);
+}
+.ai-conn.local {
+  color: var(--text-faint);
+  background: color-mix(in srgb, var(--text-faint) 12%, transparent);
+  border-color: var(--border);
+}
+
 .ai-settings-btn {
   display: inline-flex;
   align-items: center;

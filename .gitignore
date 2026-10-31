@@ -43,3 +43,8 @@ stat.py
 *.njsproj
 *.sln
 *.sw?
+
+# 环境变量（可能含 DeepSeek / OpenAI 等密钥，严禁入库）
+.env
+.env.*
+!.env.example

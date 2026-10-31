@@ -141,11 +141,16 @@ export default function AIPage() {
       <div className="ai-top">
         <div>
           <h1 className="ai-title">文脉智能体</h1>
-          <p className="ai-sub">
-            <AlertTriangle size={13} />
-            AI 为辅助解读，所有回答基于本地地方志与官方资料，权威内容以原文为准
-          </p>
-        </div>
+        <p className="ai-sub">
+          <AlertTriangle size={13} />
+          AI 为辅助解读，所有回答基于本地地方志与官方资料，权威内容以原文为准
+        </p>
+        <p className={'ai-conn ' + (apiKey ? 'connected' : 'local')}>
+          {apiKey
+            ? '● 已直连 DeepSeek 大模型（RAG 仍优先本地权威资料）'
+            : '○ 本地知识库模式 · 点右上「模型设置」填入 DeepSeek API Key 即直连'}
+        </p>
+      </div>
         <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
           <Settings size={17} /> 模型设置
         </button>
