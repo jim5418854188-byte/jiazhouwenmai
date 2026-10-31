@@ -34,13 +34,18 @@ React 19 + Vite 8 + react-router 7 + framer-motion + lucide-react + leaflet/reac
 - 坐标取自高德地图，字段为 lat / lng。relics 与 heritage 均已补齐 lat/lng/images，供地图打点。
 - 页面级 CSS 与页面同名同目录（如 `pages/MapPage.css`）。
 
-## 数据规模（截至 2026-10-30 22:10）
-counties 11 / relics 29 / heritage 32 / **figures 30** / customs 14 / timeline 60 / scenic 26 / foods 20 / routes 4 / quiz 24，共 **219 条**（不含 quiz 则为 195 条主体数据）。
-**11 区县全部做到"七类无空块"**：犍为26 / 市中区45 / 马边25 / 峨边20 / 井研18 / 金口河15 / 沙湾15 / 夹江13 / 沐川11 / 峨眉山7 / 五通桥7。
-仍偏薄：峨眉山 7、五通桥 7（品类集中在个别类目）。
+## 数据规模（截至 2026-10-31 01:05）
+counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / scenic 26 / foods 23 / routes 4，主体共 **235 条**（quiz 24 题另计）。
+**七类（文物/非遗/人物/民俗/大事/景点/美食）覆盖：11 区县全部无空块**（2026-10-31 复核并补齐）
+市中区46 / 犍为26 / 马边25 / 峨边20 / 井研18 / 金口河17 / 夹江16 / 沙湾16 / 峨眉山13 / 沐川14 / 五通桥9。
+仍偏薄：五通桥 9、峨眉山 13、沐川 14。
+⚠️ 早期笔记里"11 区县七类无空块"的口径不含 timeline/scenic/foods，是错的；以本条为准。统计脚本见当日日志。
+**配图来源标注**：figures 30 条已逐张核实；relics/heritage/scenic/foods/customs 共 75 条已批量补 imageNote（AI 生成档 / 待人工复核档），鉴别方法见 2026-10-31 日志（魔数+尺寸+共用排查）。
 **补数据的权威一手源（均已 curl 验 200）**：
 - 乐山市文化馆《乐山市国家、省、市非遗名录情况》 http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html ← 查各县非遗级别最快
-- 四川省情网市县地情 https://www.scsqw.cn/scdqs/sxdq/lss/ （建置沿革）
+- 市中区新闻网 https://szq.leshan.cn/ （嘉州大庙会等市级非遗）、锦江区图书馆地方文献 http://www.jjqlib.cn/html/2014/difangwenxian_1202/838.html（峨眉山物产）
+- 峨眉山佛教网 http://www.emsfj.com/ （峨眉山寺院沿革）
+- ⚠️ 四川省情网 scdfz.org.cn 于 2026-10-31 起 curl 返回 000，已失效，勿再引用（旧数据里的该域名链接待替换）
 - 各区县政府门户（eb.gov.cn / jkh.gov.cn / jingyan.gov.cn / mabian.gov.cn）
 - figures.json（历史人物）、customs.json（民俗节庆）
 - scenic.json（景点：id/name/county/grade/category/ticket/highlight/desc/image/source）

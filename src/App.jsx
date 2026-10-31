@@ -10,6 +10,7 @@ import Fengwu from './pages/Fengwu'
 import TravelPage from './pages/TravelPage'
 import StudyPage from './pages/StudyPage'
 import SearchPage from './pages/SearchPage'
+import LibraryPage from './pages/LibraryPage'
 import FiguresPage from './pages/FiguresPage'
 import ContributePage from './pages/ContributePage'
 
@@ -24,6 +25,7 @@ export default function App() {
           <Route path="/map" element={<MapPage />} />
           <Route path="/study" element={<StudyPage />} />
           <Route path="/search" element={<SearchPage />} />
+          <Route path="/library" element={<LibraryPage />} />
           <Route path="/figures" element={<FiguresPage />} />
           <Route path="/contribute" element={<ContributePage />} />
           <Route path="/timeline" element={<TimelinePage />} />

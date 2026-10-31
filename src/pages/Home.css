@@ -144,7 +144,7 @@
 }
 .entry-grid {
   display: grid;
-  /* 入口共 9 个：宽屏自适应多列，窄屏自动退化为 2 / 1 列 */
+  /* 入口共 10 个：宽屏自适应多列，窄屏自动退化为 2 / 1 列 */
   grid-template-columns: repeat(auto-fit, minmax(258px, 1fr));
   gap: 20px;
 }

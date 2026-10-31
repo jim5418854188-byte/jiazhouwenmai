@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Map, Clock, Bot, Landmark, ScrollText, GraduationCap, Users, Feather,
-  ChevronRight, Search, ArrowDown, PenLine,
+  ChevronRight, Search, ArrowDown, PenLine, BookMarked,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import relics from '../data/relics.json'
@@ -25,10 +25,11 @@ const entries = [
   { icon: Bot, no: '03', title: '文脉智能体', desc: '史官 / 传承人 / 向导 / 勘误', to: '/ai' },
   { icon: Landmark, no: '04', title: '区县档案', desc: '犍为 · 沐川 · 夹江重点深挖', to: '/county/qianwei' },
   { icon: ScrollText, no: '05', title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
-  { icon: GraduationCap, no: '06', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-  { icon: Users, no: '07', title: '乡土名人谱', desc: `${figures.length} 位乐山人物，按朝代排列`, to: '/figures' },
-  { icon: Feather, no: '08', title: '风味嘉州', desc: '景点美食 · 三江滋味', to: '/travel' },
-  { icon: PenLine, no: '09', title: '文脉共建', desc: '提交线索 · 人人都是地方志编者', to: '/contribute' },
+  { icon: BookMarked, no: '06', title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
+  { icon: GraduationCap, no: '07', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
+  { icon: Users, no: '08', title: '乡土名人谱', desc: `${figures.length} 位乐山人物，按朝代排列`, to: '/figures' },
+  { icon: Feather, no: '09', title: '风味嘉州', desc: '景点美食 · 三江滋味', to: '/travel' },
+  { icon: PenLine, no: '10', title: '文脉共建', desc: '提交线索 · 人人都是地方志编者', to: '/contribute' },
 ]
 
 const carouselItems = [
@@ -178,7 +179,7 @@ export default function Home() {
       <section className="container entries">
         <div className="section-head">
           <h2>开始探索</h2>
-          <p className="section-dim">九个入口，走进嘉州</p>
+          <p className="section-dim">十个入口，走进嘉州</p>
         </div>
         <div className="entry-grid">
           {entries.map(({ icon: Icon, no, title, desc, to }, i) => (
