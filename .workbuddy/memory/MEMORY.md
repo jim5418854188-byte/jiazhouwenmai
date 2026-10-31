@@ -41,6 +41,7 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 
 ## 移动端偏好
 盲改易过犹不及；用户没点名具体别扭页面时只做共性补强（overflow-x:hidden 兜底、内边距收紧），被点名再做精修。
+- 2026-11-01 用户点名「文化地图手机端不适配」→ 已精修 /map（16d5d82）：手机端地图置顶（CSS order 换位，不动 DOM）、区县列表改横向 chips 取消嵌套滚动、筛选横滑单行、弹窗自适应窄屏、窄屏初始 zoom 8、点区县自动滚回顶部；中屏 761–1024px 导航两行时 .map-page 高度补偿为 calc(100vh - 104px)。通用经验：手机端调区块顺序优先用 CSS order；忌"页面滚动套内部滚动区"；地图页必须置顶且点选后要滚回视野。
 
 ## 当前 git 状态
 最新存档 a7de44c（研学扩容 4→8 线）← 8de9751（手机端适配+env回退）← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
