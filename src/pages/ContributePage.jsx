@@ -130,7 +130,7 @@ export default function ContributePage() {
             <button className="ct-hero-btn" onClick={() => setOpen(true)}>
               <Send size={15} /> 提交一条文化线索
             </button>
-            <Link to="/review" className="ct-hero-btn ghost">
+            <Link to="/admin/review" className="ct-hero-btn ghost">
               <ShieldCheck size={15} /> 编辑部审核台
             </Link>
           </div>

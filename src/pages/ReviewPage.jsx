@@ -148,8 +148,11 @@ export default function ReviewPage() {
             二期接入后端后，本页将对接真实数据库与编辑账号权限。
           </p>
           <div className="rv-hero-actions">
-            <Link to="/contribute" className="rv-btn">
-              <ArrowLeft size={15} /> 返回文脉共建
+            <Link to="/admin" className="rv-btn">
+              <ArrowLeft size={15} /> 返回管理后台
+            </Link>
+            <Link to="/contribute" className="rv-btn ghost">
+              文脉共建
             </Link>
             <button type="button" className="rv-btn ghost" onClick={exportJson}>
               <Download size={15} /> 导出线索 JSON

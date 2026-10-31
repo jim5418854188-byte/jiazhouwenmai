@@ -1,4 +1,4 @@
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
 import Home from './pages/Home'
 import MapPage from './pages/MapPage'
@@ -14,6 +14,8 @@ import LibraryPage from './pages/LibraryPage'
 import FiguresPage from './pages/FiguresPage'
 import ContributePage from './pages/ContributePage'
 import ReviewPage from './pages/ReviewPage'
+import AdminPage from './pages/AdminPage'
+import AdminGate from './components/AdminGate'
 
 export default function App() {
   return (
@@ -29,7 +31,10 @@ export default function App() {
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/figures" element={<FiguresPage />} />
           <Route path="/contribute" element={<ContributePage />} />
-          <Route path="/review" element={<ReviewPage />} />
+          <Route path="/admin" element={<AdminGate title="管理后台"><AdminPage /></AdminGate>} />
+          <Route path="/admin/review" element={<AdminGate title="线索审核"><ReviewPage /></AdminGate>} />
+          {/* 旧链接 /review 统一跳到后台内的审核台（需鉴权） */}
+          <Route path="/review" element={<Navigate to="/admin/review" replace />} />
           <Route path="/timeline" element={<TimelinePage />} />
           <Route path="/ai" element={<AIPage />} />
           <Route path="/county/:id" element={<CountyPage />} />
