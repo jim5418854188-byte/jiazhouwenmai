@@ -10,7 +10,7 @@
 - 模块2 AI智能体 ✅100%（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek）
 - 模块3 社区共建 ✅一期闭环：/contribute 提交 + /review 编辑部审核台（pending→checking→passed/rejected 状态机 + 驳回须写理由 + 审核意见提交者可见 + 导出JSON + 已入库成果展示）。二期接后端时只需把 load/persist 换成 API 并加登录权限，状态机与 UI 可复用。
 - 模块4 多端导出 ✅基本完成（H5/PDF手册/海报/分享）
-- 模块5 管理后台（二期）：登录/表单/看板
+- 模块5 管理后台 ✅一期已建：/admin 数据总览看板（数字由 JSON 实时统计）+ AdminGate 演示鉴权（口令 jiazhou2026，登录卡明确标注「非安全措施」）；审核台在 /admin/review（旧 /review 用 Navigate 重定向）。用户端 /contribute 保持免登录——不给共建加门槛。二期换真登录（JWT+角色）+ 内容录入 + 用户管理。
 - 模块6 拓展增值（二期）：3D非遗展厅/文创联动
 一期=React+静态JSON+API；二期=后端+MySQL+向量库。
 
