@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Download, X, Sparkles } from 'lucide-react'
+import QRCode from 'qrcode'
 import './StudyPoster.css'
 
 const W = 750
@@ -213,12 +214,33 @@ export default function StudyPoster({ route, countyName, visited, stops, score, 
     // 印章
     drawSeal(ctx, W - 116, H - 156, 96, '嘉州文脉')
 
-    // 存储为图片
-    try {
-      setUrl(cv.toDataURL('image/png'))
-    } catch {
-      setErr('当前浏览器不支持图片导出，可长按海报保存。')
+    // 底部二维码：扫码重走此线
+    const link = `${window.location.origin}/study?route=${route.id}`
+    const finish = () => {
+      try {
+        setUrl(cv.toDataURL('image/png'))
+      } catch {
+        setErr('当前浏览器不支持图片导出，可长按海报保存。')
+      }
     }
+    const qrSize = 104
+    const qrX = 92
+    const qrY = H - 152
+    QRCode.toDataURL(link, { margin: 1, width: 240, color: { dark: '#222d31', light: '#ffffff' } })
+      .then((dataUrl) => {
+        const img = new Image()
+        img.onload = () => {
+          ctx.drawImage(img, qrX, qrY, qrSize, qrSize)
+          ctx.fillStyle = '#6b7a72'
+          ctx.font = '400 12px "Songti SC", "SimSun", serif'
+          ctx.textAlign = 'left'
+          ctx.fillText('扫码重走此线', qrX, qrY + qrSize + 16)
+          finish()
+        }
+        img.onerror = finish
+        img.src = dataUrl
+      })
+      .catch(finish)
   }, [route, countyName, visited, stops, score, quizTotal, tested])
 
   const download = () => {

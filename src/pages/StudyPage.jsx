@@ -1,4 +1,4 @@
-import { useState, useEffect, useMemo, useCallback } from 'react'
+import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { MapContainer, GeoJSON, Marker, Popup, Polyline, useMap } from 'react-leaflet'
 import L from 'leaflet'
@@ -7,8 +7,9 @@ import {
   GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
   Route as RouteIcon, BookOpen, ExternalLink, Layers,
-  Share2, Award, Circle,
+  Share2, Award, Circle, QrCode, Shuffle, Trophy, X,
 } from 'lucide-react'
+import QRCode from 'qrcode'
 import routes from '../data/routes.json'
 import quiz from '../data/quiz.json'
 import geojson from '../data/leshan-bound.json'
@@ -37,6 +38,16 @@ function FitBounds({ stops }) {
     map.fitBounds(b, { padding: [60, 60], animate: true, duration: 0.9 })
   }, [stops, map])
   return null
+}
+
+// Fisher-Yates 洗牌（纯函数，不在渲染期调用）
+function shuffle(arr) {
+  const a = [...arr]
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1))
+    ;[a[i], a[j]] = [a[j], a[i]]
+  }
+  return a
 }
 
 const noteKey = (rid, order) => `jz-note-${rid}-${order}`
@@ -84,10 +95,28 @@ export default function StudyPage() {
   const [noteDraft, setNoteDraft] = useState('')
   const [showPoster, setShowPoster] = useState(false)
   const [copied, setCopied] = useState('')
+  const [quizMode, setQuizMode] = useState('route') // 'route' | 'all'
+  const [allQuestions, setAllQuestions] = useState(() => shuffle(quiz)) // 综合闯关的洗牌结果
+  const [showQR, setShowQR] = useState(false)
+  const qrRef = useRef(null)
 
   const route = useMemo(() => routes.find((r) => r.id === routeId), [routeId])
-  const questions = useMemo(() => quiz.filter((q) => q.route === routeId), [routeId])
+  // 路线 → 区县/名称 映射，用于综合闯关的题卡角标与薄弱项建议
+  const routeLabel = useMemo(() => {
+    const m = {}
+    routes.forEach((r) => {
+      m[r.id] = {
+        id: r.id,
+        name: r.name,
+        county: counties.find((c) => c.id === r.county)?.name || r.countyName,
+      }
+    })
+    return m
+  }, [])
+  // 综合闯关：用已洗牌的 allQuestions；单路线：只取当前路线
+  const questions = quizMode === 'all' ? allQuestions : quiz.filter((q) => q.route === routeId)
   const countyName = counties.find((c) => c.id === route.county)?.name || route.countyName
+  const shareUrl = `${window.location.origin}/study?route=${routeId}`
 
   // 切换路线：清空答题与笔记草稿，并读入该路线已存的笔记与打卡记录
   const selectRoute = useCallback((id) => {
@@ -102,6 +131,21 @@ export default function StudyPage() {
     next.set('route', id)
     setParams(next, { replace: true })
   }, [params, setParams])
+
+  // 切换测验模式（本条路线 / 综合闯关）
+  const changeQuizMode = (m) => {
+    if (m === quizMode) return
+    setQuizMode(m)
+    setAnswers({})
+    setSubmitted(false)
+    if (m === 'all') setAllQuestions(shuffle(quiz))
+  }
+  // 综合闯关：重新洗牌
+  const reshuffle = () => {
+    setAllQuestions(shuffle(quiz))
+    setAnswers({})
+    setSubmitted(false)
+  }
 
   // 到访打卡
   const toggleVisit = (order) => {
@@ -119,18 +163,48 @@ export default function StudyPage() {
   }
 
   const shareLink = () => {
-    const link = `${window.location.origin}/study?route=${routeId}`
-    const done = () => { setCopied(link); setTimeout(() => setCopied(''), 2400) }
+    const done = () => { setCopied(shareUrl); setTimeout(() => setCopied(''), 2400) }
     if (navigator.clipboard?.writeText) {
-      navigator.clipboard.writeText(link).then(done).catch(() => { setCopied(link) })
+      navigator.clipboard.writeText(shareUrl).then(done).catch(() => { setCopied(shareUrl) })
     } else {
-      setCopied(link)
+      setCopied(shareUrl)
     }
   }
+
+  // 二维码分享弹窗：打开时把当前路线分享链接渲染成二维码
+  useEffect(() => {
+    if (showQR && qrRef.current) {
+      QRCode.toCanvas(qrRef.current, shareUrl, {
+        width: 220,
+        margin: 1,
+        color: { dark: '#222d31', light: '#ffffff' },
+      }, (err) => { if (err) console.error('QR 生成失败', err) })
+    }
+  }, [showQR, shareUrl])
 
   const totalMin = route.stops.reduce((a, s) => a + (s.minutes || 0), 0)
   const correct = questions.filter((q) => answers[q.id] === q.answer).length
   const answeredCount = questions.filter((q) => answers[q.id] !== undefined).length
+
+  // 综合闯关称号：按正确率授予
+  const rate = questions.length ? correct / questions.length : 0
+  const honor =
+    rate >= 0.9 ? '研学状元' : rate >= 0.7 ? '研学进士' : rate >= 0.5 ? '研学秀才' : '研学童生'
+
+  // 综合闯关薄弱路线：提交后统计各路线正确率，列出未满分的路线供回看
+  const weakRoutes = useMemo(() => {
+    if (quizMode !== 'all' || !submitted) return []
+    const map = {}
+    questions.forEach((q) => {
+      const k = q.route
+      if (!map[k]) map[k] = { id: k, total: 0, right: 0, label: routeLabel[k] }
+      map[k].total += 1
+      if (answers[q.id] === q.answer) map[k].right += 1
+    })
+    return Object.values(map)
+      .filter((g) => g.right < g.total)
+      .sort((a, b) => a.right / a.total - b.right / b.total)
+  }, [quizMode, submitted, questions, answers, routeLabel])
 
   const pickAnswer = (qid, idx) => {
     if (submitted) return
@@ -325,6 +399,9 @@ export default function StudyPage() {
                   <button className="sp-print-btn" onClick={shareLink}>
                     <Share2 size={15} /> 复制分享链接
                   </button>
+                  <button className="sp-print-btn" onClick={() => setShowQR(true)}>
+                    <QrCode size={15} /> 二维码分享
+                  </button>
                 </div>
               </div>
               {copied && <p className="sp-copied">链接已复制：{copied}</p>}
@@ -412,21 +489,77 @@ export default function StudyPage() {
             <section className="sp-quiz">
               <div className="sp-sec-head">
                 <h3 className="sp-sec-title"><BookOpen size={17} /> 知识小测验</h3>
-                <span className="sp-quiz-count">共 {questions.length} 题</span>
+                <span className="sp-quiz-count">
+                  {quizMode === 'all' ? '综合闯关' : '本条路线'} · 共 {questions.length} 题
+                </span>
+              </div>
+
+              {/* 测验模式切换：本条路线 / 综合闯关 */}
+              <div className="sp-quiz-tabs">
+                <button
+                  className={'sp-tab' + (quizMode === 'route' ? ' on' : '')}
+                  onClick={() => changeQuizMode('route')}
+                >
+                  本条路线
+                </button>
+                <button
+                  className={'sp-tab' + (quizMode === 'all' ? ' on' : '')}
+                  onClick={() => changeQuizMode('all')}
+                >
+                  综合闯关
+                </button>
+              </div>
+
+              {/* 闯关进度 */}
+              <div className="sp-quiz-progress">
+                <div className="sp-quiz-progress-bar">
+                  <i style={{ width: `${questions.length ? Math.round((answeredCount / questions.length) * 100) : 0}%` }} />
+                </div>
+                <span className="sp-quiz-progress-text">已答 {answeredCount} / {questions.length}</span>
               </div>
 
               {submitted && (
                 <div className="sp-score">
                   <strong>{correct}</strong>
                   <span>/ {questions.length}</span>
+                  {quizMode === 'all' && (
+                    <em className="sp-honor"><Trophy size={15} /> {honor}</em>
+                  )}
                   <p>
-                    {correct === questions.length
-                      ? '全部答对，这一趟研学你做足了功课。'
-                      : `答对 ${correct} 题，答错 ${questions.length - correct} 题。看看解析，回到点位再走一遍。`}
+                    {quizMode === 'all'
+                      ? (correct === questions.length
+                        ? '全部答对，荣膺「研学状元」，这一趟你走透了乐山文脉。'
+                        : `答对 ${correct} 题，答错 ${questions.length - correct} 题。看看解析，回到点位再走一遍。`)
+                      : (correct === questions.length
+                        ? '全部答对，这一趟研学你做足了功课。'
+                        : `答对 ${correct} 题，答错 ${questions.length - correct} 题。看看解析，回到点位再走一遍。`)}
                   </p>
-                  <button onClick={() => { setAnswers({}); setSubmitted(false) }}>
-                    <RotateCcw size={14} /> 重新作答
-                  </button>
+                  <div className="sp-score-btns">
+                    <button onClick={() => { setAnswers({}); setSubmitted(false) }}>
+                      <RotateCcw size={14} /> 重新作答
+                    </button>
+                    {quizMode === 'all' && (
+                      <button className="sp-reshuffle" onClick={reshuffle}>
+                        <Shuffle size={14} /> 重新闯关
+                      </button>
+                    )}
+                  </div>
+
+                  {/* 综合闯关薄弱路线建议 */}
+                  {quizMode === 'all' && weakRoutes.length > 0 && (
+                    <div className="sp-weak">
+                      <span className="sp-weak-title">建议再走：</span>
+                      {weakRoutes.map((g) => (
+                        <button
+                          key={g.id}
+                          className="sp-weak-btn"
+                          onClick={() => selectRoute(g.id)}
+                        >
+                          {g.label.county} · {g.label.name}（{g.right}/{g.total}）
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -443,6 +576,11 @@ export default function StudyPage() {
                       <div className="sp-q-head">
                         <span className="sp-q-no">{i + 1}</span>
                         <h4>{q.q}</h4>
+                        {quizMode === 'all' && routeLabel[q.route] && (
+                          <span className="sp-q-route-tag">
+                            {routeLabel[q.route].county} · {routeLabel[q.route].name}
+                          </span>
+                        )}
                       </div>
                       <div className="sp-q-options">
                         {q.options.map((opt, oi) => {
@@ -530,6 +668,24 @@ export default function StudyPage() {
           tested={submitted}
           onClose={() => setShowPoster(false)}
         />
+      )}
+
+      {/* 二维码分享弹窗 */}
+      {showQR && (
+        <div className="qr-mask" onClick={() => setShowQR(false)}>
+          <div className="qr-box" onClick={(e) => e.stopPropagation()}>
+            <div className="qr-top">
+              <span><QrCode size={15} /> 扫码直达研学路线</span>
+              <button className="qr-close" onClick={() => setShowQR(false)} aria-label="关闭">
+                <X size={18} />
+              </button>
+            </div>
+            <canvas ref={qrRef} className="qr-canvas" />
+            <p className="qr-link">{shareUrl}</p>
+            <button className="qr-copy" onClick={shareLink}>复制链接</button>
+            <p className="qr-tip">手机扫码即可打开本条研学路线，便于现场导览与分发。</p>
+          </div>
+        </div>
       )}
     </div>
   )

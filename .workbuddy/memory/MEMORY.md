@@ -7,8 +7,8 @@
 核心话语：聚焦乐山乡土文脉 + 交互式地图 + 多角色 RAG 文化智能体 + 乡土研学。
 
 ## 分模块目标（用户给的完整需求，验收以此为准）
-- 模块0 基础基座：全域地图/区县档案/分类资源库/通史+县独立时间轴/全局检索/详情页 —— **必做**
-- 模块1 研学教育：研学路线polyline/任务卡/知识测验/研学笔记 —— **未做，红旅赛道王牌**
+- 模块0 基础基座：全域地图/区县档案/分类资源库/通史+县独立时间轴/全局检索/详情页 —— **✅ 已完成（2026-10-31 收口，100%）**：含新增 `/library` 分类资源库页（八类目×11区县统一浏览 + 逐条溯源跳转）
+- 模块1 研学教育：研学路线polyline/任务卡/知识测验/研学笔记 —— **✅ 已完成 + 增强**：四件套（2026-10-30 建成）；2026-10-31 增补「综合闯关测验」（全 24 题洗牌/称号/薄弱路线建议/重新闯关）+「二维码分享」（qrcode 客户端生成，弹窗扫码 + 海报底部嵌码）
 - 模块2 AI智能体：史官/传承人/文旅向导/史料勘误 四角色 + 悬浮窗 + 详情页上下文绑定
 - 模块3 社区共建：线索提交 + 后台审核
 - 模块4 多端导出：H5适配/PDF研学手册/海报/分享
@@ -45,22 +45,22 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 - 乐山市文化馆《乐山市国家、省、市非遗名录情况》 http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html ← 查各县非遗级别最快
 - 市中区新闻网 https://szq.leshan.cn/ （嘉州大庙会等市级非遗）、锦江区图书馆地方文献 http://www.jjqlib.cn/html/2014/difangwenxian_1202/838.html（峨眉山物产）
 - 峨眉山佛教网 http://www.emsfj.com/ （峨眉山寺院沿革）
-- ⚠️ 四川省情网 scdfz.org.cn 于 2026-10-31 起 curl 返回 000，已失效，勿再引用（旧数据里的该域名链接待替换）
+- ⚠️ 四川省情网 scdfz.org.cn / scdfz.sc.gov.cn 于 2026-10-31 起 curl 返回 000，已失效；旧数据中 30 条该域名链接已统一替换为 scsqw.cn（www.scsqw.cn / scsqw.cn / www.scsqw.org.cn 均 curl 验 200）
 - 各区县政府门户（eb.gov.cn / jkh.gov.cn / jingyan.gov.cn / mabian.gov.cn）
 - figures.json（历史人物）、customs.json（民俗节庆）
 - scenic.json（景点：id/name/county/grade/category/ticket/highlight/desc/image/source）
 - foods.json（美食：id/name/county/category/taste/desc/image/source）
 
 ## 目录速查
-- `src/App.jsx`：12 条路由（/、/fengwu、/travel、/map、/study、/search、/figures、/contribute、/timeline、/ai、/county/:id、/detail/:type/:id）
+- `src/App.jsx`：13 条路由（/、/fengwu、/travel、/map、/study、/search、/library、/figures、/contribute、/timeline、/ai、/county/:id、/detail/:type/:id）
 - `src/utils/knowledge.js`：本地 RAG 检索层，8 类数据压平成 docs（含 scenic/foods/routes），名称命中 + bigram 重叠打分；导出 `search`(topK) / `searchAll`(类别+区县筛选，返回 {d,score}) / `findDoc` / `docBody`
 - `src/components/AIWidget.jsx` + `.css`：全局悬浮 AI 入口（第二个入口），右下角印章球 + 抽屉，4 角色切换，参考来源可跳详情；`location.pathname === '/ai'` 时自动隐藏
 - `src/utils/agents.js`：三智能体人格 + buildSystemPrompt（强制只据参考资料作答）+ localReply 兜底
 - `src/utils/llm.js`：DeepSeek/OpenAI 兼容调用，key 只存 localStorage，失败自动降级本地模板
-- `src/components/Layout.jsx`：导航 + "题名留印"印章交互 + 移动端抽屉
+- `src/components/Layout.jsx`：导航 + "题名留印"印章交互；移动端（≤1024px）导航为可横向滑动标签条（overflow-x:auto + 两端渐隐遮罩），**不用汉堡抽屉**
 - `src/components/CircularCarousel.jsx`：963 行 3D 环形轮播，preset 支持 cylinder/orbit/wheel/panorama；兜底数据已换成 10 张本站乐山实景图（原先是 Unsplash 示例，已清）
 - `src/pages/FiguresPage.jsx` + `.css`：乡土名人谱 /figures，朝代+区县双筛选、名录/朝代双视图、详情弹窗、`?p=&county=` 深链
-- `src/components/StudyPoster.jsx` + `.css`：Canvas 750×1180 研学成果海报（宣纸底纹 + 印章 + 站点清单），可下载 PNG
+- `src/components/StudyPoster.jsx` + `.css`：Canvas 750×1180 研学成果海报（宣纸底纹 + 印章 + 站点清单），可下载 PNG；**底部嵌入路线分享二维码**（qrcode.toDataURL 异步绘制）
 - `src/pages/ContributePage.jsx` + `.css`：文脉共建 /contribute，五类线索提交表单 + 我的提交（localStorage `jz-clues`）+ 共建公约
 - `src/pages/Fengwu.jsx`：301 行，三章长卷（大佛/小火车/彝族），图模式 photo / blur（cut 模式因 train_cut.png 被误删已停用）
 - `src/pages/MapPage.jsx`：219 行，左栏检索筛选 + 右栏 leaflet 舆图，含区县边界 GeoJSON、飞行定位、重置视图
@@ -71,13 +71,21 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 - `src/pages/AIPage.jsx`：278 行，四角色对话 + 模型设置弹窗 + 参考来源引用 + 上下文绑定芯片
 - `src/pages/SearchPage.jsx` + `.css`：全局检索页 /search，跨 8 类 217 条（213 条目 + 4 路线），类别 chips + 区县下拉 + 关键词高亮 + 相关度；空态固定文案"暂无对应地方志记载"。结果跳转规则：relics/heritage→/detail，scenic/foods→/travel，routes→/study，其余→/county/:id
 - `src/data/leshan-bound.json` / `leshan.geojson`：区县行政边界（同为 93K，疑似重复，仅 bound 被 import）
-- `src/pages/StudyPage.jsx`：研学页，站点打卡（localStorage `jz-visit-${rid}-${order}`）+ 打印手册（封面/签字页）+ 成果海报 + `?route=` 分享深链
+- `src/pages/StudyPage.jsx`：研学页，站点打卡（localStorage `jz-visit-${rid}-${order}`）+ 打印手册（封面/签字页）+ 成果海报 + `?route=` 分享深链；**知识测验双模式**（本条路线 / 综合闯关：洗牌+称号+薄弱路线建议+重新闯关）+ **二维码分享弹窗**（qrcode.toCanvas）
+- `src/pages/LibraryPage.jsx` + `.css`：分类资源库 `/library`，八类目（文物/非遗/人物/民俗/大事/景点/美食/研学路线）×11区县统一浏览；类目切换 + 区县筛选 + 排序（默认/名称/区县）+ 卡片跳详情；无图条目显示类目首二字占位；出处为 URL 时渲染「出处↗」可新窗口打开
 
-## 当前进度（截至 2026-10-29 20:00）
-八个页面全部建成，无占位页。
+## 当前进度（截至 2026-10-31 14:10）
+模块0 基础基座 100% 完成（含 /library 分类资源库页）；模块1 研学教育 100% 完成（四件套 + 综合闯关 + 二维码分享）；模块2/3/4 部分就绪。
+页面共 13 个路由：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/AI/County/Detail。
+git 已建库，最新存档点 e7e0a23（移动端滑动导航）。主体数据 235 条 + quiz 24 题。
+新增运行时依赖 qrcode（客户端生成二维码，无运行时网络依赖），已 npm 安装并入 main bundle。
 
 ## ⚠️ 操作禁忌
 - **不要直接跑 `vite build`**：会先清空 dist/，用户已明确否决该删除行为。要重建须换输出目录或先备份 dist。
+- **移动端导航不要用汉堡（三条线）下拉菜单**：用户明确反对。改为可横向滑动选择的标签条（2026-10-31 已改，见 Layout.css ≤1024px）。
+
+## 移动端适配偏好
+- 用户反馈网页在手机上"看起来很奇怪"，重点关注：导航形态（已改滑动标签条）、容器内边距（≤600px 缩到 16px）。其余页面（详情/区县/地图/景点等）的手机排版若有具体别扭处，需用户指认后针对性修。
 
 ## 已知待办（相对竞赛需求的差距）
 **✅ 2026-10-29 21:40 已完成一批**
@@ -110,9 +118,8 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 - ⚠️ 清理图片时误删 `train_cut.png`（被 Fengwu 引用）→ 第贰章改用 `train_raw.jpg` + mode 'photo'；**清理 public/images 前必须先 grep 引用**
 **仍待做**
 - 社区共建仅前端（localStorage），缺后端审核台（二期，模块5 一并做）
-- 二维码分享（现只有复制链接）
 - 地图区县色块点击只选中，需点 → 才进主页
-- scenic 17 + foods 10 的 source 仍是中文出处文字，等资料采集组补 URL（**不擅自编造网址**）
+- ✅ scenic 17 + foods 10 的 source 已全量改为可达官方 URL（leshan.gov.cn / szq.leshan.cn / lsrbs.net / jjqlib.cn / emsfj.com 等，均 curl 验 200）；figures/timeline 中 30 条失效 scdfz.sc.gov.cn 已统一替换为 scsqw.cn（2026-10-31）
 - 新补四县与马边的 lat/lng 为估算值，待资料组用高德实点复核
 - 峨眉山（7 条）、五通桥（人物已补到 3，其他类目仍薄）
 - 管理后台（5）、3D展厅（6）为二期
@@ -122,6 +129,6 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 用户在豆包与我之间交替开发：先在豆包上做出大部分，再找我接手，之后可能再回豆包。
 - **所有 AI 读写的是同一份磁盘文件**，不存在格式锁定，可自由交接。
 - 风险是上下文不同步：豆包记得的是它自己产出过的代码，不知道我改了什么。交接时必须给出**当前文件原文**，而不是"接着上次改"。
-- 项目目前**不是 git 仓库**，无法追溯改动来源、无法回滚，这点每次介入都要留意。
+- 项目**已是 git 仓库**（2026-10-31 初始化），可提交存档点回滚；用户不熟悉命令行，每次介入留意当前 git 状态即可。
 - 用户不熟悉命令行与版本控制，主要靠豆包网页对话式开发，会担心"改了会不会弄坏现有成果"。解释技术概念时用生活化比喻（如"照相簿""存档点"），并明确说明操作是否可逆、文件会不会被移动。
 
