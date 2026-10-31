@@ -184,6 +184,63 @@ export default function MapPage() {
     foods.filter(f => f.county === id).length +
     figures.filter(f => f.county === id).length
 
+  // 窄屏标记：手机上不用 leaflet 原生气泡（窄屏里它的定位与宽度计算不可靠，
+  // 会出现点不开或宽度塌成 0），改为自己渲染一张贴地图底部的卡片；宽屏保持原生气泡
+  const [narrow, setNarrow] = useState(() => window.innerWidth < 760)
+  const [active, setActive] = useState(null) // { kind, id }
+  useEffect(() => {
+    const onResize = () => setNarrow(window.innerWidth < 760)
+    window.addEventListener('resize', onResize)
+    window.addEventListener('orientationchange', onResize)
+    return () => {
+      window.removeEventListener('resize', onResize)
+      window.removeEventListener('orientationchange', onResize)
+    }
+  }, [])
+
+  // 由 { kind, id } 反查成卡片要用的统一字段（五类数据字段名不同，集中在这里对齐）
+  const activeCard = useMemo(() => {
+    if (!active) return null
+    const pools = { relics, heritage, scenic, foods, figures }
+    const it = (pools[active.kind] || []).find((x) => x.id === active.id)
+    if (!it) return null
+    const tag = {
+      relics: it.level?.split('（')[0],
+      heritage: it.level?.split('（')[0],
+      scenic: it.grade,
+      foods: it.category,
+      figures: it.dynasty,
+    }[active.kind]
+    const to = {
+      relics: `/detail/relics/${it.id}`,
+      heritage: `/detail/heritage/${it.id}`,
+      scenic: '/travel',
+      foods: '/travel',
+      figures: `/figures?p=${it.id}`,
+    }[active.kind]
+    const btn = {
+      relics: '查看详细档案', heritage: '查看详细档案',
+      scenic: '查看文旅详情', foods: '去尝鲜攻略', figures: '查看人物档案',
+    }[active.kind]
+    const note = {
+      scenic: it.coordNote || '',
+      foods: '美食按所属区县标注，点位为区县治所示意',
+      figures: '人物按籍贯区县标注，点位为区县治所示意',
+    }[active.kind]
+    return {
+      kind: active.kind,
+      name: it.name,
+      tag: tag || '',
+      img: (it.images && it.images[0]) || it.image || '',
+      desc: active.kind === 'figures'
+        ? `${it.title || ''}　${it.desc.slice(0, 60)}……`
+        : `${(it.desc || '').slice(0, 70)}……`,
+      note: note || '',
+      to,
+      btn,
+    }
+  }, [active])
+
   return (
     <div className="map-page">
       {/* 左栏 */}
@@ -267,8 +324,8 @@ export default function MapPage() {
           />
 
           {show('relics') && relicPoints.map(r => (
-            <Marker key={r.id} position={[r.lat, r.lng]} icon={ICON.relics}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
+            <Marker key={r.id} position={[r.lat, r.lng]} icon={ICON.relics} eventHandlers={{ click: () => narrow && setActive({ kind: 'relics', id: r.id }) }}>
+              {!narrow && (<Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={r.images[0]} alt={r.name} />
                   <span className="map-pop-tag relic">{r.level.split('（')[0]}</span>
@@ -278,13 +335,13 @@ export default function MapPage() {
                     查看详细档案 <ChevronRight size={14} />
                   </button>
                 </div>
-              </Popup>
+              </Popup>)}
             </Marker>
           ))}
 
           {show('heritage') && heritagePoints.map(h => (
-            <Marker key={h.id} position={[h.lat, h.lng]} icon={ICON.heritage}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
+            <Marker key={h.id} position={[h.lat, h.lng]} icon={ICON.heritage} eventHandlers={{ click: () => narrow && setActive({ kind: 'heritage', id: h.id }) }}>
+              {!narrow && (<Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={h.images[0]} alt={h.name} />
                   <span className="map-pop-tag heritage">{h.level.split('（')[0]}</span>
@@ -294,13 +351,13 @@ export default function MapPage() {
                     查看详细档案 <ChevronRight size={14} />
                   </button>
                 </div>
-              </Popup>
+              </Popup>)}
             </Marker>
           ))}
 
           {show('scenic') && scenicPoints.map(s => (
-            <Marker key={s.id} position={[s.lat, s.lng]} icon={ICON.scenic}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
+            <Marker key={s.id} position={[s.lat, s.lng]} icon={ICON.scenic} eventHandlers={{ click: () => narrow && setActive({ kind: 'scenic', id: s.id }) }}>
+              {!narrow && (<Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={s.image} alt={s.name} />
                   <span className="map-pop-tag scenic">{s.grade}</span>
@@ -311,13 +368,13 @@ export default function MapPage() {
                     查看文旅详情 <ChevronRight size={14} />
                   </button>
                 </div>
-              </Popup>
+              </Popup>)}
             </Marker>
           ))}
 
           {show('foods') && foodPoints.map(f => (
-            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.foods}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
+            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.foods} eventHandlers={{ click: () => narrow && setActive({ kind: 'foods', id: f.id }) }}>
+              {!narrow && (<Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={f.image} alt={f.name} />
                   <span className="map-pop-tag food">{f.category}</span>
@@ -328,13 +385,13 @@ export default function MapPage() {
                     去尝鲜攻略 <ChevronRight size={14} />
                   </button>
                 </div>
-              </Popup>
+              </Popup>)}
             </Marker>
           ))}
 
           {show('figures') && figurePoints.map(f => (
-            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.figures}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
+            <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.figures} eventHandlers={{ click: () => narrow && setActive({ kind: 'figures', id: f.id }) }}>
+              {!narrow && (<Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={f.image} alt={f.name} />
                   <span className="map-pop-tag figure">{f.dynasty}</span>
@@ -345,7 +402,7 @@ export default function MapPage() {
                     查看人物档案 <ChevronRight size={14} />
                   </button>
                 </div>
-              </Popup>
+              </Popup>)}
             </Marker>
           ))}
 
@@ -353,6 +410,31 @@ export default function MapPage() {
           <MapResizer />
           <ResetButton onReset={() => setSelectedCounty(null)} />
         </MapContainer>
+
+        {/* 手机端点位卡片：贴在地图底部。手机上不再用 leaflet 原生气泡——
+            它靠内联样式定位，窄屏里强行改位置会导致宽度塌成 0（点不开） */}
+        {narrow && activeCard && (
+          <div className="map-sheet">
+            <button
+              className="map-sheet-close"
+              onClick={() => setActive(null)}
+              aria-label="关闭"
+            >
+              <X size={16} />
+            </button>
+            <img src={activeCard.img} alt={activeCard.name} />
+            <div className="map-sheet-body">
+              <span className={'map-sheet-tag ' + activeCard.kind}>{activeCard.tag}</span>
+              <h3>{activeCard.name}</h3>
+              <p>{activeCard.desc}</p>
+              {activeCard.note && <p className="map-sheet-note">{activeCard.note}</p>}
+              <button className="map-sheet-btn" onClick={() => navigate(activeCard.to)}>
+                {activeCard.btn} <ChevronRight size={14} />
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="map-compass">
           <span className="map-compass-n">北</span>
           <span className="map-compass-needle" />
