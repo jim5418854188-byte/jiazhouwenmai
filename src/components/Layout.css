@@ -35,6 +35,13 @@
   border-radius: 5px;
   box-shadow: 0 2px 8px rgba(192, 74, 62, 0.4);
 }
+/* 品牌标识图形：乐山大佛坐像剪影，颜色继承 .brand-seal 的白色 */
+.brand-mark {
+  display: block;
+  width: 22px;
+  height: 22px;
+  color: inherit;
+}
 .brand-text {
   font-family: var(--serif);
   font-size: 21px;

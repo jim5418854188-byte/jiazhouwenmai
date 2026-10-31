@@ -37,7 +37,18 @@ export default function Layout({ children }) {
       <header className="navbar">
         <div className="container navbar-inner">
           <Link to="/" className="brand">
-            <span className="brand-seal">嘉</span>
+            {/* 品牌标识：自绘的乐山大佛坐像剪影（原创图形，可自由使用，无版权风险）。
+                乐山市官方城市 LOGO 配套《城市形象标识应用规范》，不可擅自取用，故不采用。 */}
+            <span className="brand-seal" aria-hidden="true">
+              <svg className="brand-mark" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                <circle cx="12" cy="7" r="3.2" fill="currentColor" />
+                <path
+                  d="M12 10.2c-4.7 0-7.7 3.9-8.1 8.8h16.2c-.4-4.9-3.4-8.8-8.1-8.8z"
+                  fill="currentColor"
+                />
+                <rect x="3.3" y="19.3" width="17.4" height="2.3" rx="1.15" fill="currentColor" opacity=".8" />
+              </svg>
+            </span>
             <span className="brand-text">嘉州文脉</span>
           </Link>
 
