@@ -66,6 +66,23 @@ function MapController({ selectedCounty }) {
   return null
 }
 
+// 移动端地址栏收放、旋屏后，leaflet 不会自动重算容器尺寸，需手动 invalidateSize
+function MapResizer() {
+  const map = useMap()
+  useEffect(() => {
+    const fix = () => map.invalidateSize()
+    const t = setTimeout(fix, 300)
+    window.addEventListener('resize', fix)
+    window.addEventListener('orientationchange', fix)
+    return () => {
+      clearTimeout(t)
+      window.removeEventListener('resize', fix)
+      window.removeEventListener('orientationchange', fix)
+    }
+  }, [map])
+  return null
+}
+
 // 重置视图
 function ResetButton({ onReset }) {
   const map = useMap()
@@ -143,10 +160,10 @@ export default function MapPage() {
     const active = cid === selectedCounty
     return {
       fillColor: active ? '#c9a961' : '#6fa0a6',
-      fillOpacity: active ? 0.28 : 0.06,
+      fillOpacity: active ? 0.30 : 0.11,
       color: '#c9a961',
-      weight: active ? 2.2 : 1.2,
-      opacity: active ? 0.95 : 0.55,
+      weight: active ? 2.4 : 1.5,
+      opacity: active ? 0.95 : 0.72,
     }
   }
 
@@ -333,6 +350,7 @@ export default function MapPage() {
           ))}
 
           <MapController selectedCounty={selectedCounty} />
+          <MapResizer />
           <ResetButton onReset={() => setSelectedCounty(null)} />
         </MapContainer>
         <div className="map-compass">

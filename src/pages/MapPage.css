@@ -172,6 +172,9 @@
   width: 100%;
   height: 100%;
   background:
+    /* 经纬网格：让深色底一眼看得出是"舆图"，纯 CSS，不依赖任何在线瓦片 */
+    repeating-linear-gradient(0deg, rgba(201, 169, 97, 0.055) 0 1px, transparent 1px 46px),
+    repeating-linear-gradient(90deg, rgba(201, 169, 97, 0.055) 0 1px, transparent 1px 46px),
     radial-gradient(circle at 28% 18%, rgba(111, 160, 166, 0.10), transparent 55%),
     radial-gradient(circle at 76% 82%, rgba(201, 169, 97, 0.08), transparent 55%),
     #1e292d;
@@ -368,6 +371,9 @@
   }
   .map-stage {
     order: 1;
+    /* 关键：覆盖基础样式里的 flex:1（其 flex-basis 为 0）。在 height:auto 的列向容器里，
+       flex-basis:0 会压过 height，导致地图容器高度塌成 0 —— 这正是手机上"看不到地图"的根因 */
+    flex: none;
     height: 58vh;
     min-height: 340px;
   }
