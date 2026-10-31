@@ -6,7 +6,7 @@
 
 ## 模块进度（验收以用户需求为准）
 - 模块0 基础基座 ✅100%（含 /library 分类资源库）
-- 模块1 研学教育 ✅100%（路线/任务卡/测验/笔记 + 综合闯关 + 二维码分享）
+- 模块1 研学教育 ✅100%（**8 条路线覆盖 8/11 区县**：犍为/夹江/金口河/市中/沙湾/峨眉山/马边/沐川；站点/任务卡/测验/笔记 + 综合闯关 + 二维码分享）
 - 模块2 AI智能体 ✅100%（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek）
 - 模块3 社区共建 ⚠️仅前端 localStorage，缺审核台（二期）
 - 模块4 多端导出 ✅基本完成（H5/PDF手册/海报/分享）
@@ -26,7 +26,7 @@ React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯�
 - 页面级 CSS 同名同目录。
 
 ## 数据规模（2026-10-31）
-11 区县 / relics29 / heritage32 / figures30 / customs17 / timeline63 / scenic26 / foods23 / routes4 = 235 条 + quiz24。七类覆盖 11 区县无空块，偏薄：五通桥9、峨眉山13、沐川14。
+11 区县 / relics29 / heritage32 / figures30 / customs17 / timeline63 / scenic26 / foods23 / routes8 = 235 条 + quiz39。七类覆盖 11 区县无空块，偏薄：五通桥9、峨眉山13、沐川14。研学路线覆盖 8/11（未覆盖：五通桥/井研/峨边）。
 权威源：乐山市文化馆 lsswhg.org.cn、市中区新闻网 szq.leshan.cn、峨眉山佛教网 emsfj.com、各区县门户。⚠️ 四川省情网 scdfz.org.cn 已失效，旧链接统一换 scsqw.cn（curl 验 200）。
 
 ## 目录速查（详见各文件）
@@ -43,10 +43,20 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 盲改易过犹不及；用户没点名具体别扭页面时只做共性补强（overflow-x:hidden 兜底、内边距收紧），被点名再做精修。
 
 ## 当前 git 状态
-最新存档 8de9751（手机端适配+env回退）← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
+最新存档 a7de44c（研学扩容 4→8 线）← 8de9751（手机端适配+env回退）← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
 
 ## 协作方式
 用户豆包↔我交替开发，读写同一份磁盘文件。交接须给当前文件原文而非"接着改"。解释技术用生活比喻（照相簿/存档点），明确操作是否可逆、文件是否移动。
+
+## 研学路线约束（2026-10-31 实测）
+站点只能用 relics / heritage / scenic 三类——customs 与 foods 全部条目无 lat/lng（foods/figures 本就无单一坐标，由 MapPage 按区县治所散开），站点引用它们会缺坐标。站点坐标直接沿用源条目真实值，禁止手抄。峨眉山仅 3 个可用站点（relics emei-mountain 与 scenic emeishan 属同实体同坐标，不可同线使用）。
+
+## 当前待办（2026-10-31 23:40）
+- 研学未覆盖：五通桥（仅 9 条、有坐标站点只有 3 个，需先补数据才能成线）、井研、峨边
+- 数据仍偏薄：五通桥 9 / 峨眉山 13 / 沐川 14
+- 马边等新补条目 lat/lng 为估算值，待高德实点复核
+- 根目录 8 个 dist-* 临时构建目录堆积，物理清理需用户授权
+- 社区共建审核台（模块3）仍为二期
 
 ## 安全提醒
 ⚠️ 用户 DeepSeek key 曾在聊天明文暴露（sk-23a9…bf36），建议用户在 DeepSeek 平台轮换。.env.local 存 key，gitignore 排除，不入库不硬编码。
