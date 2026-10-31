@@ -13,6 +13,7 @@ import SearchPage from './pages/SearchPage'
 import LibraryPage from './pages/LibraryPage'
 import FiguresPage from './pages/FiguresPage'
 import ContributePage from './pages/ContributePage'
+import ReviewPage from './pages/ReviewPage'
 
 export default function App() {
   return (
@@ -28,6 +29,7 @@ export default function App() {
           <Route path="/library" element={<LibraryPage />} />
           <Route path="/figures" element={<FiguresPage />} />
           <Route path="/contribute" element={<ContributePage />} />
+          <Route path="/review" element={<ReviewPage />} />
           <Route path="/timeline" element={<TimelinePage />} />
           <Route path="/ai" element={<AIPage />} />
           <Route path="/county/:id" element={<CountyPage />} />

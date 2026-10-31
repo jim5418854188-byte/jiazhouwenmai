@@ -1,9 +1,9 @@
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   PenLine, Send, Trash2, ShieldCheck, BookOpen, Users,
-  Landmark, ScrollText, Utensils, MapPin, HelpCircle, Sparkles, X,
+  Landmark, ScrollText, Utensils, MapPin, HelpCircle, Sparkles, X, CheckCircle2,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import './ContributePage.css'
@@ -23,6 +23,7 @@ const STATUS = {
   pending: { label: '待审核', cls: 'pending' },
   checking: { label: '核对中', cls: 'checking' },
   passed: { label: '已入库', cls: 'passed' },
+  rejected: { label: '已驳回', cls: 'rejected' },
 }
 
 function load() {
@@ -46,7 +47,8 @@ const fmtDate = (iso) => {
 }
 
 export default function ContributePage() {
-  const [list, setList] = useState([])
+  // 惰性初始化：直接读本机线索库，无需放到 effect 里再 setState
+  const [list, setList] = useState(load)
   const [open, setOpen] = useState(false)
   const [done, setDone] = useState('')
   const [form, setForm] = useState({
@@ -61,8 +63,6 @@ export default function ContributePage() {
     agree: false,
   })
   const [err, setErr] = useState('')
-
-  useEffect(() => { setList(load()) }, [])
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }))
 
@@ -108,6 +108,9 @@ export default function ContributePage() {
 
   const TypeIcon = (id) => (TYPES.find((t) => t.id === id) || TYPES[0]).icon
 
+  // 审核通过的线索 = 共建成果，公开展示，让提交者看到"我的线索真的进了资源库"
+  const passed = list.filter((x) => x.status === 'passed')
+
   return (
     <div className="ct">
       <header className="ct-hero">
@@ -123,9 +126,14 @@ export default function ContributePage() {
             乐山的乡土记忆不全在书里——你爷爷讲过的老地名、村口那座没人登记的老桥、
             外婆还会做的那道菜，都是文脉的一部分。把线索交给我们，由编辑部核对出处后入库并署名。
           </p>
-          <button className="ct-hero-btn" onClick={() => setOpen(true)}>
-            <Send size={15} /> 提交一条文化线索
-          </button>
+          <div className="ct-hero-btns">
+            <button className="ct-hero-btn" onClick={() => setOpen(true)}>
+              <Send size={15} /> 提交一条文化线索
+            </button>
+            <Link to="/review" className="ct-hero-btn ghost">
+              <ShieldCheck size={15} /> 编辑部审核台
+            </Link>
+          </div>
         </motion.div>
       </header>
 
@@ -206,6 +214,12 @@ export default function ContributePage() {
                       </p>
                       <p className="ct-item-desc">{c.desc}</p>
                       {c.source && <p className="ct-item-src">出处：{c.source}</p>}
+                      {c.reviewNote && (
+                        <div className={'ct-item-review ' + (c.status === 'rejected' ? 'rejected' : '')}>
+                          <b>{c.status === 'rejected' ? '驳回理由' : '审核意见'}</b>
+                          <p>{c.reviewNote}</p>
+                        </div>
+                      )}
                       <div className="ct-item-foot">
                         <span>{fmtDate(c.createdAt)}</span>
                         <Link
@@ -226,6 +240,41 @@ export default function ContributePage() {
             )}
           </section>
         </div>
+
+        {/* 已入库的共建线索：审核通过后的成果 */}
+        {passed.length > 0 && (
+          <section className="ct-passed">
+            <h2 className="ct-sec-title">
+              <CheckCircle2 size={17} /> 已入库的共建线索
+              <span className="ct-mine-count">{passed.length} 条</span>
+            </h2>
+            <div className="ct-list">
+              {passed.map((c) => {
+                const Icon = TypeIcon(c.type)
+                return (
+                  <article key={c.id} className="ct-item">
+                    <div className="ct-item-head">
+                      <span className="ct-item-type"><Icon size={14} /> {c.typeLabel}</span>
+                      <span className="ct-item-status passed">已入库</span>
+                    </div>
+                    <h3>{c.name}</h3>
+                    <p className="ct-item-meta">
+                      {c.countyName}{c.era ? ` · ${c.era}` : ''}
+                      {c.place ? <><MapPin size={11} /> {c.place}</> : null}
+                    </p>
+                    <p className="ct-item-desc">{c.desc}</p>
+                    {c.reviewNote && (
+                      <div className="ct-item-review">
+                        <b>审核意见</b>
+                        <p>{c.reviewNote}</p>
+                      </div>
+                    )}
+                  </article>
+                )
+              })}
+            </div>
+          </section>
+        )}
       </div>
 
       {/* 提交表单弹窗 */}

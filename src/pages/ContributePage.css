@@ -53,6 +53,23 @@
 }
 .ct-hero-btn:hover { background: #d9ba74; }
 
+/* 头部按钮组（提交线索 / 进入审核台）—— hero 内文字居中，按钮组同样居中 */
+.ct-hero-btns {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 10px;
+}
+.ct-hero-btn.ghost {
+  background: transparent;
+  border: 1px solid var(--border-strong);
+  color: var(--primary);
+}
+.ct-hero-btn.ghost:hover {
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
 /* ---------- 流程 ---------- */
 .ct-flow {
   display: grid;
@@ -196,6 +213,46 @@
 .ct-item-status.pending { color: var(--cinnabar); border-color: rgba(192, 74, 62, 0.4); }
 .ct-item-status.checking { color: var(--water); border-color: rgba(111, 160, 166, 0.4); }
 .ct-item-status.passed { color: var(--primary); border-color: rgba(201, 169, 97, 0.5); }
+/* 已驳回用实心红，与「待审核」的描边红区分开 */
+.ct-item-status.rejected {
+  color: #fff;
+  background: var(--cinnabar);
+  border-color: var(--cinnabar);
+}
+
+/* 审核意见 / 驳回理由（编辑部反馈，提交者可见） */
+.ct-item-review {
+  margin: 8px 0 4px;
+  padding: 9px 12px;
+  background: rgba(201, 169, 97, 0.07);
+  border-left: 2px solid var(--primary);
+  border-radius: 0 6px 6px 0;
+}
+.ct-item-review b {
+  display: block;
+  font-size: 11.5px;
+  letter-spacing: 1px;
+  color: var(--primary);
+  margin-bottom: 3px;
+}
+.ct-item-review p {
+  font-size: 12.5px;
+  line-height: 1.7;
+  color: var(--text-dim);
+  margin: 0 !important;
+}
+.ct-item-review.rejected {
+  background: rgba(192, 74, 62, 0.08);
+  border-left-color: var(--cinnabar);
+}
+.ct-item-review.rejected b { color: var(--cinnabar); }
+
+/* 已入库的共建线索（审核通过后的成果展示） */
+.ct-passed {
+  margin-top: 38px;
+  padding-top: 30px;
+  border-top: 1px dashed var(--border);
+}
 .ct-item-del {
   margin-left: auto;
   background: none;
