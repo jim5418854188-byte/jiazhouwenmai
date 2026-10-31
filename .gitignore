@@ -10,6 +10,8 @@ lerna-debug.log*
 node_modules
 dist/
 dist-new/
+# 临时构建输出目录（dist-ai / dist-key / dist-mobile / dist-routes 等），仅供本地预览，不入版本库
+dist-*/
 dist-*-legacy/
 dist-backup*/
 dist-ssr/
