@@ -90,6 +90,7 @@ export default function Layout({ children }) {
             <Link to="/contribute">文脉共建</Link>
             <Link to="/study">乡土研学</Link>
             <Link to="/search">全域检索</Link>
+            <Link to="/admin">编辑部入口</Link>
           </div>
           <p className="footer-dim">
             内容以《乐山市志》及各区县地方志、官方非遗资料为准 · AI 输出为辅助解读
