@@ -416,10 +416,18 @@
   .tv-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 600px) {
+  .tv-hero { padding: 80px 0 50px; }
   .tv-stats { grid-template-columns: repeat(2, 1fr); }
   .tv-grid { grid-template-columns: 1fr; }
   .tv-section-head h2 { font-size: 24px; }
   .tv-modal-hero { height: 210px; }
   .tv-modal-quick { grid-template-columns: 1fr; }
   .tv-modal-actions { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .tv-hero { padding: 64px 0 40px; }
+  .tv-h1 { font-size: clamp(38px, 11vw, 56px); letter-spacing: 6px; }
+  .tv-stats { gap: 10px; }
+  .tv-stat { padding: 16px 8px; }
+  .tv-stat strong { font-size: 28px; }
 }

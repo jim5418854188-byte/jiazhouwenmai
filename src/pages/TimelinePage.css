@@ -204,6 +204,7 @@
 }
 
 @media (max-width: 720px) {
+  .tl-page { padding: 92px 16px 56px; } /* 顶部为两行导航，原50px留白过大，收紧至与导航贴合 */
   .tl-line {
     left: 18px;
   }
@@ -221,4 +222,10 @@
   .tl-card {
     max-width: 100%;
   }
+}
+@media (max-width: 480px) {
+  .tl-hero h1 { font-size: 2.1rem; letter-spacing: 5px; }
+  .tl-hero { margin-bottom: 28px; }
+  .tl-filter { gap: 8px; margin-bottom: 40px; }
+  .tl-filter button { padding: 6px 13px; font-size: 0.82rem; }
 }

@@ -288,7 +288,20 @@
   .entry-grid { grid-template-columns: repeat(2, 1fr); }
   .hero-stats { grid-template-columns: repeat(2, 1fr); }
   .fengwu-cta { padding: 60px 0; }
+  .carousel-wrap { height: 360px; }
 }
 @media (max-width: 560px) {
   .entry-grid { grid-template-columns: 1fr; }
+  .carousel-wrap { height: 300px; }
+  .hero { padding: 38px 0 30px; }
+  .hero-title { letter-spacing: 6px; }
+  .hero-stats { gap: 10px; }
+  .section-head { margin-bottom: 24px; }
+  .fengwu-cta { padding: 44px 0; }
+  .fengwu-cta-btn { padding: 12px 28px; font-size: 14px; }
+}
+@media (max-width: 400px) {
+  .carousel-wrap { height: 260px; }
+  .hero-search { padding: 6px 6px 6px 14px; }
+  .hero-search button { padding: 9px 16px; }
 }

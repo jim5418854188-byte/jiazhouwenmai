@@ -59,6 +59,7 @@
 body {
   margin: 0;
   min-height: 100vh;
+  overflow-x: hidden; /* 全局横向溢出兜底：任一微小溢出都会产生侧滑条，统一收口 */
   /* 水墨远山底图（随主题切换）+ 云雾光晕渐变，画面下部见山，上部留白干净 */
   background-color: var(--bg);
   background-image:
@@ -170,3 +171,16 @@ img { max-width: 100%; display: block; }
   background: var(--primary);
   color: var(--bg-deep);
 }
+
+/* ---------- 移动端全局基线 ---------- */
+/* 兜底：任何子元素意外溢出都不产生横向滚动条（不破坏 sticky / 内部横滑） */
+html, body { overflow-x: clip; }
+
+/* 小屏（≤480px）收紧容器边距与基础密度，避免手机上留白过大 */
+@media (max-width: 480px) {
+  :root { font-size: 15px; }
+  .container { padding: 0 16px; }
+}
+
+/* 通用媒体元素不溢出 */
+img, canvas, svg, video { max-width: 100%; height: auto; }

@@ -55,7 +55,7 @@ export default function AIWidget() {
   async function send() {
     const question = input.trim()
     if (!question || loading) return
-    const apiKey = localStorage.getItem('llm_api_key') || ''
+    const apiKey = localStorage.getItem('llm_api_key') || import.meta.env.VITE_DEEPSEEK_API_KEY || ''
     const baseUrl = localStorage.getItem('llm_base_url') || ''
     const model = localStorage.getItem('llm_model') || ''
 

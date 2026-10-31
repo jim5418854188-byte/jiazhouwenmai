@@ -9,7 +9,7 @@
 ## 分模块目标（用户给的完整需求，验收以此为准）
 - 模块0 基础基座：全域地图/区县档案/分类资源库/通史+县独立时间轴/全局检索/详情页 —— **✅ 已完成（2026-10-31 收口，100%）**：含新增 `/library` 分类资源库页（八类目×11区县统一浏览 + 逐条溯源跳转）
 - 模块1 研学教育：研学路线polyline/任务卡/知识测验/研学笔记 —— **✅ 已完成 + 增强**：四件套（2026-10-30 建成）；2026-10-31 增补「综合闯关测验」（全 24 题洗牌/称号/薄弱路线建议/重新闯关）+「二维码分享」（qrcode 客户端生成，弹窗扫码 + 海报底部嵌码）
-- 模块2 AI智能体：史官/传承人/文旅向导/史料勘误 四角色 + 悬浮窗 + 详情页上下文绑定 —— **✅ 已完成**：llm.js 真连 DeepSeek（endpoint `api.deepseek.com/chat/completions`，默认模型 deepseek-chat，CORS 已 curl 验证通过，浏览器直连不被拦）；需用户在 /ai「模型设置」填 API Key（仅存 localStorage）才走真连，否则本地兜底；AIPage 顶部新增连接状态条（直连/本地一目了然）
+- 模块2 AI智能体：史官/传承人/文旅向导/史料勘误 四角色 + 悬浮窗 + 详情页上下文绑定 —— **✅ 已完成 + 已真连用户 DeepSeek**：llm.js 真连 DeepSeek（endpoint `api.deepseek.com/chat/completions`，默认模型 deepseek-chat，CORS 已验证通过，浏览器直连不被拦）；AIPage/AIWidget 读取 key 的优先级为 localStorage(`llm_api_key`) → `import.meta.env.VITE_DEEPSEEK_API_KEY`（`.env.local` 本地注入，.gitignore 已排除，**不硬编码进提交源码**），已 curl 实测该 key 有效、模型可返回精准回答；AIPage 顶部连接状态条（直连/本地一目了然）。⚠️ 该 key 曾于聊天中明文暴露，建议用户在 DeepSeek 平台轮换。
 - 模块3 社区共建：线索提交 + 后台审核
 - 模块4 多端导出：H5适配/PDF研学手册/海报/分享
 - 模块5 管理后台（二期）：登录权限/表单录入/MongoDB式看板
@@ -56,7 +56,7 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 - `src/utils/knowledge.js`：本地 RAG 检索层，8 类数据压平成 docs（含 scenic/foods/routes），名称命中 + bigram 重叠打分；导出 `search`(topK) / `searchAll`(类别+区县筛选，返回 {d,score}) / `findDoc` / `docBody`
 - `src/components/AIWidget.jsx` + `.css`：全局悬浮 AI 入口（第二个入口），右下角印章球 + 抽屉，4 角色切换，参考来源可跳详情；`location.pathname === '/ai'` 时自动隐藏
 - `src/utils/agents.js`：三智能体人格 + buildSystemPrompt（强制只据参考资料作答）+ localReply 兜底
-- `src/utils/llm.js`：DeepSeek/OpenAI 兼容调用，key 只存 localStorage，失败自动降级本地模板
+- `src/utils/llm.js`：DeepSeek/OpenAI 兼容调用（fetch `api.deepseek.com/chat/completions`）；key 来源优先级 localStorage(`llm_api_key`) → `.env.local` 的 `VITE_DEEPSEEK_API_KEY`（本地注入），均无则降级本地模板。`.env.local` 已被 .gitignore 排除，key 绝不入库
 - `src/components/Layout.jsx`：导航 + "题名留印"印章交互；移动端（≤1024px）导航为可横向滑动标签条（overflow-x:auto + 两端渐隐遮罩），**不用汉堡抽屉**
 - `src/components/CircularCarousel.jsx`：963 行 3D 环形轮播，preset 支持 cylinder/orbit/wheel/panorama；兜底数据已换成 10 张本站乐山实景图（原先是 Unsplash 示例，已清）
 - `src/pages/FiguresPage.jsx` + `.css`：乡土名人谱 /figures，朝代+区县双筛选、名录/朝代双视图、详情弹窗、`?p=&county=` 深链
@@ -74,19 +74,22 @@ counties 11 / relics 29 / heritage 32 / figures 30 / customs 17 / timeline 63 / 
 - `src/pages/StudyPage.jsx`：研学页，站点打卡（localStorage `jz-visit-${rid}-${order}`）+ 打印手册（封面/签字页）+ 成果海报 + `?route=` 分享深链；**知识测验双模式**（本条路线 / 综合闯关：洗牌+称号+薄弱路线建议+重新闯关）+ **二维码分享弹窗**（qrcode.toCanvas）
 - `src/pages/LibraryPage.jsx` + `.css`：分类资源库 `/library`，八类目（文物/非遗/人物/民俗/大事/景点/美食/研学路线）×11区县统一浏览；类目切换 + 区县筛选 + 排序（默认/名称/区县）+ 卡片跳详情；无图条目显示类目首二字占位；出处为 URL 时渲染「出处↗」可新窗口打开
 
-## 当前进度（截至 2026-10-31 14:10）
-模块0 基础基座 100% 完成（含 /library 分类资源库页）；模块1 研学教育 100% 完成（四件套 + 综合闯关 + 二维码分享）；模块2 AI智能体 100% 完成（直连 DeepSeek 已验证）；模块3/4 部分就绪。
+## 当前进度（截至 2026-10-31 15:00）
+模块0 基础基座 100%（含 /library 分类资源库页）；模块1 研学教育 100%（四件套+综合闯关+二维码分享）；模块2 AI智能体 100%（直连 DeepSeek 已实连验证，.env.local 注入）；模块3/4 部分就绪；手机端 H5 适配已做全面体检+共性问题补强。
 页面共 13 个路由：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/AI/County/Detail。
-git 已建库，最新存档点 e7e0a23（移动端滑动导航）。主体数据 235 条 + quiz 24 题。
-新增运行时依赖 qrcode（客户端生成二维码，无运行时网络依赖），已 npm 安装并入 main bundle。
-.gitignore 已加 `.env` / `.env.*` 排除（DeepSeek/OpenAI 密钥严禁入库）；代码不硬编码 key，仅由用户在网页「模型设置」填入并存浏览器 localStorage。
+git 已建库，最新存档点 3cce101（模块2 状态条+gitignore）。此后还有：模块1增强(0a7969a)、DeepSeek 实连(.env.local 注入，源码改 AIPage/AIWidget 两处 env 回退 + 本轮手机端 CSS 补强) **未提交**，下一轮可一并提交。
+主体数据 235 条 + quiz 24 题。
+运行时依赖 qrcode（客户端生成二维码）已安装入 bundle。
+.gitignore 已加 `.env`/`.env.*` 排除；.env.local 存 DeepSeek key（不入库、不硬编码、不写记忆文件）；代码 key 读取优先级：网页设置(localStorage) → env。
 
 ## ⚠️ 操作禁忌
 - **不要直接跑 `vite build`**：会先清空 dist/，用户已明确否决该删除行为。要重建须换输出目录或先备份 dist。
 - **移动端导航不要用汉堡（三条线）下拉菜单**：用户明确反对。改为可横向滑动选择的标签条（2026-10-31 已改，见 Layout.css ≤1024px）。
 
 ## 移动端适配偏好
-- 用户反馈网页在手机上"看起来很奇怪"，重点关注：导航形态（已改滑动标签条）、容器内边距（≤600px 缩到 16px）。其余页面（详情/区县/地图/景点等）的手机排版若有具体别扭处，需用户指认后针对性修。
+- 用户反馈网页在手机上"看起来很奇怪"，重点关注：导航形态（已改滑动标签条）、容器内边距（≤600px 缩到 16px）。
+- 2026-10-31 15:00 已做**全面手机端体检 + 共性问题补强**：全局 `body{overflow-x:hidden}` 兜底横向溢出；Home 轮播框降高(380→360/300/260px)+hero 收紧；AIPage/TimelinePage 顶部内边距收紧。各页面本已有 560–760px 响应式（网格塌缩/地图竖排/模态框限高/时间轴单列），经核无 100vw/超大固定宽/nowrap 等溢出源。
+- 若用户后续**具体点名**哪个页面别扭（某块排版/字号/间距），再针对性精修；盲改易过犹不及。
 
 ## 已知待办（相对竞赛需求的差距）
 **✅ 2026-10-29 21:40 已完成一批**

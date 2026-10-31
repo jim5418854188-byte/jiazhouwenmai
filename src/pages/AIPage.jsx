@@ -44,7 +44,7 @@ export default function AIPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const [apiKey, setApiKey] = useState(localStorage.getItem('llm_api_key') || '')
+  const [apiKey, setApiKey] = useState(localStorage.getItem('llm_api_key') || import.meta.env.VITE_DEEPSEEK_API_KEY || '')
   const [baseUrl, setBaseUrl] = useState(localStorage.getItem('llm_base_url') || '')
   const [model, setModel] = useState(localStorage.getItem('llm_model') || '')
   const [notice, setNotice] = useState('')
