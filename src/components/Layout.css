@@ -234,36 +234,7 @@
   50% { opacity: 0.5; }
 }
 
-/* 移动端汉堡（默认隐藏） */
-.menu-toggle {
-  display: none;
-  color: var(--primary);
-  padding: 6px;
-}
-
-/* 移动端抽屉菜单 */
-.mobile-menu {
-  display: none;
-  flex-direction: column;
-  overflow: hidden;
-  max-height: 0;
-  background: var(--bg-deep);
-  border-bottom: 1px solid transparent;
-  transition: max-height 0.35s ease, border-color 0.35s ease;
-}
-.mobile-menu.open {
-  max-height: 360px;
-  border-bottom-color: var(--border);
-}
-.mobile-link {
-  padding: 16px 28px;
-  font-family: var(--serif);
-  font-size: 17px;
-  letter-spacing: 3px;
-  color: var(--text-dim);
-  border-top: 1px solid var(--border);
-}
-.mobile-link.active { color: var(--primary); }
+/* 移动端不再使用汉堡抽屉，导航改为可横向滑动的标签条（见下方响应式） */
 
 .main { flex: 1; width: 100%; }
 
@@ -320,18 +291,50 @@
 }
 
 /* 响应式 */
-/* 导航项增至 9 个，中等宽度下先收窄间距与「题名留印」，避免换行挤压 */
+/* 导航项较多，中等宽度下先收窄间距与「题名留印」，避免挤压换行 */
 @media (max-width: 1180px) {
   .navbar-inner { gap: 10px; }
   .nav-links { gap: 5px; }
   .nav-link { padding: 6px 8px; font-size: 13.5px; letter-spacing: 0; }
 }
-@media (max-width: 1010px) {
+
+/* 平板 / 手机：导航改为可横向滑动的标签条，不用汉堡抽屉
+   顶部一行放品牌 + 明暗切换，第二行整宽放可滑动的导航 */
+@media (max-width: 1024px) {
+  .navbar-inner {
+    flex-wrap: wrap;
+    height: auto;
+    padding: 9px 0;
+    gap: 10px 12px;
+  }
+  .brand { order: 1; }
+  .navbar-tools { order: 2; margin-left: auto; }
   .guest-area { display: none; }
-}
-@media (max-width: 700px) {
-  .nav-links, .guest-area { display: none; }
-  .menu-toggle { display: block; }
-  .mobile-menu { display: flex; }
+  .nav-links {
+    order: 3;
+    flex-basis: 100%;
+    flex-wrap: nowrap;
+    gap: 8px;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 4px;
+    /* 两端渐隐，提示可横向滑动 */
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+  }
+  .nav-links::-webkit-scrollbar { display: none; }
+  .nav-link {
+    flex-shrink: 0;
+    font-size: 13.5px;
+    padding: 7px 13px;
+    letter-spacing: 0;
+  }
   .brand-text { font-size: 19px; }
+}
+
+/* 手机：进一步收紧容器内边距，避免内容两边留白过多 */
+@media (max-width: 600px) {
+  .container { padding: 0 16px; }
+  .navbar-inner { gap: 8px 10px; }
 }

@@ -1,6 +1,6 @@
 import { NavLink, Link } from 'react-router-dom'
 import { useState } from 'react'
-import { Stamp, Menu, X } from 'lucide-react'
+import { Stamp } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import './Layout.css'
@@ -21,7 +21,6 @@ const navItems = [
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
 
   const submitName = (e) => {
     e.preventDefault()
@@ -42,7 +41,7 @@ export default function Layout({ children }) {
             <span className="brand-text">嘉州文脉</span>
           </Link>
 
-          {/* 桌面端导航 */}
+          {/* 桌面端 / 移动端通用导航：移动端为可横向滑动的标签条 */}
           <nav className="nav-links">
             {navItems.map(({ to, label, end }) => (
               <NavLink
@@ -77,29 +76,8 @@ export default function Layout({ children }) {
               </form>
             )}
           </div>
-
-          {/* 移动端汉堡 */}
-          <button className="menu-toggle" onClick={() => setMenuOpen(v => !v)}
-            aria-label="菜单">
-            {menuOpen ? <X size={22} /> : <Menu size={22} />}
-          </button>
         </div>
       </header>
-
-      {/* 移动端抽屉菜单 */}
-      <div className={'mobile-menu' + (menuOpen ? ' open' : '')}>
-        {navItems.map(({ to, label, end }) => (
-          <NavLink
-            key={to}
-            to={to}
-            end={end}
-            onClick={() => setMenuOpen(false)}
-            className={({ isActive }) => 'mobile-link' + (isActive ? ' active' : '')}
-          >
-            {label}
-          </NavLink>
-        ))}
-      </div>
 
       <main className="main">{children}</main>
 

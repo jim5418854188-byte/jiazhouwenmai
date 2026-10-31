@@ -738,7 +738,7 @@
 @page { size: A4; margin: 14mm; }
 
 @media print {
-  .navbar, .mobile-menu, .footer, .sp-head, .sp-side, .aiw-launcher,
+  .navbar, .footer, .sp-head, .sp-side, .aiw-launcher,
   .sp-hero, .sp-map-sec, .sp-quiz, .sp-goals,
   .sp-progress, .sp-exports, .sp-copied, .sp-source {
     display: none !important;
