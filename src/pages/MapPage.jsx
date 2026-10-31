@@ -268,7 +268,7 @@ export default function MapPage() {
 
           {show('relics') && relicPoints.map(r => (
             <Marker key={r.id} position={[r.lat, r.lng]} icon={ICON.relics}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={r.images[0]} alt={r.name} />
                   <span className="map-pop-tag relic">{r.level.split('（')[0]}</span>
@@ -284,7 +284,7 @@ export default function MapPage() {
 
           {show('heritage') && heritagePoints.map(h => (
             <Marker key={h.id} position={[h.lat, h.lng]} icon={ICON.heritage}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={h.images[0]} alt={h.name} />
                   <span className="map-pop-tag heritage">{h.level.split('（')[0]}</span>
@@ -300,7 +300,7 @@ export default function MapPage() {
 
           {show('scenic') && scenicPoints.map(s => (
             <Marker key={s.id} position={[s.lat, s.lng]} icon={ICON.scenic}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={s.image} alt={s.name} />
                   <span className="map-pop-tag scenic">{s.grade}</span>
@@ -317,7 +317,7 @@ export default function MapPage() {
 
           {show('foods') && foodPoints.map(f => (
             <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.foods}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={f.image} alt={f.name} />
                   <span className="map-pop-tag food">{f.category}</span>
@@ -334,7 +334,7 @@ export default function MapPage() {
 
           {show('figures') && figurePoints.map(f => (
             <Marker key={f.id} position={[f._lat, f._lng]} icon={ICON.figures}>
-              <Popup className="map-popup" maxWidth={260} minWidth={240}>
+              <Popup className="map-popup" maxWidth={260} minWidth={240} autoPan={false}>
                 <div className="map-pop">
                   <img src={f.image} alt={f.name} />
                   <span className="map-pop-tag figure">{f.dynasty}</span>

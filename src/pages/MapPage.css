@@ -445,15 +445,80 @@
   .map-compass-needle { height: 20px; }
   .map-reset { top: 12px; right: 12px; padding: 8px; }
 
-  /* 弹窗改为自适应，避免固定 240px 在窄屏顶出可视区 */
-  .leaflet-popup-content {
+  /* 点位弹窗改造：手机上不再是一根竖长气泡，
+     改为贴在地图底部的横向紧凑卡片（左缩略图 + 右侧两行文字） */
+  .leaflet-popup {
+    left: 8px !important;
+    right: 8px !important;
+    bottom: 8px !important;
+    top: auto !important;
     width: auto !important;
-    max-width: 240px !important;
+    margin: 0 !important;
+    transform: none !important;
   }
+  .leaflet-popup-content-wrapper {
+    width: 100% !important;
+    border-radius: 12px;
+  }
+  .leaflet-popup-content {
+    width: 100% !important;
+    max-width: none !important;
+    margin: 0 !important;
+  }
+  .leaflet-popup-tip { display: none !important; }
+  .leaflet-popup-close-button {
+    top: 3px !important;
+    right: 5px !important;
+    font-size: 20px !important;
+  }
+
+  /* 卡片内部：DOM 结构不动，靠 padding-left 给左侧缩略图让出位置 */
   .map-pop {
+    position: relative;
     width: 100%;
-    max-width: 240px;
+    max-width: none;
+    min-height: 96px;
+    padding: 10px 12px 10px 104px;
   }
-  .map-pop img { height: 104px; }
-  .map-pop h3 { font-size: 15px; }
+  .map-pop img {
+    position: absolute;
+    left: 10px;
+    top: 10px;
+    width: 84px;
+    height: 84px;
+    border-radius: 8px;
+  }
+  .map-pop-tag {
+    margin: 0 0 5px;
+    font-size: 10.5px;
+    padding: 1px 7px;
+  }
+  .map-pop h3 {
+    margin: 0 0 5px;
+    font-size: 14.5px;
+  }
+  .map-pop p {
+    margin: 0 0 6px;
+    font-size: 11.5px;
+    line-height: 1.55;
+    /* 描述最多两行，杜绝长文案把卡片撑高 */
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .map-pop-note {
+    margin: 0 0 6px !important;
+    font-size: 10.5px !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .map-pop-btn {
+    width: auto;
+    margin: 0;
+    padding: 6px 12px;
+    font-size: 12px;
+  }
 }
