@@ -175,7 +175,7 @@
     "lat": 29.4,
     "lng": 103.55,
     "desc": "位于沙湾区文豪街，是郭沫若1892年诞生和少年时代生活学习之地。始建于清嘉庆年间，中式穿斗结构平房，由四进三井和后院组成，大小房间36间，占地约2148平方米。背负绥山、面向沫水（大渡河），集居家、商铺、家塾、园林为一体，名由启功先生题写。",
-    "source": "http://nb.ncha.gov.cn/museumdetail.html?msg=42f7ea8abfac441280c32f0a1fac7617&nianfen=2023",
+    "source": "https://www.leshan.gov.cn/lsswszf/dsyz/da81e1e5edb94f919d8d8f01dde51c13.html",
     "images": [
       "/images/guomoruo.jpg"
     ],
@@ -404,5 +404,49 @@
     ],
     "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml",
     "imageNote": "示意图（水墨风格插画，非史料照片）"
+  },
+  {
+    "id": "dingyoujun-guju",
+    "county": "wutongqiao",
+    "name": "丁佑君烈士纪念馆（故居）",
+    "level": "省级烈士纪念建筑物重点保护单位 · 省级爱国主义教育基地",
+    "lat": 29.403841,
+    "lng": 103.82483,
+    "desc": "位于五通桥区竹根镇佑君街82号，是一座典型的川南民居，前有院坝、后有花园、左右厢房，保存完好的吊脚楼为丁佑君当年居住之处。丁佑君（1931—1950）生于五通桥，1950年在西昌征粮工作中被捕牺牲，年仅19岁，被追认为中共党员、革命烈士。纪念馆1986年随故居公布为市级文物保护单位，2006年列为省级烈士纪念建筑物重点保护单位，是五通桥最宝贵的红色名片与党史教育基地。",
+    "images": [
+      "/images/dingyoujun.jpg"
+    ],
+    "source": "https://www.leshan.gov.cn/lsswszf/dszl/b44c7764d5b842c2b41ffdc5d9500e57.html",
+    "imageNote": "示意图（水墨风格插画，非史料照片）"
+  },
+  {
+    "id": "emei-wanniansi",
+    "county": "emeishan",
+    "name": "峨眉山万年寺",
+    "level": "全国重点文物保护单位（1961年第一批，峨眉山圣寿万年寺铜铁佛像）",
+    "lat": 29.56,
+    "lng": 103.43,
+    "desc": "峨眉山历史最悠久的六大古寺之一，踞观心岭下，海拔1020米。东晋慧持创建，初名普贤寺；明代神宗赐金建无梁砖殿罩护普贤铜像，题额「圣寿万年寺」。殿内北宋太平兴国五年（980年）铸普贤菩萨骑六牙白象铜像，通高7.85米、重约62吨，为镇寺之宝。1961年「峨眉山圣寿万年寺铜铁佛像」列入第一批全国重点文物保护单位。",
+    "images": [
+      "/images/wanniansi.jpg"
+    ],
+    "source": "http://www.emsfj.com/dcls/a/188ea57c68455a79f0a4b1caf849a707fd8.html",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）",
+    "coordNote": "坐标为估算值（按景区内万年寺位置推定），待高德实点复核"
+  },
+  {
+    "id": "emei-baoguosi",
+    "county": "emeishan",
+    "name": "峨眉山报国寺",
+    "level": "峨眉山八大重点寺庙之一 · 山中第一大寺",
+    "lat": 29.52,
+    "lng": 103.48,
+    "desc": "位于峨眉山麓，是峨眉山八大重点寺庙之一、山中第一大寺，也是峨眉山佛教协会所在地。始建于明万历年间，原名会宗堂，清初迁建并易名报国寺，取「上报四重恩，下济三途苦」之意。寺依山而建，逐层升高，殿宇宏伟，是登峨眉山礼佛的起始门户。",
+    "images": [
+      "/images/baoguosi.jpg"
+    ],
+    "source": "http://www.emsfj.com/",
+    "imageNote": "AI 生成水墨示意图（非史料照片，非写实影像）",
+    "coordNote": "坐标为估算值（按峨眉山麓报国寺位置推定），待高德实点复核"
   }
 ]

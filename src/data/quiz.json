@@ -583,5 +583,185 @@
     "answer": 0,
     "explain": "箭板古镇相传始建于唐贞观年间，因河中有三段形似弓箭的石梁而得名；历史上是连接川滇黔的盐茶古道核心驿站、南方丝绸之路沐源川道上的水码头，民间有「挑不完的商州，填不满的箭板」之说，2014 年入选第三批中国传统村落。",
     "source": "http://paper.people.com.cn/hwbwap/html/2021-05/03/content_3046729.htm"
+  },
+  {
+    "id": "q-wtq-1",
+    "route": "route-wutongqiao",
+    "county": "wutongqiao",
+    "q": "牛华镇被中国食品工业协会授予「中国麻辣烫发源地」称号的时间是？",
+    "options": [
+      "2023 年",
+      "2024 年",
+      "2025 年 5 月",
+      "2026 年"
+    ],
+    "answer": 2,
+    "explain": "2025 年 5 月，牛华镇被中国食品工业协会正式授予「中国麻辣烫发源地」称号；牛华麻辣烫制作技艺同年入选四川省第七批省级非物质文化遗产代表性项目名录。",
+    "source": "http://www.wtq.gov.cn/wtq/tcwtq/a9cd83a486dc4665ab2d1ff60.html"
+  },
+  {
+    "id": "q-wtq-2",
+    "route": "route-wutongqiao",
+    "county": "wutongqiao",
+    "q": "丁佑君烈士牺牲时的年龄是？",
+    "options": [
+      "19 岁",
+      "25 岁",
+      "30 岁",
+      "35 岁"
+    ],
+    "answer": 0,
+    "explain": "丁佑君（1931—1950）1950 年在西昌征粮工作中被捕牺牲，年仅 19 岁，被追认为中共党员、革命烈士，是五通桥最宝贵的红色名片与党史教育基地。",
+    "source": "https://www.leshan.gov.cn/lsswszf/dszl/b44c7764d5b842c2b41ffdc5d9500e57.html"
+  },
+  {
+    "id": "q-wtq-3",
+    "route": "route-wutongqiao",
+    "county": "wutongqiao",
+    "q": "牛华麻辣烫在盐场时期的古称是？",
+    "options": [
+      "「盐厂汤锅」或「打偏食」",
+      "「麻辣火锅」",
+      "「牛杂煲」",
+      "「椒香锅」"
+    ],
+    "answer": 0,
+    "explain": "牛华麻辣烫古称「盐厂汤锅」或「打偏食」，诞生于明清至抗战时期的盐场：盐工以牛骨熬汤、削竹为签、串煮牛杂以驱寒湿，是盐工智慧的产物。",
+    "source": "http://www.wtq.gov.cn/wtq/tcwtq/a9cd83a486dc4665ab2d1ff60.html"
+  },
+  {
+    "id": "q-wtq-4",
+    "route": "route-wutongqiao",
+    "county": "wutongqiao",
+    "q": "五通桥区因水网密布、桥梁众多而被称为？",
+    "options": [
+      "「桥城」",
+      "「盐都」",
+      "「竹乡」",
+      "「佛都」"
+    ],
+    "answer": 0,
+    "explain": "五通桥涌斯江、茫溪河等水网密布、桥梁众多，素有「桥城」之称，小西湖一带是观桥赏水的最佳去处。",
+    "source": "https://www.leshan.gov.cn/"
+  },
+  {
+    "id": "q-jy-1",
+    "route": "route-jingyan",
+    "county": "jingyan",
+    "q": "井研三江白塔（三江宋塔）的始建年代是？",
+    "options": [
+      "唐代",
+      "宋代",
+      "明代",
+      "清代"
+    ],
+    "answer": 1,
+    "explain": "三江白塔又称三江宋塔，始建于宋代，为密檐式砖塔，是井研重要的古建筑与「才子之乡」的历史见证。",
+    "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml"
+  },
+  {
+    "id": "q-jy-2",
+    "route": "route-jingyan",
+    "county": "jingyan",
+    "q": "井研素有「才子之乡」美誉，下列哪位名人故居在井研？",
+    "options": [
+      "熊克武、雷畅",
+      "郭沫若",
+      "张大千",
+      "苏东坡"
+    ],
+    "answer": 0,
+    "explain": "井研是「才子之乡」，境内有雷畅故居（雷氏民居）与辛亥革命元勋熊克武故居等名人宅院，廖平、何栗等也出自井研。",
+    "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml"
+  },
+  {
+    "id": "q-jy-3",
+    "route": "route-jingyan",
+    "county": "jingyan",
+    "q": "成都战役首战发生在井研哪个地方？",
+    "options": [
+      "竹园铺（竹园镇）",
+      "研城镇",
+      "马踏镇",
+      "周坡镇"
+    ],
+    "answer": 0,
+    "explain": "1949 年 12 月，解放军在井研竹园铺战斗中全歼国民党军一部，打响成都战役首战；竹园烈士纪念园即为此而建，是乐山重要的红色教育基地。",
+    "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml"
+  },
+  {
+    "id": "q-jy-4",
+    "route": "route-jingyan",
+    "county": "jingyan",
+    "q": "井研是世界近代深井技术先河「卓筒井」的发祥地之一，苏轼曾记「凿地植竹，为之卓筒井」，这一技艺已列入？",
+    "options": [
+      "乐山市第一批非物质文化遗产名录",
+      "国家级非物质文化遗产名录",
+      "四川省级非物质文化遗产名录",
+      "联合国非遗名录"
+    ],
+    "answer": 0,
+    "explain": "卓筒井深钻汲制工艺是井研盐业技术的代表，苏轼《蜀盐说》记「凿地植竹，为之卓筒井」，该技艺已列入乐山市第一批非物质文化遗产名录。",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html"
+  },
+  {
+    "id": "q-eb-1",
+    "route": "route-ebian",
+    "county": "ebian",
+    "q": "峨边黑竹沟因神秘莫测而被称为？",
+    "options": [
+      "「中国百慕大」",
+      "「小凉山秘境」",
+      "「彝族神山」",
+      "「大熊猫故乡」"
+    ],
+    "answer": 0,
+    "explain": "黑竹沟位于峨边，原始森林密布、地形复杂，因神秘莫测常被称为「中国百慕大」，是国家级自然保护区与风景名胜区。",
+    "source": "https://www.news.cn/20260930/fae5053c6ea946be8718727b3197263/c.html"
+  },
+  {
+    "id": "q-eb-2",
+    "route": "route-ebian",
+    "county": "ebian",
+    "q": "甘嫫阿妞在彝族文化中是？",
+    "options": [
+      "一部彝族叙事长诗的女主角",
+      "一位古代女王",
+      "一座神山",
+      "一种刺绣纹样"
+    ],
+    "answer": 0,
+    "explain": "甘嫫阿妞是彝族叙事长诗《甘嫫阿妞》的女主角，故事讲述她反抗强权、以身殉节，已成为彝族女性的精神象征，相关传说列入省级非遗。",
+    "source": "http://www.eb.gov.cn/ebyzzzx/ebnyzx/fa202bf238a64b579ad571a9.html"
+  },
+  {
+    "id": "q-eb-3",
+    "route": "route-ebian",
+    "county": "ebian",
+    "q": "峨边「彝族婚俗（彝族婚姻习俗）」已列入？",
+    "options": [
+      "四川省级非物质文化遗产名录",
+      "国家级非物质文化遗产名录",
+      "乐山市级非物质文化遗产名录",
+      "县级非物质文化遗产名录"
+    ],
+    "answer": 0,
+    "explain": "小凉山彝族婚俗（彝族婚姻习俗）已列入四川省级非物质文化遗产名录，其说亲、迎亲、回门等仪程保存着彝族的文化秩序与礼俗。",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html"
+  },
+  {
+    "id": "q-eb-4",
+    "route": "route-ebian",
+    "county": "ebian",
+    "q": "「小凉山彝族刺绣」与「毛坪山歌」在峨边属于？",
+    "options": [
+      "均列入四川省级非遗的传统美术 / 音乐类项目",
+      "仅列入乐山市级非遗",
+      "列入国家级非遗",
+      "民间自发、未列非遗"
+    ],
+    "answer": 0,
+    "explain": "小凉山彝族刺绣（传统美术类）与毛坪山歌（传统音乐类）均已列入四川省级非物质文化遗产名录，是峨边彝族文化的重要代表。",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html"
   }
 ]

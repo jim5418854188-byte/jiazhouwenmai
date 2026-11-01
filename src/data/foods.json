@@ -251,5 +251,16 @@
     "image": "/images/zhuhai.jpg",
     "source": "https://www.toutiao.com/article/6923817139992265223",
     "imageNote": "图为沐川竹海（竹林）实拍，非菜品特写；来源见出处链接"
+  },
+  {
+    "id": "muchuan-mihoutao",
+    "name": "沐川猕猴桃（红心果）",
+    "county": "muchuan",
+    "category": "地理标志水果",
+    "taste": "香甜清爽、果肉细嫩、红心艳丽",
+    "desc": "沐川地处四川盆地西南边缘，气候温润、水质纯净、土壤富硒，坐拥105万亩富硒土壤，为猕猴桃生长筑牢生态根基。全县建成标准化生产基地3万亩，年均产量达2.5万吨，年产值约3亿元，带动农户亩均增收。2025年10月「沐川猕猴桃」荣获国家地理标志保护产品，从「种得好」迈向「卖得俏」。",
+    "image": "/images/muchuan-mihoutao.jpg",
+    "source": "https://www.sctv.com/news/2094281900588969985",
+    "imageNote": "AI 生成工笔示意图（非史料照片，非写实影像）"
   }
 ]
