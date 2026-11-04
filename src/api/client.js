@@ -27,11 +27,17 @@ async function req(method, path, body, auth) {
     const t = getToken()
     if (t) headers['Authorization'] = 'Bearer ' + t
   }
-  const res = await fetch(BASE + path, {
-    method,
-    headers,
-    body: body ? JSON.stringify(body) : undefined,
-  })
+  let res
+  try {
+    res = await fetch(BASE + path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+    })
+  } catch {
+    // 后端未启动 / 网络不可达：给出明确指引，而非笼统的 Failed to fetch
+    throw new Error('无法连接后端服务（请先启动后端：进入 server 目录执行 npm start）')
+  }
   const data = await res.json().catch(() => ({}))
   if (!res.ok) {
     throw new Error(data.error || `请求失败(${res.status})`)

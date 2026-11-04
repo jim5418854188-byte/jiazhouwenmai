@@ -9,9 +9,22 @@ import { signToken, authMiddleware } from './middleware/auth.js'
 const prisma = new PrismaClient()
 const app = express()
 app.use(cors())
-app.use(express.json())
+app.use(express.json({ limit: '1mb' }))
 
 const PORT = process.env.PORT || 8787
+
+// ---------- 进程级兜底：未捕获异常/拒绝只记录，不让进程退出（不易崩） ----------
+process.on('unhandledRejection', (reason) => {
+  console.error('[unhandledRejection]', reason)
+})
+process.on('uncaughtException', (err) => {
+  console.error('[uncaughtException]', err)
+})
+
+// Prisma 记录不存在错误码
+function isPrismaNotFound(e) {
+  return e && (e.code === 'P2025' || (e.meta && e.meta.code === 'P2025'))
+}
 
 // 把数据库里的 JSON 文本字段解析回数组/对象
 function parseJson(v) {
@@ -326,6 +339,19 @@ app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
     const c = await prisma.county.findUnique({ where: { id: sub.county } })
     res.json(expandSubmission({ ...sub, countyName: c?.name || '' }))
   } catch (e) {
+    if (isPrismaNotFound(e)) return res.status(404).json({ error: '线索不存在' })
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 删除线索（需管理员 token）—— 编辑部清退垃圾/重复线索
+app.delete('/api/submissions/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    await prisma.submission.delete({ where: { id: req.params.id } })
+    res.json({ ok: true })
+  } catch (e) {
+    if (isPrismaNotFound(e)) return res.status(404).json({ error: '线索不存在' })
     res.status(500).json({ error: String(e) })
   }
 })
@@ -438,6 +464,43 @@ app.delete('/api/users/:id', authMiddleware, async (req, res) => {
   }
 })
 
-app.listen(PORT, () => {
-  console.log(`嘉州文脉 API 已启动: http://localhost:${PORT}`)
+// 未知 API 路由 → 404（前端路由由前端处理，这里只兜底 /api/*）
+app.use('/api', (req, res) => {
+  res.status(404).json({ error: '接口不存在' })
 })
+
+// 全局错误兜底：任何未被 try/catch 捕获的同步/异步错误都走这里，返回 500 而非让进程崩
+// eslint-disable-next-line no-unused-vars
+app.use((err, req, res, next) => {
+  if (err && err.type === 'entity.too.large') {
+    return res.status(413).json({ error: '请求体过大（上限 1MB）' })
+  }
+  if (err && err.type === 'entity.parse.failed') {
+    return res.status(400).json({ error: '请求体不是合法 JSON' })
+  }
+  console.error('[未捕获错误]', err)
+  res.status(500).json({ error: '服务器内部错误' })
+})
+
+// 启动：先尝试连接数据库（失败仅告警，查询仍有各自 try/catch 兜底），再监听端口
+async function start() {
+  try {
+    await prisma.$connect()
+    console.log('[db] SQLite 连接就绪')
+  } catch (e) {
+    console.error('[db] 连接失败（个别查询会在出错时返回 500，不影响其他接口）:', e.message)
+  }
+  const server = app.listen(PORT, () => {
+    console.log(`嘉州文脉 API 已启动: http://localhost:${PORT}`)
+  })
+  server.on('error', (e) => {
+    if (e.code === 'EADDRINUSE') {
+      console.error(`端口 ${PORT} 已被占用，请先关闭占用进程或设置 PORT 环境变量后重试`)
+    } else {
+      console.error('[listen error]', e)
+    }
+    process.exit(1)
+  })
+}
+
+start()

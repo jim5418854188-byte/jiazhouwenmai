@@ -19,11 +19,18 @@ const navItems = [
   { to: '/ai', label: '文脉智能体' },
 ]
 
+// 管理员额外可见的入口（登录后从顶部导航直达，避免找不到线索审核）
+const adminNavItems = [
+  { to: '/admin', label: '管理后台' },
+  { to: '/admin/review', label: '线索审核' },
+]
+
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
   const { session, openEntrance, logout } = useAuth()
 
+  const navList = session?.role === 'admin' ? [...navItems, ...adminNavItems] : navItems
   const submitName = (e) => {
     e.preventDefault()
     const v = e.target.guestName.value.trim()
@@ -45,7 +52,7 @@ export default function Layout({ children }) {
 
           {/* 桌面端 / 移动端通用导航：移动端为可横向滑动的标签条 */}
           <nav className="nav-links">
-            {navItems.map(({ to, label, end }) => (
+            {navList.map(({ to, label, end }) => (
               <NavLink
                 key={to}
                 to={to}
