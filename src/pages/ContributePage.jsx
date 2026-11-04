@@ -6,6 +6,7 @@ import {
   Landmark, ScrollText, Utensils, MapPin, HelpCircle, Sparkles, X, CheckCircle2,
 } from 'lucide-react'
 import counties from '../data/counties.json'
+import { api } from '../api/client'
 import './ContributePage.css'
 
 const STORE_KEY = 'jz-clues'
@@ -66,7 +67,7 @@ export default function ContributePage() {
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }))
 
-  const submit = (e) => {
+  const submit = async (e) => {
     e.preventDefault()
     if (!form.name.trim()) return setErr('请填写这条线索的名称')
     if (!form.county) return setErr('请选择所属区县')
@@ -74,30 +75,32 @@ export default function ContributePage() {
     if (!form.agree) return setErr('请先确认「所填内容真实、不杜撰」')
     setErr('')
 
-    const item = {
-      id: `clue-${Date.now()}`,
+    const payload = {
       type: form.type,
-      typeLabel: TYPES.find((t) => t.id === form.type).label,
       name: form.name.trim(),
       county: form.county,
-      countyName: counties.find((c) => c.id === form.county)?.name || '',
       era: form.era.trim(),
       place: form.place.trim(),
       desc: form.desc.trim(),
       source: form.source.trim(),
       contact: form.contact.trim(),
-      status: 'pending',
-      createdAt: new Date().toISOString(),
     }
-    const next = [item, ...list]
-    setList(next)
-    persist(next)
-    setForm({
-      type: 'relics', name: '', county: '', era: '', place: '',
-      desc: '', source: '', contact: '', agree: false,
-    })
-    setDone(item.name)
-    setTimeout(() => setDone(''), 4000)
+    try {
+      const item = await api.post('/api/submissions', payload)
+      // 乐观更新：把后端返回的条目加入本机"我的提交"展示（已真实入库）
+      const next = [item, ...list]
+      setList(next)
+      persist(next)
+      setForm({
+        type: 'relics', name: '', county: '', era: '', place: '',
+        desc: '', source: '', contact: '', agree: false,
+      })
+      setDone(item.name)
+      setOpen(false)
+      setTimeout(() => setDone(''), 4000)
+    } catch (e2) {
+      setErr(e2.message || '提交失败，请稍后重试')
+    }
   }
 
   const remove = (id) => {
@@ -191,7 +194,7 @@ export default function ContributePage() {
               <div className="ct-empty">
                 <HelpCircle size={26} />
                 <p>还没有提交记录</p>
-                <span>线索保存在本机浏览器，二期将随账号同步到云端审核台。</span>
+                <span>线索已提交至云端审核台，本机仅作留存展示。</span>
               </div>
             ) : (
               <div className="ct-list">

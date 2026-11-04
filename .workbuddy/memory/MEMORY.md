@@ -8,14 +8,15 @@
 - 模块0 基础基座 ✅100%（含 /library 分类资源库）
 - 模块1 研学教育 ✅100%（**8 条路线覆盖 8/11 区县**：犍为/夹江/金口河/市中/沙湾/峨眉山/马边/沐川；站点/任务卡/测验/笔记 + 综合闯关 + 二维码分享）
 - 模块2 AI智能体 ✅100%（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek）
-- 模块3 社区共建 ✅一期闭环：/contribute 提交 + /review 编辑部审核台（pending→checking→passed/rejected 状态机 + 驳回须写理由 + 审核意见提交者可见 + 导出JSON + 已入库成果展示）。二期接后端时只需把 load/persist 换成 API 并加登录权限，状态机与 UI 可复用。
+- 模块3 社区共建 ✅二期闭环已完成（2026-11-04）：/contribute 提交 POST `/api/submissions`（匿名免登录落库，status=pending）→ /admin/review 审核台 GET 列表(auth) + PATCH 改状态(auth, role=admin，驳回须写 reviewNote，reviewerId+reviewedAt 记录)。状态机 pending→checking→passed/rejected + 审核意见提交者可见，前端逻辑复用一期。用户端 /contribute 仍免登录——不给共建加门槛。
 - 模块4 多端导出 ✅基本完成（H5/PDF手册/海报/分享）
-- 模块5 管理后台 ✅一期已建：/admin 数据总览看板（数字由 JSON 实时统计）+ AdminGate 演示鉴权（口令 jiazhou2026，登录卡明确标注「非安全措施」）；审核台在 /admin/review（旧 /review 用 Navigate 重定向）。用户端 /contribute 保持免登录——不给共建加门槛。二期换真登录（JWT+角色）+ 内容录入 + 用户管理。
+- 模块5 管理后台 ✅二期已接真后端：AdminGate 改为真登录（JWT + `role==='admin'` 才放行，移除硬编码 DEMO_PASS）；/admin 看板数字由 `GET /api/admin/stats`（auth, admin）实时统计，不再读本地 JSON。审核台在 /admin/review。演示账号 admin/wenmai（明文口令 jiazhou2026，接微信 OAuth 后移除）。用户端浏览页仍读本地 JSON（后端镜像，避免必须跑后端才显示）。
 - 模块6 拓展增值（二期）：3D非遗展厅/文创联动
-一期=React+静态JSON+API；二期=后端+MySQL+向量库。
+一期=React+静态JSON+API；二期=后端(Node+Express+Prisma+SQLite+JWT)+MySQL/向量库（待接）。
 
 ## 技术栈
-React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯手写 CSS。脚本 dev/build/preview/lint(oxlint)。
+前端：React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯手写 CSS。脚本 dev/build/preview/lint(oxlint)。
+后端（二期，独立 npm 项目 server/）：Node + Express + Prisma6(ORM) + SQLite + JWT(jsonwebtoken/bcryptjs/cors)，端口 8787。切腾讯云只需改 schema provider(sqlite→mysql) + .env DATABASE_URL；嵌套数组用 String 存 JSON 文本，无需改结构。前端经 src/api/client.js（BASE=VITE_API_BASE||localhost:8787，token 键 jz-token）对接；浏览页仍读本地 JSON，仅写/鉴权/看板走 API。
 
 ## 关键约定
 - 数据全放 src/data/*.json，每条必须带 source 出处链接。
@@ -34,6 +35,7 @@ React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯�
 App.jsx 13 路由。utils/knowledge.js（RAG检索层，8类，search/searchAll/findDoc/docBody）、utils/llm.js（DeepSeek 真连，key 优先级 localStorage→.env.local VITE_DEEPSEEK_API_KEY，无则降级）、utils/agents.js（4角色人格+buildSystemPrompt）。
 components：AIWidget（悬浮印章球，/ai 页隐藏）、Layout（滑动标签条导航，无汉堡）、CircularCarousel（3D轮播，10张本站实景兜底）、StudyPoster（Canvas 海报+二维码）。
 pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/AI/County/Detail。
+server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:County/Relic/Heritage/Figure/Custom/Scenic/Food/Timeline/Route/Quiz + User + Submission)、prisma/seed.js(从 src/data 迁移251+条，幂等)、.env(DATABASE_URL/JWT_SECRET/PORT=8787，gitignore 排除)、src/index.js(REST API)、src/middleware/auth.js(signToken+authMiddleware)。启动 cwd=server：`npm start` / `npm run dev`；迁移 `npx prisma migrate dev`；重灌 `npm run db:seed`。
 
 ## ⚠️ 操作禁忌
 - 禁止直接 `vite build` 清空 dist，重建须换输出目录或先备份。
@@ -56,13 +58,16 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 ## 研学路线约束（2026-10-31 实测）
 站点只能用 relics / heritage / scenic 三类——customs 与 foods 全部条目无 lat/lng（foods/figures 本就无单一坐标，由 MapPage 按区县治所散开），站点引用它们会缺坐标。站点坐标直接沿用源条目真实值，禁止手抄。峨眉山仅 3 个可用站点（relics emei-mountain 与 scenic emeishan 属同实体同坐标，不可同线使用）。
 
-## 当前待办（2026-11-02 更新）
+## 当前待办（2026-11-04 更新）
 - ✅ 内容厚度 + 全量复核 + 构建同步 dist：已完成（提交 3b16c46）
-- ✅ 物理清理已完成（2026-11-02）：删除 24 个 dist-* 堆积目录（约 1.4G），项目 ~1.8G → 411M。删除前实证零风险：dist 为**最新构建**（主 JS index-C9whk72z.js 与 dist-latest 的 md5 一致 b474629c…，且 dist 163 文件 ⊇ dist-latest 162 文件；dist-thick 属更旧 11-01 版 BiJE_wCH；dist 目录 mtime 虽显示 10-31 但内部文件 mtime 为 11-02 12:32，系 cp 覆盖未增删条目所致，勿被目录时间误导）、index.html 引用的 JS/CSS 均在、src/与配置对 dist-* 零引用、gitignore 已排除 dist-*/。删除后复核：dist 完整（JS/CSS/图标/157图全在）、src 84 文件、public 157 图、git 无源码丢失，vite preview 冒烟 /、/ai、/map、/study 全 200。⚠️ dist 内仍留未引用孤儿 chunk index-BiJE_wCH.js（无害，未动）
+- ✅ 物理清理已完成（2026-11-02）：删除 24 个 dist-* 堆积目录（约 1.4G），项目 ~1.8G → 411M。
+- ✅ 阶段A 后端骨架 + 阶段B 真RBAC/社区共建闭环/管理看板：代码已落盘并通过端到端冒烟（后端 :8787 + 前端预览 :4399），**待 git 提交**（建议「阶段B：真RBAC+社区共建闭环+管理看板真数据」）。最近存档 a264003（阶段A）→ 之后 Phase B 改动未提交。
 - 马边等新补条目 lat/lng 为估算值，待高德实点复核
-- 社区共建审核台（模块3）仍为二期
+- ✅ 社区共建审核台（模块3）二期闭环已完成：投稿落库 + 审核 PATCH(admin) + 真 RBAC，审核意见提交者可见
 - ✅ DeepSeek key 已轮换：旧暴露 key（sk-23a9…bf36）退役，新 key 写入 .env.local（curl 验 HTTP 200 连通）。⚠️ 浏览器端若曾在「模型设置」存过旧 key，localStorage 优先级高于 .env.local，需到 /ai 模型设置页清空或改为新 key 才生效
-- 部署公网（目前仅本地构建，未上线）
+- 部署公网（目前仅本地构建+本地后端，未上线）：上线需把后端部署到腾讯云（切换 MySQL 连接串）+ 前端 VITE_API_BASE 指向公网 API
+- dist 内堆积多份孤儿 chunk（多次构建累积），无害、gitignore 排除；如需清理让用户手动删
+- prisma/prisma/dev.db 旧空库残留，待用户确认再删
 
 ## 安全提醒
 ⚠️ 旧 DeepSeek key（sk-23a9…bf36）曾明文暴露，已于 2026-11-02 轮换退役，新 key 存于 .env.local（gitignore 排除，不入库不硬编码）。若 DeepSeek 平台侧也吊销了旧 key，轮换即完成。浏览器端 key 读取优先级：localStorage('llm_api_key') → .env.local(VITE_DEEPSEEK_API_KEY)。

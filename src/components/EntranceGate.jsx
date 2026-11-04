@@ -3,26 +3,20 @@ import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import { Compass, User as UserIcon, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { DEMO_PASS } from './AdminGate' // 复用管理台口令，保证一致
 import './EntranceGate.css'
 
-// 一期演示账号（前端存储，非真实鉴权，二期接后端替换为真实账号体系）
-const DEMO_USERS = [
-  { account: 'wenmai', pass: 'jiazhou2026', name: '文脉访客' },
-  { account: 'student', pass: 'xuesheng', name: '研学学员' },
-]
-
+// 二期：登录统一走后端账号 + 口令（JWT），演示账号仍可用
 const TITLE = ['嘉', '州', '文', '脉']
 
 export default function EntranceGate() {
-  const { entranceOpen, closeEntrance, loginUser, loginAdmin } = useAuth()
+  const { entranceOpen, closeEntrance, loginWithBackend } = useAuth()
   const navigate = useNavigate()
   const [phase, setPhase] = useState('anim') // 'anim' | 'login'
   const [mode, setMode] = useState(null) // null | 'user' | 'admin'
-  const [userAcc, setUserAcc] = useState('')
-  const [userPass, setUserPass] = useState('')
-  const [adminPass, setAdminPass] = useState('')
+  const [acc, setAcc] = useState('')
+  const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
   const timer = useRef(null)
 
   useEffect(() => {
@@ -30,6 +24,8 @@ export default function EntranceGate() {
     setPhase('anim')
     setMode(null)
     setErr('')
+    setAcc('')
+    setPass('')
     timer.current = setTimeout(() => setPhase('login'), 2800)
     return () => clearTimeout(timer.current)
   }, [entranceOpen])
@@ -38,26 +34,37 @@ export default function EntranceGate() {
 
   const enterVisitor = () => closeEntrance()
 
-  const submitUser = (e) => {
+  const submitUser = async (e) => {
     e.preventDefault()
-    const hit = DEMO_USERS.find(
-      (u) => u.account === userAcc.trim() && u.pass === userPass
-    )
-    if (!hit) {
-      setErr('账号或密码不对（见下方演示账号）')
+    setBusy(true)
+    setErr('')
+    const r = await loginWithBackend(acc.trim(), pass)
+    setBusy(false)
+    if (!r.ok) {
+      setErr(r.error || '登录失败')
       return
     }
-    loginUser(hit.name)
+    setAcc('')
+    setPass('')
     closeEntrance()
   }
 
-  const submitAdmin = (e) => {
+  const submitAdmin = async (e) => {
     e.preventDefault()
-    if (adminPass.trim() !== DEMO_PASS) {
-      setErr('管理口令不正确')
+    setBusy(true)
+    setErr('')
+    const r = await loginWithBackend(acc.trim(), pass)
+    setBusy(false)
+    if (!r.ok) {
+      setErr(r.error || '登录失败')
       return
     }
-    loginAdmin('编辑部')
+    if (r.role !== 'admin') {
+      setErr('该账号不是管理员')
+      return
+    }
+    setAcc('')
+    setPass('')
     closeEntrance()
     navigate('/admin')
   }
@@ -187,8 +194,8 @@ export default function EntranceGate() {
                   <label htmlFor="eg-u">账号</label>
                   <input
                     id="eg-u"
-                    value={userAcc}
-                    onChange={(e) => setUserAcc(e.target.value)}
+                    value={acc}
+                    onChange={(e) => setAcc(e.target.value)}
                     placeholder="演示账号：wenmai"
                     autoComplete="off"
                   />
@@ -196,16 +203,16 @@ export default function EntranceGate() {
                   <input
                     id="eg-up"
                     type="password"
-                    value={userPass}
-                    onChange={(e) => setUserPass(e.target.value)}
+                    value={pass}
+                    onChange={(e) => setPass(e.target.value)}
                     placeholder="演示密码：jiazhou2026"
                     autoComplete="off"
                   />
                   {err && <p className="eg-err">{err}</p>}
-                  <button type="submit" className="eg-submit">登 录</button>
+                  <button type="submit" className="eg-submit" disabled={busy}>登 录</button>
                   <p className="eg-demo">
                     演示账号：wenmai / jiazhou2026　｜　student / xuesheng
-                    <br />（一期前端演示，非真实鉴权）
+                    <br />（账号密码经后端校验，返回 JWT）
                   </p>
                   <button type="button" className="eg-back" onClick={() => { setMode(null); setErr('') }}>
                     ← 返回
@@ -215,17 +222,26 @@ export default function EntranceGate() {
 
               {mode === 'admin' && (
                 <form className="eg-form" onSubmit={submitAdmin}>
-                  <label htmlFor="eg-ap">管理口令</label>
+                  <label htmlFor="eg-aa">管理员账号</label>
+                  <input
+                    id="eg-aa"
+                    value={acc}
+                    onChange={(e) => setAcc(e.target.value)}
+                    placeholder="管理员账号：admin"
+                    autoComplete="off"
+                  />
+                  <label htmlFor="eg-ap">密码</label>
                   <input
                     id="eg-ap"
                     type="password"
-                    value={adminPass}
-                    onChange={(e) => setAdminPass(e.target.value)}
-                    placeholder="请输入管理口令"
+                    value={pass}
+                    onChange={(e) => setPass(e.target.value)}
+                    placeholder="请输入密码"
                     autoComplete="off"
                   />
                   {err && <p className="eg-err">{err}</p>}
-                  <button type="submit" className="eg-submit eg-submit-admin">进入管理后台</button>
+                  <button type="submit" className="eg-submit eg-submit-admin" disabled={busy}>进入管理后台</button>
+                  <p className="eg-demo">编辑部账号：admin / jiazhou2026</p>
                   <button type="button" className="eg-back" onClick={() => { setMode(null); setErr('') }}>
                     ← 返回
                   </button>

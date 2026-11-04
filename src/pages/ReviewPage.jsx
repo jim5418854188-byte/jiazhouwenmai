@@ -6,10 +6,8 @@ import {
   Hourglass, Archive, RotateCcw, AlertTriangle,
 } from 'lucide-react'
 import counties from '../data/counties.json'
+import { api } from '../api/client'
 import './ReviewPage.css'
-
-// 与文脉共建页共用同一份本机线索库（一期无后端，localStorage 即"数据库"）
-const STORE_KEY = 'jz-clues'
 
 const TYPE_LABEL = {
   relics: '文物古迹',
@@ -34,22 +32,6 @@ const TABS = [
   { id: 'rejected', label: '已驳回' },
 ]
 
-function load() {
-  try {
-    const raw = localStorage.getItem(STORE_KEY)
-    const arr = raw ? JSON.parse(raw) : []
-    if (!Array.isArray(arr)) return []
-    // 兼容早期没有状态字段的旧数据
-    return arr.map((x) => ({ status: 'pending', reviewNote: '', ...x }))
-  } catch {
-    return []
-  }
-}
-
-function persist(list) {
-  localStorage.setItem(STORE_KEY, JSON.stringify(list))
-}
-
 const fmtDate = (iso) => {
   if (!iso) return ''
   const d = new Date(iso)
@@ -58,8 +40,9 @@ const fmtDate = (iso) => {
 }
 
 export default function ReviewPage() {
-  // 惰性初始化：直接读本机线索库，无需放到 effect 里再 setState
-  const [list, setList] = useState(load)
+  const [list, setList] = useState([])
+  const [loading, setLoading] = useState(true)
+  const [fetchErr, setFetchErr] = useState('')
   const [tab, setTab] = useState('all')
   const [typeFilter, setTypeFilter] = useState('')
   const [countyFilter, setCountyFilter] = useState('')
@@ -67,6 +50,17 @@ export default function ReviewPage() {
   const [draft, setDraft] = useState(null)
   const [noteText, setNoteText] = useState('')
   const [err, setErr] = useState('')
+
+  useEffect(() => {
+    let alive = true
+    setLoading(true)
+    api
+      .get('/api/submissions', true)
+      .then((data) => { if (alive) { setList(data); setFetchErr('') } })
+      .catch((e) => { if (alive) setFetchErr(e.message || '加载失败') })
+      .finally(() => { if (alive) setLoading(false) })
+    return () => { alive = false }
+  }, [])
 
   const stat = (s) => (s ? list.filter((x) => x.status === s).length : list.length)
 
@@ -77,15 +71,14 @@ export default function ReviewPage() {
     return true
   }), [list, tab, typeFilter, countyFilter])
 
-  // 写入审核结果：状态 + 意见 + 审核时间
-  const applyStatus = (id, status, note) => {
-    const next = list.map((x) => (
-      x.id === id
-        ? { ...x, status, reviewNote: note || '', reviewedAt: new Date().toISOString() }
-        : x
-    ))
-    setList(next)
-    persist(next)
+  // 写入审核结果：调后端 PATCH（管理员 JWT 校验），成功后更新本地列表
+  const applyStatus = async (id, status, note) => {
+    try {
+      const updated = await api.patch(`/api/submissions/${id}`, { status, reviewNote: note || '' }, true)
+      setList((prev) => prev.map((x) => (x.id === id ? updated : x)))
+    } catch (e) {
+      setErr(e.message || '审核提交失败')
+    }
   }
 
   const openDraft = (id, status) => {
@@ -94,14 +87,14 @@ export default function ReviewPage() {
     setDraft({ id, status })
   }
 
-  const confirmDraft = () => {
+  const confirmDraft = async () => {
     if (!draft) return
     // 驳回必须写明理由——提交者会看到，这是对共建者的基本尊重
     if (draft.status === 'rejected' && noteText.trim().length < 5) {
       setErr('驳回请写明理由（不少于 5 字），提交者会看到这段话')
       return
     }
-    applyStatus(draft.id, draft.status, noteText.trim())
+    await applyStatus(draft.id, draft.status, noteText.trim())
     setDraft(null)
     setNoteText('')
     setErr('')
@@ -144,8 +137,7 @@ export default function ReviewPage() {
             通过则录入平台并署名，驳回则写明理由退回。
           </p>
           <p className="rv-note-tip">
-            一期为纯前端演示：线索保存在本机浏览器，审核结果即时生效。
-            二期接入后端后，本页将对接真实数据库与编辑账号权限。
+            二期已对接后端数据库与编辑账号权限：线索提交即入库，审核结果经管理员 JWT 校验后持久化。
           </p>
           <div className="rv-hero-actions">
             <Link to="/admin" className="rv-btn">
@@ -213,7 +205,11 @@ export default function ReviewPage() {
 
         {/* 列表 */}
         <section className="rv-list">
-          {filtered.length === 0 ? (
+          {loading ? (
+            <div className="rv-empty"><Inbox size={30} /><p>加载中…</p></div>
+          ) : fetchErr ? (
+            <div className="rv-empty"><Inbox size={30} /><p>{fetchErr}</p><span>请确认后端服务已启动（默认 :8787）且已登录管理员</span></div>
+          ) : filtered.length === 0 ? (
             <div className="rv-empty">
               <Inbox size={30} />
               <p>这个筛选条件下没有线索</p>

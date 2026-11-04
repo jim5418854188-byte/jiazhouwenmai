@@ -19,7 +19,7 @@
   --border: rgba(201, 169, 97, 0.22);
   --border-strong: rgba(201, 169, 97, 0.45);
   --shadow: rgba(0, 0, 0, 0.45) 0 12px 30px -12px;
-  --bg-mountain: url('/images/bg-mountain-dark.png');   /* 夜山云雾底图 */
+  --bg-mountain: url('/images/bg-photo-dark.jpg');      /* 夜山照片底图（用户提供的夜景山峦） */
 
   --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
   --sans: system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
@@ -50,7 +50,7 @@
   --border: rgba(47, 95, 102, 0.18);
   --border-strong: rgba(47, 95, 102, 0.38);
   --shadow: rgba(30, 60, 70, 0.14) 0 12px 30px -12px;
-  --bg-mountain: url('/images/bg-mountain-light.png');  /* 青白远山底图 */
+  --bg-mountain: url('/images/bg-photo-light.jpg');    /* 青白照片底图（用户提供的浅色水墨山峦） */
   color-scheme: light;
 }
 

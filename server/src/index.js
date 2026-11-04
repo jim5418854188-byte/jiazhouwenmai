@@ -137,16 +137,6 @@ app.get('/api/search', async (req, res) => {
   }
 })
 
-// 社区共建投稿列表（阶段A 建表，可返回空数组；阶段B 接审核）
-app.get('/api/submissions', async (req, res) => {
-  try {
-    const rows = await prisma.submission.findMany({ orderBy: { createdAt: 'desc' } })
-    res.json(rows)
-  } catch (e) {
-    res.status(500).json({ error: String(e) })
-  }
-})
-
 // 登录：普通用户 / 管理员（阶段B 接微信 OAuth 后可保留作为后台账号）
 app.post('/api/auth/login', async (req, res) => {
   const { username, password } = req.body || {}
@@ -174,6 +164,155 @@ app.post('/api/auth/login', async (req, res) => {
 // 当前登录用户（需 Bearer token，演示受保护路由）
 app.get('/api/me', authMiddleware, (req, res) => {
   res.json({ user: req.user })
+})
+
+// ============ 社区共建投稿（二期模块3 闭环）============
+const SUB_TYPE_LABEL = {
+  relics: '文物古迹',
+  heritage: '非遗民俗',
+  figures: '乡土人物',
+  foods: '风味物产',
+  correction: '史料纠错',
+}
+
+// 把数据库行展开为前端直接可用的扁平字段（解析 content JSON + 补区县名/类型名）
+function expandSubmission(row) {
+  let extra = {}
+  try {
+    extra = JSON.parse(row.content || '{}')
+  } catch {
+    extra = {}
+  }
+  return {
+    id: row.id,
+    type: row.type,
+    name: row.title,
+    county: row.county,
+    countyName: row.countyName || '',
+    era: extra.era || '',
+    place: extra.place || '',
+    desc: extra.desc || '',
+    source: extra.source || '',
+    contact: row.contact || '',
+    status: row.status,
+    reviewNote: row.reviewNote || '',
+    reviewedAt: row.reviewedAt || null,
+    createdAt: row.createdAt,
+    typeLabel: SUB_TYPE_LABEL[row.type] || row.type,
+  }
+}
+
+// 提交（匿名，无需登录：用户端 /contribute 免登录提交）
+app.post('/api/submissions', async (req, res) => {
+  const { type, name, county, era, place, desc, source, contact } = req.body || {}
+  if (!name || !county || !desc) {
+    return res.status(400).json({ error: '名称、所属区县与描述必填' })
+  }
+  try {
+    const sub = await prisma.submission.create({
+      data: {
+        type,
+        title: name,
+        county,
+        content: JSON.stringify({ era: era || '', place: place || '', desc: desc || '', source: source || '' }),
+        authorName: name,
+        contact: contact || null,
+        status: 'pending',
+      },
+    })
+    const countyRow = await prisma.county.findUnique({ where: { id: county } })
+    res.json(expandSubmission({ ...sub, countyName: countyRow?.name || '' }))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 列表（管理后台 / 审核台使用）
+app.get('/api/submissions', async (req, res) => {
+  try {
+    const rows = await prisma.submission.findMany({ orderBy: { createdAt: 'desc' } })
+    const out = []
+    for (const r of rows) {
+      const c = await prisma.county.findUnique({ where: { id: r.county } })
+      out.push(expandSubmission({ ...r, countyName: c?.name || '' }))
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 审核（需管理员 token）
+app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const { status, reviewNote } = req.body || {}
+  if (!status) return res.status(400).json({ error: '缺少状态' })
+  try {
+    const sub = await prisma.submission.update({
+      where: { id: req.params.id },
+      data: {
+        status,
+        reviewNote: reviewNote || null,
+        reviewedAt: new Date(),
+        reviewerId: req.user.uid,
+      },
+    })
+    const c = await prisma.county.findUnique({ where: { id: sub.county } })
+    res.json(expandSubmission({ ...sub, countyName: c?.name || '' }))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 管理后台数据看板统计（需管理员 token）
+app.get('/api/admin/stats', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const [relics, heritage, figures, customs, scenic, foods, timeline, routes, quiz, counties, subs] =
+      await Promise.all([
+        prisma.relic.findMany({ select: { county: true } }),
+        prisma.heritage.findMany({ select: { county: true } }),
+        prisma.figure.findMany({ select: { county: true } }),
+        prisma.custom.findMany({ select: { county: true } }),
+        prisma.scenic.findMany({ select: { county: true } }),
+        prisma.food.findMany({ select: { county: true } }),
+        prisma.timeline.findMany({ select: { county: true } }),
+        prisma.route.findMany({ select: { county: true } }),
+        prisma.quiz.count(),
+        prisma.county.findMany(),
+        prisma.submission.findMany({ select: { status: true } }),
+      ])
+    const byType = [
+      { key: 'relics', label: '文物古迹', n: relics.length },
+      { key: 'heritage', label: '非遗民俗', n: heritage.length },
+      { key: 'figures', label: '乡土人物', n: figures.length },
+      { key: 'customs', label: '民俗节庆', n: customs.length },
+      { key: 'timeline', label: '历史大事', n: timeline.length },
+      { key: 'scenic', label: '自然人文景点', n: scenic.length },
+      { key: 'foods', label: '风味物产', n: foods.length },
+    ]
+    const total = byType.reduce((a, t) => a + t.n, 0)
+    const countyCounts = {}
+    ;[...relics, ...heritage, ...figures, ...customs, ...scenic, ...foods, ...timeline, ...routes].forEach(
+      (x) => {
+        if (x.county) countyCounts[x.county] = (countyCounts[x.county] || 0) + 1
+      }
+    )
+    const byCounty = counties.map((c) => ({ id: c.id, name: c.name, n: countyCounts[c.id] || 0 }))
+    const byStatus = { all: subs.length, pending: 0, checking: 0, passed: 0, rejected: 0 }
+    subs.forEach((s) => {
+      if (byStatus[s.status] !== undefined) byStatus[s.status] += 1
+    })
+    res.json({
+      total,
+      byType,
+      byCounty,
+      counts: { routes: routes.length, quiz, counties: counties.length },
+      submissions: byStatus,
+    })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
 })
 
 app.listen(PORT, () => {

@@ -1,52 +1,40 @@
 import { useState } from 'react'
 import { ShieldCheck, LogOut, KeyRound, AlertTriangle } from 'lucide-react'
+import { useAuth } from '../context/AuthContext'
 import './AdminGate.css'
 
-const SESSION_KEY = 'jz-admin-session'
-
 /**
- * 演示口令。
- * 一期为纯前端：这里只是"角色分流"的演示鉴权，不是安全措施——
- * 没有服务端校验，任何人都能在浏览器里绕过。二期接入后端后，
- * 应替换为服务端登录（账号密码 + JWT + 角色权限），本组件只保留会话条 UI。
+ * 二期管理台鉴权：服务端登录（账号密码 + JWT）。
+ * 登录后由 AuthContext 校验 role===admin 才放行，口令不再由前端保存。
+ * 编辑部账号示例：admin / jiazhou2026（接真实后端后可替换/对接微信 OAuth）。
  */
-export const DEMO_PASS = 'jiazhou2026'
-
-function readSession() {
-  try {
-    const raw = localStorage.getItem(SESSION_KEY)
-    if (!raw) return null
-    const s = JSON.parse(raw)
-    return s && s.role ? s : null
-  } catch {
-    return null
-  }
-}
-
 export default function AdminGate({ children, title = '管理后台' }) {
-  const [session, setSession] = useState(readSession)
+  const { session, loginWithBackend, logout } = useAuth()
+  const [acc, setAcc] = useState('')
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
+  const [busy, setBusy] = useState(false)
 
-  const login = (e) => {
+  const isAdmin = session && session.role === 'admin'
+
+  const login = async (e) => {
     e.preventDefault()
-    if (pass.trim() !== DEMO_PASS) {
-      setErr('口令不对，演示口令见下方提示')
+    setBusy(true)
+    setErr('')
+    const r = await loginWithBackend(acc.trim(), pass)
+    setBusy(false)
+    if (!r.ok) {
+      setErr(r.error || '登录失败')
       return
     }
-    const s = { role: 'editor', name: '编辑部', at: new Date().toISOString() }
-    localStorage.setItem(SESSION_KEY, JSON.stringify(s))
-    setSession(s)
-    setErr('')
+    if (r.role !== 'admin') {
+      setErr('该账号不是管理员')
+      return
+    }
     setPass('')
   }
 
-  const logout = () => {
-    localStorage.removeItem(SESSION_KEY)
-    setSession(null)
-  }
-
-  if (!session) {
+  if (!isAdmin) {
     return (
       <div className="ag">
         <div className="ag-box">
@@ -54,27 +42,34 @@ export default function AdminGate({ children, title = '管理后台' }) {
           <h1>{title}</h1>
           <p className="ag-tip">
             <AlertTriangle size={13} />
-            一期为纯前端演示：这是<b>演示鉴权</b>，不是安全措施——口令只用于区分角色视图，不具防护能力。
-            二期接入后端后，将替换为服务端登录（账号密码 + JWT + 角色权限）。
+            服务端登录（账号密码 + JWT）：登录后与后端校验角色，仅管理员可进入，口令不再由前端保存。
           </p>
 
           <form onSubmit={login}>
-            <label htmlFor="ag-pass">演示口令</label>
+            <label htmlFor="ag-acc">账号</label>
+            <input
+              id="ag-acc"
+              value={acc}
+              onChange={(e) => setAcc(e.target.value)}
+              placeholder="管理员账号"
+              autoComplete="off"
+            />
+            <label htmlFor="ag-pass">密码</label>
             <input
               id="ag-pass"
               type="password"
               value={pass}
               onChange={(e) => setPass(e.target.value)}
-              placeholder="请输入演示口令"
+              placeholder="密码"
               autoComplete="off"
             />
             {err && <p className="ag-err">{err}</p>}
-            <button type="submit" className="ag-btn">
+            <button type="submit" className="ag-btn" disabled={busy}>
               <KeyRound size={14} /> 进入
             </button>
           </form>
 
-          <p className="ag-hint">演示口令：{DEMO_PASS}</p>
+          <p className="ag-hint">编辑部账号：admin / jiazhou2026</p>
         </div>
       </div>
     )
@@ -83,7 +78,7 @@ export default function AdminGate({ children, title = '管理后台' }) {
   return (
     <>
       <div className="ag-bar">
-        <span><ShieldCheck size={14} /> 已以「{session.name}」身份进入（演示会话，非真实鉴权）</span>
+        <span><ShieldCheck size={14} /> 已以「{session.name}」身份登录（管理员）</span>
         <button type="button" className="ag-bar-btn" onClick={logout}>
           <LogOut size={13} /> 退出
         </button>

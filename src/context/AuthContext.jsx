@@ -1,14 +1,16 @@
 import { createContext, useContext, useState, useCallback } from 'react'
+import { backendLogin } from '../api/client'
 
 /**
- * 一期统一会话上下文（纯前端演示，非真实鉴权）。
- * - session: { role: 'user' | 'admin', name, at } | null
- * - 管理员登录会同步写入 AdminGate 的 jz-admin-session 键，使其直接放行。
- * - 进场门用 sessionStorage 控制「每浏览器标签会话仅播放一次」，刷新同标签不再重播。
- *   二期接入后端后，loginUser/loginAdmin 改为服务端登录（账号密码 + JWT + 角色权限）。
+ * 统一会话上下文。
+ * 二期：登录改为后端账号 + JWT（见 api/client.js 的 backendLogin）。
+ * - session: { role:'user'|'admin', name, at } | null
+ * - token: 后端下发的 JWT（存 localStorage 'jz-token'），受保护接口携带。
+ * - 管理员登录会与后端校验 role===admin 才放行（替换一期演示口令）。
  */
 const SESSION_KEY = 'jz-session'
-const ADMIN_KEY = 'jz-admin-session' // 与管理台 AdminGate 共用，避免重复登录
+const ADMIN_KEY = 'jz-admin-session'
+const TOKEN_KEY = 'jz-token'
 const ENTRANCE_KEY = 'jz-entrance-done'
 
 const AuthContext = createContext(null)
@@ -24,8 +26,17 @@ function readSession() {
   }
 }
 
+function readToken() {
+  try {
+    return localStorage.getItem(TOKEN_KEY) || ''
+  } catch {
+    return ''
+  }
+}
+
 export function AuthProvider({ children }) {
   const [session, setSession] = useState(readSession)
+  const [token, setTokenState] = useState(readToken)
   const [entranceOpen, setEntranceOpen] = useState(() => {
     try {
       return !sessionStorage.getItem(ENTRANCE_KEY)
@@ -33,6 +44,26 @@ export function AuthProvider({ children }) {
       return true
     }
   })
+
+  // 二期：后端账号 + 口令登录，返回 { ok, role, error }
+  const loginWithBackend = useCallback(async (username, password) => {
+    try {
+      const data = await backendLogin(username, password)
+      if (!data.token) return { ok: false, error: '登录失败' }
+      const role = data.user?.role
+      const name = data.user?.displayName || username
+      const s = { role, name, at: new Date().toISOString() }
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+        if (role === 'admin') localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
+      } catch {}
+      setSession(s)
+      setTokenState(data.token)
+      return { ok: true, role }
+    } catch (e) {
+      return { ok: false, error: e.message || '登录失败' }
+    }
+  }, [])
 
   const loginUser = useCallback((name) => {
     const s = { role: 'user', name, at: new Date().toISOString() }
@@ -53,8 +84,10 @@ export function AuthProvider({ children }) {
     try {
       localStorage.removeItem(SESSION_KEY)
       localStorage.removeItem(ADMIN_KEY)
+      localStorage.removeItem(TOKEN_KEY)
     } catch {}
     setSession(null)
+    setTokenState('')
   }, [])
 
   const openEntrance = useCallback(() => setEntranceOpen(true), [])
@@ -65,7 +98,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, loginUser, loginAdmin, logout, entranceOpen, openEntrance, closeEntrance }}
+      value={{ session, token, loginUser, loginAdmin, loginWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
     >
       {children}
     </AuthContext.Provider>
