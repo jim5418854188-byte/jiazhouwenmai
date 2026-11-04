@@ -23,8 +23,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, var(--bg-deep) 6%, rgba(26, 36, 40, 0.4) 58%, rgba(26, 36, 40, 0.6)),
-    linear-gradient(to right, rgba(26, 36, 40, 0.55), transparent 65%);
+    linear-gradient(to top, var(--bg-deep) 0%, var(--bg-deep) 16%, rgba(26, 36, 40, 0.5) 52%, rgba(26, 36, 40, 0.3) 100%),
+    linear-gradient(to right, rgba(26, 36, 40, 0.55), transparent 55%);
 }
 .cy-hero-inner { position: relative; z-index: 2; padding-bottom: 44px; }
 
@@ -33,17 +33,20 @@
   align-items: center;
   gap: 7px;
   font-size: 13.5px;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.85);
   letter-spacing: 1px;
   margin-bottom: 18px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
-.cy-crumb:hover { color: var(--primary); }
+.cy-crumb:hover { color: #fff; }
 
 .cy-name {
   font-size: clamp(34px, 5vw, 54px);
   letter-spacing: 6px;
   line-height: 1.15;
   margin-bottom: 14px;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
 }
 
 .cy-intro {

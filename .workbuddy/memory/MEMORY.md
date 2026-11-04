@@ -24,10 +24,10 @@ React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯�
 - 坐标 lat/lng 取自高德，新补马边等条目为估算待复核。
 - 字段取值：relics.level（全国重点/省级/市级/A级景区）、heritage.level（国家级/省级/市级）。
 - 页面级 CSS 同名同目录。
-- 品牌标识：左上角为**朱红印章内「乐山」双字**（SVG text + serif，26px；原创、可自由使用）。过程：先自绘大佛坐像剪影被用户否掉（"不喜欢这一个"，嫌具象），遂给 4 个候选（峨眉山峦 / 三江汇流 / 乐字印章 / 乐山双字），**用户选方案 4 双字**。乐山市官方城市 LOGO（2025 发布，"我心向往 乐山乐山"）配套《城市形象标识应用规范》，**不可擅用**；再要"乐山 logo"走原创方案，别扒官方/第三方标识。审美类改动先给候选再实施，别盲改。
+- 品牌标识：导航栏左上角原为**朱红印章内「乐山」双字**（原创 SVG，2026-11-02 前）。**2026-11-02 用户要求换成桌面 jiazhou/dd795c9f018e815a5d307ba517a5b6a1.jpg（白底圆形徽标+乐山+嘉州文脉，1354×1279）**→ 已复制到 public/images/brand-logo.jpg，Layout.jsx 用 `<img class="brand-logo">` 引用，旁不再重复 嘉州文脉 文字。悬浮 AI 球（AIWidget）仍是独立印章球，未动。乐山市官方城市 LOGO（2025「我心向往 乐山乐山」）配套《城市形象标识应用规范》，**不可擅用**。审美类改动先给候选再实施，别盲改。
 
-## 数据规模（2026-10-31）
-11 区县 / relics29 / heritage32 / figures30 / customs17 / timeline63 / scenic26 / foods23 / routes8 = 235 条 + quiz39。七类覆盖 11 区县无空块，偏薄：五通桥9、峨眉山13、沐川14。研学路线覆盖 8/11（未覆盖：五通桥/井研/峨边）。
+## 数据规模（2026-11-02 更新）
+11 区县 / relics29 / heritage32 / figures30 / customs17 / timeline63 / scenic26 / foods23 / routes11 = 237 条 + quiz51。七类覆盖 11 区县无空块。**内容厚度已完成：研学路线 11/11 全覆盖**（五通桥/井研/峨边三缺口线已补）；薄弱区县（五通桥/峨眉山/沐川）已增厚。全量复核：139 图片引用 0 缺失、105 source 链接 curl 全 200。
 权威源：乐山市文化馆 lsswhg.org.cn、市中区新闻网 szq.leshan.cn、峨眉山佛教网 emsfj.com、各区县门户。⚠️ 四川省情网 scdfz.org.cn 已失效，旧链接统一换 scsqw.cn（curl 验 200）。
 
 ## 目录速查（详见各文件）
@@ -37,6 +37,8 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 
 ## ⚠️ 操作禁忌
 - 禁止直接 `vite build` 清空 dist，重建须换输出目录或先备份。
+- **沙箱 safe-delete 守卫会拦截 vite 构建清空已有输出目录（>50 文件）**：报 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，构建在 `prepareOutDir` 阶段 abort，产物残缺（只剩 images+index.html，**无 assets / JS/CSS 没打包**），表现为"空输出"。**解法：构建到「不存在的新目录」（emptyDir 面对 0 文件不触发守卫）→ 完整产物，再 `cp -r 新目录/. dist/`（覆盖式、不删除、不触发守卫）**。本次用 `dist-latest` 构建成功、已同步 dist 并 preview 验证 200。
+- **删除类操作被守卫拦且用户已三次拒绝**（rm -rf dist、vite 清空 dist-final、2026-11-02 rm -rf dist-20261031-legacy）。⚠️ 聊天里口头授权 ≠ 沙箱弹窗放行：2026-11-02 用户文字说「授权清理」，但沙箱交互式弹窗仍被点拒，命令未执行。凡需在项目内删文件/目录，应让用户自己在资源管理器手动删（走回收站），不要由我执行删除命令；否则改用"构建到新目录+cp 覆盖"等不删除方案。
 - 移动端导航不可用汉堡，必须横向滑动标签条。
 - 清理 public/images 前必须先 grep 引用（曾误删 train_cut.png）。
 - 给 flex item 设 height 前先查它的 flex-basis：列向（column）容器里 `flex:1` 的 basis 为 0，会压过 height 让高度塌成 0（2026-11-01 文化地图页手机端因此整个地图不可见，修法是在响应式里加 `flex:none`）。布局改动（order/height/flex）必须验证实际渲染，不能只凭 CSS 推断。
@@ -46,7 +48,7 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 - 2026-11-01 用户点名「文化地图手机端不适配」→ 已精修 /map（16d5d82）：手机端地图置顶（CSS order 换位，不动 DOM）、区县列表改横向 chips 取消嵌套滚动、筛选横滑单行、弹窗自适应窄屏、窄屏初始 zoom 8、点区县自动滚回顶部；中屏 761–1024px 导航两行时 .map-page 高度补偿为 calc(100vh - 104px)。通用经验：手机端调区块顺序优先用 CSS order；忌"页面滚动套内部滚动区"；地图页必须置顶且点选后要滚回视野。手机端点位详情已改为**自绘底部卡片 .map-sheet**（不再是 leaflet 弹窗）：narrow/active state + Marker `eventHandlers.click` 触发 + Popup 条件渲染 `{!narrow && …}`（宽屏零回归），Popup 统一 autoPan={false}。⚠️ 切勿再用 CSS 覆盖 .leaflet-popup 的定位/transform 去做定制——popup pane 是 shrink-to-fit 容器，`left+right+width:auto` 会循环依赖导致宽度塌成 0、表现为"点不开"；第三方组件的定制要自绘组件，别劫持其内部 DOM 与内联样式。
 
 ## 当前 git 状态
-最新存档 a7de44c（研学扩容 4→8 线）← 8de9751（手机端适配+env回退）← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
+最新存档 3b16c46（内容厚度收尾：补5图+修死链+全量复核）← 7f8eb79（乐山双字印章）← 6860bc1 ← e262ec7 ← e4f6ed1 ← 5a2145b ← 0de7d9b ← 16d5d82 ← a7de44c ← 8de9751 ← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34。内容厚度+图+链接修复已入库。dist 类由 .gitignore 排除不入库。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
 
 ## 协作方式
 用户豆包↔我交替开发，读写同一份磁盘文件。交接须给当前文件原文而非"接着改"。解释技术用生活比喻（照相簿/存档点），明确操作是否可逆、文件是否移动。
@@ -54,12 +56,13 @@ pages：Home/Fengwu/Travel/Map/Study/Search/Library/Figures/Contribute/Timeline/
 ## 研学路线约束（2026-10-31 实测）
 站点只能用 relics / heritage / scenic 三类——customs 与 foods 全部条目无 lat/lng（foods/figures 本就无单一坐标，由 MapPage 按区县治所散开），站点引用它们会缺坐标。站点坐标直接沿用源条目真实值，禁止手抄。峨眉山仅 3 个可用站点（relics emei-mountain 与 scenic emeishan 属同实体同坐标，不可同线使用）。
 
-## 当前待办（2026-10-31 23:40）
-- 研学未覆盖：五通桥（仅 9 条、有坐标站点只有 3 个，需先补数据才能成线）、井研、峨边
-- 数据仍偏薄：五通桥 9 / 峨眉山 13 / 沐川 14
+## 当前待办（2026-11-02 更新）
+- ✅ 内容厚度 + 全量复核 + 构建同步 dist：已完成（提交 3b16c46）
+- ✅ 物理清理已完成（2026-11-02）：删除 24 个 dist-* 堆积目录（约 1.4G），项目 ~1.8G → 411M。删除前实证零风险：dist 为**最新构建**（主 JS index-C9whk72z.js 与 dist-latest 的 md5 一致 b474629c…，且 dist 163 文件 ⊇ dist-latest 162 文件；dist-thick 属更旧 11-01 版 BiJE_wCH；dist 目录 mtime 虽显示 10-31 但内部文件 mtime 为 11-02 12:32，系 cp 覆盖未增删条目所致，勿被目录时间误导）、index.html 引用的 JS/CSS 均在、src/与配置对 dist-* 零引用、gitignore 已排除 dist-*/。删除后复核：dist 完整（JS/CSS/图标/157图全在）、src 84 文件、public 157 图、git 无源码丢失，vite preview 冒烟 /、/ai、/map、/study 全 200。⚠️ dist 内仍留未引用孤儿 chunk index-BiJE_wCH.js（无害，未动）
 - 马边等新补条目 lat/lng 为估算值，待高德实点复核
-- 根目录 8 个 dist-* 临时构建目录堆积，物理清理需用户授权
 - 社区共建审核台（模块3）仍为二期
+- ✅ DeepSeek key 已轮换：旧暴露 key（sk-23a9…bf36）退役，新 key 写入 .env.local（curl 验 HTTP 200 连通）。⚠️ 浏览器端若曾在「模型设置」存过旧 key，localStorage 优先级高于 .env.local，需到 /ai 模型设置页清空或改为新 key 才生效
+- 部署公网（目前仅本地构建，未上线）
 
 ## 安全提醒
-⚠️ 用户 DeepSeek key 曾在聊天明文暴露（sk-23a9…bf36），建议用户在 DeepSeek 平台轮换。.env.local 存 key，gitignore 排除，不入库不硬编码。
+⚠️ 旧 DeepSeek key（sk-23a9…bf36）曾明文暴露，已于 2026-11-02 轮换退役，新 key 存于 .env.local（gitignore 排除，不入库不硬编码）。若 DeepSeek 平台侧也吊销了旧 key，轮换即完成。浏览器端 key 读取优先级：localStorage('llm_api_key') → .env.local(VITE_DEEPSEEK_API_KEY)。

@@ -273,13 +273,14 @@
 .tv-modal-hero-mask {
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, rgba(20,28,31,0.1) 0%, rgba(20,28,31,0.55) 55%, rgba(20,28,31,0.92) 100%);
+  background: linear-gradient(180deg, rgba(20,28,31,0.3) 0%, rgba(20,28,31,0.5) 45%, rgba(20,28,31,0.92) 100%);
 }
 .tv-modal-hero-text {
   position: absolute;
   left: 28px;
   right: 28px;
   bottom: 20px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
 }
 .tv-modal-hero-text .tv-grade {
   position: static;
@@ -297,7 +298,7 @@
   align-items: center;
   gap: 6px;
   font-size: 13.5px;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.9);
 }
 
 .tv-modal-body { padding: 26px 28px 30px; }

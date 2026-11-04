@@ -15,6 +15,22 @@
   gap: 16px;
 }
 
+/* 亮色模式：导航栏改为青白磨砂底，避免深字压深底看不清；并加强边框与文字对比 */
+:root[data-theme="light"] .navbar {
+  background: rgba(244, 249, 250, 0.9);
+  border-bottom: 1px solid var(--border-strong);
+  box-shadow: var(--shadow);
+}
+:root[data-theme="light"] .nav-link {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+:root[data-theme="light"] .nav-link:hover {
+  color: var(--primary);
+  border-color: var(--primary);
+  background: var(--primary-soft);
+}
+
 /* 品牌 */
 .brand {
   display: flex;
@@ -22,37 +38,16 @@
   gap: 11px;
   flex-shrink: 0;
 }
-.brand-seal {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  font-family: var(--serif);
-  font-size: 19px;
-  color: #fff;
-  background: var(--cinnabar);
-  border-radius: 5px;
-  box-shadow: 0 2px 8px rgba(192, 74, 62, 0.4);
-}
-/* 品牌标识：朱红印章内「乐山」双字，颜色继承 .brand-seal 的白色 */
-.brand-mark {
+/* 品牌标识：嘉州文脉标志图（近正方形原件 1354×1279，白底圆形徽标+乐山+嘉州文脉），按高度自适应 */
+.brand-logo {
   display: block;
-  width: 26px;
-  height: 26px;
-  color: inherit;
-}
-.brand-mark-text {
-  font-family: var(--serif), serif;
-  font-weight: 500;
-  fill: currentColor;
-  letter-spacing: 0.5px;
-}
-.brand-text {
-  font-family: var(--serif);
-  font-size: 21px;
-  color: var(--primary);
-  letter-spacing: 3px;
+  height: 46px;
+  width: auto;
+  object-fit: contain;
+  flex-shrink: 0;
+  border-radius: 8px;
+  background: #fff;
+  padding: 1px;
 }
 
 /* 桌面导航：整齐的暗金边框 */
@@ -84,8 +79,8 @@
   border-color: var(--primary);
 }
 
-/* 题名留印 */
-.guest-area { flex-shrink: 0; }
+/* 题名留印 + 登录 / 已登录身份：统一排成一行并垂直居中，避免「登录」按钮掉到下一行错位 */
+.guest-area { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
 .seal-form { display: flex; align-items: center; gap: 6px; }
 .seal-input {
   width: 108px;
@@ -109,6 +104,15 @@
   transition: all 0.2s ease;
 }
 .seal-btn:hover { color: var(--bg-deep); background: var(--cinnabar); }
+.login-btn {
+  padding: 6px 14px;
+  font-size: 13px;
+  color: var(--bg-deep);
+  background: var(--primary);
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.login-btn:hover { filter: brightness(1.08); }
 .guest-name {
   display: flex;
   align-items: center;
@@ -322,7 +326,9 @@
   }
   .brand { order: 1; }
   .navbar-tools { order: 2; margin-left: auto; }
-  .guest-area { display: none; }
+  /* 移动端保留登录入口，但隐藏「题名留印」表单以免挤压导航；排到导航标签条之后 */
+  .guest-area { order: 4; display: flex; align-items: center; gap: 8px; }
+  .guest-area .seal-form { display: none; }
   .nav-links {
     order: 3;
     flex-basis: 100%;
@@ -343,7 +349,7 @@
     padding: 7px 13px;
     letter-spacing: 0;
   }
-  .brand-text { font-size: 19px; }
+  .brand-logo { height: 40px; }
 }
 
 /* 手机：进一步收紧容器内边距，避免内容两边留白过多 */

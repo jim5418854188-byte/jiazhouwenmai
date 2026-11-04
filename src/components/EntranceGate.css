@@ -1,0 +1,236 @@
+/* ============================================================
+   进场门 · 水墨国风（自成一景，不跟随站点明暗主题）
+   ============================================================ */
+.eg {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  font-family: var(--sans);
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 36%, rgba(201, 169, 97, 0.12), transparent 60%),
+    radial-gradient(ellipse 130% 95% at 50% 122%, rgba(111, 160, 166, 0.12), transparent 60%),
+    linear-gradient(160deg, #16242a 0%, #1a2428 55%, #14201f 100%);
+}
+
+/* 底部水墨远山剪影 */
+.eg::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 40%;
+  background:
+    radial-gradient(130% 100% at 18% 100%, rgba(20, 32, 31, 0.92), transparent 62%),
+    radial-gradient(150% 100% at 82% 100%, rgba(16, 26, 25, 0.96), transparent 62%);
+  -webkit-mask-image: linear-gradient(to top, #000 28%, transparent);
+  mask-image: linear-gradient(to top, #000 28%, transparent);
+  pointer-events: none;
+}
+
+/* ---------- 动画层 ---------- */
+.eg-anim {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+}
+
+.eg-emblem {
+  position: relative;
+  width: min(46vw, 168px);
+  height: min(46vw, 168px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.eg-ink {
+  position: absolute;
+  inset: -24%;
+  width: 148%;
+  height: 148%;
+  opacity: 0.9;
+}
+
+.eg-logo {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #fff;
+  box-shadow: 0 0 46px rgba(201, 169, 97, 0.22);
+}
+.eg-logo img { width: 100%; height: 100%; object-fit: cover; }
+
+.eg-title {
+  display: flex;
+  gap: 0.16em;
+  margin-top: 30px;
+  font-family: var(--serif);
+  font-size: clamp(34px, 8vw, 62px);
+  color: #f1ead9;
+  letter-spacing: 0.12em;
+  text-shadow: 0 4px 26px rgba(0, 0, 0, 0.5);
+}
+
+.eg-sub {
+  margin-top: 14px;
+  font-size: clamp(12px, 3.4vw, 16px);
+  color: rgba(216, 210, 196, 0.82);
+  letter-spacing: 0.32em;
+  padding-left: 0.32em;
+}
+
+.eg-seal {
+  margin-top: 24px;
+  width: 56px;
+  height: 56px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--serif);
+  font-size: 30px;
+  color: #fff;
+  background: var(--cinnabar);
+  border-radius: 9px;
+  box-shadow: 0 6px 20px rgba(192, 74, 62, 0.42);
+}
+
+/* ---------- 登录层 ---------- */
+.eg-login {
+  position: relative;
+  z-index: 1;
+  width: min(92vw, 420px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+}
+
+.eg-login-card {
+  width: 100%;
+  background: rgba(34, 45, 49, 0.9);
+  border: 1px solid var(--border-strong);
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 26px 64px -22px rgba(0, 0, 0, 0.65);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.eg-login-head {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.eg-login-logo {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  object-fit: cover;
+  background: #fff;
+  flex-shrink: 0;
+}
+.eg-login-head h2 { font-size: 22px; color: #f1ead9; }
+.eg-login-head p { font-size: 13px; color: rgba(216, 210, 196, 0.72); margin-top: 2px; }
+
+.eg-modes { display: flex; flex-direction: column; gap: 10px; }
+.eg-mode {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 13px 16px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: rgba(40, 52, 57, 0.6);
+  color: #ece6d8; /* 进场为暗色水墨场景，文字强制亮色，不依赖站点主题变量 */
+  text-align: left;
+  transition: all 0.2s ease;
+}
+.eg-mode svg { flex-shrink: 0; color: #ece6d8; }
+.eg-mode:hover {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  transform: translateY(-2px);
+}
+.eg-mode-text { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
+.eg-mode-text small { font-size: 12px; color: rgba(216, 210, 196, 0.72); }
+.eg-mode-visitor { border-color: rgba(111, 160, 166, 0.5); color: #cfe6e8; }
+.eg-mode-admin { border-color: rgba(192, 74, 62, 0.45); }
+
+.eg-form { display: flex; flex-direction: column; gap: 8px; }
+.eg-form label { font-size: 13px; color: var(--text-dim); }
+.eg-form input {
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: rgba(26, 36, 40, 0.72);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+.eg-form input:focus { border-color: var(--primary); }
+.eg-submit {
+  margin-top: 6px;
+  padding: 11px;
+  font-size: 15px;
+  border-radius: 8px;
+  background: var(--primary);
+  color: var(--bg-deep);
+  font-weight: 600;
+  letter-spacing: 2px;
+  transition: filter 0.2s ease;
+}
+.eg-submit:hover { filter: brightness(1.08); }
+.eg-submit-admin { background: var(--cinnabar); color: #fff; }
+.eg-err { color: #ff9b8f; font-size: 13px; }
+.eg-demo { font-size: 12px; color: var(--text-faint); margin-top: 4px; line-height: 1.6; }
+.eg-back {
+  align-self: flex-start;
+  font-size: 13px;
+  color: var(--text-dim);
+  background: none;
+  margin-top: 2px;
+  transition: color 0.2s ease;
+}
+.eg-back:hover { color: var(--primary); }
+
+.eg-skip-top {
+  position: absolute;
+  top: 22px;
+  right: 22px;
+  z-index: 2;
+  font-size: 13px;
+  color: rgba(216, 210, 196, 0.72);
+  background: rgba(0, 0, 0, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 20px;
+  padding: 6px 14px;
+  transition: all 0.2s ease;
+}
+.eg-skip-top:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+
+.eg-skip {
+  font-size: 13px;
+  color: rgba(216, 210, 196, 0.72);
+  background: none;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 20px;
+  padding: 7px 16px;
+  transition: all 0.2s ease;
+}
+.eg-skip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
+
+@media (max-width: 480px) {
+  .eg-login-card { padding: 20px; }
+  .eg-title { margin-top: 24px; }
+}

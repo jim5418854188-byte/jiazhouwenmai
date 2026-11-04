@@ -1,0 +1,29 @@
+{
+  "name": "jiazhou-wenmai-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "嘉州文脉二期后端骨架（Node + Express + Prisma + SQLite，可平滑迁移腾讯云 MySQL）",
+  "scripts": {
+    "dev": "node --watch src/index.js",
+    "start": "node src/index.js",
+    "prisma:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:push": "prisma db push",
+    "db:seed": "prisma db seed",
+    "db:reset": "prisma migrate reset --force"
+  },
+  "prisma": {
+    "seed": "node prisma/seed.js"
+  },
+  "dependencies": {
+    "@prisma/client": "^6.2.1",
+    "bcryptjs": "^2.4.3",
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2"
+  },
+  "devDependencies": {
+    "prisma": "^6.2.1"
+  }
+}

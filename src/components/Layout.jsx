@@ -3,6 +3,7 @@ import { useState } from 'react'
 import { Stamp } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
+import { useAuth } from '../context/AuthContext'
 import './Layout.css'
 
 const navItems = [
@@ -21,6 +22,7 @@ const navItems = [
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
+  const { session, openEntrance, logout } = useAuth()
 
   const submitName = (e) => {
     e.preventDefault()
@@ -37,14 +39,8 @@ export default function Layout({ children }) {
       <header className="navbar">
         <div className="container navbar-inner">
           <Link to="/" className="brand">
-            {/* 品牌标识：朱红印章内「乐山」双字（自绘原创，可自由使用，无版权风险）。
-                乐山市官方城市 LOGO 配套《城市形象标识应用规范》，不可擅自取用，故不采用。 */}
-            <span className="brand-seal" aria-hidden="true">
-              <svg className="brand-mark" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
-                <text className="brand-mark-text" x="12" y="16.2" text-anchor="middle" font-size="11">乐山</text>
-              </svg>
-            </span>
-            <span className="brand-text">嘉州文脉</span>
+            {/* 品牌标识：嘉州文脉标志（圆形徽标 + 乐山 + 嘉州文脉），原件 public/images/brand-logo.jpg */}
+            <img className="brand-logo" src="/images/brand-logo.jpg" alt="嘉州文脉 · 乐山" />
           </Link>
 
           {/* 桌面端 / 移动端通用导航：移动端为可横向滑动的标签条 */}
@@ -66,20 +62,37 @@ export default function Layout({ children }) {
           </div>
 
           <div className="guest-area">
-            {name ? (
-              <span className="guest-name">
-                <Stamp size={14} /> {name}
-              </span>
+            {session ? (
+              <>
+                <span className="guest-name">
+                  <Stamp size={14} /> {session.name}
+                </span>
+                <button type="button" className="seal-btn" onClick={logout}>退出</button>
+              </>
             ) : (
-              <form className="seal-form" onSubmit={submitName}>
-                <input
-                  name="guestName"
-                  className="seal-input"
-                  placeholder="题名留印"
-                  maxLength={12}
-                />
-                <button type="submit" className="seal-btn">钤印</button>
-              </form>
+              <>
+                {name ? (
+                  <span
+                    className="guest-name seal-done"
+                    title="点击重新题名"
+                    onClick={() => setName('')}
+                    style={{ cursor: 'pointer' }}
+                  >
+                    <Stamp size={14} /> 访客 · {name}
+                  </span>
+                ) : (
+                  <form className="seal-form" onSubmit={submitName}>
+                    <input
+                      name="guestName"
+                      className="seal-input"
+                      placeholder="题名留印"
+                      maxLength={12}
+                    />
+                    <button type="submit" className="seal-btn">钤印</button>
+                  </form>
+                )}
+                <button type="button" className="login-btn" onClick={openEntrance}>登录</button>
+              </>
             )}
           </div>
         </div>

@@ -145,11 +145,6 @@ export default function AIPage() {
           <AlertTriangle size={13} />
           AI 为辅助解读，所有回答基于本地地方志与官方资料，权威内容以原文为准
         </p>
-        <p className={'ai-conn ' + (apiKey ? 'connected' : 'local')}>
-          {apiKey
-            ? '● 已直连 DeepSeek 大模型（RAG 仍优先本地权威资料）'
-            : '○ 本地知识库模式 · 点右上「模型设置」填入 DeepSeek API Key 即直连'}
-        </p>
       </div>
         <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
           <Settings size={17} /> 模型设置
@@ -330,16 +325,16 @@ export default function AIPage() {
                 placeholder="sk-...（仅保存在本机浏览器）"
                 onChange={(e) => setApiKey(e.target.value)}
               />
-              <label>接口地址（可选，默认 DeepSeek）</label>
+              <label>接口地址（可选 · 兼容 OpenAI 协议）</label>
               <input
                 value={baseUrl}
-                placeholder="https://api.deepseek.com"
+                placeholder="https://your-llm-endpoint/v1"
                 onChange={(e) => setBaseUrl(e.target.value)}
               />
               <label>模型名（可选）</label>
               <input
                 value={model}
-                placeholder="deepseek-chat"
+                placeholder="模型名称"
                 onChange={(e) => setModel(e.target.value)}
               />
               <button className="ai-modal-save" onClick={saveSettings}>保存</button>

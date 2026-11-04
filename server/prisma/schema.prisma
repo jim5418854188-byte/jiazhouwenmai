@@ -1,0 +1,205 @@
+// 嘉州文脉二期后端数据模型
+// 开发库：SQLite（本地跑通）；生产可平滑切换为腾讯云 MySQL/CDB：
+//   1) 将 provider 改为 "mysql"；2) 将 DATABASE_URL 改为腾讯云连接串；
+//   3) String 上的 JSON 文本字段无需改动；Float/DateTime 在 MySQL 同样支持。
+// 说明：SQLite 不支持原生 enum/Json，故 role/status 用 String、嵌套数组用 JSON 文本存储。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 区县（11 个，覆盖全乐山）
+model County {
+  id         String   @id
+  name       String
+  intro      String
+  history    String
+  notables   String   @default("[]") // JSON 数组
+  tags       String   @default("[]") // JSON 数组
+  lat        Float?
+  lng        Float?
+  source     String?
+  sourceName String?
+
+  @@map("counties")
+}
+
+// 文物 / 遗迹（relics）
+model Relic {
+  id         String  @id
+  county     String
+  name       String
+  level      String?
+  lat        Float?
+  lng        Float?
+  desc       String
+  source     String
+  images     String  @default("[]") // JSON 数组
+  imageNote  String?
+
+  @@map("relics")
+}
+
+// 非遗（heritage）
+model Heritage {
+  id         String  @id
+  county     String
+  name       String
+  level      String?
+  lat        Float?
+  lng        Float?
+  inheritor  String?
+  craft      String?
+  desc       String
+  source     String
+  images     String  @default("[]") // JSON 数组
+  imageNote  String?
+
+  @@map("heritage")
+}
+
+// 人物（figures）
+model Figure {
+  id         String  @id
+  county     String
+  name       String
+  dynasty    String?
+  years      String?
+  title      String?
+  desc       String
+  story      String?
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("figures")
+}
+
+// 民俗（customs）
+model Custom {
+  id         String  @id
+  county     String
+  name       String
+  time       String?
+  category   String?
+  desc       String
+  activity   String?
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("customs")
+}
+
+// 景区（scenic）
+model Scenic {
+  id         String  @id
+  county     String
+  name       String
+  grade      String?
+  category   String?
+  ticket     String?
+  highlight  String?
+  desc       String
+  image      String?
+  source     String
+  lat        Float?
+  lng        Float?
+  imageNote  String?
+
+  @@map("scenic")
+}
+
+// 美食（foods）
+model Food {
+  id         String  @id
+  county     String
+  name       String
+  category   String?
+  taste      String?
+  desc       String
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("foods")
+}
+
+// 时间轴（timeline，无 id，迁移时生成）
+model Timeline {
+  id      String  @id @default(uuid())
+  year    String
+  event   String
+  county  String?
+  source  String?
+
+  @@map("timeline")
+}
+
+// 研学路线（routes，stops 为嵌套对象数组）
+model Route {
+  id          String  @id
+  name        String
+  county      String?
+  countyName  String?
+  theme       String?
+  grade       String?
+  duration    String?
+  cover       String?
+  desc        String
+  goals       String? // JSON 数组或文本
+  stops       String  @default("[]") // JSON 对象数组
+  source      String?
+  sourceName  String?
+
+  @@map("routes")
+}
+
+// 测验（quiz，options 为嵌套数组）
+model Quiz {
+  id       String  @id
+  route    String?
+  county   String?
+  q        String
+  options  String  @default("[]") // JSON 数组
+  answer   Int
+  explain  String?
+  source   String?
+
+  @@map("quiz")
+}
+
+// 用户（二期 RBAC：visitor/user/editor/admin）
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("user") // visitor | user | editor | admin
+  displayName  String?
+  createdAt    DateTime @default(now())
+
+  @@map("users")
+}
+
+// 社区共建投稿（二期模块3 闭环，阶段A 建表，seed 不强制填充）
+model Submission {
+  id          String   @id @default(uuid())
+  type        String // relic | heritage | figure | custom | scenic | food
+  title       String
+  county      String?
+  content     String // JSON 或长文本
+  authorName  String?
+  contact     String?
+  status      String   @default("pending") // pending | checking | passed | rejected
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+  reviewNote  String?
+  reviewerId  String?
+
+  @@map("submissions")
+}

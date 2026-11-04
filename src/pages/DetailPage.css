@@ -23,8 +23,8 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(to top, var(--bg-deep) 6%, rgba(26, 36, 40, 0.35) 55%, rgba(26, 36, 40, 0.55)),
-    linear-gradient(to right, rgba(26, 36, 40, 0.5), transparent 60%);
+    linear-gradient(to top, var(--bg-deep) 0%, var(--bg-deep) 16%, rgba(26, 36, 40, 0.5) 52%, rgba(26, 36, 40, 0.3) 100%),
+    linear-gradient(to right, rgba(26, 36, 40, 0.55), transparent 55%);
 }
 .dt-hero-inner { position: relative; z-index: 2; padding-bottom: 42px; }
 .dt-crumb {
@@ -32,11 +32,12 @@
   align-items: center;
   gap: 7px;
   font-size: 13.5px;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.85);
   margin-bottom: 18px;
   letter-spacing: 1px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
-.dt-crumb:hover { color: var(--primary); }
+.dt-crumb:hover { color: #fff; }
 .dt-level {
   display: inline-block;
   font-size: 12px;
@@ -53,14 +54,17 @@
   letter-spacing: 5px;
   line-height: 1.15;
   margin-bottom: 12px;
+  color: #fff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
 }
 .dt-loc {
   display: flex;
   align-items: center;
   gap: 7px;
-  color: var(--text-dim);
+  color: rgba(255, 255, 255, 0.9);
   font-size: 15px;
   letter-spacing: 1px;
+  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
 }
 .dt-loc svg { color: var(--primary); }
 

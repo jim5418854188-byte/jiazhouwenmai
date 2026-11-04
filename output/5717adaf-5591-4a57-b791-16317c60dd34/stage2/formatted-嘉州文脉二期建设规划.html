@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<title>嘉州文脉 二期建设规划</title>
+<style>
+  body { font-family:"SimSun","宋体",serif; font-size:12pt; color:#1a2428; margin:0; }
+  p { text-indent:2em; line-height:1.8; margin:6pt 0; }
+  h1 { font-family:"SimSun","宋体",serif; font-size:16pt; font-weight:bold; color:#0d47a1; border-bottom:1.5pt solid #0d47a1; padding-bottom:4pt; margin:18pt 0 10pt; }
+  h2 { font-family:"SimSun","宋体",serif; font-size:13.5pt; font-weight:bold; color:#102a43; margin:14pt 0 6pt; }
+  h3 { font-family:"SimSun","宋体",serif; font-size:12.5pt; font-weight:bold; color:#1a2428; margin:10pt 0 4pt; }
+  table { border-collapse:collapse; width:100%; font-size:10.5pt; margin:8pt 0 12pt; }
+  th, td { border:1px solid #5a6b73; padding:5pt 7pt; text-align:left; vertical-align:top; }
+  th { background:#eef3f5; font-weight:bold; }
+  .cover-title { font-size:26pt; font-weight:bold; text-align:center; color:#0d47a1; margin:80pt 0 14pt; text-indent:0; }
+  .cover-sub { font-size:14pt; text-align:center; color:#33424a; text-indent:0; margin:6pt 0; }
+  .cover-date { font-size:12pt; text-align:center; color:#5a6b73; text-indent:0; margin-top:40pt; }
+  .toc-title { font-size:16pt; font-weight:bold; text-align:center; margin:30pt 0 16pt; text-indent:0; }
+  .toc-list, .toc-list ol { list-style:none; padding-left:1.5em; }
+  .toc-list li { margin:5pt 0; }
+  .toc-list a { color:#1a2428; text-decoration:none; }
+  @page { @bottom-center { content:"第 " counter(page) " 页"; } }
+  @page cover { @bottom-center { content:none; } }
+  section[role="cover"] { page:cover; }
+</style>
+</head>
+<body>
+
+<section role="cover">
+  <p class="cover-title">嘉州文脉 · 乐山乡土文化智能数字地图平台</p>
+  <p class="cover-sub">二期建设规划</p>
+  <p class="cover-date">二〇二六年十一月</p>
+</section>
+
+<section role="cover">
+  <nav class="doc-toc" aria-label="文档目录">
+    <p class="toc-title">目录</p>
+    <ol class="toc-list">
+      <li><a href="#section-1">一、项目概况与一期成果</a>
+        <ol>
+          <li><a href="#section-1-1">1.1 竞赛定位</a></li>
+          <li><a href="#section-1-2">1.2 一期已完成模块</a></li>
+          <li><a href="#section-1-3">1.3 一期技术栈与局限</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-2">二、二期总体定位与目标</a>
+        <ol>
+          <li><a href="#section-2-1">2.1 从"演示壳"到"可用 / 可运营"</a></li>
+          <li><a href="#section-2-2">2.2 二期目标清单</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-3">三、一期资产复用清单</a></li>
+      <li><a href="#section-4">四、二期技术架构（腾讯云方案）</a>
+        <ol>
+          <li><a href="#section-4-1">4.1 总体分层</a></li>
+          <li><a href="#section-4-2">4.2 选型明细</a></li>
+          <li><a href="#section-4-3">4.3 国产化与合规加分</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-5">五、二期模块拆解</a>
+        <ol>
+          <li><a href="#section-5-1">5.1 后端与数据层</a></li>
+          <li><a href="#section-5-2">5.2 真实用户与权限</a></li>
+          <li><a href="#section-5-3">5.3 管理后台真后台</a></li>
+          <li><a href="#section-5-4">5.4 社区共建闭环</a></li>
+          <li><a href="#section-5-5">5.5 AI 智能体升级</a></li>
+          <li><a href="#section-5-6">5.6 研学增强</a></li>
+          <li><a href="#section-5-7">5.7 多端与部署</a></li>
+          <li><a href="#section-5-8">5.8 运营数据看板</a></li>
+        </ol>
+      </li>
+      <li><a href="#section-6">六、实施路线图</a></li>
+      <li><a href="#section-7">七、竞赛亮点包装</a></li>
+      <li><a href="#section-8">八、风险与合规清单</a></li>
+      <li><a href="#section-9">九、阶段A 启动清单</a></li>
+    </ol>
+  </nav>
+</section>
+
+<section data-page-restart="1">
+  <h1 id="section-1">一、项目概况与一期成果</h1>
+
+  <h2 id="section-1-1">1.1 竞赛定位</h2>
+  <p>嘉州文脉是面向乐山市乡土文化保护与传播的数字平台，主要服务于"互联网+"（红旅 / 文创 / 乡村振兴）、挑战杯（大挑 / 小挑）、三创赛、国创赛等赛事。平台以"交互式文化地图 + 多角色 RAG 文化智能体 + 乡土研学"为核心，覆盖乐山市全部 11 个区县，强调内容来源的权威性与可追溯性。</p>
+  <p>边界铁律：只做乐山市 11 个区县，不向外扩张；每条文化数据必须带权威出处链接，图片必须留空容错、无图时用水墨插画且不得谎称史料照片。</p>
+
+  <h2 id="section-1-2">1.2 一期已完成模块</h2>
+  <table>
+    <tr><th>模块</th><th>内容</th><th>完成度</th></tr>
+    <tr><td>模块0 基础基座</td><td>项目骨架、分类资源库、主题切换</td><td>100%</td></tr>
+    <tr><td>模块1 研学教育</td><td>11 区县全覆盖研学路线、站点 / 任务卡 / 测验 / 笔记 / 综合闯关 / 二维码分享</td><td>100%</td></tr>
+    <tr><td>模块2 AI 智能体</td><td>史官 / 传承人 / 文旅向导 / 勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek</td><td>100%</td></tr>
+    <tr><td>模块3 社区共建</td><td>投稿提交 + 编辑部审核台（状态机 + 驳回理由 + 导出 JSON + 成果展示）一期闭环</td><td>一期完成</td></tr>
+    <tr><td>模块4 多端导出</td><td>H5 / PDF 手册 / 海报 / 分享</td><td>基本完成</td></tr>
+    <tr><td>模块5 管理后台</td><td>数据总览看板（JSON 实时统计）+ AdminGate 演示鉴权</td><td>一期完成</td></tr>
+    <tr><td>模块6 拓展增值</td><td>3D 非遗展厅 / 文创联动（二期）</td><td>规划中</td></tr>
+  </table>
+  <p>一期数据规模：11 区县 / 文物 29 / 非遗 32 / 人物 30 / 民俗 17 / 时间轴 63 / 景区 26 / 美食 23 / 路线 11，合计 237 条 + 测验 51 题。七类文化数据覆盖 11 区县无空块。</p>
+
+  <h2 id="section-1-3">1.3 一期技术栈与局限</h2>
+  <p>一期采用 React 19 + Vite 8 + react-router 7 + framer-motion + leaflet，纯手写 CSS，数据为 src/data/*.json 静态文件，鉴权为前端演示（AuthContext / AdminGate 口令）。优势是出活快、演示完整；局限是数据静态、无真实用户体系、AI 与共建无后端支撑、不可运营。二期目标正是补齐这些能力。</p>
+
+  <h1 id="section-2">二、二期总体定位与目标</h1>
+
+  <h2 id="section-2-1">2.1 从"演示壳"到"可用 / 可运营"</h2>
+  <p>二期的核心是把一期的能力从前端演示升级为真实可用的产品：真实后端、真实数据库、真实鉴权、真实 AI 向量库，同时最大化复用一期已写好的 UI 与状态机，不推翻重做。</p>
+
+  <h2 id="section-2-2">2.2 二期目标清单</h2>
+  <p>文化数据由静态 JSON 迁移到数据库，提供统一 API；建立真实用户体系与 RBAC 权限（游客 / 用户 / 编辑部 / 管理员），替换前端演示鉴权；社区共建形成闭环——投稿持久化、图片进对象存储、审核后入库公开；AI 智能体升级为向量库 RAG，知识库入数据库，对话可持久化、回答带引用溯源；研学进度 / 成绩云端存储，支持电子证书与勋章；拓展微信小程序与真实部署（HTTPS / 备案 / 地图审图号合规）。</p>
+
+  <h1 id="section-3">三、一期资产复用清单</h1>
+  <table>
+    <tr><th>一期已有</th><th>二期处理方式</th><th>复用价值</th></tr>
+    <tr><td>模块0 / 1 / 2 / 3 / 5 的 UI 与交互</td><td>直接复用，把 load / persist 换成 API</td><td>节省大量前端工作量</td></tr>
+    <tr><td>leaflet 文化地图</td><td>保留，复核坐标（马边等估算值）+ 补地图审图号</td><td>地图能力已成熟</td></tr>
+    <tr><td>AdminGate 审核台</td><td>状态机与 UI 复用，接真实管理员登录</td><td>审核流已写好</td></tr>
+    <tr><td>AuthContext</td><td>保留为前端会话层，login / logout 改为调后端</td><td>登录态管理已就绪</td></tr>
+    <tr><td>AI 四角色人格与提示词</td><td>直接复用，检索层接向量库</td><td>智能体逻辑已成型</td></tr>
+  </table>
+
+  <h1 id="section-4">四、二期技术架构（腾讯云方案）</h1>
+
+  <h2 id="section-4-1">4.1 总体分层</h2>
+  <p>接入层：CDN + 域名 + HTTPS，H5 与小程序共用后端 API。应用层：Node（NestJS）或云开发（TCB）提供 REST / GraphQL 接口，承载用户、内容、审核、研学、AI 编排。数据层：云数据库（MySQL / PostgreSQL）存放文化数据、用户、投稿、研学记录；向量数据库存放知识库 embedding。存储层：对象存储（COS）存放用户上传图片与非遗素材。智能层：DeepSeek 大模型（已在一期接通）负责生成，向量库负责检索召回，引用溯源回贴出处条目。地图层：leaflet + 高德底图，需补审图号合规。</p>
+
+  <h2 id="section-4-2">4.2 选型明细</h2>
+  <table>
+    <tr><th>能力</th><th>二期选型</th><th>说明</th></tr>
+    <tr><td>后端</td><td>腾讯云云开发 TCB / 或 NestJS + CVM</td><td>云开发最快出活，CVM 控制力更强</td></tr>
+    <tr><td>数据库</td><td>云数据库 MySQL / PostgreSQL</td><td>文化数据与业务数据</td></tr>
+    <tr><td>向量库</td><td>腾讯云向量数据库</td><td>知识库 embedding 检索</td></tr>
+    <tr><td>存储</td><td>对象存储 COS</td><td>用户投稿图片、非遗素材</td></tr>
+    <tr><td>鉴权</td><td>JWT + RBAC + 微信 OAuth</td><td>替换 AdminGate 演示口令</td></tr>
+    <tr><td>AI</td><td>DeepSeek（已接）+ 引用溯源</td><td>本地优先 RAG，回答附出处</td></tr>
+    <tr><td>地图</td><td>leaflet + 高德</td><td>坐标复核 + 审图号</td></tr>
+  </table>
+
+  <h2 id="section-4-3">4.3 国产化与合规加分</h2>
+  <p>选择腾讯云的核心考量：云原生、自主可控、与红旅 / 乡村振兴"政府合作"叙事高度契合，在挑战杯等评审中是明显的合规与可持续加分项。</p>
+
+  <h1 id="section-5">五、二期模块拆解</h1>
+
+  <h2 id="section-5-1">5.1 后端与数据层（支撑全部模块）</h2>
+  <p>目标：把 237 条文化数据与 51 题测验迁移到数据库，建立统一 API。复用一期的 src/data/*.json 作为初始种子数据。验收：所有页面改从 API 读取，静态 JSON 退化为种子脚本。</p>
+
+  <h2 id="section-5-2">5.2 真实用户与权限（模块5 升级）</h2>
+  <p>目标：注册 / 登录 / 找回密码 + 角色（游客 / 用户 / 编辑部 / 管理员）+ 微信 OAuth。替换 AuthContext 演示逻辑与 AdminGate 口令。验收：管理员凭账号登录后台，权限不足被拦截。</p>
+
+  <h2 id="section-5-3">5.3 管理后台真后台（模块5）</h2>
+  <p>目标：AdminGate 演示口令升级为真实管理员 RBAC；内容 CRUD、审核流（状态机已复用）、数据看板接真实统计。验收：编辑部可审核投稿、可编辑文化条目。</p>
+
+  <h2 id="section-5-4">5.4 社区共建闭环（模块3）</h2>
+  <p>目标：投稿存后端、图片传 COS、审核后入库公开。复用一期审核台 UI 与状态机。验收：用户投稿 → 编辑部审核 → 前端公开展示，全链路打通。</p>
+
+  <h2 id="section-5-5">5.5 AI 智能体升级（模块2）</h2>
+  <p>目标：RAG 向量化、知识库入数据库、对话历史持久化、回答引用溯源。复用四角色人格与提示词。验收：回答可点击溯源到具体文化条目，检索命中本地权威资料优先。</p>
+
+  <h2 id="section-5-6">5.6 研学增强（模块1）</h2>
+  <p>目标：研学进度 / 闯关成绩云端存储、电子证书 / 勋章、路线智能推荐。验收：跨设备进度同步，完成路线可生成证书。</p>
+
+  <h2 id="section-5-7">5.7 多端与部署</h2>
+  <p>目标：微信小程序（文旅导览 + 研学打卡）共享后端 API；真实域名 HTTPS、ICP / 公安备案、地图审图号。验收：小程序上架或体验版可用，网站可公网访问且合规。</p>
+
+  <h2 id="section-5-8">5.8 运营数据看板</h2>
+  <p>目标：真实数据统计——投稿量、研学完成率、内容热度、用户增长。验收：后台看板数据来自数据库实时聚合。</p>
+
+  <h1 id="section-6">六、实施路线图</h1>
+  <table>
+    <tr><th>阶段</th><th>周期</th><th>主要交付</th><th>里程碑</th></tr>
+    <tr><td>阶段A 后端骨架 + 数据迁移</td><td>2–3 周</td><td>云数据库建表、种子导入、统一 API、鉴权骨架</td><td>页面改从 API 读数据</td></tr>
+    <tr><td>阶段B 鉴权 + 后台 + 共建闭环</td><td>3–4 周</td><td>真实登录注册、RBAC、管理后台、投稿闭环</td><td>共建投稿可审核入库</td></tr>
+    <tr><td>阶段C AI 向量化 + 研学增强</td><td>2–3 周</td><td>向量库 RAG、引用溯源、研学云端进度 / 证书</td><td>AI 回答可溯源，研学进度同步</td></tr>
+    <tr><td>阶段D 小程序 + 部署合规</td><td>3–4 周</td><td>微信小程序、HTTPS、备案、审图号</td><td>小程序上线，网站合规公网可访问</td></tr>
+  </table>
+
+  <h1 id="section-7">七、竞赛亮点包装</h1>
+  <p>负责任 AI：本地优先 RAG + 引用溯源，一期已埋"以地方志原文为准"叙事，二期落实为可点击出处，直接回应 AI 幻觉风险。乡村振兴闭环：共建投稿 → 编辑部审核 → 研学线路 → 文创联动，形成"保护—传播—转化"完整链路。自主可控 / 合规：腾讯云国产化底座 + 备案 + 地图审图号，体现工程专业度与可持续性。文化厚度：11 区县 237 条权威数据全覆盖，内容壁垒明确。</p>
+
+  <h1 id="section-8">八、风险与合规清单</h1>
+  <p>马边 / 峨边等条目经纬度为估算值，需高德实点复核。地图必须补审图号（leaflet + 高德底图合规）。公网部署须完成 ICP 备案与公安备案。一期演示残留（AdminGate "非安全措施" 字样）在接真鉴权后移除。用户隐私与数据安全：微信登录授权范围最小化，投稿图片脱敏存储。</p>
+
+  <h1 id="section-9">九、阶段A 启动清单（立即可做）</h1>
+  <p>在腾讯云开通云数据库与对象存储，建立 11 类文化数据表结构。编写种子脚本，将 src/data/*.json 导入数据库。搭建后端 API 骨架，先实现"文化数据只读查询"接口。前端改造：将 knowledge.js 等数据读取改为调 API（保留 JSON 作为降级）。建立 JWT 鉴权骨架，为阶段B 的真实登录注册铺路。</p>
+</section>
+
+</body>
+</html>
