@@ -146,7 +146,15 @@ app.post('/api/auth/login', async (req, res) => {
     if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
       return res.status(401).json({ error: '用户名或密码错误' })
     }
-    const token = signToken({ uid: user.id, role: user.role, name: user.displayName })
+    if (user.status === 'banned') {
+      return res.status(401).json({ error: '该账号已被拉黑，无法登录' })
+    }
+    const token = signToken({
+      uid: user.id,
+      role: user.role,
+      name: user.displayName,
+      isSuper: user.isSuper,
+    })
     res.json({
       token,
       user: {
@@ -154,12 +162,70 @@ app.post('/api/auth/login', async (req, res) => {
         username: user.username,
         role: user.role,
         displayName: user.displayName,
+        isSuper: user.isSuper,
       },
     })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
 })
+
+// 自注册（公开）：注册即普通用户（role=user），状态 active，非超级管理员
+app.post('/api/auth/register', async (req, res) => {
+  const { username, password, displayName } = req.body || {}
+  if (!username || !password) return res.status(400).json({ error: '账号和密码必填' })
+  if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+    return res.status(400).json({ error: '账号须为 3–20 位字母/数字/下划线' })
+  }
+  if (String(password).length < 6) {
+    return res.status(400).json({ error: '密码至少 6 位' })
+  }
+  try {
+    const exist = await prisma.user.findUnique({ where: { username } })
+    if (exist) return res.status(409).json({ error: '该账号已被注册' })
+    const user = await prisma.user.create({
+      data: {
+        username,
+        passwordHash: bcrypt.hashSync(password, 10),
+        displayName: displayName?.trim() || username,
+        role: 'user',
+        status: 'active',
+        isSuper: false,
+      },
+    })
+    const token = signToken({
+      uid: user.id,
+      role: user.role,
+      name: user.displayName,
+      isSuper: false,
+    })
+    res.json({
+      token,
+      user: {
+        id: user.id,
+        username: user.username,
+        role: user.role,
+        displayName: user.displayName,
+        isSuper: false,
+      },
+    })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 用户脱敏输出
+function publicUser(u) {
+  return {
+    id: u.id,
+    username: u.username,
+    displayName: u.displayName,
+    role: u.role,
+    status: u.status,
+    isSuper: u.isSuper,
+    createdAt: u.createdAt,
+  }
+}
 
 // 当前登录用户（需 Bearer token，演示受保护路由）
 app.get('/api/me', authMiddleware, (req, res) => {
@@ -310,6 +376,63 @@ app.get('/api/admin/stats', authMiddleware, async (req, res) => {
       counts: { routes: routes.length, quiz, counties: counties.length },
       submissions: byStatus,
     })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 账号管理（仅管理员可见列表；设为管理号 / 拉黑 / 删除 仅超级管理员）
+app.get('/api/users', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const rows = await prisma.user.findMany({ orderBy: { createdAt: 'asc' } })
+    res.json(rows.map(publicUser))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 修改角色 / 状态（仅超级管理员）
+app.patch('/api/users/:id', authMiddleware, async (req, res) => {
+  if (!req.user.isSuper) return res.status(403).json({ error: '仅超级管理员可管理账号' })
+  const { role, status } = req.body || {}
+  if (!role && !status) return res.status(400).json({ error: '缺少 role 或 status' })
+  try {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } })
+    if (!target) return res.status(404).json({ error: '账号不存在' })
+    if (target.isSuper) {
+      return res.status(400).json({ error: '超级管理员不可被修改' })
+    }
+    const data = {}
+    if (role) {
+      if (!['visitor', 'user', 'editor', 'admin'].includes(role)) {
+        return res.status(400).json({ error: '非法角色' })
+      }
+      data.role = role
+    }
+    if (status) {
+      if (!['active', 'banned'].includes(status)) {
+        return res.status(400).json({ error: '非法状态' })
+      }
+      data.status = status
+    }
+    const updated = await prisma.user.update({ where: { id: target.id }, data })
+    res.json(publicUser(updated))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 删除账号（仅超级管理员，不可删自己 / 超级管理员）
+app.delete('/api/users/:id', authMiddleware, async (req, res) => {
+  if (!req.user.isSuper) return res.status(403).json({ error: '仅超级管理员可管理账号' })
+  try {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } })
+    if (!target) return res.status(404).json({ error: '账号不存在' })
+    if (target.isSuper) return res.status(400).json({ error: '超级管理员不可删除' })
+    if (target.id === req.user.uid) return res.status(400).json({ error: '不可删除当前登录账号' })
+    await prisma.user.delete({ where: { id: target.id } })
+    res.json({ ok: true })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }

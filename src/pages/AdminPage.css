@@ -202,6 +202,113 @@
 }
 .am-link span { font-size: 11.5px; color: var(--text-faint); }
 
+/* ---------- 标签页 ---------- */
+.am-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 22px;
+  flex-wrap: wrap;
+}
+.am-tab {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 9px 18px;
+  font-size: 14px;
+  letter-spacing: 1px;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.am-tab:hover { border-color: var(--primary); color: var(--text); }
+.am-tab.active {
+  color: var(--bg-deep);
+  background: var(--primary);
+  border-color: var(--primary);
+}
+
+/* ---------- 账号管理 ---------- */
+.am-note {
+  margin: -2px 0 14px;
+  padding: 9px 13px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+}
+.am-err-line { color: #c04a3e; font-size: 13px; margin: 4px 0 12px; }
+.am-users {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  overflow: hidden;
+}
+.am-user-head,
+.am-user-row {
+  display: grid;
+  grid-template-columns: 1.3fr 1.2fr 0.9fr 0.8fr 1fr 2.4fr;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  font-size: 13px;
+}
+.am-user-head {
+  background: var(--bg-deep);
+  color: var(--text-faint);
+  font-size: 12px;
+  letter-spacing: 1px;
+  border-bottom: 1px solid var(--border);
+}
+.am-user-row { border-bottom: 1px solid var(--border); }
+.am-user-row:last-child { border-bottom: none; }
+.am-user-row.banned { background: rgba(192, 74, 62, 0.06); }
+.am-user-name { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.am-super-tag {
+  font-style: normal;
+  font-size: 10.5px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: var(--cinnabar);
+  color: #fff;
+}
+.am-super-only { color: var(--text-faint); font-size: 12px; }
+.am-role, .am-status {
+  font-style: normal;
+  font-size: 11.5px;
+  padding: 2px 9px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  white-space: nowrap;
+}
+.role-admin { color: var(--primary); border-color: var(--primary); }
+.role-editor { color: #6fa0a6; border-color: #6fa0a6; }
+.role-user { color: var(--text-dim); }
+.role-visitor { color: var(--text-faint); }
+.st-active { color: #6b8f71; border-color: #6b8f71; }
+.st-banned { color: #c04a3e; border-color: #c04a3e; }
+.am-user-date { color: var(--text-faint); font-size: 12px; }
+.am-user-act { display: flex; gap: 7px; flex-wrap: wrap; }
+.am-btn {
+  padding: 5px 11px;
+  font-size: 12px;
+  color: var(--text);
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+  cursor: pointer;
+  transition: all 0.18s;
+}
+.am-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.am-btn.danger:hover:not(:disabled) { border-color: var(--cinnabar); color: var(--cinnabar); }
+.am-btn.ok:hover:not(:disabled) { border-color: #6b8f71; color: #6b8f71; }
+.am-btn:disabled { opacity: 0.4; cursor: not-allowed; }
+.am-hint { margin-top: 14px; font-size: 12px; color: var(--text-faint); line-height: 1.7; }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
   .am-cols { grid-template-columns: 1fr; }

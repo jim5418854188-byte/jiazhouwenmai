@@ -9,7 +9,7 @@ import './EntranceGate.css'
 const TITLE = ['嘉', '州', '文', '脉']
 
 export default function EntranceGate() {
-  const { entranceOpen, closeEntrance, loginWithBackend } = useAuth()
+  const { entranceOpen, closeEntrance, loginWithBackend, registerWithBackend } = useAuth()
   const navigate = useNavigate()
   const [phase, setPhase] = useState('anim') // 'anim' | 'login'
   const [mode, setMode] = useState(null) // null | 'user' | 'admin'
@@ -17,6 +17,13 @@ export default function EntranceGate() {
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  // 自注册表单
+  const [showRegister, setShowRegister] = useState(false)
+  const [regUser, setRegUser] = useState('')
+  const [regName, setRegName] = useState('')
+  const [regPass, setRegPass] = useState('')
+  const [regConfirm, setRegConfirm] = useState('')
+  const [regErr, setRegErr] = useState('')
   const timer = useRef(null)
 
   useEffect(() => {
@@ -26,6 +33,12 @@ export default function EntranceGate() {
     setErr('')
     setAcc('')
     setPass('')
+    setShowRegister(false)
+    setRegUser('')
+    setRegName('')
+    setRegPass('')
+    setRegConfirm('')
+    setRegErr('')
     timer.current = setTimeout(() => setPhase('login'), 2800)
     return () => clearTimeout(timer.current)
   }, [entranceOpen])
@@ -72,6 +85,38 @@ export default function EntranceGate() {
   const skipAnim = () => {
     clearTimeout(timer.current)
     setPhase('login')
+  }
+
+  const submitRegister = async (e) => {
+    e.preventDefault()
+    setBusy(true)
+    setRegErr('')
+    if (!/^[a-zA-Z0-9_]{3,20}$/.test(regUser.trim())) {
+      setBusy(false)
+      setRegErr('账号须为 3–20 位字母 / 数字 / 下划线')
+      return
+    }
+    if (String(regPass).length < 6) {
+      setBusy(false)
+      setRegErr('密码至少 6 位')
+      return
+    }
+    if (regPass !== regConfirm) {
+      setBusy(false)
+      setRegErr('两次输入的密码不一致')
+      return
+    }
+    const r = await registerWithBackend(regUser.trim(), regPass, regName.trim())
+    setBusy(false)
+    if (!r.ok) {
+      setRegErr(r.error || '注册失败')
+      return
+    }
+    setRegUser('')
+    setRegName('')
+    setRegPass('')
+    setRegConfirm('')
+    closeEntrance()
   }
 
   return (
@@ -189,7 +234,7 @@ export default function EntranceGate() {
                 </div>
               )}
 
-              {mode === 'user' && (
+              {mode === 'user' && !showRegister && (
                 <form className="eg-form" onSubmit={submitUser}>
                   <label htmlFor="eg-u">账号</label>
                   <input
@@ -210,12 +255,64 @@ export default function EntranceGate() {
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit" disabled={busy}>登 录</button>
-                  <p className="eg-demo">
-                    演示账号：wenmai / jiazhou2026　｜　student / xuesheng
-                    <br />（账号密码经后端校验，返回 JWT）
-                  </p>
+                  <p className="eg-demo">演示账号：wenmai / jiazhou2026</p>
+                  <button
+                    type="button"
+                    className="eg-back"
+                    onClick={() => { setShowRegister(true); setErr('') }}
+                  >
+                    还没有账号？去注册 →
+                  </button>
                   <button type="button" className="eg-back" onClick={() => { setMode(null); setErr('') }}>
                     ← 返回
+                  </button>
+                </form>
+              )}
+
+              {mode === 'user' && showRegister && (
+                <form className="eg-form" onSubmit={submitRegister}>
+                  <label htmlFor="eg-ru">账号</label>
+                  <input
+                    id="eg-ru"
+                    value={regUser}
+                    onChange={(e) => setRegUser(e.target.value)}
+                    placeholder="3–20 位字母 / 数字 / 下划线"
+                    autoComplete="off"
+                  />
+                  <label htmlFor="eg-rn">昵称（选填）</label>
+                  <input
+                    id="eg-rn"
+                    value={regName}
+                    onChange={(e) => setRegName(e.target.value)}
+                    placeholder="展示名，留空则用账号"
+                    autoComplete="off"
+                  />
+                  <label htmlFor="eg-rp">密码</label>
+                  <input
+                    id="eg-rp"
+                    type="password"
+                    value={regPass}
+                    onChange={(e) => setRegPass(e.target.value)}
+                    placeholder="至少 6 位"
+                    autoComplete="off"
+                  />
+                  <label htmlFor="eg-rc">确认密码</label>
+                  <input
+                    id="eg-rc"
+                    type="password"
+                    value={regConfirm}
+                    onChange={(e) => setRegConfirm(e.target.value)}
+                    placeholder="再次输入密码"
+                    autoComplete="off"
+                  />
+                  {regErr && <p className="eg-err">{regErr}</p>}
+                  <button type="submit" className="eg-submit" disabled={busy}>注 册</button>
+                  <button
+                    type="button"
+                    className="eg-back"
+                    onClick={() => { setShowRegister(false); setRegErr('') }}
+                  >
+                    ← 返回登录
                   </button>
                 </form>
               )}

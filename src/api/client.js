@@ -43,11 +43,19 @@ export const api = {
   get: (path, auth = false) => req('GET', path, null, auth),
   post: (path, body, auth = false) => req('POST', path, body, auth),
   patch: (path, body, auth = false) => req('PATCH', path, body, auth),
+  del: (path, auth = false) => req('DELETE', path, null, auth),
 }
 
 // 后端登录：账号 + 口令 → JWT
 export async function backendLogin(username, password) {
   const data = await api.post('/api/auth/login', { username, password })
   if (data.token) setToken(data.token)
-  return data // { token, user: { id, username, role, displayName } }
+  return data // { token, user: { id, username, role, displayName, isSuper } }
+}
+
+// 后端自注册：账号 + 口令 → 自动登录（返回 JWT）
+export async function backendRegister(username, password, displayName) {
+  const data = await api.post('/api/auth/register', { username, password, displayName })
+  if (data.token) setToken(data.token)
+  return data // { token, user: { id, username, role, displayName, isSuper } }
 }

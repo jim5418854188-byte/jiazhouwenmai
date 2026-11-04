@@ -202,11 +202,12 @@ async function main() {
   })
 
   // 阶段A 登录演示账号（二期接真微信 OAuth 后移除明文口令）
+  // admin 为唯一超级管理员（isSuper），可分配管理号 / 拉黑 / 删除账号
   const adminHash = bcrypt.hashSync('jiazhou2026', 10)
   await prisma.user.createMany({
     data: [
-      { username: 'admin', passwordHash: adminHash, role: 'admin', displayName: '编辑部' },
-      { username: 'wenmai', passwordHash: adminHash, role: 'user', displayName: '文脉用户' },
+      { username: 'admin', passwordHash: adminHash, role: 'admin', isSuper: true, displayName: '编辑部' },
+      { username: 'wenmai', passwordHash: adminHash, role: 'user', isSuper: false, displayName: '文脉用户' },
     ],
   })
 

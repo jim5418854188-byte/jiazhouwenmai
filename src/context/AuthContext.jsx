@@ -1,10 +1,10 @@
 import { createContext, useContext, useState, useCallback } from 'react'
-import { backendLogin } from '../api/client'
+import { backendLogin, backendRegister } from '../api/client'
 
 /**
  * 统一会话上下文。
- * 二期：登录改为后端账号 + JWT（见 api/client.js 的 backendLogin）。
- * - session: { role:'user'|'admin', name, at } | null
+ * 二期：登录改为后端账号 + JWT（见 api/client.js 的 backendLogin / backendRegister）。
+ * - session: { role:'user'|'admin', name, isSuper, at } | null
  * - token: 后端下发的 JWT（存 localStorage 'jz-token'），受保护接口携带。
  * - 管理员登录会与后端校验 role===admin 才放行（替换一期演示口令）。
  */
@@ -45,6 +45,17 @@ export function AuthProvider({ children }) {
     }
   })
 
+  // 写会话：统一处理 localStorage 与内存态（role 为 admin 时同步管理态）
+  const writeSession = useCallback((role, name, isSuper = false, at = new Date().toISOString()) => {
+    const s = { role, name, isSuper, at }
+    try {
+      localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+      if (role === 'admin') localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
+    } catch {}
+    setSession(s)
+    return s
+  }, [])
+
   // 二期：后端账号 + 口令登录，返回 { ok, role, error }
   const loginWithBackend = useCallback(async (username, password) => {
     try {
@@ -52,18 +63,28 @@ export function AuthProvider({ children }) {
       if (!data.token) return { ok: false, error: '登录失败' }
       const role = data.user?.role
       const name = data.user?.displayName || username
-      const s = { role, name, at: new Date().toISOString() }
-      try {
-        localStorage.setItem(SESSION_KEY, JSON.stringify(s))
-        if (role === 'admin') localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
-      } catch {}
-      setSession(s)
+      const isSuper = !!data.user?.isSuper
+      writeSession(role, name, isSuper)
       setTokenState(data.token)
       return { ok: true, role }
     } catch (e) {
       return { ok: false, error: e.message || '登录失败' }
     }
-  }, [])
+  }, [writeSession])
+
+  // 二期：自注册（后端账号 + 口令 → 自动以普通用户登录）
+  const registerWithBackend = useCallback(async (username, password, displayName) => {
+    try {
+      const data = await backendRegister(username, password, displayName)
+      if (!data.token) return { ok: false, error: '注册失败' }
+      const name = data.user?.displayName || username
+      writeSession('user', name, false)
+      setTokenState(data.token)
+      return { ok: true, role: 'user' }
+    } catch (e) {
+      return { ok: false, error: e.message || '注册失败' }
+    }
+  }, [writeSession])
 
   const loginUser = useCallback((name) => {
     const s = { role: 'user', name, at: new Date().toISOString() }
@@ -98,7 +119,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, token, loginUser, loginAdmin, loginWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
+      value={{ session, token, loginUser, loginAdmin, loginWithBackend, registerWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
     >
       {children}
     </AuthContext.Provider>

@@ -3,9 +3,10 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   LayoutDashboard, ShieldCheck, PenLine, BookOpen, GraduationCap,
-  Sparkles, Database, Layers, MapPin, Map as MapIcon, Users,
+  Sparkles, Database, Layers, MapPin, Map as MapIcon, Users, UserCog,
 } from 'lucide-react'
 import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import './AdminPage.css'
 
 const LINKS = [
@@ -17,10 +18,19 @@ const LINKS = [
   { to: '/ai', label: 'AI 智能体', desc: '四角色对话与史料勘误', icon: Sparkles },
 ]
 
+const ROLE_LABEL = { visitor: '访客', user: '普通用户', editor: '编辑', admin: '管理员' }
+
 export default function AdminPage() {
+  const { session } = useAuth()
+  const isSuper = !!session?.isSuper
   const [stats, setStats] = useState(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
+
+  const [view, setView] = useState('overview')
+  const [users, setUsers] = useState([])
+  const [usersLoading, setUsersLoading] = useState(false)
+  const [usersErr, setUsersErr] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -42,6 +52,53 @@ export default function AdminPage() {
       alive = false
     }
   }, [])
+
+  useEffect(() => {
+    if (view !== 'users') return
+    let alive = true
+    setUsersLoading(true)
+    setUsersErr('')
+    api
+      .get('/api/users', true)
+      .then((d) => {
+        if (alive) setUsers(d)
+      })
+      .catch((e) => {
+        if (alive) setUsersErr(e.message || '加载失败')
+      })
+      .finally(() => {
+        if (alive) setUsersLoading(false)
+      })
+    return () => {
+      alive = false
+    }
+  }, [view])
+
+  const refreshUsers = () => {
+    api
+      .get('/api/users', true)
+      .then((d) => setUsers(d))
+      .catch((e) => setUsersErr(e.message || '刷新失败'))
+  }
+
+  const patchUser = async (id, body) => {
+    try {
+      await api.patch('/api/users/' + id, body, true)
+      refreshUsers()
+    } catch (e) {
+      setUsersErr(e.message || '操作失败')
+    }
+  }
+
+  const deleteUser = async (u) => {
+    if (!window.confirm(`确定删除账号「${u.username}」？此操作不可撤销。`)) return
+    try {
+      await api.del('/api/users/' + u.id, true)
+      refreshUsers()
+    } catch (e) {
+      setUsersErr(e.message || '删除失败')
+    }
+  }
 
   if (loading) {
     return (
@@ -82,12 +139,28 @@ export default function AdminPage() {
           <h1>管理后台</h1>
           <p>
             数据由后端数据库实时统计，覆盖乐山 11 区县七类乡土文化资源；
-            二期将扩展内容录入、用户管理与角色权限配置。
+            可在此进行线索审核、账号管理与角色权限配置。
           </p>
         </motion.div>
       </header>
 
       <div className="container am-body">
+        {/* 标签页切换 */}
+        <div className="am-tabs">
+          <button
+            className={'am-tab' + (view === 'overview' ? ' active' : '')}
+            onClick={() => setView('overview')}
+          >
+            <LayoutDashboard size={15} /> 数据总览
+          </button>
+          <button
+            className={'am-tab' + (view === 'users' ? ' active' : '')}
+            onClick={() => setView('users')}
+          >
+            <UserCog size={15} /> 账号管理
+          </button>
+        </div>
+
         {error ? (
           <div className="am-panel">
             <p style={{ color: '#c04a3e' }}>{error}</p>
@@ -95,90 +168,179 @@ export default function AdminPage() {
           </div>
         ) : (
           <>
-            <section className="am-cards">
-              {cards.map((c) => {
-                const Icon = c.icon
-                return (
-                  <div key={c.label} className="am-card">
-                    <Icon size={18} />
-                    <b>{c.value}<i>{c.unit}</i></b>
-                    <span>{c.label}</span>
-                    <em>{c.note}</em>
-                  </div>
-                )
-              })}
-            </section>
-
-            <div className="am-cols">
-              <section className="am-panel">
-                <h2><MapPin size={16} /> 11 区县条目分布</h2>
-                <div className="am-bars">
-                  {byCounty.map((c) => (
-                    <div key={c.id} className="am-bar-row">
-                      <span className="am-bar-label">{c.name}</span>
-                      <span className="am-bar-track">
-                        <i style={{ width: `${(c.n / maxCounty) * 100}%`, background: '#c9a961' }} />
-                      </span>
-                      <b>{c.n}</b>
-                    </div>
-                  ))}
-                </div>
-              </section>
-
-              <section className="am-panel">
-                <h2><Layers size={16} /> 七类数据分布</h2>
-                <div className="am-bars">
-                  {byType.map((t) => (
-                    <div key={t.key} className="am-bar-row">
-                      <span className="am-bar-label">{t.label}</span>
-                      <span className="am-bar-track">
-                        <i style={{ width: `${(t.n / maxType) * 100}%`, background: '#c9a961' }} />
-                      </span>
-                      <b>{t.n}</b>
-                    </div>
-                  ))}
-                </div>
-              </section>
-            </div>
-
-            <section className="am-panel">
-              <h2><ShieldCheck size={16} /> 共建线索状态</h2>
-              <div className="am-clues">
-                {[
-                  { label: '全部', n: subs.all, cls: '' },
-                  { label: '待审核', n: subs.pending, cls: 'pending' },
-                  { label: '核对中', n: subs.checking, cls: 'checking' },
-                  { label: '已入库', n: subs.passed, cls: 'passed' },
-                  { label: '已驳回', n: subs.rejected, cls: 'rejected' },
-                ].map((s) => (
-                  <div key={s.label} className={'am-clue ' + s.cls}>
-                    <b>{s.n}</b>
-                    <span>{s.label}</span>
-                  </div>
-                ))}
-              </div>
-              <Link to="/admin/review" className="am-panel-btn">
-                进入线索审核 <ShieldCheck size={14} />
-              </Link>
-            </section>
-
-            <section className="am-panel">
-              <h2><Sparkles size={16} /> 快捷入口</h2>
-              <div className="am-links">
-                {LINKS.map((l) => {
-                  const Icon = l.icon
-                  return (
-                    <Link key={l.to} to={l.to} className="am-link">
-                      <Icon size={17} />
-                      <div>
-                        <b>{l.label}</b>
-                        <span>{l.desc}</span>
+            {view === 'overview' && (
+              <>
+                <section className="am-cards">
+                  {cards.map((c) => {
+                    const Icon = c.icon
+                    return (
+                      <div key={c.label} className="am-card">
+                        <Icon size={18} />
+                        <b>{c.value}<i>{c.unit}</i></b>
+                        <span>{c.label}</span>
+                        <em>{c.note}</em>
                       </div>
-                    </Link>
-                  )
-                })}
-              </div>
-            </section>
+                    )
+                  })}
+                </section>
+
+                <div className="am-cols">
+                  <section className="am-panel">
+                    <h2><MapPin size={16} /> 11 区县条目分布</h2>
+                    <div className="am-bars">
+                      {byCounty.map((c) => (
+                        <div key={c.id} className="am-bar-row">
+                          <span className="am-bar-label">{c.name}</span>
+                          <span className="am-bar-track">
+                            <i style={{ width: `${(c.n / maxCounty) * 100}%`, background: '#c9a961' }} />
+                          </span>
+                          <b>{c.n}</b>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+
+                  <section className="am-panel">
+                    <h2><Layers size={16} /> 七类数据分布</h2>
+                    <div className="am-bars">
+                      {byType.map((t) => (
+                        <div key={t.key} className="am-bar-row">
+                          <span className="am-bar-label">{t.label}</span>
+                          <span className="am-bar-track">
+                            <i style={{ width: `${(t.n / maxType) * 100}%`, background: '#c9a961' }} />
+                          </span>
+                          <b>{t.n}</b>
+                        </div>
+                      ))}
+                    </div>
+                  </section>
+                </div>
+
+                <section className="am-panel">
+                  <h2><ShieldCheck size={16} /> 共建线索状态</h2>
+                  <div className="am-clues">
+                    {[
+                      { label: '全部', n: subs.all, cls: '' },
+                      { label: '待审核', n: subs.pending, cls: 'pending' },
+                      { label: '核对中', n: subs.checking, cls: 'checking' },
+                      { label: '已入库', n: subs.passed, cls: 'passed' },
+                      { label: '已驳回', n: subs.rejected, cls: 'rejected' },
+                    ].map((s) => (
+                      <div key={s.label} className={'am-clue ' + s.cls}>
+                        <b>{s.n}</b>
+                        <span>{s.label}</span>
+                      </div>
+                    ))}
+                  </div>
+                  <Link to="/admin/review" className="am-panel-btn">
+                    进入线索审核 <ShieldCheck size={14} />
+                  </Link>
+                </section>
+
+                <section className="am-panel">
+                  <h2><Sparkles size={16} /> 快捷入口</h2>
+                  <div className="am-links">
+                    {LINKS.map((l) => {
+                      const Icon = l.icon
+                      return (
+                        <Link key={l.to} to={l.to} className="am-link">
+                          <Icon size={17} />
+                          <div>
+                            <b>{l.label}</b>
+                            <span>{l.desc}</span>
+                          </div>
+                        </Link>
+                      )
+                    })}
+                  </div>
+                </section>
+              </>
+            )}
+
+            {view === 'users' && (
+              <section className="am-panel">
+                <h2><UserCog size={16} /> 账号管理</h2>
+                {!isSuper && (
+                  <p className="am-note">
+                    账号列表可见；设为管理号 / 拉黑 / 删除等敏感操作仅超级管理员可执行。
+                  </p>
+                )}
+                {usersErr && <p className="am-err-line">{usersErr}</p>}
+                {usersLoading ? (
+                  <p style={{ opacity: 0.6, padding: '12px 0' }}>加载中…</p>
+                ) : (
+                  <div className="am-users">
+                    <div className="am-user-head">
+                      <span>账号</span>
+                      <span>昵称</span>
+                      <span>角色</span>
+                      <span>状态</span>
+                      <span>注册时间</span>
+                      <span className="am-user-act">操作</span>
+                    </div>
+                    {users.map((u) => {
+                      const banned = u.status === 'banned'
+                      const isAdmin = u.role === 'admin'
+                      return (
+                        <div key={u.id} className={'am-user-row' + (banned ? ' banned' : '')}>
+                          <span className="am-user-name">
+                            {u.username}
+                            {u.isSuper && <em className="am-super-tag">超级</em>}
+                          </span>
+                          <span>{u.displayName || '—'}</span>
+                          <span>
+                            <i className={'am-role role-' + u.role}>{ROLE_LABEL[u.role] || u.role}</i>
+                          </span>
+                          <span>
+                            <i className={'am-status ' + (banned ? 'st-banned' : 'st-active')}>
+                              {banned ? '已拉黑' : '正常'}
+                            </i>
+                          </span>
+                          <span className="am-user-date">
+                            {u.createdAt ? new Date(u.createdAt).toLocaleDateString('zh-CN') : '—'}
+                          </span>
+                          <span className="am-user-act">
+                            {u.isSuper ? (
+                              <span className="am-super-only">超级管理员</span>
+                            ) : (
+                              <>
+                                <button
+                                  className="am-btn"
+                                  disabled={!isSuper}
+                                  title={isSuper ? '' : '仅超级管理员可操作'}
+                                  onClick={() => patchUser(u.id, { role: isAdmin ? 'user' : 'admin' })}
+                                >
+                                  {isAdmin ? '取消管理号' : '设为管理号'}
+                                </button>
+                                <button
+                                  className={'am-btn' + (banned ? ' ok' : ' danger')}
+                                  disabled={!isSuper}
+                                  title={isSuper ? '' : '仅超级管理员可操作'}
+                                  onClick={() => patchUser(u.id, { status: banned ? 'active' : 'banned' })}
+                                >
+                                  {banned ? '解封' : '拉黑'}
+                                </button>
+                                <button
+                                  className="am-btn danger"
+                                  disabled={!isSuper}
+                                  title={isSuper ? '' : '仅超级管理员可操作'}
+                                  onClick={() => deleteUser(u)}
+                                >
+                                  删除
+                                </button>
+                              </>
+                            )}
+                          </span>
+                        </div>
+                      )
+                    })}
+                  </div>
+                )}
+                <p className="am-hint">
+                  自注册用户默认角色为「普通用户」。超级管理员可将其提升为「管理号」（可进入本后台、审核线索），或对其「拉黑」（禁止登录）。
+                </p>
+              </section>
+            )}
           </>
         )}
       </div>

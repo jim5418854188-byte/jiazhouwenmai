@@ -10,7 +10,7 @@
 - 模块2 AI智能体 ✅100%（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek）
 - 模块3 社区共建 ✅二期闭环已完成（2026-11-04）：/contribute 提交 POST `/api/submissions`（匿名免登录落库，status=pending）→ /admin/review 审核台 GET 列表(auth) + PATCH 改状态(auth, role=admin，驳回须写 reviewNote，reviewerId+reviewedAt 记录)。状态机 pending→checking→passed/rejected + 审核意见提交者可见，前端逻辑复用一期。用户端 /contribute 仍免登录——不给共建加门槛。
 - 模块4 多端导出 ✅基本完成（H5/PDF手册/海报/分享）
-- 模块5 管理后台 ✅二期已接真后端：AdminGate 改为真登录（JWT + `role==='admin'` 才放行，移除硬编码 DEMO_PASS）；/admin 看板数字由 `GET /api/admin/stats`（auth, admin）实时统计，不再读本地 JSON。审核台在 /admin/review。演示账号 admin/wenmai（明文口令 jiazhou2026，接微信 OAuth 后移除）。用户端浏览页仍读本地 JSON（后端镜像，避免必须跑后端才显示）。
+- 模块5 管理后台 ✅二期已接真后端：AdminGate 改为真登录（JWT + `role==='admin'` 才放行，移除硬编码 DEMO_PASS）；/admin 看板数字由 `GET /api/admin/stats`（auth, admin）实时统计，不再读本地 JSON。审核台在 /admin/review。演示账号 admin/wenmai（明文口令 jiazhou2026，接微信 OAuth 后移除）。用户端浏览页仍读本地 JSON（后端镜像，避免必须跑后端才显示）。**2026-11-04 新增自注册 + 账号管理**：EntranceGate 用户模式内置「去注册」（POST /api/auth/register，默认 role=user 自动登录）；/admin 顶部加「数据总览/账号管理」标签页，账号管理页拉 `GET /api/users`（仅管理员可见），**唯一超级管理员(admin, isSuper=true)可设为管理号/拉黑(banned)/删除**，非超级管理员按钮禁用。User 模型新增 `status`(active|banned) 与 `isSuper`。
 - 模块6 拓展增值（二期）：3D非遗展厅/文创联动
 一期=React+静态JSON+API；二期=后端(Node+Express+Prisma+SQLite+JWT)+MySQL/向量库（待接）。
 
