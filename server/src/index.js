@@ -3,6 +3,9 @@
 import express from 'express'
 import cors from 'cors'
 import bcrypt from 'bcryptjs'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { signToken, authMiddleware } from './middleware/auth.js'
 
@@ -10,6 +13,26 @@ const prisma = new PrismaClient()
 const app = express()
 app.use(cors())
 app.use(express.json({ limit: '1mb' }))
+
+// ---------- 前后端一体：后端直接托管前端构建产物（dist）----------
+// 这样只需启动后端一条命令，打开 http://localhost:8787 即为完整网站（前端+后端同进程）。
+// dist 不存在（如尚未构建）时不挂载，仅告警，避免进程崩溃。
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const DIST = path.resolve(__dirname, '../../dist')
+if (fs.existsSync(DIST)) {
+  app.use(express.static(DIST))
+  // SPA 兜底：非 /api 的 GET 都回 index.html，支持 /admin/review 等前端路由直链
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      res.sendFile(path.join(DIST, 'index.html'))
+    } else {
+      next()
+    }
+  })
+  console.log('[static] 已挂载前端构建产物 dist/，可直接访问 http://localhost:' + (process.env.PORT || 8787))
+} else {
+  console.warn('[static] 未找到 dist/ 目录，前端将由 vite dev/preview 单独提供；如需一体托管请先 `npm run build`。')
+}
 
 const PORT = process.env.PORT || 8787
 
