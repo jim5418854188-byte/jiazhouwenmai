@@ -5,23 +5,15 @@ import {
   ExternalLink, ChevronRight, ArrowUpDown,
 } from 'lucide-react'
 import counties from '../data/counties.json'
-import relics from '../data/relics.json'
-import heritage from '../data/heritage.json'
-import figures from '../data/figures.json'
-import customs from '../data/customs.json'
-import timeline from '../data/timeline.json'
-import scenic from '../data/scenic.json'
-import foods from '../data/foods.json'
-import routes from '../data/routes.json'
+import { useCatalog } from '../api/catalog'
 import './LibraryPage.css'
 
 const countyNameOf = (id) => counties.find((c) => c.id === id)?.name || '乐山'
 
-// 八类资源库的取字段方式（各类 JSON 字段名不同，这里统一成一套读法）
+// 八类资源库的取字段方式（各类字段名不同，这里统一成一套读法）；list 在组件内从 API/本地取
 const CATS = [
   {
     id: 'relics', label: '文物古迹', icon: Landmark,
-    list: relics,
     img: (x) => x.images?.[0],
     meta: (x) => x.level,
     sub: (x) => x.desc,
@@ -29,7 +21,6 @@ const CATS = [
   },
   {
     id: 'heritage', label: '非遗项目', icon: Flame,
-    list: heritage,
     img: (x) => x.images?.[0],
     meta: (x) => x.level,
     sub: (x) => x.desc,
@@ -37,7 +28,6 @@ const CATS = [
   },
   {
     id: 'figures', label: '历史人物', icon: Users,
-    list: figures,
     img: (x) => x.image,
     meta: (x) => [x.dynasty, x.title].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
@@ -45,7 +35,6 @@ const CATS = [
   },
   {
     id: 'customs', label: '民俗节庆', icon: CalendarDays,
-    list: customs,
     img: (x) => x.image,
     meta: (x) => [x.time, x.category].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
@@ -53,7 +42,6 @@ const CATS = [
   },
   {
     id: 'timeline', label: '历史大事', icon: Clock3,
-    list: timeline,
     img: () => null,
     meta: (x) => x.year,
     sub: (x) => x.event,
@@ -62,7 +50,6 @@ const CATS = [
   },
   {
     id: 'scenic', label: '景点景区', icon: Mountain,
-    list: scenic,
     img: (x) => x.image,
     meta: (x) => [x.grade, x.category].filter(Boolean).join(' · '),
     sub: (x) => x.highlight || x.desc,
@@ -70,7 +57,6 @@ const CATS = [
   },
   {
     id: 'foods', label: '乐山美食', icon: Utensils,
-    list: foods,
     img: (x) => x.image,
     meta: (x) => [x.category, x.taste].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
@@ -78,7 +64,6 @@ const CATS = [
   },
   {
     id: 'routes', label: '研学路线', icon: Signpost,
-    list: routes,
     img: (x) => x.cover,
     meta: (x) => [x.grade, x.duration].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
@@ -100,19 +85,30 @@ export default function LibraryPage() {
   const county = params.get('county') || 'all'
   const [sort, setSort] = useState('default')
 
+  // 八类数据：优先 API（含共建入库条目），失败回退本地 JSON
+  const [relics] = useCatalog('relics')
+  const [heritage] = useCatalog('heritage')
+  const [figures] = useCatalog('figures')
+  const [customs] = useCatalog('customs')
+  const [timeline] = useCatalog('timeline')
+  const [scenic] = useCatalog('scenic')
+  const [foods] = useCatalog('foods')
+  const [routes] = useCatalog('routes')
+  const DATA = { relics, heritage, figures, customs, timeline, scenic, foods, routes }
+
   const cat = CATS.find((c) => c.id === type)
 
   // 每个分类覆盖了多少个区县
   const coverOf = useMemo(() => {
     const m = {}
     CATS.forEach((c) => {
-      m[c.id] = new Set(c.list.map((x) => x.county).filter(Boolean)).size
+      m[c.id] = new Set(DATA[c.id].map((x) => x.county).filter(Boolean)).size
     })
     return m
-  }, [])
+  }, [DATA])
 
   const list = useMemo(() => {
-    let arr = cat.list.filter((x) => county === 'all' || x.county === county)
+    let arr = (DATA[cat.id] || []).filter((x) => county === 'all' || x.county === county)
     if (sort === 'name') {
       arr = [...arr].sort((a, b) => String(a.name || a.event || '')
         .localeCompare(String(b.name || b.event || ''), 'zh-Hans-CN'))
@@ -121,7 +117,7 @@ export default function LibraryPage() {
         .localeCompare(countyNameOf(b.county), 'zh-Hans-CN'))
     }
     return arr
-  }, [cat, county, sort])
+  }, [cat, county, sort, DATA])
 
   const setParam = (key, value) => {
     const next = {}
@@ -164,7 +160,7 @@ export default function LibraryPage() {
               >
                 <Icon size={18} />
                 <span className="lb-cat-name">{c.label}</span>
-                <span className="lb-cat-n">{c.list.length}</span>
+                <span className="lb-cat-n">{DATA[c.id].length}</span>
                 <span className="lb-cat-cover">{coverOf[c.id]} 区县</span>
               </button>
             )

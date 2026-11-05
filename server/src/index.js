@@ -344,25 +344,119 @@ app.get('/api/submissions', async (req, res) => {
   }
 })
 
+// 投稿类型 → 主资源模型键（与 prisma 模型对应，用于"通过并入库"）
+const MERGE_MODEL = {
+  relics: 'relic',
+  heritage: 'heritage',
+  figures: 'figure',
+  customs: 'custom',
+  scenic: 'scenic',
+  foods: 'food',
+}
+
+// 把一条投稿转为主资源库记录的字段（按类型映射）。返回 null 表示该类型不建新条目（如纠错）。
+function buildMergedRow(sub) {
+  let content = {}
+  try {
+    content = JSON.parse(sub.content || '{}')
+  } catch {
+    content = {}
+  }
+  // 共建署名：在出处栏标注提供者，兑现"入库并署名"的承诺
+  const who = sub.contact ? `（线索提供者：${sub.contact}）` : '（文脉共建用户提交）'
+  const source = `${content.source ? content.source + ' ' : ''}${who}经编辑部核实入库`
+  const note = sub.contact
+    ? `本条目由用户（${sub.contact}）通过文脉共建提交，经编辑部核实后入库；坐标为区县中心，待精确复核。`
+    : '本条目由文脉共建用户提交，经编辑部核实后入库；坐标为区县中心，待精确复核。'
+  const base = {
+    name: sub.title,
+    county: sub.county || '',
+    desc: content.desc || '',
+    source,
+    imageNote: note,
+  }
+  switch (sub.type) {
+    case 'relics':
+      return { ...base, level: null, images: '[]', lat: null, lng: null }
+    case 'heritage':
+      return { ...base, level: null, inheritor: null, craft: null, images: '[]', lat: null, lng: null }
+    case 'figures':
+      return { ...base, dynasty: content.era || null, years: null, title: null, story: null, image: null }
+    case 'foods':
+      return { ...base, category: null, taste: null, image: null }
+    case 'customs':
+      return { ...base, time: content.era || null, category: null, activity: null, image: null }
+    case 'scenic':
+      return { ...base, grade: null, category: null, ticket: null, highlight: null, lat: null, lng: null, image: null }
+    default:
+      return null // correction 等不建新条目
+  }
+}
+
 // 审核（需管理员 token）
 app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
   const { status, reviewNote } = req.body || {}
   if (!status) return res.status(400).json({ error: '缺少状态' })
   try {
-    const sub = await prisma.submission.update({
-      where: { id: req.params.id },
-      data: {
-        status,
-        reviewNote: reviewNote || null,
-        reviewedAt: new Date(),
-        reviewerId: req.user.uid,
-      },
+    const sub = await prisma.submission.findUnique({ where: { id: req.params.id } })
+    if (!sub) return res.status(404).json({ error: '线索不存在' })
+
+    const data = {
+      status,
+      reviewNote: reviewNote || null,
+      reviewedAt: new Date(),
+      reviewerId: req.user.uid,
+    }
+
+    // —— 共建闭环：通过则真正写入主资源库；撤销通过则同步移出，保持"资源库 == 已通过线索" ——
+    const modelKey = MERGE_MODEL[sub.type]
+    const mergedId = `cm-${sub.id}` // 以投稿 id 派生，唯一且不与原数据冲突，无需额外字段
+    let merged = false
+    if (modelKey) {
+      if (status === 'passed') {
+        const row = buildMergedRow(sub)
+        if (row) {
+          // 用区县中心补全坐标，避免入库后地图缺位（明确标注待精确复核）
+          if (row.lat === null || row.lng === null) {
+            const c = await prisma.county.findUnique({ where: { id: sub.county } })
+            if (c && c.lat != null && c.lng != null) {
+              row.lat = c.lat
+              row.lng = c.lng
+            }
+          }
+          try {
+            await prisma[modelKey].create({ data: { id: mergedId, ...row } })
+            merged = true
+          } catch (e) {
+            if (e && e.code === 'P2002') {
+              merged = true // 已入库（幂等），忽略
+            } else {
+              throw e
+            }
+          }
+        }
+      } else if (sub.status === 'passed' && status !== 'passed') {
+        // 撤销入库：把之前写入主库的记录删掉
+        try {
+          await prisma[modelKey].delete({ where: { id: mergedId } })
+        } catch (e) {
+          if (!isPrismaNotFound(e)) throw e
+        }
+        merged = false
+      }
+    }
+
+    const updated = await prisma.submission.update({ where: { id: sub.id }, data })
+    const c = await prisma.county.findUnique({ where: { id: updated.county } })
+    res.json({
+      ...expandSubmission({ ...updated, countyName: c?.name || '' }),
+      merged,
+      mergedId: modelKey ? mergedId : null,
     })
-    const c = await prisma.county.findUnique({ where: { id: sub.county } })
-    res.json(expandSubmission({ ...sub, countyName: c?.name || '' }))
   } catch (e) {
     if (isPrismaNotFound(e)) return res.status(404).json({ error: '线索不存在' })
+    console.error('[审核入库]', e)
     res.status(500).json({ error: String(e) })
   }
 })

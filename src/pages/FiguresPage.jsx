@@ -5,8 +5,8 @@ import {
   Users, ScrollText, Search, Landmark, ExternalLink,
   Sparkles, X, ChevronLeft, ChevronRight, ChevronDown, ChevronUp,
 } from 'lucide-react'
-import figures from '../data/figures.json'
 import counties from '../data/counties.json'
+import { useCatalog } from '../api/catalog'
 import './FiguresPage.css'
 
 // 朝代先后：用于给「名人谱」排序与分组，未知朝代排在最后
@@ -25,11 +25,6 @@ const countyName = (id) => counties.find((c) => c.id === id)?.name || '乐山'
 const PAGE = 12
 const ERA_PREVIEW = 6
 
-// 按朝代先后 + 生年排序，作为全页统一的人物顺序
-const sortedAll = [...figures].sort(
-  (a, b) => eraRank(a.dynasty) - eraRank(b.dynasty) || String(a.years).localeCompare(String(b.years), 'zh'),
-)
-
 export default function FiguresPage() {
   const [params, setParams] = useSearchParams()
   const p = params.get('p') || ''
@@ -40,6 +35,14 @@ export default function FiguresPage() {
   const [openEras, setOpenEras] = useState(() => new Set())
   const gridRef = useRef(null)
 
+  // 人物：优先 API（含共建入库条目），失败回退本地 JSON
+  const [figures] = useCatalog('figures')
+
+  // 按朝代先后 + 生年排序，作为全页统一的人物顺序
+  const sortedAll = useMemo(() => [...figures].sort(
+    (a, b) => eraRank(a.dynasty) - eraRank(b.dynasty) || String(a.years).localeCompare(String(b.years), 'zh'),
+  ), [figures])
+
   const list = useMemo(() => {
     const q = kw.trim().toLowerCase()
     return sortedAll.filter((f) => {
@@ -48,7 +51,7 @@ export default function FiguresPage() {
       return [f.name, f.title, f.desc, f.story, f.dynasty, countyName(f.county)]
         .filter(Boolean).join(' ').toLowerCase().includes(q)
     })
-  }, [kw, countyFilter])
+  }, [kw, countyFilter, sortedAll])
 
   const eras = useMemo(() => {
     const map = new Map()

@@ -4,9 +4,8 @@ import {
   ArrowLeft, MapPin, Navigation, BookOpen, User, ExternalLink,
   Sparkles, Landmark, ChevronRight, FileSearch,
 } from 'lucide-react'
-import relics from '../data/relics.json'
-import heritage from '../data/heritage.json'
 import counties from '../data/counties.json'
+import { useCatalog } from '../api/catalog'
 import './DetailPage.css'
 
 const fadeUp = {
@@ -17,10 +16,14 @@ const fadeUp = {
 export default function DetailPage() {
   const { type, id } = useParams()
   const isHeritage = type === 'heritage'
+  const [relics, loadingRelics] = useCatalog('relics')
+  const [heritage, loadingHeritage] = useCatalog('heritage')
   const pool = isHeritage ? heritage : relics
   const item = pool.find(x => x.id === id)
+  const loading = isHeritage ? loadingHeritage : loadingRelics
 
-  if (!item) {
+  // 后端数据未到位前，先不要误报"未找到"（共建入库的 cm-* 条目首屏走本地兜底）
+  if (!item && !loading) {
     return (
       <div className="container dt-missing">
         <h1>未找到该条目</h1>
@@ -28,6 +31,7 @@ export default function DetailPage() {
       </div>
     )
   }
+  if (!item) return null
 
   const county = counties.find(c => c.id === item.county)
   const related = [

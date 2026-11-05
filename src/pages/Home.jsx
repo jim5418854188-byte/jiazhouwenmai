@@ -6,9 +6,7 @@ import {
   ChevronRight, Search, ArrowDown, PenLine, BookMarked,
 } from 'lucide-react'
 import counties from '../data/counties.json'
-import relics from '../data/relics.json'
-import heritage from '../data/heritage.json'
-import figures from '../data/figures.json'
+import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
 import './Home.css'
 
@@ -27,7 +25,7 @@ const entries = [
   { icon: ScrollText, no: '05', title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
   { icon: BookMarked, no: '06', title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
   { icon: GraduationCap, no: '07', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-  { icon: Users, no: '08', title: '乡土名人谱', desc: `${figures.length} 位乐山人物，按朝代排列`, to: '/figures' },
+  { icon: Users, no: '08', title: '乡土名人谱', desc: '乐山人物，按朝代排列', to: '/figures' },
   { icon: Feather, no: '09', title: '风味嘉州', desc: '景点美食 · 三江滋味', to: '/travel' },
   { icon: PenLine, no: '10', title: '文脉共建', desc: '提交线索 · 人人都是地方志编者', to: '/contribute' },
 ]
@@ -56,6 +54,9 @@ const fadeUp = {
 export default function Home() {
   const navigate = useNavigate()
   const [kw, setKw] = useState('')
+  // 文物 / 非遗计数：优先 API（含共建入库条目），失败回退本地 JSON
+  const [relics] = useCatalog('relics')
+  const [heritage] = useCatalog('heritage')
   const stats = [
     { num: counties.length, label: '覆盖区县' },
     { num: relics.length, label: '文物古迹' },

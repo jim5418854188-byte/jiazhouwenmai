@@ -5,11 +5,8 @@ import {
   ChevronRight, ScrollText, Clock, ExternalLink,
 } from 'lucide-react'
 import counties from '../data/counties.json'
-import relics from '../data/relics.json'
-import heritage from '../data/heritage.json'
-import figures from '../data/figures.json'
-import customs from '../data/customs.json'
 import timeline from '../data/timeline.json'
+import { useCatalog } from '../api/catalog'
 import './CountyPage.css'
 
 const fadeUp = {
@@ -33,6 +30,10 @@ function Section({ icon, title, count, children }) {
 
 export default function CountyPage() {
   const { id } = useParams()
+  const [relics] = useCatalog('relics')
+  const [heritage] = useCatalog('heritage')
+  const [figures] = useCatalog('figures')
+  const [customs] = useCatalog('customs')
   const county = counties.find(c => c.id === id)
 
   if (!county) {

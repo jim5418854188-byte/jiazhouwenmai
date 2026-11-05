@@ -5,10 +5,9 @@ import {
   ChevronRight, MapPin, Ticket, X, Compass, Utensils,
   Mountain, Sparkles, Quote, BookOpen,
 } from 'lucide-react'
-import scenic from '../data/scenic.json'
-import foods from '../data/foods.json'
 import counties from '../data/counties.json'
 import relics from '../data/relics.json'
+import { useCatalog } from '../api/catalog'
 import './TravelPage.css'
 
 const countyName = Object.fromEntries(counties.map((c) => [c.id, c.name]))
@@ -176,6 +175,10 @@ export default function TravelPage() {
   const [foodTab, setFoodTab] = useState('all')
   const [selected, setSelected] = useState(null) // {item, kind}
 
+  // 景点 / 美食：优先 API（含共建入库条目），失败回退本地 JSON
+  const [scenic] = useCatalog('scenic')
+  const [foods] = useCatalog('foods')
+
   // 统计条全部按数据实时计算，避免写死数字与数据脱节
   const stats = {
     scenic: scenic.length,
@@ -186,11 +189,11 @@ export default function TravelPage() {
 
   const filteredScenic = useMemo(() => {
     return scenicTab === 'all' ? scenic : scenic.filter((s) => s.category === scenicTab)
-  }, [scenicTab])
+  }, [scenicTab, scenic])
 
   const filteredFoods = useMemo(() => {
     return foodTab === 'all' ? foods : foods.filter((f) => f.category === foodTab)
-  }, [foodTab])
+  }, [foodTab, foods])
 
   return (
     <div className="travel">

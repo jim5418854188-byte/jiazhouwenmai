@@ -7,12 +7,8 @@ import {
   Mountain, Utensils, Users,
 } from 'lucide-react'
 import counties from '../data/counties.json'
-import relics from '../data/relics.json'
-import heritage from '../data/heritage.json'
-import scenic from '../data/scenic.json'
-import foods from '../data/foods.json'
-import figures from '../data/figures.json'
 import geojson from '../data/leshan-bound.json'
+import { useCatalog } from '../api/catalog'
 import 'leaflet/dist/leaflet.css'
 import './MapPage.css'
 
@@ -128,14 +124,21 @@ export default function MapPage() {
   const [selectedCounty, setSelectedCounty] = useState(null)
   const geoLayerRef = useRef(null)
 
+  // 五类点位数据：优先 API（含共建入库条目），失败回退本地 JSON
+  const [relics] = useCatalog('relics')
+  const [heritage] = useCatalog('heritage')
+  const [scenic] = useCatalog('scenic')
+  const [foods] = useCatalog('foods')
+  const [figures] = useCatalog('figures')
+
   // 手机端地图置顶、区县列表在下方：点区县后把地图滚回视野，否则用户看不到飞行效果
   const pickCounty = (id) => {
     setSelectedCounty(id)
     if (window.innerWidth < 760) window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  const foodAnchors = useMemo(() => buildAnchors(foods), [])
-  const figureAnchors = useMemo(() => buildAnchors(figures, 0.016), [])
+  const foodAnchors = useMemo(() => buildAnchors(foods), [foods])
+  const figureAnchors = useMemo(() => buildAnchors(figures, 0.016), [figures])
 
   // 搜索过滤点位
   const q = query.trim().toLowerCase()
@@ -146,9 +149,9 @@ export default function MapPage() {
       .filter(Boolean).join(' ')
     return hay.toLowerCase().includes(q)
   }, [q])
-  const relicPoints = useMemo(() => relics.filter(match), [match])
-  const heritagePoints = useMemo(() => heritage.filter(match), [match])
-  const scenicPoints = useMemo(() => scenic.filter(match), [match])
+  const relicPoints = useMemo(() => relics.filter(match), [match, relics])
+  const heritagePoints = useMemo(() => heritage.filter(match), [match, heritage])
+  const scenicPoints = useMemo(() => scenic.filter(match), [match, scenic])
   const foodPoints = useMemo(() => foodAnchors.filter(match), [match, foodAnchors])
   const figurePoints = useMemo(() => figureAnchors.filter(match), [match, figureAnchors])
 
@@ -239,7 +242,7 @@ export default function MapPage() {
       to,
       btn,
     }
-  }, [active])
+  }, [active, relics, heritage, scenic, foods, figures])
 
   return (
     <div className="map-page">

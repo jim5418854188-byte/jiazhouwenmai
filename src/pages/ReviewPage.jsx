@@ -50,6 +50,7 @@ export default function ReviewPage() {
   const [draft, setDraft] = useState(null)
   const [noteText, setNoteText] = useState('')
   const [err, setErr] = useState('')
+  const [flash, setFlash] = useState('')
 
   useEffect(() => {
     let alive = true
@@ -76,6 +77,15 @@ export default function ReviewPage() {
     try {
       const updated = await api.patch(`/api/submissions/${id}`, { status, reviewNote: note || '' }, true)
       setList((prev) => prev.map((x) => (x.id === id ? updated : x)))
+      // 闭环反馈：让用户看清"入库 / 移出资源库"已真正生效
+      if (status === 'passed') {
+        setFlash(updated.merged
+          ? '已录入主资源库，可在对应区县页 / 分类资源库 / 地图查看，且署名了提供者'
+          : '该线索为史料纠错，已标记核实，不新增条目')
+      } else if (updated.merged === false && (updated.mergedId)) {
+        setFlash('已通过 → 已撤销，对应条目已从资源库移出')
+      }
+      setTimeout(() => setFlash(''), 4000)
     } catch (e) {
       setErr(e.message || '审核提交失败')
     }
@@ -154,6 +164,7 @@ export default function ReviewPage() {
       </header>
 
       <div className="container rv-body">
+        {flash && <div className="rv-flash">{flash}</div>}
         {/* 统计 */}
         <section className="rv-stats">
           {stats.map((s) => {
