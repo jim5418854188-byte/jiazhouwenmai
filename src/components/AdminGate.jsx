@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { ShieldCheck, LogOut, KeyRound, AlertTriangle } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
+import { PwField } from './EntranceGate'
 import './AdminGate.css'
 
 /**
@@ -14,6 +15,7 @@ export default function AdminGate({ children, title = '管理后台' }) {
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPass, setShowPass] = useState(false)
 
   const isAdmin = session && session.role === 'admin'
 
@@ -55,13 +57,14 @@ export default function AdminGate({ children, title = '管理后台' }) {
               autoComplete="off"
             />
             <label htmlFor="ag-pass">密码</label>
-            <input
+            <PwField
               id="ag-pass"
-              type="password"
+              cls="ag-pw"
               value={pass}
               onChange={(e) => setPass(e.target.value)}
               placeholder="密码"
-              autoComplete="off"
+              show={showPass}
+              onToggle={() => setShowPass((v) => !v)}
             />
             {err && <p className="ag-err">{err}</p>}
             <button type="submit" className="ag-btn" disabled={busy}>

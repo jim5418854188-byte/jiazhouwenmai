@@ -166,26 +166,69 @@
 .eg-mode-visitor { border-color: rgba(111, 160, 166, 0.5); color: #cfe6e8; }
 .eg-mode-admin { border-color: rgba(192, 74, 62, 0.45); }
 
+/* ---------- 表单 ----------
+   进场门是固定深色水墨场景，不跟随站点明暗主题。
+   这里绝不能用 --text / --text-dim / --border：切到浅色主题时它们会变成深墨色，
+   等于深色字压在深色输入框上，账号密码会看不清（.eg-mode 早已强制亮色，表单是漏网的）。 */
 .eg-form { display: flex; flex-direction: column; gap: 8px; }
-.eg-form label { font-size: 13px; color: var(--text-dim); }
+.eg-form label { font-size: 13px; color: rgba(236, 230, 216, 0.9); }
 .eg-form input {
-  padding: 10px 12px;
-  font-size: 14px;
-  color: var(--text);
-  background: rgba(26, 36, 40, 0.72);
-  border: 1px solid var(--border);
+  padding: 11px 12px;
+  font-size: 15px;
+  font-family: inherit;
+  color: #f5efe1;
+  background: rgba(12, 20, 23, 0.86);
+  border: 1px solid rgba(236, 230, 216, 0.36);
   border-radius: 8px;
   outline: none;
-  transition: border-color 0.2s ease;
+  caret-color: #f5efe1;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
 }
-.eg-form input:focus { border-color: var(--primary); }
+.eg-form input::placeholder { color: rgba(216, 210, 196, 0.62); opacity: 1; }
+.eg-form input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px rgba(201, 169, 97, 0.2);
+}
+/* 浏览器自动填充会把输入框刷成白底，强制拉回深色场景 */
+.eg-form input:-webkit-autofill,
+.eg-form input:-webkit-autofill:hover,
+.eg-form input:-webkit-autofill:focus {
+  -webkit-text-fill-color: #f5efe1;
+  -webkit-box-shadow: 0 0 0 1000px #16242a inset;
+  caret-color: #f5efe1;
+}
+
+/* 密码显示 / 隐藏切换 */
+.eg-pw { position: relative; display: flex; align-items: center; }
+.eg-pw input { flex: 1; min-width: 0; padding-right: 44px; }
+.eg-pw-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: rgba(216, 210, 196, 0.75);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.eg-pw-btn:hover { color: #f5efe1; background: rgba(255, 255, 255, 0.08); }
+
 .eg-submit {
   margin-top: 6px;
   padding: 11px;
   font-size: 15px;
+  font-family: inherit;
   border-radius: 8px;
   background: var(--primary);
-  color: var(--bg-deep);
+  color: #1b2629;
   font-weight: 600;
   letter-spacing: 2px;
   transition: filter 0.2s ease;
@@ -193,11 +236,11 @@
 .eg-submit:hover { filter: brightness(1.08); }
 .eg-submit-admin { background: var(--cinnabar); color: #fff; }
 .eg-err { color: #ff9b8f; font-size: 13px; }
-.eg-demo { font-size: 12px; color: var(--text-faint); margin-top: 4px; line-height: 1.6; }
+.eg-demo { font-size: 12px; color: rgba(216, 210, 196, 0.7); margin-top: 4px; line-height: 1.6; }
 .eg-back {
   align-self: flex-start;
   font-size: 13px;
-  color: var(--text-dim);
+  color: rgba(216, 210, 196, 0.85);
   background: none;
   margin-top: 2px;
   transition: color 0.2s ease;

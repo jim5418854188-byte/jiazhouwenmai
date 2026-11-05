@@ -45,13 +45,14 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 - 移动端导航不可用汉堡，必须横向滑动标签条。
 - 清理 public/images 前必须先 grep 引用（曾误删 train_cut.png）。
 - 给 flex item 设 height 前先查它的 flex-basis：列向（column）容器里 `flex:1` 的 basis 为 0，会压过 height 让高度塌成 0（2026-11-01 文化地图页手机端因此整个地图不可见，修法是在响应式里加 `flex:none`）。布局改动（order/height/flex）必须验证实际渲染，不能只凭 CSS 推断。
+- **进场门 `EntranceGate` 是固定深色水墨场景，不跟随站点明暗主题**：登录卡内表单/标签/边框/占位符/自动填充一律用固定亮色，绝不能套 `--text` / `--text-dim` / `--border` 等主题变量——浅色主题下它们变深墨色，会「深字压深底」让账号密码看不清（2026-11-05 用户反馈，已修）。`.eg-mode` 按钮早就强制亮色，表单是历史漏网处；同类固定深色覆盖层都要遵守。
 
 ## 移动端偏好
 盲改易过犹不及；用户没点名具体别扭页面时只做共性补强（overflow-x:hidden 兜底、内边距收紧），被点名再做精修。
 - 2026-11-01 用户点名「文化地图手机端不适配」→ 已精修 /map（16d5d82）：手机端地图置顶（CSS order 换位，不动 DOM）、区县列表改横向 chips 取消嵌套滚动、筛选横滑单行、弹窗自适应窄屏、窄屏初始 zoom 8、点区县自动滚回顶部；中屏 761–1024px 导航两行时 .map-page 高度补偿为 calc(100vh - 104px)。通用经验：手机端调区块顺序优先用 CSS order；忌"页面滚动套内部滚动区"；地图页必须置顶且点选后要滚回视野。手机端点位详情已改为**自绘底部卡片 .map-sheet**（不再是 leaflet 弹窗）：narrow/active state + Marker `eventHandlers.click` 触发 + Popup 条件渲染 `{!narrow && …}`（宽屏零回归），Popup 统一 autoPan={false}。⚠️ 切勿再用 CSS 覆盖 .leaflet-popup 的定位/transform 去做定制——popup pane 是 shrink-to-fit 容器，`left+right+width:auto` 会循环依赖导致宽度塌成 0、表现为"点不开"；第三方组件的定制要自绘组件，别劫持其内部 DOM 与内联样式。
 
 ## 当前 git 状态
-最新存档 a68970f（研学圈第一期 MVP）← a8764c6（超管改手机号）← cf6c352（移除演示账号）← e641c1d（编辑后入库+检索纳入）← f4289a0（审核真入库）← 7a952a8（白屏修复+一体启动）← 9172444 ← 4772158 ← 82ecf1b ← a264003。dist 类、dev.db、server/uploads、临时诊断脚本与图片处理遗留均由 .gitignore 排除。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
+最新存档以 `git log --oneline -1` 为准（2026-11-05 起不再在此处逐个记 hash，避免记录本身永远落后于提交）。近期主线：研学圈第一期 MVP → 超管改手机号 → 移除演示账号 → 登录表单对比度修复 → 编辑后入库/检索纳入 → 审核真入库 → 白屏修复+一体启动。dist 类、dev.db、server/uploads、临时诊断脚本与图片处理遗留均由 .gitignore 排除。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
 
 ## 协作方式
 用户豆包↔我交替开发，读写同一份磁盘文件。交接须给当前文件原文而非"接着改"。解释技术用生活比喻（照相簿/存档点），明确操作是否可逆、文件是否移动。

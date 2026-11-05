@@ -55,22 +55,55 @@
 
 .ag-box form { display: flex; flex-direction: column; gap: 8px; }
 .ag-box label {
-  font-size: 12.5px;
+  font-size: 13px;
   letter-spacing: 1px;
-  color: var(--text-faint);
+  color: var(--text-dim);
 }
 .ag-box input {
   padding: 11px 13px;
-  font-size: 14px;
+  font-size: 15px;
   font-family: inherit;
   color: var(--text);
   background: var(--bg-deep);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: 8px;
   outline: none;
-  transition: border-color 0.2s;
+  transition: border-color 0.2s, box-shadow 0.2s;
 }
-.ag-box input:focus { border-color: var(--border-strong); }
+.ag-box input::placeholder { color: var(--text-faint); opacity: 1; }
+.ag-box input:focus {
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+.ag-box input:-webkit-autofill,
+.ag-box input:-webkit-autofill:hover,
+.ag-box input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--text);
+  -webkit-box-shadow: 0 0 0 1000px var(--bg-deep) inset;
+}
+
+/* 密码显示 / 隐藏切换（与进场门一致的交互，颜色跟随站点主题） */
+.ag-pw { position: relative; display: flex; align-items: center; }
+.ag-pw input { flex: 1; min-width: 0; padding-right: 44px; }
+.ag-pw-btn {
+  position: absolute;
+  right: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  color: var(--text-dim);
+  background: none;
+  border: none;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+.ag-pw-btn:hover { color: var(--primary); }
 .ag-btn {
   display: inline-flex;
   align-items: center;

@@ -1,12 +1,37 @@
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Compass, User as UserIcon, ShieldCheck } from 'lucide-react'
+import { Compass, User as UserIcon, ShieldCheck, Eye, EyeOff } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import './EntranceGate.css'
 
 // 二期：登录统一走后端账号 + 口令（JWT），无演示账号（初始管理员由后端 seed 预置，UI 不展示口令）
 const TITLE = ['嘉', '州', '文', '脉']
+
+// 密码框：可切换明文，避免圆点看不出输没输对（进场门与编辑部入口共用同一交互）
+export function PwField({ id, value, onChange, placeholder, show, onToggle, cls = 'eg-pw' }) {
+  return (
+    <div className={cls}>
+      <input
+        id={id}
+        type={show ? 'text' : 'password'}
+        value={value}
+        onChange={onChange}
+        placeholder={placeholder}
+        autoComplete="off"
+      />
+      <button
+        type="button"
+        className={cls + '-btn'}
+        onClick={onToggle}
+        aria-label={show ? '隐藏密码' : '显示密码'}
+        title={show ? '隐藏密码' : '显示密码'}
+      >
+        {show ? <EyeOff size={16} /> : <Eye size={16} />}
+      </button>
+    </div>
+  )
+}
 
 export default function EntranceGate() {
   const { entranceOpen, closeEntrance, loginWithBackend, registerWithBackend } = useAuth()
@@ -17,6 +42,7 @@ export default function EntranceGate() {
   const [pass, setPass] = useState('')
   const [err, setErr] = useState('')
   const [busy, setBusy] = useState(false)
+  const [showPass, setShowPass] = useState(false)
   // 自注册表单
   const [showRegister, setShowRegister] = useState(false)
   const [regUser, setRegUser] = useState('')
@@ -33,6 +59,7 @@ export default function EntranceGate() {
     setErr('')
     setAcc('')
     setPass('')
+    setShowPass(false)
     setShowRegister(false)
     setRegUser('')
     setRegName('')
@@ -245,13 +272,13 @@ export default function EntranceGate() {
                     autoComplete="off"
                   />
                   <label htmlFor="eg-up">密码</label>
-                  <input
+                  <PwField
                     id="eg-up"
-                    type="password"
                     value={pass}
                     onChange={(e) => setPass(e.target.value)}
                     placeholder="密码"
-                    autoComplete="off"
+                    show={showPass}
+                    onToggle={() => setShowPass((v) => !v)}
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit" disabled={busy}>登 录</button>
@@ -287,22 +314,22 @@ export default function EntranceGate() {
                     autoComplete="off"
                   />
                   <label htmlFor="eg-rp">密码</label>
-                  <input
+                  <PwField
                     id="eg-rp"
-                    type="password"
                     value={regPass}
                     onChange={(e) => setRegPass(e.target.value)}
                     placeholder="至少 6 位"
-                    autoComplete="off"
+                    show={showPass}
+                    onToggle={() => setShowPass((v) => !v)}
                   />
                   <label htmlFor="eg-rc">确认密码</label>
-                  <input
+                  <PwField
                     id="eg-rc"
-                    type="password"
                     value={regConfirm}
                     onChange={(e) => setRegConfirm(e.target.value)}
                     placeholder="再次输入密码"
-                    autoComplete="off"
+                    show={showPass}
+                    onToggle={() => setShowPass((v) => !v)}
                   />
                   {regErr && <p className="eg-err">{regErr}</p>}
                   <button type="submit" className="eg-submit" disabled={busy}>注 册</button>
@@ -323,17 +350,17 @@ export default function EntranceGate() {
                     id="eg-aa"
                     value={acc}
                     onChange={(e) => setAcc(e.target.value)}
-                    placeholder="管理员账号：admin"
+                    placeholder="请输入管理员账号"
                     autoComplete="off"
                   />
                   <label htmlFor="eg-ap">密码</label>
-                  <input
+                  <PwField
                     id="eg-ap"
-                    type="password"
                     value={pass}
                     onChange={(e) => setPass(e.target.value)}
                     placeholder="请输入密码"
-                    autoComplete="off"
+                    show={showPass}
+                    onToggle={() => setShowPass((v) => !v)}
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit eg-submit-admin" disabled={busy}>进入管理后台</button>
