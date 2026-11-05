@@ -17,6 +17,40 @@ const TYPE_LABEL = {
   correction: '史料纠错',
 }
 
+// 各类型在审核台可编辑的"入库字段"（管理员编辑后优先于用户原始内容入库）
+const EDIT_FIELDS = {
+  relics: [{ k: 'level', label: '级别', ph: '如：全国重点文物保护单位' }],
+  heritage: [{ k: 'level', label: '级别', ph: '如：国家级非物质文化遗产' }],
+  figures: [{ k: 'dynasty', label: '朝代', ph: '如：清代 / 民国' }],
+  foods: [
+    { k: 'category', label: '类别', ph: '如：小吃 / 特产' },
+    { k: 'taste', label: '口味', ph: '如：麻辣 / 鲜香' },
+  ],
+  customs: [
+    { k: 'time', label: '时期', ph: '如：农历正月' },
+    { k: 'category', label: '类别', ph: '如：节庆 / 民俗' },
+  ],
+  scenic: [
+    { k: 'grade', label: '等级', ph: '如：4A 景区' },
+    { k: 'category', label: '类别', ph: '如：自然风光' },
+  ],
+}
+const HAS_COORD = new Set(['relics', 'heritage', 'scenic'])
+// 可入库的类型（纠错不建条目）
+const MERGEABLE = new Set(['relics', 'heritage', 'figures', 'foods', 'customs', 'scenic'])
+
+const initEditForm = (c) => {
+  const ef = EDIT_FIELDS[c.type] || []
+  const d = c.draft || {}
+  const f = { name: c.name || '', county: c.county || '', desc: c.desc || '' }
+  ef.forEach(({ k }) => { f[k] = d[k] != null ? d[k] : '' })
+  if (HAS_COORD.has(c.type)) {
+    f.lat = d.lat != null ? d.lat : ''
+    f.lng = d.lng != null ? d.lng : ''
+  }
+  return f
+}
+
 const STATUS = {
   pending: { label: '待审核', cls: 'pending' },
   checking: { label: '核对中', cls: 'checking' },
@@ -51,6 +85,11 @@ export default function ReviewPage() {
   const [noteText, setNoteText] = useState('')
   const [err, setErr] = useState('')
   const [flash, setFlash] = useState('')
+  // 正在编辑入库字段的线索 + 表单值
+  const [editingId, setEditingId] = useState(null)
+  const [editForm, setEditForm] = useState({})
+  const [editErr, setEditErr] = useState('')
+  const [editSaving, setEditSaving] = useState(false)
 
   useEffect(() => {
     let alive = true
@@ -111,6 +150,52 @@ export default function ReviewPage() {
   }
 
   const backToPending = (id) => applyStatus(id, 'pending', '')
+
+  // 打开某条线索的"入库字段编辑"表单（管理员同意 → 编辑 → 入库）
+  const openEdit = (c) => {
+    setEditErr('')
+    setEditingId(c.id)
+    setEditForm(initEditForm(c))
+  }
+  const cancelEdit = () => {
+    setEditingId(null)
+    setEditForm({})
+    setEditErr('')
+  }
+  // 保存编辑：merge=true 表示"保存并入库"（采用编辑后的内容入库），否则仅保存草稿
+  const saveEdit = async (merge) => {
+    const c = list.find((x) => x.id === editingId)
+    if (!c) return
+    setEditSaving(true)
+    setEditErr('')
+    const ef = EDIT_FIELDS[c.type] || []
+    const edit = { name: editForm.name, county: editForm.county, desc: editForm.desc }
+    ef.forEach(({ k }) => { if (editForm[k] !== '' && editForm[k] != null) edit[k] = editForm[k] })
+    if (HAS_COORD.has(c.type)) {
+      if (editForm.lat !== '' && editForm.lat != null) edit.lat = editForm.lat
+      if (editForm.lng !== '' && editForm.lng != null) edit.lng = editForm.lng
+    }
+    try {
+      const body = { edit }
+      if (merge) body.status = 'passed'
+      const updated = await api.patch(`/api/submissions/${editingId}`, body, true)
+      setList((prev) => prev.map((x) => (x.id === editingId ? updated : x)))
+      setEditingId(null)
+      setEditForm({})
+      if (merge) {
+        setFlash(updated.merged
+          ? '已录入主资源库，采用你编辑后的内容（可在区县页 / 资源库 / 地图查看并署名）'
+          : '该线索为史料纠错，已标记核实，不新增条目')
+      } else {
+        setFlash('已保存编辑，尚未入库；点"保存并入库"才会写入资源库')
+      }
+      setTimeout(() => setFlash(''), 4500)
+    } catch (e) {
+      setEditErr(e.message || '保存失败')
+    } finally {
+      setEditSaving(false)
+    }
+  }
 
   // 导出线索，方便交给真实编辑部 / 二期导入数据库
   const exportJson = () => {
@@ -259,7 +344,50 @@ export default function ReviewPage() {
                     </div>
                   )}
 
-                  {drafting ? (
+                  {editingId === c.id ? (
+                    <div className="rv-edit">
+                      <div className="rv-edit-grid">
+                        <label>名称
+                          <input value={editForm.name || ''} onChange={(e) => setEditForm({ ...editForm, name: e.target.value })} placeholder="条目名称" />
+                        </label>
+                        <label>区县
+                          <select value={editForm.county || ''} onChange={(e) => setEditForm({ ...editForm, county: e.target.value })}>
+                            {counties.map((cn) => (
+                              <option key={cn.id} value={cn.id}>{cn.name}</option>
+                            ))}
+                          </select>
+                        </label>
+                        {(EDIT_FIELDS[c.type] || []).map(({ k, label, ph }) => (
+                          <label key={k}>{label}
+                            <input value={editForm[k] || ''} onChange={(e) => setEditForm({ ...editForm, [k]: e.target.value })} placeholder={ph} />
+                          </label>
+                        ))}
+                        {HAS_COORD.has(c.type) && (
+                          <>
+                            <label>纬度 lat
+                              <input value={editForm.lat || ''} onChange={(e) => setEditForm({ ...editForm, lat: e.target.value })} placeholder="如 29.55" />
+                            </label>
+                            <label>经度 lng
+                              <input value={editForm.lng || ''} onChange={(e) => setEditForm({ ...editForm, lng: e.target.value })} placeholder="如 103.76" />
+                            </label>
+                          </>
+                        )}
+                      </div>
+                      <label className="rv-edit-desc">描述
+                        <textarea value={editForm.desc || ''} onChange={(e) => setEditForm({ ...editForm, desc: e.target.value })} rows={4} placeholder="条目描述（入库后展示给用户）" />
+                      </label>
+                      {editErr && <p className="rv-err">{editErr}</p>}
+                      <div className="rv-draft-actions">
+                        <button type="button" className="rv-btn" onClick={cancelEdit} disabled={editSaving}>取消</button>
+                        <button type="button" className="rv-btn" onClick={() => saveEdit(false)} disabled={editSaving}>保存修改</button>
+                        {MERGEABLE.has(c.type) && (
+                          <button type="button" className="rv-btn primary" onClick={() => saveEdit(true)} disabled={editSaving}>
+                            <CheckCircle2 size={14} /> 保存并入库
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  ) : drafting ? (
                     <div className="rv-draft">
                       <textarea
                         value={noteText}
@@ -279,16 +407,21 @@ export default function ReviewPage() {
                           className={'rv-btn ' + (draft.status === 'rejected' ? 'danger' : 'primary')}
                           onClick={confirmDraft}
                         >
-                          确认{draft.status === 'rejected' ? '驳回' : draft.status === 'passed' ? '入库' : '转为核对中'}
+                          确认{draft.status === 'rejected' ? '驳回' : draft.status === 'passed' ? '核实' : '转为核对中'}
                         </button>
                       </div>
                     </div>
                   ) : (
                     <div className="rv-item-actions">
                       {c.status === 'passed' ? (
-                        <button type="button" className="rv-btn" onClick={() => backToPending(c.id)}>
-                          <RotateCcw size={14} /> 撤销入库
-                        </button>
+                        <>
+                          <button type="button" className="rv-btn" onClick={() => backToPending(c.id)}>
+                            <RotateCcw size={14} /> 撤销入库
+                          </button>
+                          <button type="button" className="rv-btn" onClick={() => openEdit(c)}>
+                            <Archive size={14} /> 重新编辑并入库
+                          </button>
+                        </>
                       ) : (
                         <>
                           {c.status !== 'checking' && (
@@ -296,14 +429,21 @@ export default function ReviewPage() {
                               <Hourglass size={14} /> 标记核对中
                             </button>
                           )}
-                          <button type="button" className="rv-btn primary" onClick={() => openDraft(c.id, 'passed')}>
-                            <CheckCircle2 size={14} /> 通过并入库
-                          </button>
+                          {MERGEABLE.has(c.type) ? (
+                            <button type="button" className="rv-btn primary" onClick={() => openEdit(c)}>
+                              <CheckCircle2 size={14} /> 通过并入库
+                            </button>
+                          ) : (
+                            <button type="button" className="rv-btn primary" onClick={() => openDraft(c.id, 'passed')}>
+                              <CheckCircle2 size={14} /> 通过（核实）
+                            </button>
+                          )}
                           <button type="button" className="rv-btn danger" onClick={() => openDraft(c.id, 'rejected')}>
                             <XCircle size={14} /> 驳回
                           </button>
                         </>
                       )}
+                      {c.draft && <span className="rv-item-edited">已编辑</span>}
                       {c.status === 'passed' && (
                         <span className="rv-item-done"><Archive size={13} /> 已录入资源库</span>
                       )}

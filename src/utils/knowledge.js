@@ -14,6 +14,7 @@ import counties from '../data/counties.json'
 import scenic from '../data/scenic.json'
 import foods from '../data/foods.json'
 import routes from '../data/routes.json'
+import { fetchCatalog } from '../api/catalog'
 
 const docs = []
 
@@ -109,6 +110,84 @@ docs.forEach((d) => {
   d._nameBg = bigrams(d.name)
 })
 
+// ============================================================
+// 共建入库条目（cm-*）纳入检索层
+// 后台审核通过并入库后，这些记录会出现在 /api/<type> 里。这里在运行时把它们
+// 拉取并归一化为与静态 docs 一致的文档形状，使「全域检索」与「文脉智能体」
+// 都能检索到共建内容（后端未启动时回落到本地静态库，不含共建条目）。
+// ============================================================
+const COMMUNITY_TYPES = ['relics', 'heritage', 'figures', 'customs', 'scenic', 'foods']
+const COMMUNITY_TYPE_NAME = {
+  relics: '文物古迹', heritage: '非物质文化遗产', figures: '历史人物',
+  customs: '民俗节庆', scenic: '景点景区', foods: '乐山美食',
+}
+
+let communityDocs = []
+let communityLoading = false
+let communityReady = false
+
+function firstImageOf(row) {
+  if (Array.isArray(row.images)) return row.images[0] || null
+  if (typeof row.images === 'string') {
+    try { const a = JSON.parse(row.images); return Array.isArray(a) ? (a[0] || null) : null } catch { /* noop */ }
+  }
+  return row.image || null
+}
+
+// 把后端主表行归一化为检索文档（仅处理 cm- 前缀的共建入库记录）
+function docFromRow(type, row) {
+  if (!row || !row.id || !String(row.id).startsWith('cm-')) return null
+  const county = row.county || ''
+  let text = ''
+  if (type === 'relics') text = `${row.name} ${row.level || ''} ${row.desc || ''}`
+  else if (type === 'heritage') text = `${row.name} ${row.level || ''} ${row.desc || ''} ${row.craft || ''} ${row.inheritor || ''}`
+  else if (type === 'figures') text = `${row.name} ${row.dynasty || ''} ${row.title || ''} ${row.desc || ''} ${row.story || ''}`
+  else if (type === 'customs') text = `${row.name} ${row.time || ''} ${row.category || ''} ${row.desc || ''} ${row.activity || ''}`
+  else if (type === 'scenic') text = `${row.name} ${row.grade || ''} ${row.category || ''} ${row.highlight || ''} ${row.ticket || ''} ${row.desc || ''}`
+  else if (type === 'foods') text = `${row.name} ${row.category || ''} ${row.taste || ''} ${row.desc || ''}`
+  else return null
+  return {
+    type,
+    typeName: COMMUNITY_TYPE_NAME[type] || type,
+    id: row.id,
+    name: row.name,
+    county,
+    level: row.level || row.dynasty || row.grade || row.time || row.category || '',
+    text: text.trim(),
+    source: row.source || '',
+    image: firstImageOf(row),
+    community: true,
+  }
+}
+
+// 拉取共建入库条目并预计算 bigram（幂等：已在加载中则直接返回）
+export function refreshCommunityDocs() {
+  if (communityLoading) return Promise.resolve()
+  communityLoading = true
+  return Promise.all(
+    COMMUNITY_TYPES.map(async (t) => {
+      try {
+        const rows = await fetchCatalog(t)
+        return (rows || []).map((r) => docFromRow(t, r)).filter(Boolean)
+      } catch {
+        return []
+      }
+    })
+  )
+    .then((lists) => {
+      const out = []
+      lists.forEach((l) => l.forEach((d) => { d._bg = bigrams(d.text); d._nameBg = bigrams(d.name); out.push(d) }))
+      communityDocs = out
+      communityReady = true
+    })
+    .finally(() => { communityLoading = false })
+}
+
+// 合并静态库 + 共建库的检索文档集合
+export function getDocs() {
+  return docs.concat(communityDocs)
+}
+
 export function countyNameOf(id) {
   return counties.find((c) => c.id === id)?.name || ''
 }
@@ -118,7 +197,7 @@ export function search(query, topK = 4) {
   const q = String(query).toLowerCase()
   const qBg = bigrams(q)
 
-  const scored = docs.map((d) => {
+  const scored = getDocs().map((d) => {
     let score = 0
 
     // 名称完整命中（最高权重）
@@ -184,17 +263,21 @@ export function docBody(d) {
       + `研学目标：${r.goals.join('；')}。站点：`
       + r.stops.map((s) => `第${s.order}站 ${s.name}（${s.minutes}分钟）任务：${s.task} 思考题：${s.think}`).join(' ')
   }
+  // 共建入库条目（无对应静态 JSON）：直接用归一化正文，并附入库说明
+  if (d.community && d.imageNote) return `${d.text} ${d.imageNote}`
   return d.text
 }
 
 // 按类型 + id 精确取一条文档（用于详情页把当前条目绑定为 AI 上下文）
 export function findDoc(type, id) {
-  return docs.find((d) => d.type === type && d.id === id) || null
+  return docs.find((d) => d.type === type && d.id === id)
+    || communityDocs.find((d) => d.type === type && d.id === id)
+    || null
 }
 
 // 全量检索（供全局检索页使用）：支持类别 / 区县筛选，关键词为空时按类别原序返回
 export function searchAll(query, { types = null, county = null, limit = 80 } = {}) {
-  let pool = docs
+  let pool = getDocs()
   if (types && types.length) pool = pool.filter((d) => types.includes(d.type))
   if (county) pool = pool.filter((d) => d.county === county)
 

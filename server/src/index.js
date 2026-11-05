@@ -285,6 +285,12 @@ function expandSubmission(row) {
   } catch {
     extra = {}
   }
+  let draft = null
+  try {
+    draft = row.draft ? JSON.parse(row.draft) : null
+  } catch {
+    draft = null
+  }
   return {
     id: row.id,
     type: row.type,
@@ -300,6 +306,7 @@ function expandSubmission(row) {
     reviewNote: row.reviewNote || '',
     reviewedAt: row.reviewedAt || null,
     createdAt: row.createdAt,
+    draft,
     typeLabel: SUB_TYPE_LABEL[row.type] || row.type,
   }
 }
@@ -355,59 +362,101 @@ const MERGE_MODEL = {
 }
 
 // 把一条投稿转为主资源库记录的字段（按类型映射）。返回 null 表示该类型不建新条目（如纠错）。
-function buildMergedRow(sub) {
+// edit 为管理员在审核台编辑后的字段覆盖（优先于原始内容）。
+function buildMergedRow(sub, edit) {
   let content = {}
   try {
     content = JSON.parse(sub.content || '{}')
   } catch {
     content = {}
   }
+  // 管理员编辑优先：用 edit 覆盖原始 content 的同名字段
+  const eff = edit && typeof edit === 'object' ? { ...content, ...edit } : content
   // 共建署名：在出处栏标注提供者，兑现"入库并署名"的承诺
   const who = sub.contact ? `（线索提供者：${sub.contact}）` : '（文脉共建用户提交）'
-  const source = `${content.source ? content.source + ' ' : ''}${who}经编辑部核实入库`
+  const source = `${eff.source ? eff.source + ' ' : ''}${who}经编辑部核实入库`
   const note = sub.contact
     ? `本条目由用户（${sub.contact}）通过文脉共建提交，经编辑部核实后入库；坐标为区县中心，待精确复核。`
     : '本条目由文脉共建用户提交，经编辑部核实后入库；坐标为区县中心，待精确复核。'
   const base = {
-    name: sub.title,
-    county: sub.county || '',
-    desc: content.desc || '',
+    name: eff.name || sub.title,
+    county: eff.county || sub.county || '',
+    desc: eff.desc || '',
     source,
     imageNote: note,
   }
+  let row = null
   switch (sub.type) {
     case 'relics':
-      return { ...base, level: null, images: '[]', lat: null, lng: null }
+      row = { ...base, level: null, images: '[]', lat: null, lng: null }
+      break
     case 'heritage':
-      return { ...base, level: null, inheritor: null, craft: null, images: '[]', lat: null, lng: null }
+      row = { ...base, level: null, inheritor: null, craft: null, images: '[]', lat: null, lng: null }
+      break
     case 'figures':
-      return { ...base, dynasty: content.era || null, years: null, title: null, story: null, image: null }
+      row = { ...base, dynasty: eff.era || null, years: null, title: null, story: null, image: null }
+      break
     case 'foods':
-      return { ...base, category: null, taste: null, image: null }
+      row = { ...base, category: null, taste: null, image: null }
+      break
     case 'customs':
-      return { ...base, time: content.era || null, category: null, activity: null, image: null }
+      row = { ...base, time: eff.era || null, category: null, activity: null, image: null }
+      break
     case 'scenic':
-      return { ...base, grade: null, category: null, ticket: null, highlight: null, lat: null, lng: null, image: null }
+      row = { ...base, grade: null, category: null, ticket: null, highlight: null, lat: null, lng: null, image: null }
+      break
     default:
       return null // correction 等不建新条目
   }
+  // 应用管理员在审核台针对"入库字段"的编辑（级别/年代/类别/口味/坐标等）
+  return applyEdit(row, edit)
+}
+
+// 把审核台编辑的字段映射到对应主资源模型的列（仅覆盖管理员实际填写的键）
+function applyEdit(row, edit) {
+  if (!edit || typeof edit !== 'object') return row
+  const num = (v) => (v === '' || v === null || v === undefined ? null : Number(v))
+  if ('name' in edit && edit.name != null && String(edit.name).trim()) row.name = String(edit.name).trim()
+  if ('county' in edit && edit.county != null && String(edit.county).trim()) row.county = String(edit.county).trim()
+  if ('desc' in edit && edit.desc != null) row.desc = String(edit.desc)
+  if ('level' in edit) row.level = edit.level || null
+  if ('dynasty' in edit) row.dynasty = edit.dynasty || null
+  if ('category' in edit) row.category = edit.category || null
+  if ('taste' in edit) row.taste = edit.taste || null
+  if ('time' in edit) row.time = edit.time || null
+  if ('grade' in edit) row.grade = edit.grade || null
+  if ('lat' in edit) row.lat = num(edit.lat)
+  if ('lng' in edit) row.lng = num(edit.lng)
+  return row
 }
 
 // 审核（需管理员 token）
+// body: { status?, reviewNote?, edit? }
+//  - edit：管理员在审核台编辑后的入库字段（JSON 对象），会被持久化到 draft，并通过入库时优先于原始内容
+//  - status 省略时仅保存编辑（草稿），不改变审核状态
 app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
-  const { status, reviewNote } = req.body || {}
-  if (!status) return res.status(400).json({ error: '缺少状态' })
+  const { status, reviewNote, edit } = req.body || {}
+  // status 与 edit 至少要有一个，否则无意义
+  if (!status && edit === undefined) return res.status(400).json({ error: '缺少状态或编辑内容' })
   try {
     const sub = await prisma.submission.findUnique({ where: { id: req.params.id } })
     if (!sub) return res.status(404).json({ error: '线索不存在' })
 
+    // 取"生效的编辑"：本次提交的 edit 优先，否则沿用已保存的 draft
+    let activeEdit = edit
+    if (activeEdit === undefined) {
+      try { activeEdit = sub.draft ? JSON.parse(sub.draft) : null } catch { activeEdit = null }
+    }
+
     const data = {
-      status,
-      reviewNote: reviewNote || null,
       reviewedAt: new Date(),
       reviewerId: req.user.uid,
     }
+    if (status) data.status = status
+    if (reviewNote !== undefined) data.reviewNote = reviewNote || null
+    // 持久化管理员编辑（编辑优先于原始内容，可被后续"通过并入库"复用）
+    if (edit !== undefined) data.draft = JSON.stringify(edit || {})
 
     // —— 共建闭环：通过则真正写入主资源库；撤销通过则同步移出，保持"资源库 == 已通过线索" ——
     const modelKey = MERGE_MODEL[sub.type]
@@ -415,11 +464,11 @@ app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
     let merged = false
     if (modelKey) {
       if (status === 'passed') {
-        const row = buildMergedRow(sub)
+        const row = buildMergedRow(sub, activeEdit)
         if (row) {
           // 用区县中心补全坐标，避免入库后地图缺位（明确标注待精确复核）
           if (row.lat === null || row.lng === null) {
-            const c = await prisma.county.findUnique({ where: { id: sub.county } })
+            const c = await prisma.county.findUnique({ where: { id: row.county || sub.county } })
             if (c && c.lat != null && c.lng != null) {
               row.lat = c.lat
               row.lng = c.lng
@@ -430,13 +479,15 @@ app.patch('/api/submissions/:id', authMiddleware, async (req, res) => {
             merged = true
           } catch (e) {
             if (e && e.code === 'P2002') {
-              merged = true // 已入库（幂等），忽略
+              // 已入库（幂等）：用最新编辑覆盖一次，保证"编辑后入库"生效
+              await prisma[modelKey].update({ where: { id: mergedId }, data: row })
+              merged = true
             } else {
               throw e
             }
           }
         }
-      } else if (sub.status === 'passed' && status !== 'passed') {
+      } else if (sub.status === 'passed' && status && status !== 'passed') {
         // 撤销入库：把之前写入主库的记录删掉
         try {
           await prisma[modelKey].delete({ where: { id: mergedId } })

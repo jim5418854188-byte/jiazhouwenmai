@@ -1,9 +1,9 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, useEffect } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   Search, X, ChevronRight, ExternalLink, Sparkles, BookOpen,
 } from 'lucide-react'
-import { searchAll, countyNameOf, docs } from '../utils/knowledge'
+import { searchAll, countyNameOf, getDocs, refreshCommunityDocs } from '../utils/knowledge'
 import counties from '../data/counties.json'
 import './SearchPage.css'
 
@@ -55,13 +55,19 @@ export default function SearchPage() {
   const [kw, setKw] = useState(params.get('q') || '')
   const [type, setType] = useState('all')
   const [county, setCounty] = useState('all')
+  const [tick, setTick] = useState(0)
   const submitted = params.get('q') || ''
+
+  // 拉取共建入库条目，使其纳入全域检索；加载完成后刷新结果
+  useEffect(() => {
+    refreshCommunityDocs().then(() => setTick((t) => t + 1)).catch(() => {})
+  }, [])
 
   const typeCounts = useMemo(() => {
     const m = {}
-    docs.forEach((d) => { m[d.type] = (m[d.type] || 0) + 1 })
+    getDocs().forEach((d) => { m[d.type] = (m[d.type] || 0) + 1 })
     return m
-  }, [])
+  }, [tick])
 
   const results = useMemo(() => {
     return searchAll(submitted, {
@@ -69,7 +75,7 @@ export default function SearchPage() {
       county: county === 'all' ? null : county,
       limit: 80,
     })
-  }, [submitted, type, county])
+  }, [submitted, type, county, tick])
 
   const submit = (e) => {
     e?.preventDefault()
@@ -97,7 +103,7 @@ export default function SearchPage() {
           <p className="sc-kicker">全域检索 · 按名称 / 年代 / 区县 / 关键词</p>
           <h1 className="sc-title">检索嘉州</h1>
           <p className="sc-sub">
-            共收录 <strong>{docs.length}</strong> 条乐山乡土文化条目，
+            共收录 <strong>{getDocs().length}</strong> 条乐山乡土文化条目，
             涵盖 {TYPES.length} 大类、{counties.length} 个区县，每条均可溯源。
           </p>
         </div>
@@ -125,7 +131,7 @@ export default function SearchPage() {
               className={'sc-chip' + (type === 'all' ? ' on' : '')}
               onClick={() => setType('all')}
             >
-              全部 <span className="sc-chip-n">{docs.length}</span>
+              全部 <span className="sc-chip-n">{getDocs().length}</span>
             </button>
             {TYPES.map((t) => (
               <button

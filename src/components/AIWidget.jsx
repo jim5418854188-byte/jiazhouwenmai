@@ -3,7 +3,7 @@ import { useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Send, X, Sparkles, AlertTriangle } from 'lucide-react'
 import { agents, buildSystemPrompt, localReply } from '../utils/agents'
-import { search } from '../utils/knowledge'
+import { search, refreshCommunityDocs } from '../utils/knowledge'
 import { chatLLM } from '../utils/llm'
 import './AIWidget.css'
 
@@ -63,6 +63,8 @@ export default function AIWidget() {
     setMessages((prev) => [...prev, { role: 'user', text: question }])
     setLoading(true)
 
+    // 先确保共建入库条目已纳入检索层（首次会自动拉取，之后走缓存）
+    await refreshCommunityDocs()
     const refs = search(question, 3)
 
     try {

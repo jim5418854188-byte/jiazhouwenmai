@@ -6,7 +6,7 @@ import {
   ChevronRight, Sparkles,
 } from 'lucide-react'
 import { agents, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, findDoc } from '../utils/knowledge'
+import { search, findDoc, refreshCommunityDocs } from '../utils/knowledge'
 import { chatLLM } from '../utils/llm'
 import './AIPage.css'
 
@@ -94,6 +94,7 @@ export default function AIPage() {
     setLoading(true)
 
     // 1. 本地知识库检索；若绑定了条目上下文，则该条资料置顶参与作答
+    await refreshCommunityDocs()
     let refs = search(question, 4)
     const pinned = context ? findDoc(context.type, context.id) : null
     if (pinned) {
