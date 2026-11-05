@@ -396,3 +396,25 @@
   .rv-item h3 { font-size: 16px; }
   .rv-item-actions .rv-btn { flex: 1 1 auto; justify-content: center; }
 }
+
+/* ---------- 审核台顶部：线索审核 / 研学动态 切换 ---------- */
+.rv-modebar {
+  display: flex;
+  gap: 10px;
+  padding-top: 22px;
+}
+.rv-mode-btn {
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 10px;
+  padding: 9px 22px;
+  cursor: pointer;
+  font-family: inherit;
+  font-size: 15px;
+}
+.rv-mode-btn.on {
+  background: linear-gradient(135deg, #c9a961, #b8924a);
+  color: #fff;
+  border-color: transparent;
+}

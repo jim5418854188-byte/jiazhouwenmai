@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { api } from '../api/client'
+import MomentReview from '../components/MomentReview'
 import './ReviewPage.css'
 
 const TYPE_LABEL = {
@@ -90,6 +91,8 @@ export default function ReviewPage() {
   const [editForm, setEditForm] = useState({})
   const [editErr, setEditErr] = useState('')
   const [editSaving, setEditSaving] = useState(false)
+  // 审核台顶部切换：线索审核（投稿入库） / 研学动态（社区审核）
+  const [mode, setMode] = useState('线索')
 
   useEffect(() => {
     let alive = true
@@ -248,7 +251,24 @@ export default function ReviewPage() {
         </motion.div>
       </header>
 
-      <div className="container rv-body">
+      <div className="rv-modebar container">
+        <button
+          className={'rv-mode-btn' + (mode === '线索' ? ' on' : '')}
+          onClick={() => setMode('线索')}
+        >
+          线索审核
+        </button>
+        <button
+          className={'rv-mode-btn' + (mode === '动态' ? ' on' : '')}
+          onClick={() => setMode('动态')}
+        >
+          研学动态
+        </button>
+      </div>
+      {mode === '动态' ? (
+        <MomentReview />
+      ) : (
+        <div className="container rv-body">
         {flash && <div className="rv-flash">{flash}</div>}
         {/* 统计 */}
         <section className="rv-stats">
@@ -455,6 +475,7 @@ export default function ReviewPage() {
           )}
         </section>
       </div>
+      )}
     </div>
   )
 }

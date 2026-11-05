@@ -121,6 +121,17 @@
   color: var(--primary);
 }
 
+/* 顶栏用户头像：固定小圆章尺寸，避免原图撑破导航条 */
+.nav-avatar {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  border-radius: 50%;
+  object-fit: cover;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+}
+
 /* 明暗主题切换（导航右上角）
    造型来源：Uiverse「Switch by anandita-3217」
    https://uiverse.io/anandita-3217/fresh-parrot-42

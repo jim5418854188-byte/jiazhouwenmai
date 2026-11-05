@@ -18,6 +18,8 @@ import ContributePage from './pages/ContributePage'
 import ReviewPage from './pages/ReviewPage'
 import AdminPage from './pages/AdminPage'
 import AdminGate from './components/AdminGate'
+import ProfilePage from './pages/ProfilePage'
+import CirclePage from './pages/CirclePage'
 
 export default function App() {
   return (
@@ -35,6 +37,8 @@ export default function App() {
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/figures" element={<FiguresPage />} />
             <Route path="/contribute" element={<ContributePage />} />
+            <Route path="/profile" element={<ProfilePage />} />
+            <Route path="/circle" element={<CirclePage />} />
             <Route path="/admin" element={<AdminGate title="管理后台"><AdminPage /></AdminGate>} />
             <Route path="/admin/review" element={<AdminGate title="线索审核"><ReviewPage /></AdminGate>} />
             {/* 旧链接 /review 统一跳到后台内的审核台（需鉴权） */}

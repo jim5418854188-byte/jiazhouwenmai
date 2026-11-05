@@ -8,11 +8,34 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { signToken, authMiddleware } from './middleware/auth.js'
+import multer from 'multer'
 
 const prisma = new PrismaClient()
 const app = express()
 app.use(cors())
 app.use(express.json({ limit: '1mb' }))
+
+// ---------- 用户上传文件（头像 / 研学动态图片）----------
+const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads')
+try {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+} catch {}
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+    filename: (req, file, cb) => {
+      const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+      cb(null, Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext)
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024, files: 9 }, // 单文件 5MB，最多 9 张
+  fileFilter: (req, file, cb) => {
+    if (/^image\//.test(file.mimetype)) cb(null, true)
+    else cb(new Error('仅支持图片文件'))
+  },
+})
+// 上传文件通过 /uploads 静态访问（必须在 dist 兜底之前注册）
+app.use('/uploads', express.static(UPLOADS_DIR))
 
 // ---------- 前后端一体：后端直接托管前端构建产物（dist）----------
 // 这样只需启动后端一条命令，打开 http://localhost:8787 即为完整网站（前端+后端同进程）。
@@ -199,6 +222,7 @@ app.post('/api/auth/login', async (req, res) => {
         role: user.role,
         displayName: user.displayName,
         isSuper: user.isSuper,
+        avatarUrl: user.avatarUrl,
       },
     })
   } catch (e) {
@@ -243,6 +267,7 @@ app.post('/api/auth/register', async (req, res) => {
         role: user.role,
         displayName: user.displayName,
         isSuper: false,
+        avatarUrl: user.avatarUrl,
       },
     })
   } catch (e) {
@@ -256,6 +281,7 @@ function publicUser(u) {
     id: u.id,
     username: u.username,
     displayName: u.displayName,
+    avatarUrl: u.avatarUrl,
     role: u.role,
     status: u.status,
     isSuper: u.isSuper,
@@ -263,9 +289,34 @@ function publicUser(u) {
   }
 }
 
-// 当前登录用户（需 Bearer token，演示受保护路由）
-app.get('/api/me', authMiddleware, (req, res) => {
-  res.json({ user: req.user })
+// 当前登录用户（需 Bearer token，返回完整档案含头像）
+app.get('/api/me', authMiddleware, async (req, res) => {
+  try {
+    const u = await prisma.user.findUnique({ where: { id: req.user.uid } })
+    if (!u) return res.status(404).json({ error: '账号不存在' })
+    res.json({ user: publicUser(u) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 修改个人资料（需登录）：昵称 displayName + 头像 avatarUrl
+app.patch('/api/users/me', authMiddleware, async (req, res) => {
+  const { displayName, avatarUrl } = req.body || {}
+  try {
+    const data = {}
+    if (displayName !== undefined) {
+      const v = String(displayName).trim()
+      if (v.length > 20) return res.status(400).json({ error: '昵称最多 20 字' })
+      data.displayName = v
+    }
+    if (avatarUrl !== undefined) data.avatarUrl = avatarUrl || null
+    if (!Object.keys(data).length) return res.status(400).json({ error: '没有可更新的字段' })
+    const updated = await prisma.user.update({ where: { id: req.user.uid }, data })
+    res.json({ user: publicUser(updated) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
 })
 
 // ============ 社区共建投稿（二期模块3 闭环）============
@@ -628,6 +679,130 @@ app.delete('/api/users/:id', authMiddleware, async (req, res) => {
     await prisma.user.delete({ where: { id: target.id } })
     res.json({ ok: true })
   } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// ============ 用户上传（头像 / 研学动态图片，需登录）============
+app.post('/api/upload', authMiddleware, upload.array('files', 9), (req, res) => {
+  try {
+    const files = req.files || []
+    if (!files.length) return res.status(400).json({ error: '未收到文件' })
+    const urls = files.map((f) => '/uploads/' + f.filename)
+    res.json({ urls })
+  } catch (e) {
+    res.status(500).json({ error: e.message || String(e) })
+  }
+})
+
+// ============ 研学圈动态（个人页 + 社区信息流）============
+// 发布（需登录）：文字 + 图片 URL 数组 + 可选关联区县/景点，初始 pending
+app.post('/api/moments', authMiddleware, async (req, res) => {
+  const { content, images, county, siteName } = req.body || {}
+  const text = (content || '').trim()
+  const imgs = Array.isArray(images) ? images.slice(0, 9).filter(Boolean) : []
+  if (!text && !imgs.length) return res.status(400).json({ error: '动态内容或图片至少填一项' })
+  try {
+    const moment = await prisma.moment.create({
+      data: {
+        authorId: req.user.uid,
+        content: text,
+        images: JSON.stringify(imgs),
+        county: county || null,
+        siteName: siteName ? String(siteName).slice(0, 50) : null,
+        status: 'pending',
+      },
+    })
+    res.json({ ...withJson(moment, ['images']), status: moment.status })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 研学圈公开信息流（仅 passed，任何人可看，含作者脱敏信息）
+app.get('/api/moments', async (req, res) => {
+  try {
+    const where = { status: 'passed' }
+    if (req.query.county) where.county = req.query.county
+    const rows = await prisma.moment.findMany({ where, orderBy: { createdAt: 'desc' }, take: 200 })
+    const out = []
+    for (const r of rows) {
+      const author = await prisma.user.findUnique({ where: { id: r.authorId } })
+      out.push({
+        ...withJson(r, ['images']),
+        author: author
+          ? { id: author.id, displayName: author.displayName, avatarUrl: author.avatarUrl }
+          : null,
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 我的动态（需登录，含各状态）
+app.get('/api/moments/mine', authMiddleware, async (req, res) => {
+  try {
+    const rows = await prisma.moment.findMany({
+      where: { authorId: req.user.uid },
+      orderBy: { createdAt: 'desc' },
+    })
+    res.json(rows.map((r) => withJson(r, ['images'])))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 待审核动态（需管理员）
+app.get('/api/moments/pending', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const rows = await prisma.moment.findMany({ where: { status: 'pending' }, orderBy: { createdAt: 'desc' } })
+    const out = []
+    for (const r of rows) {
+      const author = await prisma.user.findUnique({ where: { id: r.authorId } })
+      out.push({
+        ...withJson(r, ['images']),
+        author: author
+          ? { id: author.id, displayName: author.displayName, avatarUrl: author.avatarUrl }
+          : null,
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 审核（需管理员）：通过(passed)后公开，驳回(rejected)可附 reviewNote；提交者可在"我的动态"看到意见
+app.patch('/api/moments/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const { status, reviewNote } = req.body || {}
+  if (!status || !['passed', 'rejected'].includes(status)) {
+    return res.status(400).json({ error: 'status 须为 passed 或 rejected' })
+  }
+  try {
+    const moment = await prisma.moment.findUnique({ where: { id: req.params.id } })
+    if (!moment) return res.status(404).json({ error: '动态不存在' })
+    const data = { status, reviewedAt: new Date(), reviewerId: req.user.uid }
+    if (reviewNote !== undefined) data.reviewNote = reviewNote || null
+    const updated = await prisma.moment.update({ where: { id: moment.id }, data })
+    res.json(withJson(updated, ['images']))
+  } catch (e) {
+    if (isPrismaNotFound(e)) return res.status(404).json({ error: '动态不存在' })
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 删除动态（需管理员）
+app.delete('/api/moments/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    await prisma.moment.delete({ where: { id: req.params.id } })
+    res.json({ ok: true })
+  } catch (e) {
+    if (isPrismaNotFound(e)) return res.status(404).json({ error: '动态不存在' })
     res.status(500).json({ error: String(e) })
   }
 })

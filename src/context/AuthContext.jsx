@@ -46,14 +46,31 @@ export function AuthProvider({ children }) {
   })
 
   // 写会话：统一处理 localStorage 与内存态（role 为 admin 时同步管理态）
-  const writeSession = useCallback((role, name, isSuper = false, at = new Date().toISOString()) => {
-    const s = { role, name, isSuper, at }
+  const writeSession = useCallback(({ role, name, isSuper = false, avatarUrl = null, username = '' }) => {
+    const s = { role, name, isSuper, avatarUrl, username, at: new Date().toISOString() }
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(s))
       if (role === 'admin') localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
     } catch {}
     setSession(s)
     return s
+  }, [])
+
+  // 改资料后局部刷新会话（昵称 / 头像），保持本地态与后端一致
+  const updateProfile = useCallback((user) => {
+    setSession((prev) => {
+      if (!prev) return prev
+      const s = {
+        ...prev,
+        name: user.displayName != null ? user.displayName : prev.name,
+        avatarUrl: user.avatarUrl != null ? user.avatarUrl : prev.avatarUrl,
+      }
+      try {
+        localStorage.setItem(SESSION_KEY, JSON.stringify(s))
+        if (s.role === 'admin') localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
+      } catch {}
+      return s
+    })
   }, [])
 
   // 二期：后端账号 + 口令登录，返回 { ok, role, error }
@@ -64,7 +81,8 @@ export function AuthProvider({ children }) {
       const role = data.user?.role
       const name = data.user?.displayName || username
       const isSuper = !!data.user?.isSuper
-      writeSession(role, name, isSuper)
+      const avatarUrl = data.user?.avatarUrl || null
+      writeSession({ role, name, isSuper, avatarUrl, username: data.user?.username || username })
       setTokenState(data.token)
       return { ok: true, role }
     } catch (e) {
@@ -78,7 +96,8 @@ export function AuthProvider({ children }) {
       const data = await backendRegister(username, password, displayName)
       if (!data.token) return { ok: false, error: '注册失败' }
       const name = data.user?.displayName || username
-      writeSession('user', name, false)
+      const avatarUrl = data.user?.avatarUrl || null
+      writeSession({ role: 'user', name, isSuper: false, avatarUrl, username: data.user?.username || username })
       setTokenState(data.token)
       return { ok: true, role: 'user' }
     } catch (e) {
@@ -104,7 +123,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, token, loginWithBackend, registerWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
+      value={{ session, token, loginWithBackend, registerWithBackend, updateProfile, logout, entranceOpen, openEntrance, closeEntrance }}
     >
       {children}
     </AuthContext.Provider>

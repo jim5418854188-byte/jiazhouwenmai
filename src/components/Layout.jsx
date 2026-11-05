@@ -4,6 +4,7 @@ import { Stamp } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
+import { assetUrl } from '../api/client'
 import './Layout.css'
 
 const navItems = [
@@ -12,11 +13,17 @@ const navItems = [
   { to: '/travel', label: '嘉州畅游' },
   { to: '/map', label: '文化地图' },
   { to: '/study', label: '乡土研学' },
+  { to: '/circle', label: '研学圈' },
   { to: '/library', label: '资源库' },
   { to: '/search', label: '全域检索' },
   { to: '/figures', label: '名人谱' },
   { to: '/timeline', label: '嘉州通史' },
   { to: '/ai', label: '文脉智能体' },
+]
+
+// 登录用户额外可见的入口
+const userNavItems = [
+  { to: '/profile', label: '我的' },
 ]
 
 // 管理员额外可见的入口（登录后从顶部导航直达，避免找不到线索审核）
@@ -30,7 +37,9 @@ export default function Layout({ children }) {
   const [showSeal, setShowSeal] = useState(false)
   const { session, openEntrance, logout } = useAuth()
 
-  const navList = session?.role === 'admin' ? [...navItems, ...adminNavItems] : navItems
+  const navList = session
+    ? [...navItems, ...userNavItems, ...(session.role === 'admin' ? adminNavItems : [])]
+    : navItems
   const submitName = (e) => {
     e.preventDefault()
     const v = e.target.guestName.value.trim()
@@ -72,7 +81,12 @@ export default function Layout({ children }) {
             {session ? (
               <>
                 <span className="guest-name">
-                  <Stamp size={14} /> {session.name}
+                  {session.avatarUrl ? (
+                    <img className="nav-avatar" src={assetUrl(session.avatarUrl)} alt="" />
+                  ) : (
+                    <Stamp size={14} />
+                  )}{' '}
+                  {session.name}
                 </span>
                 <button type="button" className="seal-btn" onClick={logout}>退出</button>
               </>

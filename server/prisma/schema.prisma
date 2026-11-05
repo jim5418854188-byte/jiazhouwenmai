@@ -183,6 +183,7 @@ model User {
   status       String   @default("active") // active | banned（拉黑）
   isSuper      Boolean  @default(false) // 超级管理员（唯一，可分配管理号 / 拉黑 / 删除）
   displayName  String?
+  avatarUrl    String? // 个人头像（用户上传，存 /uploads 路径）
   createdAt    DateTime @default(now())
 
   @@map("users")
@@ -205,4 +206,22 @@ model Submission {
   draft       String?  // 管理员编辑后的入库字段（JSON），通过入库时优先于原始内容
 
   @@map("submissions")
+}
+
+// 研学圈动态（二期个人页 / 研学圈社区功能）
+// 流程：用户发布（登录）→ status=pending → 管理员审核通过 → 在研学圈公开；驳回则不公开。
+model Moment {
+  id          String   @id @default(uuid())
+  authorId    String // 发布者用户 id（关联 users.id，普通字符串，删除账号不影响其他数据）
+  content     String // 动态文字内容
+  images      String   @default("[]") // JSON 数组：图片 URL（/uploads/...）
+  county      String? // 关联乐山区县 id（可选，便于按区县筛选）
+  siteName    String? // 关联景点 / 路线名称（可选，纯文本）
+  status      String   @default("pending") // pending | passed | rejected
+  reviewNote  String? // 审核意见（驳回时填写，提交者可见）
+  reviewerId  String?
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+
+  @@map("moments")
 }
