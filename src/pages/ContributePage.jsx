@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { api } from '../api/client'
+import { useAuth } from '../context/AuthContext'
 import './ContributePage.css'
 
 const STORE_KEY = 'jz-clues'
@@ -48,6 +49,10 @@ const fmtDate = (iso) => {
 }
 
 export default function ContributePage() {
+  const { session } = useAuth()
+  // 编辑部审核台属于管理功能：游客与普通用户不展示入口，仅管理员登录后可见
+  const isAdmin = session?.role === 'admin'
+
   // 惰性初始化：直接读本机线索库，无需放到 effect 里再 setState
   const [list, setList] = useState(load)
   const [open, setOpen] = useState(false)
@@ -133,9 +138,11 @@ export default function ContributePage() {
             <button className="ct-hero-btn" onClick={() => setOpen(true)}>
               <Send size={15} /> 提交一条文化线索
             </button>
-            <Link to="/admin/review" className="ct-hero-btn ghost">
-              <ShieldCheck size={15} /> 编辑部审核台
-            </Link>
+            {isAdmin && (
+              <Link to="/admin/review" className="ct-hero-btn ghost">
+                <ShieldCheck size={15} /> 编辑部审核台
+              </Link>
+            )}
           </div>
         </motion.div>
       </header>
