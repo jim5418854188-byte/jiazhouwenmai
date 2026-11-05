@@ -5,7 +5,7 @@ import { Compass, User as UserIcon, ShieldCheck } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import './EntranceGate.css'
 
-// 二期：登录统一走后端账号 + 口令（JWT），演示账号仍可用
+// 二期：登录统一走后端账号 + 口令（JWT），无演示账号（初始管理员由后端 seed 预置，UI 不展示口令）
 const TITLE = ['嘉', '州', '文', '脉']
 
 export default function EntranceGate() {
@@ -241,7 +241,7 @@ export default function EntranceGate() {
                     id="eg-u"
                     value={acc}
                     onChange={(e) => setAcc(e.target.value)}
-                    placeholder="演示账号：wenmai"
+                    placeholder="账号"
                     autoComplete="off"
                   />
                   <label htmlFor="eg-up">密码</label>
@@ -250,12 +250,11 @@ export default function EntranceGate() {
                     type="password"
                     value={pass}
                     onChange={(e) => setPass(e.target.value)}
-                    placeholder="演示密码：jiazhou2026"
+                    placeholder="密码"
                     autoComplete="off"
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit" disabled={busy}>登 录</button>
-                  <p className="eg-demo">演示账号：wenmai / jiazhou2026</p>
                   <button
                     type="button"
                     className="eg-back"
@@ -338,7 +337,6 @@ export default function EntranceGate() {
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit eg-submit-admin" disabled={busy}>进入管理后台</button>
-                  <p className="eg-demo">编辑部账号：admin / jiazhou2026</p>
                   <button type="button" className="eg-back" onClick={() => { setMode(null); setErr('') }}>
                     ← 返回
                   </button>

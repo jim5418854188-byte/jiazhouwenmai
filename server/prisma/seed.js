@@ -201,18 +201,18 @@ async function main() {
     })),
   })
 
-  // 阶段A 登录演示账号（二期接真微信 OAuth 后移除明文口令）
-  // admin 为唯一超级管理员（isSuper），可分配管理号 / 拉黑 / 删除账号
+  // 普通用户由访客在前端自注册生成，seed 不再预置演示用户。
+
+  // 初始管理员：唯一超级管理员（isSuper），用于首次登录与账号管理。口令经 bcrypt 哈希落库，UI 不展示。
   const adminHash = bcrypt.hashSync('jiazhou2026', 10)
-  await prisma.user.createMany({
-    data: [
-      { username: 'admin', passwordHash: adminHash, role: 'admin', isSuper: true, displayName: '编辑部' },
-      { username: 'wenmai', passwordHash: adminHash, role: 'user', isSuper: false, displayName: '文脉用户' },
-    ],
+  await prisma.user.upsert({
+    where: { username: 'admin' },
+    update: {},
+    create: { username: 'admin', passwordHash: adminHash, role: 'admin', isSuper: true, displayName: '编辑部' },
   })
 
   console.log(
-    `[seed] 完成：counties ${counties.length}, relics ${relics.length}, heritage ${heritage.length}, figures ${figures.length}, customs ${customs.length}, scenic ${scenic.length}, foods ${foods.length}, timeline ${timeline.length}, routes ${routes.length}, quiz ${quiz.length}, users 2`
+    `[seed] 完成：counties ${counties.length}, relics ${relics.length}, heritage ${heritage.length}, figures ${figures.length}, customs ${customs.length}, scenic ${scenic.length}, foods ${foods.length}, timeline ${timeline.length}, routes ${routes.length}, quiz ${quiz.length}, users 1`
   )
 }
 

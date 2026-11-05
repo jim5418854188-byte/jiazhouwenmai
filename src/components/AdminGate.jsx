@@ -6,7 +6,7 @@ import './AdminGate.css'
 /**
  * 二期管理台鉴权：服务端登录（账号密码 + JWT）。
  * 登录后由 AuthContext 校验 role===admin 才放行，口令不再由前端保存。
- * 编辑部账号示例：admin / jiazhou2026（接真实后端后可替换/对接微信 OAuth）。
+ * 初始管理员由后端 seed 预置（角色 admin，isSuper），口令经 bcrypt 哈希落库，UI 不展示。
  */
 export default function AdminGate({ children, title = '管理后台' }) {
   const { session, loginWithBackend, logout } = useAuth()
@@ -68,8 +68,6 @@ export default function AdminGate({ children, title = '管理后台' }) {
               <KeyRound size={14} /> 进入
             </button>
           </form>
-
-          <p className="ag-hint">编辑部账号：admin / jiazhou2026</p>
         </div>
       </div>
     )

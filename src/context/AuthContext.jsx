@@ -6,7 +6,7 @@ import { backendLogin, backendRegister } from '../api/client'
  * 二期：登录改为后端账号 + JWT（见 api/client.js 的 backendLogin / backendRegister）。
  * - session: { role:'user'|'admin', name, isSuper, at } | null
  * - token: 后端下发的 JWT（存 localStorage 'jz-token'），受保护接口携带。
- * - 管理员登录会与后端校验 role===admin 才放行（替换一期演示口令）。
+ * - 管理员登录会与后端校验 role===admin 才放行（无前端演示口令，口令仅存于后端）。
  */
 const SESSION_KEY = 'jz-session'
 const ADMIN_KEY = 'jz-admin-session'
@@ -86,21 +86,6 @@ export function AuthProvider({ children }) {
     }
   }, [writeSession])
 
-  const loginUser = useCallback((name) => {
-    const s = { role: 'user', name, at: new Date().toISOString() }
-    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)) } catch {}
-    setSession(s)
-  }, [])
-
-  const loginAdmin = useCallback((name = '编辑部') => {
-    const s = { role: 'admin', name, at: new Date().toISOString() }
-    try {
-      localStorage.setItem(SESSION_KEY, JSON.stringify(s))
-      localStorage.setItem(ADMIN_KEY, JSON.stringify(s))
-    } catch {}
-    setSession(s)
-  }, [])
-
   const logout = useCallback(() => {
     try {
       localStorage.removeItem(SESSION_KEY)
@@ -119,7 +104,7 @@ export function AuthProvider({ children }) {
 
   return (
     <AuthContext.Provider
-      value={{ session, token, loginUser, loginAdmin, loginWithBackend, registerWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
+      value={{ session, token, loginWithBackend, registerWithBackend, logout, entranceOpen, openEntrance, closeEntrance }}
     >
       {children}
     </AuthContext.Provider>
