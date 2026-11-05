@@ -10,9 +10,10 @@
 - 模块2 AI智能体 ✅100%（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 直连用户 DeepSeek）
 - 模块3 社区共建 ✅二期闭环已完成（2026-11-04）：/contribute 提交 POST `/api/submissions`（匿名免登录落库，status=pending）→ /admin/review 审核台 GET 列表(auth) + PATCH 改状态(auth, role=admin，驳回须写 reviewNote，reviewerId+reviewedAt 记录)。状态机 pending→checking→passed/rejected + 审核意见提交者可见，前端逻辑复用一期。用户端 /contribute 仍免登录——不给共建加门槛。
 - 模块4 多端导出 ✅基本完成（H5/PDF手册/海报/分享）
-- 模块5 管理后台 ✅二期已接真后端：AdminGate 改为真登录（JWT + `role==='admin'` 才放行，移除硬编码 DEMO_PASS）；/admin 看板数字由 `GET /api/admin/stats`（auth, admin）实时统计，不再读本地 JSON。审核台在 /admin/review。演示账号 admin/wenmai（明文口令 jiazhou2026，接微信 OAuth 后移除）。用户端浏览页仍读本地 JSON（后端镜像，避免必须跑后端才显示）。**2026-11-04 新增自注册 + 账号管理**：EntranceGate 用户模式内置「去注册」（POST /api/auth/register，默认 role=user 自动登录）；/admin 顶部加「数据总览/账号管理」标签页，账号管理页拉 `GET /api/users`（仅管理员可见），**唯一超级管理员(admin, isSuper=true)可设为管理号/拉黑(banned)/删除**，非超级管理员按钮禁用。User 模型新增 `status`(active|banned) 与 `isSuper`。
-- 模块6 拓展增值（二期）：3D非遗展厅/文创联动
-一期=React+静态JSON+API；二期=后端(Node+Express+Prisma+SQLite+JWT)+MySQL/向量库（待接）。
+- 模块5 管理后台 ✅二期已接真后端：AdminGate 真登录（JWT + `role==='admin'` 放行）；/admin 看板 `GET /api/admin/stats` 实时统计；审核台 /admin/review（含「线索审核 / 研学动态」两个 tab）。自注册 + 账号管理齐备；**超级管理员已改为手机号 `13540920378`（唯一 isSuper），演示账号 admin/wenmai 已从 UI、seed 与运行库清除**（2026-11-05，口令仅存后端 bcrypt，UI 不展示）。
+- 模块6 拓展增值（二期）：3D非遗展厅/文创联动（⬜未做）
+- 模块7 研学圈/个人中心 ✅第一期 MVP（2026-11-05，提交 a68970f）：/profile 改头像昵称+我的动态；/circle 信息流（区县筛选）；发动态文字+最多9图，**审核后公开**；审核台第二 tab 通过/驳回（理由回流发布者）。与模块3 互补：模块3 结构化知识入库，模块7 体验分享不进地图。**第二期**才做评论/点赞/论坛分版。
+一期=React+静态JSON+API；二期=后端(Node+Express+Prisma+SQLite+JWT)+MySQL/向量库（待接）；浏览页经 `src/api/catalog.js` API 优先 + 静态 JSON 回退。
 
 ## 技术栈
 前端：React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯手写 CSS。脚本 dev/build/preview/lint(oxlint)。
@@ -50,7 +51,7 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 - 2026-11-01 用户点名「文化地图手机端不适配」→ 已精修 /map（16d5d82）：手机端地图置顶（CSS order 换位，不动 DOM）、区县列表改横向 chips 取消嵌套滚动、筛选横滑单行、弹窗自适应窄屏、窄屏初始 zoom 8、点区县自动滚回顶部；中屏 761–1024px 导航两行时 .map-page 高度补偿为 calc(100vh - 104px)。通用经验：手机端调区块顺序优先用 CSS order；忌"页面滚动套内部滚动区"；地图页必须置顶且点选后要滚回视野。手机端点位详情已改为**自绘底部卡片 .map-sheet**（不再是 leaflet 弹窗）：narrow/active state + Marker `eventHandlers.click` 触发 + Popup 条件渲染 `{!narrow && …}`（宽屏零回归），Popup 统一 autoPan={false}。⚠️ 切勿再用 CSS 覆盖 .leaflet-popup 的定位/transform 去做定制——popup pane 是 shrink-to-fit 容器，`left+right+width:auto` 会循环依赖导致宽度塌成 0、表现为"点不开"；第三方组件的定制要自绘组件，别劫持其内部 DOM 与内联样式。
 
 ## 当前 git 状态
-最新存档 3b16c46（内容厚度收尾：补5图+修死链+全量复核）← 7f8eb79（乐山双字印章）← 6860bc1 ← e262ec7 ← e4f6ed1 ← 5a2145b ← 0de7d9b ← 16d5d82 ← a7de44c ← 8de9751 ← 3cce101 ← 0a7969a ← e7e0a23 ← 9f41d34 ← a264003(阶段A) ← 82ecf1b(阶段B) ← 4772158(账号管理+自注册) ← 9172444(后端加固+线索审核入口可达)。内容厚度+图+链接修复已入库。dist 类由 .gitignore 排除不入库。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
+最新存档 a68970f（研学圈第一期 MVP）← a8764c6（超管改手机号）← cf6c352（移除演示账号）← e641c1d（编辑后入库+检索纳入）← f4289a0（审核真入库）← 7a952a8（白屏修复+一体启动）← 9172444 ← 4772158 ← 82ecf1b ← a264003。dist 类、dev.db、server/uploads、临时诊断脚本与图片处理遗留均由 .gitignore 排除。用户不熟悉命令行，靠存档点回滚，每次介入先查 git 状态。
 
 ## 协作方式
 用户豆包↔我交替开发，读写同一份磁盘文件。交接须给当前文件原文而非"接着改"。解释技术用生活比喻（照相簿/存档点），明确操作是否可逆、文件是否移动。
@@ -58,7 +59,8 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 ## 研学路线约束（2026-10-31 实测）
 站点只能用 relics / heritage / scenic 三类——customs 与 foods 全部条目无 lat/lng（foods/figures 本就无单一坐标，由 MapPage 按区县治所散开），站点引用它们会缺坐标。站点坐标直接沿用源条目真实值，禁止手抄。峨眉山仅 3 个可用站点（relics emei-mountain 与 scenic emeishan 属同实体同坐标，不可同线使用）。
 
-## 当前待办（2026-11-04 更新）
+## 当前待办（2026-11-05 更新）
+- ✅ 研学圈第一期 MVP 已完成（a68970f，端到端 28 项全过）；**第二期**：评论 / 点赞 / 论坛分版（用户明确放到后面做）
 - ✅ 内容厚度 + 全量复核 + 构建同步 dist：已完成（提交 3b16c46）
 - ✅ 物理清理已完成（2026-11-02）：删除 24 个 dist-* 堆积目录（约 1.4G），项目 ~1.8G → 411M。
 - ✅ 阶段A + 阶段B + 账号管理/自注册：均已 git 提交（a264003 阶段A → 82ecf1b 阶段B → 4772158 账号管理+自注册），端到端冒烟全绿。
