@@ -203,12 +203,12 @@ async function main() {
 
   // 普通用户由访客在前端自注册生成，seed 不再预置演示用户。
 
-  // 初始管理员：唯一超级管理员（isSuper），用于首次登录与账号管理。口令经 bcrypt 哈希落库，UI 不展示。
-  const adminHash = bcrypt.hashSync('jiazhou2026', 10)
+  // 初始超级管理员：账号为手机号 13540920378（唯一 isSuper），用于首次登录与账号管理。口令经 bcrypt 哈希落库，UI 不展示。
+  const adminHash = bcrypt.hashSync('jiazhouwenmai20060208', 10)
   await prisma.user.upsert({
-    where: { username: 'admin' },
+    where: { username: '13540920378' },
     update: {},
-    create: { username: 'admin', passwordHash: adminHash, role: 'admin', isSuper: true, displayName: '编辑部' },
+    create: { username: '13540920378', passwordHash: adminHash, role: 'admin', isSuper: true, displayName: '编辑部' },
   })
 
   console.log(
