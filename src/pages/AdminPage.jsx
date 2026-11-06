@@ -5,7 +5,7 @@ import {
   LayoutDashboard, ShieldCheck, PenLine, BookOpen, GraduationCap,
   Sparkles, Database, Layers, MapPin, Map as MapIcon, Users, UserCog,
 } from 'lucide-react'
-import { api } from '../api/client'
+import { api, accounts } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import './AdminPage.css'
 
@@ -31,6 +31,7 @@ export default function AdminPage() {
   const [users, setUsers] = useState([])
   const [usersLoading, setUsersLoading] = useState(false)
   const [usersErr, setUsersErr] = useState('')
+  const [resetInfo, setResetInfo] = useState(null)
 
   useEffect(() => {
     let alive = true
@@ -321,6 +322,23 @@ export default function AdminPage() {
                                   {banned ? '解封' : '拉黑'}
                                 </button>
                                 <button
+                                  className="am-btn"
+                                  disabled={!isSuper}
+                                  title={isSuper ? '' : '仅超级管理员可操作'}
+                                  onClick={async () => {
+                                    if (!window.confirm(`确定为「${u.username}」重置密码？原密码将立即失效。`)) return
+                                    try {
+                                      const r = await accounts.resetPassword(u.id)
+                                      setResetInfo(r)
+                                      setUsersErr('')
+                                    } catch (e) {
+                                      setUsersErr(e.message || '重置失败')
+                                    }
+                                  }}
+                                >
+                                  重置密码
+                                </button>
+                                <button
                                   className="am-btn danger"
                                   disabled={!isSuper}
                                   title={isSuper ? '' : '仅超级管理员可操作'}
@@ -344,6 +362,23 @@ export default function AdminPage() {
           </>
         )}
       </div>
+
+      {resetInfo && (
+        <div className="am-reset-mask" onClick={() => setResetInfo(null)}>
+          <div className="am-reset-box" onClick={(e) => e.stopPropagation()}>
+            <h3>临时口令已生成</h3>
+            <p>
+              账号 <b>{resetInfo.username}</b> 的密码已重置。请把下面的临时口令转交本人，
+              并提醒登录后在「我的」页修改为自己的密码。
+            </p>
+            <code className="am-reset-code">{resetInfo.tempPassword}</code>
+            <p className="am-reset-warn">该口令只显示这一次，关闭后无法再次查看；如遗失请重新重置。</p>
+            <div className="am-reset-actions">
+              <button className="primary" onClick={() => setResetInfo(null)}>我已记录</button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   )
 }

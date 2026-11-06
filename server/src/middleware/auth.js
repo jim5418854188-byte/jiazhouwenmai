@@ -18,3 +18,13 @@ export function authMiddleware(req, res, next) {
     return res.status(401).json({ error: '登录已失效，请重新登录' })
   }
 }
+
+// 可选鉴权：公开接口也能识别登录态（如信息流里的"我是否已点赞"），无 token 时静默放行
+export function optionalAuth(req, res, next) {
+  const h = req.headers.authorization || ''
+  const m = h.match(/^Bearer\s+(.+)$/i)
+  if (m) {
+    try { req.user = jwt.verify(m[1], JWT_SECRET) } catch { /* 游客态 */ }
+  }
+  next()
+}

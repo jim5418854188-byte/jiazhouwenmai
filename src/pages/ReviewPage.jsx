@@ -8,6 +8,7 @@ import {
 import counties from '../data/counties.json'
 import { api } from '../api/client'
 import MomentReview from '../components/MomentReview'
+import GovernanceReview from '../components/GovernanceReview'
 import './ReviewPage.css'
 
 const TYPE_LABEL = {
@@ -264,9 +265,17 @@ export default function ReviewPage() {
         >
           研学动态
         </button>
+        <button
+          className={'rv-mode-btn' + (mode === '治理' ? ' on' : '')}
+          onClick={() => setMode('治理')}
+        >
+          评论与举报
+        </button>
       </div>
       {mode === '动态' ? (
         <MomentReview />
+      ) : mode === '治理' ? (
+        <GovernanceReview />
       ) : (
         <div className="container rv-body">
         {flash && <div className="rv-flash">{flash}</div>}

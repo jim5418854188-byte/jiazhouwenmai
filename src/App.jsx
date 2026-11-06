@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom'
 import Layout from './components/Layout'
+import './styles/p1.css'
 import { AuthProvider } from './context/AuthContext'
 import EntranceGate from './components/EntranceGate'
 import Home from './pages/Home'

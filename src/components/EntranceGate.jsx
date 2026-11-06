@@ -282,6 +282,7 @@ export default function EntranceGate() {
                   />
                   {err && <p className="eg-err">{err}</p>}
                   <button type="submit" className="eg-submit" disabled={busy}>登 录</button>
+                  <p className="eg-forgot">忘记密码？联系编辑部重置；登录后可在「我的」自行修改密码。</p>
                   <button
                     type="button"
                     className="eg-back"

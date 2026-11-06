@@ -80,19 +80,54 @@ export function assetUrl(p) {
   return p
 }
 
+// 服务端生成的文件（研学手册 / 离线包 / 分享卡片）下载地址
+export function apiUrl(p) { return BASE + p }
+
 // 研学圈动态 + 个人资料接口封装
 export const social = {
-  list: () => api.get('/api/moments'), // 公开信息流（仅 passed）
-  mine: () => api.get('/api/moments/mine', true), // 我的动态（含各状态）
-  pending: () => api.get('/api/moments/pending', true), // 待审核（管理员）
+  // 带可选 token：后端据此返回"我是否已点赞"；游客态自动退化为普通信息流
+  list: (params = {}) => {
+    const q = new URLSearchParams()
+    if (params.county) q.set('county', params.county)
+    if (params.board) q.set('board', params.board)
+    const s = q.toString()
+    return api.get('/api/moments' + (s ? '?' + s : ''), true)
+  },
+  mine: () => api.get('/api/moments/mine', true),
+  pending: () => api.get('/api/moments/pending', true),
   create: (body) => api.post('/api/moments', body, true),
   review: (id, body) => api.patch(`/api/moments/${id}`, body, true),
   remove: (id) => api.del(`/api/moments/${id}`, true),
+  boards: () => api.get('/api/boards'),
+  comments: (id) => api.get(`/api/moments/${id}/comments`),
+  addComment: (id, content) => api.post(`/api/moments/${id}/comments`, { content }, true),
+  delComment: (id) => api.del(`/api/comments/${id}`, true),
+  like: (id) => api.post(`/api/moments/${id}/like`, {}, true),
+  unlike: (id) => api.del(`/api/moments/${id}/like`, true),
+  report: (body) => api.post('/api/reports', body, true),
+}
+// 社区治理（管理员）：评论隐藏 / 举报处理
+export const governance = {
+  comments: () => api.get('/api/comments', true),
+  setComment: (id, status) => api.patch(`/api/comments/${id}`, { status }, true),
+  reports: () => api.get('/api/reports', true),
+  handleReport: (id, body) => api.patch(`/api/reports/${id}`, body, true),
 }
 // 后端统一返回 { user }，这里解包成裸用户对象，调用方直接取 displayName / avatarUrl
 export const profile = {
   me: () => api.get('/api/me', true).then((d) => d.user || d),
   update: (body) => api.patch('/api/users/me', body, true).then((d) => d.user || d),
+  changePassword: (body) => api.patch('/api/users/me/password', body, true),
+}
+// 超级管理员：重置普通账号口令（忘记密码兜底）
+export const accounts = {
+  resetPassword: (id) => api.patch(`/api/users/${id}/reset-password`, {}, true),
+}
+// 服务端导出文件
+export const exportsApi = {
+  handbook: (id) => apiUrl(`/api/export/study/${id}/handbook`),
+  offline: (id) => apiUrl(`/api/export/study/${id}/offline`),
+  share: (id) => apiUrl(`/api/export/share/${id}`),
 }
 
 // 后端登录：账号 + 口令 → JWT

@@ -2,7 +2,9 @@ import { useState, useRef, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { X, ImagePlus, Send } from 'lucide-react'
 import counties from '../data/counties.json'
+import { BOARDS } from '../data/boards'
 import { uploadFiles, social } from '../api/client'
+import { compressImages } from '../utils/imageCompress'
 import './MomentComposer.css'
 
 export default function MomentComposer({ onClose, onPosted }) {
@@ -11,20 +13,26 @@ export default function MomentComposer({ onClose, onPosted }) {
   const [previews, setPreviews] = useState([])
   const [county, setCounty] = useState('')
   const [siteName, setSiteName] = useState('')
+  const [board, setBoard] = useState('jianwen')
+  const [compressing, setCompressing] = useState(false)
   const [busy, setBusy] = useState(false)
   const [err, setErr] = useState('')
   const fileRef = useRef(null)
 
-  // blob 预览地址只在弹窗真正卸载时统一释放；删单张时若立刻 revoke 会让其余预览破图
+  // blob 预览地址只在弹窗真正卸载 / 重新选图时统一释放；删单张时若立刻 revoke 会让其余预览破图
   const previewsRef = useRef([])
   useEffect(() => { previewsRef.current = previews }, [previews])
   useEffect(() => () => previewsRef.current.forEach((p) => URL.revokeObjectURL(p)), [])
 
-  const pickFiles = (e) => {
+  const pickFiles = async (e) => {
     const fs = Array.from(e.target.files || []).slice(0, 9)
     if (!fs.length) return
-    setFiles(fs)
-    setPreviews(fs.map((f) => URL.createObjectURL(f)))
+    setCompressing(true)
+    const compressed = await compressImages(fs)
+    setCompressing(false)
+    previewsRef.current.forEach((p) => URL.revokeObjectURL(p))
+    setFiles(compressed)
+    setPreviews(compressed.map((f) => URL.createObjectURL(f)))
     e.target.value = ''
   }
   const removeImg = (i) => {
@@ -45,6 +53,7 @@ export default function MomentComposer({ onClose, onPosted }) {
         images: urls,
         county: county || null,
         siteName: siteName.trim() || null,
+        board,
       })
       onPosted && onPosted()
       onClose && onClose()
@@ -78,6 +87,21 @@ export default function MomentComposer({ onClose, onPosted }) {
             </button>
           </div>
 
+          <div className="mc-boards">
+            <span>发布到</span>
+            {BOARDS.map((b) => (
+              <button
+                key={b.id}
+                type="button"
+                title={b.desc}
+                className={'mc-board' + (board === b.id ? ' on' : '')}
+                onClick={() => setBoard(b.id)}
+              >
+                {b.name}
+              </button>
+            ))}
+          </div>
+
           <textarea
             className="mc-text"
             value={text}
@@ -97,9 +121,9 @@ export default function MomentComposer({ onClose, onPosted }) {
               </div>
             ))}
             {previews.length < 9 && (
-              <button className="mc-add" onClick={() => fileRef.current?.click()}>
+              <button className="mc-add" onClick={() => fileRef.current?.click()} disabled={compressing}>
                 <ImagePlus size={20} />
-                <span>添加图片</span>
+                <span>{compressing ? '压缩中…' : '添加图片'}</span>
               </button>
             )}
           </div>
@@ -123,13 +147,15 @@ export default function MomentComposer({ onClose, onPosted }) {
           </div>
 
           {err && <p className="mc-err">{err}</p>}
-          <p className="mc-hint">发布后需经编辑部审核，通过后会公开显示在研学圈。</p>
+          <p className="mc-hint">
+            图片会在上传前自动压缩；发布后需经编辑部审核，通过后在对应版块公开。
+          </p>
 
           <div className="mc-actions">
             <button className="mc-cancel" onClick={onClose}>
               取消
             </button>
-            <button className="mc-submit" onClick={submit} disabled={busy}>
+            <button className="mc-submit" onClick={submit} disabled={busy || compressing}>
               <Send size={14} /> {busy ? '发布中…' : '发布动态'}
             </button>
           </div>

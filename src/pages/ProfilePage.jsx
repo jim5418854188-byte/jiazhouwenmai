@@ -1,8 +1,9 @@
 import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
-import { Camera, User as UserIcon, Send, LogOut } from 'lucide-react'
+import { Camera, User as UserIcon, Send, LogOut, LockKeyhole } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl, profile, social, uploadFiles } from '../api/client'
+import { BOARD_LABEL } from '../data/boards'
 import MomentComposer from '../components/MomentComposer'
 import './ProfilePage.css'
 
@@ -22,6 +23,10 @@ export default function ProfilePage() {
   const [loading, setLoading] = useState(false)
   const [err, setErr] = useState('')
   const [composer, setComposer] = useState(false)
+  const [pw, setPw] = useState({ oldPassword: '', newPassword: '', confirm: '' })
+  const [pwBusy, setPwBusy] = useState(false)
+  const [pwErr, setPwErr] = useState('')
+  const [pwMsg, setPwMsg] = useState('')
 
   useEffect(() => {
     if (session) {
@@ -49,10 +54,11 @@ export default function ProfilePage() {
         <div className="container pf-gate">
           <UserIcon size={40} />
           <h2>我的</h2>
-          <p>登录后可修改头像昵称、发布研学动态、查看自己的投稿与动态。</p>
+          <p>登录后可修改头像昵称与密码、发布研学动态、查看自己的投稿与动态。</p>
           <button className="pf-login" onClick={openEntrance}>
             登录 / 注册
           </button>
+          <p className="pf-gate-tip">忘记密码？请联系编辑部重置临时口令。</p>
         </div>
       </div>
     )
@@ -74,6 +80,24 @@ export default function ProfilePage() {
       setNameErr(e.message || '保存失败')
     } finally {
       setNameSaving(false)
+    }
+  }
+
+  const changePassword = async () => {
+    setPwErr('')
+    setPwMsg('')
+    if (!pw.oldPassword || !pw.newPassword) return setPwErr('请填写原密码与新密码')
+    if (pw.newPassword.length < 6) return setPwErr('新密码至少 6 位')
+    if (pw.newPassword !== pw.confirm) return setPwErr('两次输入的新密码不一致')
+    setPwBusy(true)
+    try {
+      await profile.changePassword({ oldPassword: pw.oldPassword, newPassword: pw.newPassword })
+      setPw({ oldPassword: '', newPassword: '', confirm: '' })
+      setPwMsg('密码已修改，请牢记新密码')
+    } catch (e) {
+      setPwErr(e.message || '修改失败')
+    } finally {
+      setPwBusy(false)
     }
   }
 
@@ -143,6 +167,41 @@ export default function ProfilePage() {
           </button>
         </motion.div>
 
+        <motion.div className="pf-card pf-security" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
+          <h3><LockKeyhole size={16} /> 账号安全</h3>
+          <p className="pf-sec-tip">
+            修改密码需验证原密码。若忘记密码，请联系编辑部由超级管理员重置临时口令，登录后在此修改。
+          </p>
+          <div className="pf-pw-form">
+            <input
+              type="password"
+              value={pw.oldPassword}
+              onChange={(e) => setPw((p) => ({ ...p, oldPassword: e.target.value }))}
+              placeholder="原密码"
+              autoComplete="off"
+            />
+            <input
+              type="password"
+              value={pw.newPassword}
+              onChange={(e) => setPw((p) => ({ ...p, newPassword: e.target.value }))}
+              placeholder="新密码（至少 6 位）"
+              autoComplete="off"
+            />
+            <input
+              type="password"
+              value={pw.confirm}
+              onChange={(e) => setPw((p) => ({ ...p, confirm: e.target.value }))}
+              placeholder="确认新密码"
+              autoComplete="off"
+            />
+            <button onClick={changePassword} disabled={pwBusy}>
+              {pwBusy ? '提交中…' : '修改密码'}
+            </button>
+          </div>
+          {pwErr && <p className="pf-err">{pwErr}</p>}
+          {pwMsg && <p className="pf-ok">{pwMsg}</p>}
+        </motion.div>
+
         <div className="pf-moments">
           <div className="pf-moments-head">
             <h3>我的动态</h3>
@@ -167,6 +226,7 @@ export default function ProfilePage() {
                   <li key={m.id} className="pf-moment">
                     <div className="pf-moment-top">
                       <span className={'pf-badge ' + st.cls}>{st.label}</span>
+                      {m.board && <span className="pf-site">#{BOARD_LABEL[m.board] || m.board}</span>}
                       {m.siteName && <span className="pf-site">@{m.siteName}</span>}
                     </div>
                     <p className="pf-moment-text">{m.content}</p>

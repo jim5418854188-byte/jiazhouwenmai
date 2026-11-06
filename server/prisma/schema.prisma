@@ -217,6 +217,7 @@ model Moment {
   images      String   @default("[]") // JSON 数组：图片 URL（/uploads/...）
   county      String? // 关联乐山区县 id（可选，便于按区县筛选）
   siteName    String? // 关联景点 / 路线名称（可选，纯文本）
+  board       String   @default("jianwen") // 论坛版块：jianwen 研学见闻 / wenda 路线问答 / yingxiang 影像记录 / zatan 自由交流
   status      String   @default("pending") // pending | passed | rejected
   reviewNote  String? // 审核意见（驳回时填写，提交者可见）
   reviewerId  String?
@@ -224,4 +225,46 @@ model Moment {
   reviewedAt  DateTime?
 
   @@map("moments")
+}
+
+// 研学圈二期：评论（登录用户可发，管理员可隐藏）
+model Comment {
+  id        String   @id @default(uuid())
+  momentId  String
+  authorId  String
+  content   String
+  status    String   @default("visible") // visible | hidden
+  createdAt DateTime @default(now())
+
+  @@index([momentId])
+  @@map("comments")
+}
+
+// 研学圈二期：点赞（同一用户对同一动态只能点一次）
+model Like {
+  id        String   @id @default(uuid())
+  momentId  String
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([momentId, userId])
+  @@index([momentId])
+  @@map("likes")
+}
+
+// 研学圈二期：举报（动态 / 评论，管理员在审核台处理）
+model Report {
+  id         String   @id @default(uuid())
+  targetType String // moment | comment
+  targetId   String
+  reporterId String
+  reason     String
+  status     String   @default("pending") // pending | resolved | dismissed
+  reviewNote String?
+  reviewerId String?
+  createdAt  DateTime @default(now())
+  reviewedAt DateTime?
+
+  @@index([status])
+  @@map("reports")
 }

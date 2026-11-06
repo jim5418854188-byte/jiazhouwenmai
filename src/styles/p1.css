@@ -1,0 +1,318 @@
+/* P1 研学圈二期 / 社区治理 / 账号自助 / 服务端导出 的共用样式。
+   这组功能横跨多个页面，统一放此处；各页面原有 CSS 不动。 */
+
+/* ---------- 研学圈：版块 tab ---------- */
+.cl-boards {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  scrollbar-width: none;
+}
+.cl-boards::-webkit-scrollbar { display: none; }
+.cl-board {
+  flex: 0 0 auto;
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cl-board:hover { border-color: #c9a961; }
+.cl-board.on {
+  background: #8c2f24;
+  border-color: #8c2f24;
+  color: #fff;
+}
+.cl-board-tag {
+  margin-left: auto;
+  font-size: 12px;
+  color: #8c2f24;
+  background: #f7eee0;
+  border: 1px solid #e8d9bb;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.cl-msg {
+  background: #f3ead4;
+  border: 1px solid #d9c9a3;
+  color: #6b5e44;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+/* ---------- 研学圈：互动条 ---------- */
+.cl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eee4cd;
+  flex-wrap: wrap;
+}
+.cl-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e6dcc2;
+  background: #fffdf7;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cl-act:hover { border-color: #c9a961; color: #8c2f24; }
+.cl-act.on { color: #c0392b; border-color: #e8b5ae; background: #fdf3f1; }
+.cl-act-report { margin-left: auto; border-color: transparent; color: #9a8f78; }
+.cl-act-report:hover { color: #a94438; }
+
+/* ---------- 研学圈：评论区 ---------- */
+.cl-comments {
+  margin-top: 12px;
+  background: #fbf7ee;
+  border: 1px solid #ece1c8;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.cl-comment-empty { font-size: 13px; color: #9a8f78; margin: 4px 0 10px; }
+.cl-comment {
+  padding: 8px 0;
+  border-bottom: 1px dashed #e3d8bd;
+}
+.cl-comment-head { display: flex; align-items: baseline; gap: 10px; }
+.cl-comment-head b { font-size: 13px; color: #4a4130; }
+.cl-comment-head span { font-size: 11px; color: #9a8f78; }
+.cl-comment p { margin: 4px 0 0; font-size: 13px; color: #4a4130; line-height: 1.6; }
+.cl-comment-tools { display: flex; gap: 12px; margin-top: 4px; }
+.cl-comment-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  color: #9a8f78;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.cl-comment-tools button:hover { color: #a94438; }
+.cl-comment-form { display: flex; gap: 8px; margin-top: 12px; }
+.cl-comment-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e0d4b6;
+  background: #fffdf7;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #4a4130;
+  outline: none;
+}
+.cl-comment-form input:focus { border-color: #c9a961; }
+.cl-comment-form button {
+  border: 1px solid #8c2f24;
+  background: #8c2f24;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cl-comment-form button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- 研学圈：举报弹窗 ---------- */
+.cl-report-mask, .am-reset-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 27, 0.55);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1200;
+  padding: 18px;
+}
+.cl-report-box, .am-reset-box {
+  width: min(440px, 100%);
+  background: #fffdf7;
+  border: 1px solid #e0d4b6;
+  border-radius: 14px;
+  padding: 22px 24px;
+  color: #4a4130;
+}
+.cl-report-head { display: flex; align-items: center; justify-content: space-between; }
+.cl-report-head h3, .am-reset-box h3 { margin: 0; font-size: 18px; color: #8c2f24; }
+.cl-report-head button, .am-reset-box .am-reset-x {
+  border: 0; background: none; cursor: pointer; color: #7a705c; padding: 4px;
+}
+.cl-report-box p { font-size: 13px; color: #7a705c; line-height: 1.7; margin: 12px 0; }
+.cl-report-box textarea {
+  width: 100%;
+  border: 1px solid #e0d4b6;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #4a4130;
+  resize: vertical;
+  outline: none;
+}
+.cl-report-box textarea:focus { border-color: #c9a961; }
+.cl-report-actions, .am-reset-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.cl-report-actions button, .am-reset-actions button {
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cl-report-actions .primary, .am-reset-actions .primary {
+  background: #8c2f24; border-color: #8c2f24; color: #fff;
+}
+
+/* ---------- 发布弹窗：版块选择 ---------- */
+.mc-boards { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.mc-boards > span { font-size: 12px; color: #8a8069; margin-right: 2px; }
+.mc-board {
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.mc-board.on { background: #8c2f24; border-color: #8c2f24; color: #fff; }
+
+/* ---------- 个人中心：账号安全 ---------- */
+/* .pf-card 原本是横向 flex（头像+昵称+退出），安全卡片需恢复为纵向块级 */
+.pf-security { margin-top: 16px; text-align: left; display: block; }
+.pf-security h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; color: #8c2f24; margin: 0 0 8px; }
+.pf-sec-tip { font-size: 12.5px; color: #7a705c; line-height: 1.7; margin: 0 0 14px; }
+.pf-pw-form { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; }
+.pf-pw-form input {
+  min-width: 0;
+  border: 1px solid #e0d4b6;
+  background: #fffdf7;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #4a4130;
+  outline: none;
+}
+.pf-pw-form input:focus { border-color: #c9a961; }
+.pf-pw-form button {
+  border: 1px solid #8c2f24;
+  background: #8c2f24;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pf-pw-form button:disabled { opacity: 0.6; cursor: default; }
+.pf-ok { font-size: 13px; color: #3b6d11; margin: 10px 0 0; }
+.pf-gate-tip { font-size: 12.5px; color: #8a8069; margin-top: 12px; }
+
+/* ---------- 账号管理：重置口令弹窗 ---------- */
+.am-reset-box p { font-size: 13.5px; color: #4a4130; line-height: 1.8; }
+.am-reset-code {
+  display: block;
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #f3ead4;
+  border: 1px dashed #c9a961;
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: #8c2f24;
+  word-break: break-all;
+}
+.am-reset-warn { color: #a94438 !important; font-size: 12.5px !important; }
+
+/* ---------- 审核台：评论与举报治理 ---------- */
+.gr { padding: 26px 0 60px; }
+.gr-body { max-width: 900px; }
+.gr-flash {
+  background: #eaf3de; border: 1px solid #c0dd97; color: #3b6d11;
+  border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+}
+.gr-tip { font-size: 13px; color: #7a705c; line-height: 1.8; margin: 0 0 16px; }
+.gr-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+.gr-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid #e0d4b6; background: #fbf7ee; color: #6b5e44;
+  border-radius: 999px; padding: 8px 18px; font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.gr-tab.on { background: #8c2f24; border-color: #8c2f24; color: #fff; }
+.gr-empty { text-align: center; padding: 60px 0; color: #9a8f78; }
+.gr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.gr-item {
+  background: #fffdf7; border: 1px solid #e6dcc2; border-radius: 12px; padding: 18px 20px;
+}
+.gr-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gr-status { font-size: 12px; border-radius: 999px; padding: 3px 10px; border: 1px solid transparent; }
+.gr-status.s-pending { background: #faeeda; border-color: #efc27b; color: #854f0b; }
+.gr-status.s-resolved { background: #eaf3de; border-color: #c0dd97; color: #3b6d11; }
+.gr-status.s-dismissed { background: #f1efe8; border-color: #d3d1c7; color: #5f5e5a; }
+.gr-status.s-hidden { background: #fcebea; border-color: #f0bdb9; color: #a32d2d; }
+.gr-status.s-visible { background: #eaf3de; border-color: #c0dd97; color: #3b6d11; }
+.gr-type { font-size: 12px; color: #8c2f24; background: #f7eee0; border-radius: 4px; padding: 2px 8px; }
+.gr-time { font-size: 12px; color: #9a8f78; margin-left: auto; }
+.gr-reason, .gr-snippet, .gr-by, .gr-note { font-size: 13.5px; color: #4a4130; line-height: 1.7; margin: 8px 0 0; }
+.gr-snippet, .gr-by, .gr-note { color: #7a705c; font-size: 12.5px; }
+.gr-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.gr-actions input {
+  flex: 1; min-width: 180px; border: 1px solid #e0d4b6; background: #fffdf7;
+  border-radius: 8px; padding: 8px 11px; font-family: inherit; font-size: 13px; color: #4a4130; outline: none;
+}
+.gr-actions button {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid #e0d4b6; background: #fbf7ee; color: #6b5e44;
+  border-radius: 8px; padding: 8px 14px; font-family: inherit; font-size: 13px; cursor: pointer;
+}
+.gr-actions button.primary { background: #3b6d11; border-color: #3b6d11; color: #fff; }
+.gr-actions button.danger { background: #a94438; border-color: #a94438; color: #fff; }
+
+/* ---------- 研学页：服务端导出链接 ---------- */
+.sp-export-link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.sp-export-link:hover { text-decoration: none; }
+
+/* ---------- 进场门：忘记密码提示（固定深色底，必须用亮色） ---------- */
+.eg-forgot {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(236, 230, 216, 0.72);
+  margin: 8px 0 2px;
+  text-align: center;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 700px) {
+  .pf-pw-form { grid-template-columns: 1fr; }
+  .pf-pw-form button { padding: 10px; }
+  .cl-board-tag { margin-left: 0; }
+  .cl-act-report { margin-left: 0; }
+  .gr-item { padding: 14px 15px; }
+  .gr-time { margin-left: 0; }
+}

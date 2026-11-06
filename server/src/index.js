@@ -7,7 +7,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
-import { signToken, authMiddleware } from './middleware/auth.js'
+import { signToken, authMiddleware, optionalAuth } from './middleware/auth.js'
 import multer from 'multer'
 
 const prisma = new PrismaClient()
@@ -15,11 +15,46 @@ const app = express()
 app.use(cors())
 app.use(express.json({ limit: '1mb' }))
 
+// ---------- 研学圈二期：论坛版块 + 内容治理 ----------
+const BOARDS = [
+  { id: 'jianwen', name: '研学见闻', desc: '实地走访的感受与记录' },
+  { id: 'wenda', name: '路线问答', desc: '路线、交通、预约相关提问' },
+  { id: 'yingxiang', name: '影像记录', desc: '照片、速写与影像作品' },
+  { id: 'zatan', name: '自由交流', desc: '其他与乐山研学有关的话题' },
+]
+const BOARD_IDS = BOARDS.map((b) => b.id)
+// 轻量敏感词表：拦垃圾营销与明显违规内容（正式上线可外置配置或接内容安全服务）
+const SENSITIVE_WORDS = ['博彩', '赌博', '代刷', '刷单', '加微信领', '免费领取', '私彩', '诈骗', '办证', '发票代开']
+function findSensitive(text) {
+  const s = String(text || '')
+  return SENSITIVE_WORDS.find((w) => s.includes(w)) || null
+}
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+async function authorBrief(id) {
+  if (!id) return null
+  const u = await prisma.user.findUnique({ where: { id } })
+  return u ? { id: u.id, displayName: u.displayName, avatarUrl: u.avatarUrl } : null
+}
+// 给动态附加评论数 / 点赞数 / 当前访客是否已赞
+async function withSocialCounts(m, viewerId) {
+  const [commentCount, likeCount, liked] = await Promise.all([
+    prisma.comment.count({ where: { momentId: m.id, status: 'visible' } }),
+    prisma.like.count({ where: { momentId: m.id } }),
+    viewerId
+      ? prisma.like.findUnique({ where: { momentId_userId: { momentId: m.id, userId: viewerId } } })
+      : Promise.resolve(null),
+  ])
+  return { ...m, commentCount, likeCount, likedByMe: !!liked }
+}
+
 // ---------- 用户上传文件（头像 / 研学动态图片）----------
 const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads')
 try {
   fs.mkdirSync(UPLOADS_DIR, { recursive: true })
 } catch {}
+const IMG_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif']
 const upload = multer({
   storage: multer.diskStorage({
     destination: (req, file, cb) => cb(null, UPLOADS_DIR),
@@ -30,10 +65,27 @@ const upload = multer({
   }),
   limits: { fileSize: 5 * 1024 * 1024, files: 9 }, // 单文件 5MB，最多 9 张
   fileFilter: (req, file, cb) => {
-    if (/^image\//.test(file.mimetype)) cb(null, true)
-    else cb(new Error('仅支持图片文件'))
+    const ext = (file.originalname.split('.').pop() || '').toLowerCase()
+    if (!/^image\//.test(file.mimetype) || !IMG_EXT.includes(ext)) {
+      return cb(new Error('仅支持 jpg / png / webp / gif 图片'))
+    }
+    cb(null, true)
   },
 })
+// 文件头（magic number）校验：MIME 可伪造，内容必须符合真实图片格式
+function isRealImage(filePath) {
+  try {
+    const buf = Buffer.alloc(12)
+    const fd = fs.openSync(filePath, 'r')
+    fs.readSync(fd, buf, 0, 12, 0)
+    fs.closeSync(fd)
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true // JPEG
+    if (buf.subarray(0, 4).toString('hex') === '89504e47') return true // PNG
+    if (buf.subarray(0, 4).toString() === 'GIF8') return true // GIF
+    if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return true
+    return false
+  } catch { return false }
+}
 // 上传文件通过 /uploads 静态访问（必须在 dist 兜底之前注册）
 app.use('/uploads', express.static(UPLOADS_DIR))
 
@@ -314,6 +366,46 @@ app.patch('/api/users/me', authMiddleware, async (req, res) => {
     if (!Object.keys(data).length) return res.status(400).json({ error: '没有可更新的字段' })
     const updated = await prisma.user.update({ where: { id: req.user.uid }, data })
     res.json({ user: publicUser(updated) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 账号自助：修改自己的密码（需登录 + 校验原密码）
+app.patch('/api/users/me/password', authMiddleware, async (req, res) => {
+  const { oldPassword, newPassword } = req.body || {}
+  if (!oldPassword || !newPassword) return res.status(400).json({ error: '请填写原密码与新密码' })
+  if (String(newPassword).length < 6) return res.status(400).json({ error: '新密码至少 6 位' })
+  try {
+    const u = await prisma.user.findUnique({ where: { id: req.user.uid } })
+    if (!u) return res.status(404).json({ error: '账号不存在' })
+    if (!bcrypt.compareSync(String(oldPassword), u.passwordHash)) {
+      return res.status(401).json({ error: '原密码不正确' })
+    }
+    await prisma.user.update({
+      where: { id: u.id },
+      data: { passwordHash: bcrypt.hashSync(String(newPassword), 10) },
+    })
+    res.json({ ok: true })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 忘记密码兜底：超级管理员重置普通账号口令，返回一次性临时口令由编辑部转交本人
+// （短信验证码需第三方服务商资质，未接；用户登录后可在 /profile 自行改密）
+app.patch('/api/users/:id/reset-password', authMiddleware, async (req, res) => {
+  if (!req.user.isSuper) return res.status(403).json({ error: '仅超级管理员可重置口令' })
+  try {
+    const target = await prisma.user.findUnique({ where: { id: req.params.id } })
+    if (!target) return res.status(404).json({ error: '账号不存在' })
+    if (target.isSuper) return res.status(400).json({ error: '超级管理员请登录后自行修改密码' })
+    const temp = 'Jz' + Math.random().toString(36).slice(2, 8) + Math.floor(Math.random() * 90 + 10)
+    await prisma.user.update({
+      where: { id: target.id },
+      data: { passwordHash: bcrypt.hashSync(temp, 10) },
+    })
+    res.json({ ok: true, username: target.username, tempPassword: temp })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
@@ -688,6 +780,12 @@ app.post('/api/upload', authMiddleware, upload.array('files', 9), (req, res) => 
   try {
     const files = req.files || []
     if (!files.length) return res.status(400).json({ error: '未收到文件' })
+    for (const f of files) {
+      if (!isRealImage(f.path)) {
+        try { fs.unlinkSync(f.path) } catch {}
+        return res.status(400).json({ error: '文件内容不是有效图片，已拒绝上传' })
+      }
+    }
     const urls = files.map((f) => '/uploads/' + f.filename)
     res.json({ urls })
   } catch (e) {
@@ -698,10 +796,12 @@ app.post('/api/upload', authMiddleware, upload.array('files', 9), (req, res) => 
 // ============ 研学圈动态（个人页 + 社区信息流）============
 // 发布（需登录）：文字 + 图片 URL 数组 + 可选关联区县/景点，初始 pending
 app.post('/api/moments', authMiddleware, async (req, res) => {
-  const { content, images, county, siteName } = req.body || {}
+  const { content, images, county, siteName, board } = req.body || {}
   const text = (content || '').trim()
   const imgs = Array.isArray(images) ? images.slice(0, 9).filter(Boolean) : []
   if (!text && !imgs.length) return res.status(400).json({ error: '动态内容或图片至少填一项' })
+  const hit = findSensitive(text) || findSensitive(siteName)
+  if (hit) return res.status(400).json({ error: `内容包含不适宜词语「${hit}」，请修改后重试` })
   try {
     const moment = await prisma.moment.create({
       data: {
@@ -710,6 +810,7 @@ app.post('/api/moments', authMiddleware, async (req, res) => {
         images: JSON.stringify(imgs),
         county: county || null,
         siteName: siteName ? String(siteName).slice(0, 50) : null,
+        board: BOARD_IDS.includes(board) ? board : 'jianwen',
         status: 'pending',
       },
     })
@@ -719,21 +820,17 @@ app.post('/api/moments', authMiddleware, async (req, res) => {
   }
 })
 
-// 研学圈公开信息流（仅 passed，任何人可看，含作者脱敏信息）
-app.get('/api/moments', async (req, res) => {
+// 研学圈公开信息流（仅 passed，任何人可看；带版块/区县筛选与评论点赞计数）
+app.get('/api/moments', optionalAuth, async (req, res) => {
   try {
     const where = { status: 'passed' }
     if (req.query.county) where.county = req.query.county
+    if (req.query.board && BOARD_IDS.includes(req.query.board)) where.board = req.query.board
     const rows = await prisma.moment.findMany({ where, orderBy: { createdAt: 'desc' }, take: 200 })
     const out = []
     for (const r of rows) {
-      const author = await prisma.user.findUnique({ where: { id: r.authorId } })
-      out.push({
-        ...withJson(r, ['images']),
-        author: author
-          ? { id: author.id, displayName: author.displayName, avatarUrl: author.avatarUrl }
-          : null,
-      })
+      const base = { ...withJson(r, ['images']), author: await authorBrief(r.authorId) }
+      out.push(await withSocialCounts(base, req.user?.uid))
     }
     res.json(out)
   } catch (e) {
@@ -799,12 +896,298 @@ app.patch('/api/moments/:id', authMiddleware, async (req, res) => {
 app.delete('/api/moments/:id', authMiddleware, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
   try {
-    await prisma.moment.delete({ where: { id: req.params.id } })
+    // 级联清理：评论 / 点赞 / 针对该动态或其中评论的举报，避免留下孤儿数据
+    const id = req.params.id
+    const commentIds = (await prisma.comment.findMany({ where: { momentId: id }, select: { id: true } })).map((c) => c.id)
+    await prisma.like.deleteMany({ where: { momentId: id } })
+    await prisma.report.deleteMany({ where: { targetType: 'moment', targetId: id } })
+    if (commentIds.length) {
+      await prisma.report.deleteMany({ where: { targetType: 'comment', targetId: { in: commentIds } } })
+      await prisma.comment.deleteMany({ where: { momentId: id } })
+    }
+    await prisma.moment.delete({ where: { id } })
     res.json({ ok: true })
   } catch (e) {
     if (isPrismaNotFound(e)) return res.status(404).json({ error: '动态不存在' })
     res.status(500).json({ error: String(e) })
   }
+})
+
+// ============ 研学圈二期：论坛版块 / 评论 / 点赞 / 举报 ============
+app.get('/api/boards', (req, res) => res.json(BOARDS))
+
+// 评论列表（公开，仅可见评论；已隐藏的不对外展示）
+app.get('/api/moments/:id/comments', optionalAuth, async (req, res) => {
+  try {
+    const m = await prisma.moment.findUnique({ where: { id: req.params.id } })
+    if (!m || m.status !== 'passed') return res.status(404).json({ error: '动态不存在或未公开' })
+    const rows = await prisma.comment.findMany({
+      where: { momentId: m.id, status: 'visible' },
+      orderBy: { createdAt: 'asc' },
+      take: 200,
+    })
+    const out = []
+    for (const c of rows) {
+      out.push({
+        ...c,
+        author: await authorBrief(c.authorId),
+        canDelete: c.authorId === req.user?.uid || req.user?.role === 'admin',
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 发表评论（需登录，内容治理）
+app.post('/api/moments/:id/comments', authMiddleware, async (req, res) => {
+  const text = String(req.body?.content || '').trim()
+  if (!text) return res.status(400).json({ error: '评论内容不能为空' })
+  if (text.length > 300) return res.status(400).json({ error: '评论最多 300 字' })
+  const hit = findSensitive(text)
+  if (hit) return res.status(400).json({ error: `内容包含不适宜词语「${hit}」，请修改后重试` })
+  try {
+    const m = await prisma.moment.findUnique({ where: { id: req.params.id } })
+    if (!m || m.status !== 'passed') return res.status(404).json({ error: '只能评论已公开的动态' })
+    const c = await prisma.comment.create({
+      data: { momentId: m.id, authorId: req.user.uid, content: text },
+    })
+    res.json({ ...c, author: await authorBrief(c.authorId), canDelete: true })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 删除评论（作者本人或管理员）
+app.delete('/api/comments/:id', authMiddleware, async (req, res) => {
+  try {
+    const c = await prisma.comment.findUnique({ where: { id: req.params.id } })
+    if (!c) return res.status(404).json({ error: '评论不存在' })
+    if (c.authorId !== req.user.uid && req.user.role !== 'admin') {
+      return res.status(403).json({ error: '只能删除自己的评论' })
+    }
+    await prisma.report.deleteMany({ where: { targetType: 'comment', targetId: c.id } })
+    await prisma.comment.delete({ where: { id: c.id } })
+    res.json({ ok: true })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 点赞 / 取消点赞（幂等，一人一赞）
+app.post('/api/moments/:id/like', authMiddleware, async (req, res) => {
+  try {
+    const m = await prisma.moment.findUnique({ where: { id: req.params.id } })
+    if (!m || m.status !== 'passed') return res.status(404).json({ error: '动态不存在或未公开' })
+    try {
+      await prisma.like.create({ data: { momentId: m.id, userId: req.user.uid } })
+    } catch (e) {
+      if (e?.code !== 'P2002') throw e // 已点过赞，视为成功
+    }
+    res.json({ ok: true, liked: true, likeCount: await prisma.like.count({ where: { momentId: m.id } }) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+app.delete('/api/moments/:id/like', authMiddleware, async (req, res) => {
+  try {
+    await prisma.like.deleteMany({ where: { momentId: req.params.id, userId: req.user.uid } })
+    res.json({ ok: true, liked: false, likeCount: await prisma.like.count({ where: { momentId: req.params.id } }) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 举报动态 / 评论（需登录，同一用户对同一内容不可重复待处理举报）
+app.post('/api/reports', authMiddleware, async (req, res) => {
+  const { targetType, targetId } = req.body || {}
+  const reason = String(req.body?.reason || '').trim()
+  if (!['moment', 'comment'].includes(targetType)) return res.status(400).json({ error: '举报类型不合法' })
+  if (!targetId) return res.status(400).json({ error: '缺少举报对象' })
+  if (reason.length < 5) return res.status(400).json({ error: '请写明举报理由（不少于 5 字）' })
+  try {
+    const target = targetType === 'moment'
+      ? await prisma.moment.findUnique({ where: { id: targetId } })
+      : await prisma.comment.findUnique({ where: { id: targetId } })
+    if (!target) return res.status(404).json({ error: '举报对象不存在' })
+    const dup = await prisma.report.findFirst({
+      where: { targetType, targetId, reporterId: req.user.uid, status: 'pending' },
+    })
+    if (dup) return res.status(400).json({ error: '你已举报过该内容，编辑部正在处理' })
+    const rep = await prisma.report.create({
+      data: { targetType, targetId, reporterId: req.user.uid, reason: reason.slice(0, 300) },
+    })
+    res.json(rep)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// ============ 社区治理（管理员）：评论列表 / 隐藏 / 举报处理 ============
+app.get('/api/comments', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const rows = await prisma.comment.findMany({ orderBy: { createdAt: 'desc' }, take: 200 })
+    const out = []
+    for (const c of rows) {
+      const m = await prisma.moment.findUnique({ where: { id: c.momentId } })
+      out.push({
+        ...c,
+        author: await authorBrief(c.authorId),
+        momentSnippet: m ? String(m.content || '').slice(0, 40) : '（原动态已删除）',
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+app.patch('/api/comments/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const status = req.body?.status
+  if (!['visible', 'hidden'].includes(status)) return res.status(400).json({ error: '状态不合法' })
+  try {
+    const updated = await prisma.comment.update({ where: { id: req.params.id }, data: { status } })
+    res.json(updated)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+app.get('/api/reports', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const rows = await prisma.report.findMany({ orderBy: { createdAt: 'desc' }, take: 200 })
+    const out = []
+    for (const r of rows) {
+      const target = r.targetType === 'moment'
+        ? await prisma.moment.findUnique({ where: { id: r.targetId } })
+        : await prisma.comment.findUnique({ where: { id: r.targetId } })
+      out.push({
+        ...r,
+        reporter: await authorBrief(r.reporterId),
+        targetSnippet: target ? String(target.content || '').slice(0, 60) : '（内容已删除）',
+        targetExists: !!target,
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+app.patch('/api/reports/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const { status, reviewNote } = req.body || {}
+  if (!['resolved', 'dismissed'].includes(status)) return res.status(400).json({ error: '状态不合法' })
+  try {
+    const rep = await prisma.report.findUnique({ where: { id: req.params.id } })
+    if (!rep) return res.status(404).json({ error: '举报不存在' })
+    // 核实成立：动态下架 / 评论隐藏，评论下架同时不留在公开信息流
+    if (status === 'resolved') {
+      if (rep.targetType === 'moment') {
+        await prisma.moment.update({
+          where: { id: rep.targetId },
+          data: { status: 'rejected', reviewNote: reviewNote || '经举报核实下架', reviewerId: req.user.uid, reviewedAt: new Date() },
+        }).catch(() => {})
+      } else {
+        await prisma.comment.update({ where: { id: rep.targetId }, data: { status: 'hidden' } }).catch(() => {})
+      }
+    }
+    const updated = await prisma.report.update({
+      where: { id: rep.id },
+      data: { status, reviewNote: reviewNote || null, reviewerId: req.user.uid, reviewedAt: new Date() },
+    })
+    res.json(updated)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// ============ 多端导出深化（服务端生成文件，不依赖浏览器打印）============
+const ROUTES_FILE = path.resolve(__dirname, '../../src/data/routes.json')
+function findRoute(id) {
+  try {
+    const all = JSON.parse(fs.readFileSync(ROUTES_FILE, 'utf8'))
+    return all.find((r) => r.id === id) || null
+  } catch { return null }
+}
+function routeHtml(r, offline) {
+  const esc = escapeHtml
+  const goals = (r.goals || []).map((g) => `<li>${esc(g)}</li>`).join('')
+  const stops = (r.stops || []).map((s, i) => `
+    <section class="stop">
+      <h3>第 ${i + 1} 站 · ${esc(s.name)}<small>建议 ${esc(s.minutes)} 分钟</small></h3>
+      <p class="lbl">现场任务</p><p>${esc(s.task)}</p>
+      <p class="lbl">想一想</p><p>${esc(s.think)}</p>
+      <div class="write"><span>我的记录：</span></div>
+    </section>`).join('')
+  const badge = offline ? '离线研学包' : '可打印研学手册'
+  return `<!doctype html><html lang="zh-CN"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>${esc(r.name)} · 嘉州文脉研学手册</title>
+<style>
+*{box-sizing:border-box}body{margin:0;padding:32px;background:#faf6ec;color:#2b302f;font-family:"Songti SC","SimSun",serif;line-height:1.8}
+.wrap{max-width:820px;margin:0 auto;background:#fffdf7;padding:48px 56px;border:1px solid #e6dcc2}
+h1{font-size:30px;margin:0 0 6px}h2{font-size:20px;color:#8c2f24;margin:0 0 18px}
+.meta{color:#7a705c;font-size:14px;border-bottom:2px solid #c9a961;padding-bottom:14px;margin-bottom:24px}
+.badge{display:inline-block;background:#8c2f24;color:#fff;font-size:12px;padding:3px 10px;border-radius:3px;margin-bottom:12px}
+p{margin:8px 0}.lbl{font-weight:bold;color:#8c2f24;margin-top:14px}
+ul{padding-left:22px}.stop{page-break-inside:avoid;border-top:1px dashed #d9cfb4;padding-top:18px;margin-top:22px}
+.stop h3{font-size:17px;margin:0}.stop small{font-weight:normal;color:#8a8069;font-size:12px;margin-left:10px}
+.write{margin-top:14px;border-bottom:1px solid #bbb;height:64px;color:#999;font-size:13px}
+.fill{margin:22px 0;font-size:14px}.fill span{display:inline-block;width:46%;margin:6px 0}
+.tip{font-size:12px;color:#8a8069;margin-top:30px;border-top:1px solid #eee;padding-top:12px}
+.noprint{position:fixed;top:16px;right:16px;background:#8c2f24;color:#fff;border:0;border-radius:6px;padding:10px 18px;cursor:pointer;font-size:14px}
+@media print{body{background:#fff;padding:0}.wrap{border:0;padding:0;max-width:none}.noprint{display:none}@page{margin:18mm}}
+</style></head><body>
+<button class="noprint" onclick="window.print()">打印 / 存为 PDF</button>
+<div class="wrap"><span class="badge">${badge}</span>
+<h1>嘉州文脉 · 乡土研学手册</h1><h2>${esc(r.name)}</h2>
+<div class="meta">${esc(r.countyName)} · ${esc(r.theme)} · ${esc(r.grade)} · ${esc(r.duration)} · 共 ${(r.stops || []).length} 站</div>
+<p>${esc(r.desc)}</p>
+<div class="fill"><span>学校：____________</span><span>班级：____________</span><span>姓名：____________</span><span>日期：____________</span></div>
+<h3>研学目标</h3><ul>${goals}</ul>${stops}
+<p class="tip">本手册由「嘉州文脉 · 乐山乡土文化智能数字地图平台」服务端生成，内容依据地方志与本站已收录条目编写。资料出处：${esc(r.sourceName || '乐山市各区县公开文化资料')}。${offline ? '本文件为自包含离线包，无需联网即可查看与打印。' : ''}</p>
+</div>${offline ? `<script type="application/json" id="route-data">${JSON.stringify(r).replace(/</g, '\\u003c')}</script>` : ''}
+</body></html>`
+}
+function sendFile(res, filename, mime, content) {
+  res.setHeader('Content-Type', mime)
+  res.setHeader('Content-Disposition', `attachment; filename="${filename}"`)
+  res.send(content)
+}
+// 研学手册（自包含 HTML，打开即可打印成 PDF；中文由浏览器字体渲染，无需嵌字体）
+app.get('/api/export/study/:id/handbook', (req, res) => {
+  const r = findRoute(req.params.id)
+  if (!r) return res.status(404).json({ error: '路线不存在' })
+  sendFile(res, `handbook-${r.id}.html`, 'text/html; charset=utf-8', routeHtml(r, false))
+})
+// 离线研学包（含内联 JSON 数据，无外部依赖）
+app.get('/api/export/study/:id/offline', (req, res) => {
+  const r = findRoute(req.params.id)
+  if (!r) return res.status(404).json({ error: '路线不存在' })
+  sendFile(res, `offline-${r.id}.html`, 'text/html; charset=utf-8', routeHtml(r, true))
+})
+// 分享卡片（SVG，可用于社群转发 / 保存到本地）
+app.get('/api/export/share/:id', (req, res) => {
+  const r = findRoute(req.params.id)
+  if (!r) return res.status(404).json({ error: '路线不存在' })
+  const esc = escapeHtml
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="630" viewBox="0 0 1200 630">
+<rect width="1200" height="630" fill="#f7f1e3"/><rect x="36" y="36" width="1128" height="558" fill="#fffdf7" stroke="#d9c9a3" stroke-width="2"/>
+<rect x="86" y="86" width="96" height="96" rx="8" fill="#9c3327"/><text x="134" y="132" text-anchor="middle" font-family="serif" font-size="34" fill="#fff">嘉</text><text x="134" y="168" text-anchor="middle" font-family="serif" font-size="34" fill="#fff">州</text>
+<text x="210" y="130" font-family="serif" font-size="26" fill="#8c2f24">嘉州文脉 · 乐山乡土文化智能数字地图</text>
+<text x="210" y="168" font-family="serif" font-size="17" fill="#7a705c">乡土研学路线分享卡片</text>
+<line x1="86" y1="210" x2="1114" y2="210" stroke="#d9c9a3" stroke-width="2"/>
+<text x="86" y="300" font-family="serif" font-size="52" fill="#2b302f">${esc(r.name)}</text>
+<text x="86" y="360" font-family="serif" font-size="24" fill="#7a705c">${esc(r.countyName)} · ${esc(r.theme)}</text>
+<text x="86" y="430" font-family="serif" font-size="22" fill="#4a4a42">${esc(r.grade)}　|　${esc(r.duration)}　|　共 ${(r.stops || []).length} 站</text>
+<text x="86" y="540" font-family="serif" font-size="18" fill="#8a8069">扫码或访问平台，开启这条研学路线</text>
+<text x="1114" y="540" text-anchor="end" font-family="serif" font-size="18" fill="#8c2f24">嘉州文脉</text></svg>`
+  sendFile(res, `share-${r.id}.svg`, 'image/svg+xml; charset=utf-8', svg)
 })
 
 // 未知 API 路由 → 404（前端路由由前端处理，这里只兜底 /api/*）

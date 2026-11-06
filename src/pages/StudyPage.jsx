@@ -7,9 +7,10 @@ import {
   GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
   Route as RouteIcon, BookOpen, ExternalLink, Layers,
-  Share2, Award, Circle, QrCode, Shuffle, Trophy, X,
+  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download,
 } from 'lucide-react'
 import QRCode from 'qrcode'
+import { exportsApi } from '../api/client'
 import routes from '../data/routes.json'
 import quiz from '../data/quiz.json'
 import geojson from '../data/leshan-bound.json'
@@ -402,6 +403,15 @@ export default function StudyPage() {
                   <button className="sp-print-btn" onClick={() => setShowQR(true)}>
                     <QrCode size={15} /> 二维码分享
                   </button>
+                  <a className="sp-print-btn sp-export-link" href={exportsApi.handbook(route.id)} download>
+                    <Download size={15} /> 下载研学手册
+                  </a>
+                  <a className="sp-print-btn sp-export-link" href={exportsApi.offline(route.id)} download>
+                    <Download size={15} /> 下载离线包
+                  </a>
+                  <a className="sp-print-btn sp-export-link" href={exportsApi.share(route.id)} download>
+                    <Download size={15} /> 分享卡片
+                  </a>
                 </div>
               </div>
               {copied && <p className="sp-copied">链接已复制：{copied}</p>}
