@@ -182,7 +182,10 @@ addTree('release', releaseDir, (rel, isDir) => {
 })
 
 // 2) 后端：源码 + 数据模型 + 依赖清单
-addTree('server/src', path.join(root, 'server', 'src'), rel => /\.(js|mjs|cjs|json)$/i.test(rel))
+// 目录必须放行：filter 的第二个参数 isDir 若为 false 判断，middleware/ 这类子目录
+// 的路径不以 .js 结尾，会被整棵跳过（曾导致 server/src/middleware/auth.js 漏包、
+// 线上报 ERR_MODULE_NOT_FOUND，Node 起不来）。
+addTree('server/src', path.join(root, 'server', 'src'), (rel, isDir) => isDir || /\.(js|mjs|cjs|json)$/i.test(rel))
 addFile('server/prisma/schema.prisma', path.join(root, 'server', 'prisma', 'schema.prisma'))
 addFile('server/package.json', path.join(root, 'server', 'package.json'))
 addFile('server/package-lock.json', path.join(root, 'server', 'package-lock.json'))
@@ -386,7 +389,8 @@ for (const e of entries) {
 const jsCount = entries.filter(e => /^release\/assets\/.*\.js$/.test(e.name.replace(`${folderName}/`, ''))).length
 if (jsCount !== 1) problems.push(`release/assets/ 里 JS 数量为 ${jsCount}（应为 1），可能混入了历史 chunk`)
 // 确认关键依赖都在
-const mustHave = ['release/index.html', 'server/src/index.js', 'server/prisma/schema.prisma', 'server/prisma/seed.js',
+const mustHave = ['release/index.html', 'server/src/index.js', 'server/src/load-env.js',
+  'server/src/middleware/auth.js', 'server/prisma/schema.prisma', 'server/prisma/seed.js',
   'server/.env.example', 'src/data/heritage.json', 'ecosystem.config.cjs', 'nginx.conf.example', '部署说明.txt']
 for (const m of mustHave) if (!seen.has(m)) problems.push(`缺少关键文件：${m}`)
 if (problems.length) {
