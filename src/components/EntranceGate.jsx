@@ -34,7 +34,7 @@ export function PwField({ id, value, onChange, placeholder, show, onToggle, cls 
 }
 
 export default function EntranceGate() {
-  const { entranceOpen, closeEntrance, loginWithBackend, registerWithBackend } = useAuth()
+  const { entranceOpen, closeEntrance, loginWithBackend, registerWithBackend, session, logout } = useAuth()
   const navigate = useNavigate()
   const [phase, setPhase] = useState('anim') // 'anim' | 'login'
   const [mode, setMode] = useState(null) // null | 'user' | 'admin'
@@ -72,7 +72,14 @@ export default function EntranceGate() {
 
   if (!entranceOpen) return null
 
-  const enterVisitor = () => closeEntrance()
+  // 游客进入必须是干净的游客态。
+  // 进场门靠 sessionStorage 判断，重新打开网页会再次出现；而登录态存在 localStorage 会跨会话保留，
+  // 若不清理，选「游客访问」进去顶栏仍显示上次的账号（含管理员身份）。
+  // 只在这里清理，不能动 closeEntrance —— 登录/注册成功后也调用它。
+  const enterVisitor = () => {
+    if (session) logout()
+    closeEntrance()
+  }
 
   const submitUser = async (e) => {
     e.preventDefault()
@@ -240,6 +247,15 @@ export default function EntranceGate() {
 
               {!mode && (
                 <div className="eg-modes">
+                  {/* 已登录用户重开网页时：给一个免密继续入口，避免被迫重新输密码 */}
+                  {session && (
+                    <button className="eg-mode" onClick={closeEntrance}>
+                      <UserIcon size={18} />
+                      <span className="eg-mode-text">
+                        继续以「{session.name}」身份进入<small>上次已登录，免密继续浏览</small>
+                      </span>
+                    </button>
+                  )}
                   <button className="eg-mode eg-mode-visitor" onClick={enterVisitor}>
                     <Compass size={18} />
                     <span className="eg-mode-text">
