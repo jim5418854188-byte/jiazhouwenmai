@@ -327,7 +327,7 @@
 }
 
 /* 平板 / 手机：导航改为可横向滑动的标签条，不用汉堡抽屉
-   顶部一行放品牌 + 明暗切换，第二行整宽放可滑动的导航 */
+   顶部一行放品牌 + 明暗切换 + 登录/身份，第二行整宽放可滑动的导航 */
 @media (max-width: 1024px) {
   .navbar-inner {
     flex-wrap: wrap;
@@ -337,11 +337,13 @@
   }
   .brand { order: 1; }
   .navbar-tools { order: 2; margin-left: auto; }
-  /* 移动端保留登录入口，但隐藏「题名留印」表单以免挤压导航；排到导航标签条之后 */
-  .guest-area { order: 4; display: flex; align-items: center; gap: 8px; }
+  /* 登录/身份区紧跟明暗切换，同处顶部第一行；隐藏「题名留印」表单以免挤压 */
+  .guest-area { order: 3; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .guest-area .seal-form { display: none; }
+  /* 长昵称不撑破第一行（避免登录区被挤到第三行） */
+  .guest-area .guest-name { max-width: 110px; overflow: hidden; white-space: nowrap; }
   .nav-links {
-    order: 3;
+    order: 4;
     flex-basis: 100%;
     flex-wrap: nowrap;
     gap: 8px;
