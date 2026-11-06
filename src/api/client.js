@@ -1,6 +1,9 @@
-// 前端统一 API 客户端：对接二期后端（server/，默认 :8787）
-// 生产部署时通过 VITE_API_BASE 指向后端域名（如 https://api.jiazhouwenmai.com）
-const BASE = import.meta.env.VITE_API_BASE || 'http://localhost:8787'
+// 前端统一 API 客户端
+// 生产构建（后端 express.static 同源托管 dist）：默认走相对路径 ''，访客浏览器请求自己访问的那个域名，
+//   不会再误连「访客自己电脑的 localhost:8787」。
+// 本地 vite dev（import.meta.env.DEV）：仍指向本机 8787 后端，保持 dev:all 的开发体验。
+// 若前后端分离部署到不同域名，构建时显式指定 VITE_API_BASE=https://api.example.com 即可覆盖（优先级最高）。
+const BASE = import.meta.env.VITE_API_BASE ?? (import.meta.env.DEV ? 'http://localhost:8787' : '')
 
 const TOKEN_KEY = 'jz-token'
 

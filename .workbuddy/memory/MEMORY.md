@@ -17,7 +17,7 @@
 
 ## 技术栈
 前端：React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet。纯手写 CSS。脚本 dev/build/preview/lint(oxlint)。
-后端（二期，独立 npm 项目 server/）：Node + Express + Prisma6(ORM) + SQLite + JWT(jsonwebtoken/bcryptjs/cors)，端口 8787。切腾讯云只需改 schema provider(sqlite→mysql) + .env DATABASE_URL；嵌套数组用 String 存 JSON 文本，无需改结构。前端经 src/api/client.js（BASE=VITE_API_BASE||localhost:8787，token 键 jz-token）对接；浏览页仍读本地 JSON，仅写/鉴权/看板走 API。
+后端（二期，独立 npm 项目 server/）：Node + Express + Prisma6(ORM) + SQLite + JWT(jsonwebtoken/bcryptjs/cors) + dotenv + multer，49 个 REST 接口 / 16 模型，端口 8787。**`server/src/load-env.js` 必须是入口第一个 import**（auth.js 在模块顶层读 JWT_SECRET，晚加载会锁死成默认值）。切腾讯云只需改 schema provider(sqlite→mysql) + .env DATABASE_URL；嵌套数组用 String 存 JSON 文本，无需改结构。前端经 `src/api/client.js` 对接：`BASE = VITE_API_BASE ?? (import.meta.env.DEV ? 'http://localhost:8787' : '')`——**生产构建默认同源**（P2 修），token 键 `jz-token`。`app.listen(PORT, HOST)` 支持 `HOST=127.0.0.1`（Nginx 反代时只监听本机）。
 
 ## 关键约定
 - 数据全放 src/data/*.json，每条必须带 source 出处链接。
@@ -61,18 +61,18 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 站点只能用 relics / heritage / scenic 三类——customs 与 foods 全部条目无 lat/lng（foods/figures 本就无单一坐标，由 MapPage 按区县治所散开），站点引用它们会缺坐标。站点坐标直接沿用源条目真实值，禁止手抄。峨眉山仅 3 个可用站点（relics emei-mountain 与 scenic emeishan 属同实体同坐标，不可同线使用）。
 
 ## 当前待办（2026-11-06 更新）
-- 📋 完整「已做 / 未做」对照表见 `docs/阶段进度对照表-2026-11-06.md`（P1 交付后更新）。**P1 四项 2026-11-06 已全部做完**（研学圈二期 / UGC 治理 / 账号自助 / 导出深化，41/41 通过）。剩余未做 9 项：P0 三项（公网部署含 VITE_API_BASE 同源化、微信 OAuth、模块6 3D 展厅）+ P2 六项（坐标复核、历史图片瘦身、堆积清理、key 清理、运维与竞赛材料）。
-- ⚠️ **上线前必修两处（2026-11-06 逐接口核对发现，尚未修改代码）**：① `server/src/index.js` 的 `GET /api/submissions` 未挂 `authMiddleware`，`expandSubmission()` 会返回 `contact`（投稿人联系方式）、`reviewNote`、`draft`，游客可直接拉全库 → 公网部署即个人信息泄露。修法：加 admin 鉴权 + 另开脱敏的 `/api/submissions/mine?ids=...` 供投稿人查状态。② `ContributePage` 的「我的提交 / 审核意见 / 已入库」**只读 localStorage**，提交时写入 pending 后从不同步后端，故投稿人在另一台设备上看不到审核结果、驳回理由与已入库状态；旧笔记「审核意见提交者可见」对**文化线索不成立**（研学动态走 `/api/moments/mine` 是通的）。详见 `docs/流程表-2026-11-06.md` 第 13 节。
-- ✅ 研学圈第一期 MVP 已完成（a68970f，端到端 28 项全过）；**第二期**：评论 / 点赞 / 论坛分版（用户明确放到后面做）
-- ✅ 内容厚度 + 全量复核 + 构建同步 dist：已完成（提交 3b16c46）
-- ✅ 物理清理已完成（2026-11-02）：删除 24 个 dist-* 堆积目录（约 1.4G），项目 ~1.8G → 411M。
-- ✅ 阶段A + 阶段B + 账号管理/自注册：均已 git 提交（a264003 阶段A → 82ecf1b 阶段B → 4772158 账号管理+自注册），端到端冒烟全绿。
-- 马边等新补条目 lat/lng 为估算值，待高德实点复核
-- ✅ 社区共建审核台（模块3）二期闭环已完成：投稿落库 + 审核 PATCH(admin) + 真 RBAC，审核意见提交者可见
-- ✅ DeepSeek key 已轮换：旧暴露 key（sk-23a9…bf36）退役，新 key 写入 .env.local（curl 验 HTTP 200 连通）。⚠️ 浏览器端若曾在「模型设置」存过旧 key，localStorage 优先级高于 .env.local，需到 /ai 模型设置页清空或改为新 key 才生效
-- 部署公网（目前仅本地构建+本地后端，未上线）：上线需把后端部署到腾讯云（切换 MySQL 连接串）+ 前端 VITE_API_BASE 指向公网 API
-- dist 内堆积多份孤儿 chunk（多次构建累积），无害、gitignore 排除；如需清理让用户手动删
-- prisma/prisma/dev.db 旧空库残留，待用户确认再删
+- 📋 完整「已做 / 未做」对照表见 `docs/阶段进度对照表-2026-11-06.md`（**P2 交付后**）。**P1 四项 + P2 六项 2026-11-06 已全部做完**；剩余未做 **3 项，全为 P0**：公网部署（用户按 `docs/部署清单-2核2G.md` 自行执行）、微信 OAuth、模块6 3D 展厅。
+- ✅ **上线前两处问题已修（23/23 复验）**：① `GET /api/submissions` 加 admin 鉴权，另开脱敏 `GET /api/submissions/mine?ids=`（不返回 contact/draft/source/desc）；② `ContributePage` 进页按本地 id 同步状态 + 「刷新状态」按钮，驳回理由与「已入库」跨设备可见。旧笔记「审核意见提交者可见」曾对文化线索不成立，现已成立。
+- ✅ **P2 额外修掉的部署隐患**：后端此前**从未加载 `server/.env`**，`JWT_SECRET` 一直回退硬编码 `dev-secret`（公网可伪造管理员 token）→ 新增 `load-env.js` + `auth.js` 动态 `secret()` + 生产弱密钥拒绝启动；`VITE_API_BASE` 生产同源化；`npm run build:public` 防 DeepSeek Key 烘焙进前端包；`HOST` 支持。⚠️ 启用 .env 后签名密钥变更，**旧 jz-token 失效一次，重新登录即可**。
+- ✅ 研学圈第一期（28/28）与第二期（P1，41/41）均已完成；内容厚度、全量复核、账号体系、社区共建闭环均已完成。
+- ⏳ **21 条估算坐标待人工高德实点**：`docs/坐标复核清单-2026-11-06.md` + `坐标复核-待填.csv` + `scripts/coord-audit.mjs --apply` 已就绪，**不得伪造坐标、论文/答辩不得称实测**。
+- ⏳ **堆积清理由用户手动**：`docs/本地清理清单-2026-11-06.md`（17 个 dist-b* 共 1.2G / 39 孤儿 chunk / 18 backup JSON / `public/images/_test_clean/`+`_watermark_originals/` 共 18.3M——**这两个在 public 下会被 Vite 复制进 dist，部署前务必删**）。按约定我不执行任何删除。
+- ✅ 图片瘦身完成：8 张大图 52.04M→35.57M，文件名不变、146 处引用 0 破图；`scripts/optimize-images.py` 可复用。
+- ⏳ 正式 `.pptx` 与演示视频未生成（需逐页制作/录屏），已交付 `docs/答辩演示稿.html`（10 页网页版）+ `docs/评审演示脚本.md` + `docs/商业计划书-精简版.md` + `docs/用户手册.md`。
+- ⏳ 部署公网：配置齐备（`nginx.conf.example` / `ecosystem.config.cjs` / `scripts/backup.mjs`），执行前先清遗留、用 `build:public` 构建、服务器上重新生成 `JWT_SECRET`。
 
 ## 安全提醒
-⚠️ 旧 DeepSeek key（sk-23a9…bf36）曾明文暴露，已于 2026-11-02 轮换退役，新 key 存于 .env.local（gitignore 排除，不入库不硬编码）。若 DeepSeek 平台侧也吊销了旧 key，轮换即完成。浏览器端 key 读取优先级：localStorage('llm_api_key') → .env.local(VITE_DEEPSEEK_API_KEY)。
+⚠️ 旧 DeepSeek key（sk-23a9…bf36）曾明文暴露，已于 2026-11-02 轮换退役，新 key 存于 .env.local（gitignore 排除，不入库不硬编码）。浏览器端 key 读取优先级：localStorage('llm_api_key') → .env.local(VITE_DEEPSEEK_API_KEY)；`/ai` 模型设置已加「清除本机配置」按钮。
+⚠️ **公网构建必须用 `npm run build:public -- <新目录>`，绝不能用 `npm run build` 带 `.env.local`**：Vite 会把 `VITE_DEEPSEEK_API_KEY` 内联进浏览器 JS，公网访客可取走。build:public 置空密钥并扫描产物，含 `sk-` 即失败。
+⚠️ `server/.env` 的 `JWT_SECRET` 必须 ≥32 位强随机且**服务器重新生成**（勿复用本地值）；生产环境缺失/弱密钥后端拒绝启动。`server/.env`、`.env.local` 一律不上传服务器、不进 dist。
+⚠️ 部署验收第一件事：无痕窗口访问 `/api/submissions` 必须返回 **401**；返回数组说明拉了旧代码，立即停服。

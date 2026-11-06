@@ -1,0 +1,88 @@
+# 嘉州文脉 · Nginx 站点配置示例（2 核 2G / Ubuntu 22.04）
+# 放置：/etc/nginx/sites-available/jiazhou-wenmai   →  软链到 sites-enabled
+# 域名请自行替换 example.com；HTTPS 证书用 certbot 签发后再启用 443 段。
+#
+# 架构：Nginx 直接发静态文件（dist/ 与 uploads/），只有 /api/ 反代到 Node。
+#       这样 Node 完全不参与图片与 JS/CSS 传输，2 核 2G 余量最大。
+
+# ---- HTTP：先用于 certbot 验证，证书签发后改为跳转 ----
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    # certbot webroot 验证
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+
+    location / { return 301 https://$host$request_uri; }
+}
+
+# ---- HTTPS ----
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    # ---- gzip：首屏 JS 1.1M → 约 366K，是 1–3Mbps 小带宽主机最有效的优化 ----
+    gzip on;
+    gzip_vary on;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript
+               text/javascript application/xml image/svg+xml;
+
+    client_max_body_size 50m;   # 发动态最多 9 张 × 5MB
+    client_body_timeout 60s;
+
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+
+    root /var/www/jiazhou-wenmai/dist;
+    index index.html;
+
+    # 1) 构建产物：带内容 hash 的 JS/CSS 长缓存
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        try_files $uri =404;
+    }
+
+    # 2) 站点图片：已瘦身（52M → 35.6M），缓存 7 天
+    location /images/ {
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    # 3) 用户上传（头像 / 研学动态）：Nginx 直发，不经过 Node
+    #    该目录必须挂持久盘 / 定期备份，见 scripts/backup.mjs
+    location /uploads/ {
+        alias /var/www/jiazhou-wenmai/server/uploads/;
+        expires 7d;
+        add_header Cache-Control "public";
+        try_files $uri =404;
+    }
+
+    # 4) 后端 API
+    location /api/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # 5) SPA 兜底：/admin/review、/circle 等前端路由直链
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+    }
+}

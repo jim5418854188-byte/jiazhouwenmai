@@ -422,6 +422,19 @@
 }
 
 .ai-modal-save:hover { filter: brightness(1.08); }
+.ai-modal-reset {
+  width: 100%;
+  margin-top: 8px;
+  background: none;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 9px;
+  color: var(--text-dim);
+  font-size: 0.82rem;
+  cursor: pointer;
+  transition: color 0.2s ease, border-color 0.2s ease;
+}
+.ai-modal-reset:hover { color: var(--cinnabar); border-color: var(--cinnabar); }
 
 /* ---------- 上下文绑定（来自详情页 / 畅游页） ---------- */
 .ai-context {

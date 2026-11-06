@@ -1,5 +1,7 @@
 // 嘉州文脉二期后端入口（阶段A：统一 REST API 骨架）
 // 运行：npm run dev  /  npm start
+// 必须第一个 import：加载 server/.env，供下面所有模块（含 auth.js）读取
+import './load-env.js'
 import express from 'express'
 import cors from 'cors'
 import bcrypt from 'bcryptjs'
@@ -479,8 +481,9 @@ app.post('/api/submissions', async (req, res) => {
   }
 })
 
-// 列表（管理后台 / 审核台使用）
-app.get('/api/submissions', async (req, res) => {
+// 列表（管理后台 / 审核台使用）：含投稿人联系方式与管理员草稿，必须管理员才能读
+app.get('/api/submissions', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
   try {
     const rows = await prisma.submission.findMany({ orderBy: { createdAt: 'desc' } })
     const out = []
@@ -489,6 +492,27 @@ app.get('/api/submissions', async (req, res) => {
       out.push(expandSubmission({ ...r, countyName: c?.name || '' }))
     }
     res.json(out)
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 投稿人查自己的审核状态（免登录，但只按本机保存的 id 精确查询，且严格脱敏）
+// 只返回状态类字段，绝不返回 contact / draft / source / desc 等隐私与管理内容。
+app.get('/api/submissions/mine', async (req, res) => {
+  try {
+    const raw = String(req.query.ids || '')
+    const ids = raw.split(',').map((s) => s.trim()).filter(Boolean).slice(0, 50)
+    if (!ids.length) return res.json([])
+    const rows = await prisma.submission.findMany({ where: { id: { in: ids } } })
+    res.json(rows.map((r) => ({
+      id: r.id,
+      name: r.title,
+      status: r.status,
+      reviewNote: r.reviewNote || '',
+      reviewedAt: r.reviewedAt || null,
+      createdAt: r.createdAt,
+    })))
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
@@ -1210,14 +1234,25 @@ app.use((err, req, res, next) => {
 
 // 启动：先尝试连接数据库（失败仅告警，查询仍有各自 try/catch 兜底），再监听端口
 async function start() {
+  // 生产环境安全闸门：绝不允许带着默认密钥 'dev-secret' 上线
+  if (process.env.NODE_ENV === 'production') {
+    const s = process.env.JWT_SECRET
+    if (!s || s === 'dev-secret' || s.length < 32) {
+      console.error('[安全] 生产环境必须在 server/.env 配置 ≥32 位强随机 JWT_SECRET，已拒绝启动')
+      process.exit(1)
+    }
+  }
   try {
     await prisma.$connect()
     console.log('[db] SQLite 连接就绪')
   } catch (e) {
     console.error('[db] 连接失败（个别查询会在出错时返回 500，不影响其他接口）:', e.message)
   }
-  const server = app.listen(PORT, () => {
-    console.log(`嘉州文脉 API 已启动: http://localhost:${PORT}`)
+  // 生产环境在 Nginx 反向代理之后时，设 HOST=127.0.0.1 只监听本机，安全组无需暴露 8787；
+  // 本地直接访问或不用 Nginx 时留空，Node 默认监听所有接口。
+  const HOST = process.env.HOST || undefined
+  const server = app.listen(PORT, HOST, () => {
+    console.log(`嘉州文脉 API 已启动: http://${HOST || '0.0.0.0'}:${PORT}`)
   })
   server.on('error', (e) => {
     if (e.code === 'EADDRINUSE') {

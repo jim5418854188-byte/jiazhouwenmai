@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>嘉州文脉 · 答辩演示稿</title>
+<style>
+  :root{
+    --zhu:#9B2C2C; --jin:#C9A961; --mo:#1A1A1A;
+    --paper:#FDFBF7; --ink:#2D2D2D; --dim:#6B6357; --line:#E3DCCB;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{height:100%;background:#22201E;font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB",sans-serif;overflow:hidden}
+  #viewport{position:fixed;inset:0;display:flex;align-items:center;justify-content:center}
+  #stage{width:1280px;height:720px;transform-origin:center center;position:relative}
+  .slide{
+    position:absolute;inset:0;background:var(--paper);color:var(--ink);
+    padding:60px 72px;display:none;flex-direction:column;overflow:hidden;
+  }
+  .slide.on{display:flex}
+  .slide::before{content:"";position:absolute;left:0;top:0;width:12px;height:100%;background:var(--zhu)}
+  .kicker{font-size:15px;letter-spacing:4px;color:var(--zhu);margin-bottom:14px}
+  h1{font-family:"SimSun","Songti SC",serif;font-size:40px;line-height:1.25;color:var(--mo);font-weight:700}
+  h2{font-family:"SimSun","Songti SC",serif;font-size:34px;color:var(--mo);font-weight:700;line-height:1.25}
+  .rule{height:1px;background:var(--line);margin:18px 0 26px;width:100%}
+  .lead{font-size:20px;line-height:1.7;color:var(--dim);max-width:1000px}
+  .foot{position:absolute;left:72px;right:72px;bottom:26px;display:flex;justify-content:space-between;
+        font-size:14px;color:var(--dim);border-top:1px solid var(--line);padding-top:12px}
+  .seal{position:absolute;right:70px;top:56px;width:56px;height:56px;border:2px solid var(--zhu);
+        border-radius:10px;color:var(--zhu);display:flex;align-items:center;justify-content:center;
+        font-family:"SimSun",serif;font-size:19px;line-height:1.05;text-align:center;letter-spacing:1px;opacity:.85}
+  .grid{display:grid;gap:24px;flex:1;align-content:start}
+  .g3{grid-template-columns:1fr 1fr 1fr}
+  .g2{grid-template-columns:1.15fr .85fr}
+  .card{border:1px solid var(--line);border-radius:10px;padding:24px 26px;background:#fff}
+  .card .no{font-family:"SimSun",serif;font-size:15px;color:var(--jin);letter-spacing:2px;margin-bottom:10px}
+  .card h3{font-family:"SimSun",serif;font-size:25px;color:var(--zhu);margin-bottom:10px}
+  .card p{font-size:18px;line-height:1.65;color:var(--ink)}
+  .big{font-family:"SimSun",serif;font-size:104px;line-height:1;color:var(--zhu);font-weight:700}
+  .bigwrap{display:flex;align-items:baseline;gap:18px}
+  .bigwrap .unit{font-size:22px;color:var(--dim)}
+  .statline{font-size:20px;line-height:1.9;color:var(--ink)}
+  .tag{display:inline-block;border:1px solid var(--jin);color:var(--zhu);border-radius:20px;
+       padding:5px 14px;font-size:16px;margin:0 8px 8px 0}
+  .flow{display:flex;align-items:stretch;gap:0;flex:1;margin-top:8px}
+  .step{flex:1;border:1px solid var(--line);border-radius:10px;padding:22px 18px;background:#fff;position:relative}
+  .step .n{font-family:"SimSun",serif;color:var(--jin);font-size:15px;letter-spacing:2px;margin-bottom:8px}
+  .step b{display:block;font-size:21px;color:var(--zhu);margin-bottom:8px}
+  .step span{font-size:16px;line-height:1.6;color:var(--dim)}
+  .arrow{width:34px;display:flex;align-items:center;justify-content:center;color:var(--jin);font-size:26px;flex:none}
+  .dark{background:var(--mo);color:#F5EFE3}
+  .dark h1,.dark h2{color:#F5EFE3}
+  .dark .kicker{color:var(--jin)}
+  .dark .lead{color:#CFC6B5}
+  .dark::before{background:var(--jin)}
+  .dark .foot{border-color:#4A443C;color:#A79E8C}
+  .quote{font-family:"SimSun",serif;font-size:52px;line-height:1.55;color:var(--mo);max-width:1000px;margin-top:40px}
+  .hl{color:var(--zhu)}
+  ul.clean{list-style:none;font-size:19px;line-height:2.1}
+  ul.clean li::before{content:"—";color:var(--jin);margin-right:12px}
+  .twocol{display:grid;grid-template-columns:1fr 1fr;gap:36px;flex:1}
+  .bar{height:10px;background:var(--line);border-radius:6px;overflow:hidden;margin:10px 0 6px}
+  .bar i{display:block;height:100%;background:var(--zhu);border-radius:6px}
+  #hud{position:fixed;right:18px;bottom:14px;color:#8C8478;font-size:13px;z-index:9;user-select:none}
+  #hud b{color:#D8C9A6}
+  #btns{position:fixed;left:50%;transform:translateX(-50%);bottom:10px;z-index:9;display:flex;gap:8px}
+  #btns button{background:#3A3631;color:#E8E0D0;border:1px solid #5A5349;border-radius:6px;
+               padding:5px 12px;font-size:13px;cursor:pointer}
+  #btns button:hover{background:var(--zhu)}
+  @media print{
+    html,body{overflow:visible;background:#fff;height:auto}
+    #viewport{position:static;display:block}
+    #stage{width:100%;height:auto;transform:none!important}
+    .slide{position:relative;inset:auto;display:flex!important;width:100%;height:190mm;
+           page-break-after:always;break-after:page;box-shadow:none}
+    #hud,#btns{display:none}
+  }
+</style>
+</head>
+<body>
+<div id="viewport"><div id="stage">
+
+  <!-- 01 封面 -->
+  <section class="slide on dark">
+    <div class="kicker">乐山乡土文化 · 智能数字地图平台</div>
+    <h1 style="font-size:76px;line-height:1.2;margin-top:52px">嘉 州 文 脉</h1>
+    <div style="width:88px;height:2px;background:var(--jin);margin:34px 0 26px"></div>
+    <p class="lead" style="font-size:24px">让散落的地方记忆，变成可核验、可追问、可行走、可生长的公共资产</p>
+    <div style="margin-top:56px;display:flex;gap:12px">
+      <span class="tag" style="border-color:#6B5B3C;color:#E2D3AE">只做乐山 11 区县</span>
+      <span class="tag" style="border-color:#6B5B3C;color:#E2D3AE">数据 · AI · 研学 · 共建</span>
+    </div>
+    <div class="foot" style="border:none"><span>竞赛答辩演示稿 · V1.0</span><span>2026-11-06</span></div>
+  </section>
+
+  <!-- 02 痛点 -->
+  <section class="slide">
+    <div class="seal">嘉州<br>文脉</div>
+    <div class="kicker">01 / 问题</div>
+    <h1>县域乡土文化，卡在三个地方</h1>
+    <div class="rule"></div>
+    <div class="grid g3">
+      <div class="card"><div class="no">散 · SOURCE</div><h3>资料散</h3><p>县志、文化馆、区县门户、老人口述各在一处。搜索引擎给的是网页，不是可检索、可定位的结构化知识。</p></div>
+      <div class="card"><div class="no">断 · LEARNING</div><h3>传承断</h3><p>青少年与本地记忆脱节，研学常退化为「拍照打卡」，缺任务、测验与可带走的学习闭环。</p></div>
+      <div class="card"><div class="no">假 · TRUST</div><h3>出处假</h3><p>网络内容以讹传讹，图片来源不明；通用大模型会编造地方细节，且不给可核对的出处。</p></div>
+    </div>
+    <p class="lead" style="margin-top:22px">结论：<span class="hl">缺的不是内容，是把内容「结构化、可核验、能参与」的一套机制。</span></p>
+    <div class="foot"><span>嘉州文脉 · 问题定义</span><span>02 / 10</span></div>
+  </section>
+
+  <!-- 03 解法 -->
+  <section class="slide">
+    <div class="kicker">02 / 解法</div>
+    <h1>四位一体：从「能看」到「能养」</h1>
+    <div class="rule"></div>
+    <div class="twocol">
+      <div>
+        <ul class="clean">
+          <li><b>可溯源的数据</b> —— 238 条主数据，每条带出处链接</li>
+          <li><b>可追问的 AI</b> —— 8 类检索 + 四角色人格</li>
+          <li><b>可走的研学</b> —— 11 条路线，任务卡 / 测验 / 手册</li>
+          <li><b>可生长的共建</b> —— 投稿真入库，动态审核后公开</li>
+        </ul>
+      </div>
+      <div class="card" style="background:var(--mo);border-color:var(--mo);color:#F5EFE3">
+        <div class="no" style="color:var(--jin)">与文旅小程序的分界</div>
+        <p style="font-size:22px;line-height:1.75;color:#F5EFE3;margin-top:18px">不是攻略聚合。<br>是「资料进得来、AI 引得出、路线走得了、公众养得活」的闭环。</p>
+        <p style="font-size:18px;line-height:1.7;color:#CFC6B5;margin-top:26px">护城河不是技术炫技，是<b style="color:#E2D3AE">在地语料 + 审核机制 + 真实用户闭环</b>。</p>
+      </div>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 方案框架</span><span>03 / 10</span></div>
+  </section>
+
+  <!-- 04 数据底座 高潮页 -->
+  <section class="slide">
+    <div class="kicker">03 / 数据底座</div>
+    <h1>先把「可核验」做扎实</h1>
+    <div class="rule"></div>
+    <div style="display:flex;align-items:flex-end;gap:76px;margin-top:12px">
+      <div><div class="big">238</div><div class="statline" style="margin-top:12px">条生效主数据</div></div>
+      <div><div class="big">11<span style="font-size:44px">/11</span></div><div class="statline" style="margin-top:12px">区县 · 研学路线全覆盖</div></div>
+      <div><div class="big">105</div><div class="statline" style="margin-top:12px">条出处链接全量复核</div></div>
+    </div>
+    <div class="card" style="margin-top:44px;border-left:4px solid var(--zhu)">
+      <p style="font-size:20px;line-height:1.7">七类资源覆盖 11 区县无空块；139 处图片引用 0 缺失。<b class="hl">实拍照片与水墨示意图明确标注</b>——做地方文化最基本的诚实。</p>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 数据资产</span><span>04 / 10</span></div>
+  </section>
+
+  <!-- 05 AI -->
+  <section class="slide">
+    <div class="kicker">04 / 差异化</div>
+    <h1>不是一个聊天框，是四个角色</h1>
+    <div class="rule"></div>
+    <div class="grid g3" style="grid-template-columns:repeat(4,1fr)">
+      <div class="card"><h3>史官</h3><p>讲史实沿革，按时间轴组织，附出处。</p></div>
+      <div class="card"><h3>传承人</h3><p>讲技艺细节与口述，重体验与实践。</p></div>
+      <div class="card"><h3>文旅向导</h3><p>讲路线、交通与体验，服务实地走访。</p></div>
+      <div class="card"><h3>史料勘误</h3><p>核出处、指出疑点，明确「不知道」。</p></div>
+    </div>
+    <div class="card" style="margin-top:26px;background:#F7F2E8">
+      <p style="font-size:19px;line-height:1.7">自建 8 类检索层，审核入库的共建条目即时纳入；<b class="hl">浏览器直连 DeepSeek，AI 请求不经过服务器</b>；未配置 Key 时走本地知识库兜底，且明确不编造。</p>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 多角色 RAG</span><span>05 / 10</span></div>
+  </section>
+
+  <!-- 06 闭环 A -->
+  <section class="slide">
+    <div class="kicker">05 / 核心闭环 A</div>
+    <h1>「共建」不是收表单，是真入库</h1>
+    <div class="rule"></div>
+    <div class="flow">
+      <div class="step"><div class="n">01</div><b>免登录投稿</b><span>五类线索，降低参与门槛</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">02</div><b>编辑部内联编辑</b><span>可先存草稿，再决定通过</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">03</div><b>写入主资源库</b><span>生成 cm-* 记录并署名提供者</span></div>
+      <div class="arrow">→</div>
+      <div class="step"><div class="n">04</div><b>检索与 AI 可引用</b><span>全域检索、智能体立刻查得到</span></div>
+    </div>
+    <div class="card" style="margin-top:26px;border-left:4px solid var(--jin)">
+      <p style="font-size:19px;line-height:1.7">驳回必须写理由、投稿人跨设备可见；撤销通过会同步把记录移出资源库。<b class="hl">状态回流的断链已于本轮修复。</b></p>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 社区共建</span><span>06 / 10</span></div>
+  </section>
+
+  <!-- 07 闭环 B -->
+  <section class="slide">
+    <div class="kicker">06 / 核心闭环 B</div>
+    <h1>真实体验留下来，但守住内容质量</h1>
+    <div class="rule"></div>
+    <div class="twocol">
+      <div>
+        <h2 style="font-size:26px;margin-bottom:16px">研学圈 · 四版块</h2>
+        <p style="font-size:19px;line-height:1.9">研学见闻 / 路线问答 / 影像记录 / 自由交流<br>文字 + 最多 9 图、区县与景点关联、点赞评论举报。</p>
+        <div style="margin-top:26px">
+          <span class="tag">个人中心</span><span class="tag">头像昵称</span><span class="tag">审核后公开</span><span class="tag">版块筛选</span>
+        </div>
+      </div>
+      <div class="card">
+        <div class="no">UGC 四道防线</div>
+        <ul class="clean" style="font-size:18px">
+          <li>动态与评论敏感词拦截</li>
+          <li>上传文件头 magic number 校验</li>
+          <li>管理员审核通过才公开</li>
+          <li>举报 + 治理台隐藏评论 / 下架</li>
+        </ul>
+      </div>
+    </div>
+    <p class="lead" style="margin-top:20px">模块 3 收<b class="hl">结构化知识</b>进地图，研学圈收<b class="hl">体验与照片</b>不进地图 —— 两层互补，不混淆。</p>
+    <div class="foot"><span>嘉州文脉 · 研学圈与治理</span><span>07 / 10</span></div>
+  </section>
+
+  <!-- 08 技术与验证 -->
+  <section class="slide">
+    <div class="kicker">07 / 工程与验证</div>
+    <h1>真后端、真鉴权、真测试</h1>
+    <div class="rule"></div>
+    <div style="display:flex;gap:60px;align-items:flex-start">
+      <div style="flex:1.1">
+        <div class="statline" style="font-size:20px;line-height:2.2">
+          React 19 + Vite 8 + Leaflet　|　Node + Express + Prisma + SQLite + JWT<br>
+          17 页面 · 18 路由 · <b class="hl">48 个 REST 接口</b> · 16 个数据模型<br>
+          四级 RBAC（游客 / 用户 / 管理员 / 超管），口令 bcrypt 落库
+        </div>
+        <div style="margin-top:28px">
+          <div style="display:flex;justify-content:space-between;font-size:18px"><span>研学圈一期端到端</span><b>28 / 28</b></div><div class="bar"><i style="width:100%"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;margin-top:14px"><span>P1 全链路冒烟</span><b>41 / 41</b></div><div class="bar"><i style="width:100%"></i></div>
+          <div style="display:flex;justify-content:space-between;font-size:18px;margin-top:14px"><span>P2 安全与状态回流</span><b>23 / 23</b></div><div class="bar"><i style="width:100%"></i></div>
+        </div>
+      </div>
+      <div class="card" style="flex:.9;background:var(--mo);border-color:var(--mo);color:#F5EFE3">
+        <div class="no" style="color:var(--jin)">本轮 P2 安全加固</div>
+        <ul class="clean" style="font-size:18px;color:#F5EFE3;margin-top:16px">
+          <li>投稿列表接口补管理员鉴权</li>
+          <li>投稿人状态脱敏回流</li>
+          <li>API 生产环境同源化</li>
+          <li>DeepSeek Key 不烘焙进前端包</li>
+          <li>后端真正加载 .env，弱密钥拒绝启动</li>
+        </ul>
+        <p style="font-size:17px;color:#CFC6B5;margin-top:22px">无演示账号，登录页不展示任何口令。</p>
+      </div>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 工程质量</span><span>08 / 10</span></div>
+  </section>
+
+  <!-- 09 部署 -->
+  <section class="slide">
+    <div class="kicker">08 / 可交付性</div>
+    <h1>2 核 2G，就能把它跑起来</h1>
+    <div class="rule"></div>
+    <div style="display:flex;gap:70px;align-items:flex-end;margin-top:8px">
+      <div><div class="big">400<span style="font-size:44px">–600</span><span class="unit">MB</span></div><div class="statline" style="margin-top:12px">常驻内存估算，2G 余量充足</div></div>
+      <div><div class="big">356<span class="unit">KB</span></div><div class="statline" style="margin-top:12px">SQLite 单文件数据库</div></div>
+    </div>
+    <div class="card" style="margin-top:40px">
+      <p style="font-size:19px;line-height:1.75">单 Node 进程、无 SSR / 无独立数据库 / 无本地模型推理，AI 在浏览器直连。<b class="hl">真正瓶颈是带宽不是内存</b>：已开 Nginx gzip（首屏 1.1M → 366K）、历史大图 52M → 35.6M，另配 pm2 守护、swap、uploads 持久盘与每日备份。</p>
+    </div>
+    <div class="foot"><span>嘉州文脉 · 部署方案（详见 docs/部署清单-2核2G.md）</span><span>09 / 10</span></div>
+  </section>
+
+  <!-- 10 结尾 -->
+  <section class="slide dark">
+    <div class="kicker">09 / 成果转化与下一步</div>
+    <h2 style="font-size:30px;margin-top:14px">从一个市做深，方法才可复制</h2>
+    <div class="quote" style="margin-top:52px">可溯源的数据、<br>可追问的 AI、<br><span style="color:var(--jin)">可走的路线、可生长的共建。</span></div>
+    <div style="margin-top:44px;display:flex;gap:52px;font-size:19px;color:#CFC6B5;line-height:1.9">
+      <div><b style="color:#E2D3AE">已交付</b><br>8 模块中 7 个 / P1、P2 全部完成</div>
+      <div><b style="color:#E2D3AE">进行中</b><br>公网部署（Nginx + HTTPS + 持久盘）</div>
+      <div><b style="color:#E2D3AE">成果线</b><br>3 项软著 + 5 个论文方向</div>
+    </div>
+    <div class="foot" style="border-color:#4A443C"><span>嘉州文脉 · 乐山乡土文化智能数字地图平台</span><span>10 / 10　感谢聆听 · 欢迎提问</span></div>
+  </section>
+
+</div></div>
+
+<div id="hud"><b>← →</b> 翻页　<b>F</b> 全屏　<b>P</b> 打印 / 存 PDF</div>
+<div id="btns">
+  <button onclick="go(-1)">上一页</button>
+  <button onclick="go(1)">下一页</button>
+  <button onclick="window.print()">打印 / PDF</button>
+</div>
+
+<script>
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  let cur = 0;
+  const stage = document.getElementById('stage');
+  function fit(){
+    const s = Math.min(window.innerWidth/1280, window.innerHeight/720) * 0.97;
+    stage.style.transform = 'scale(' + s + ')';
+  }
+  function show(n){
+    cur = Math.max(0, Math.min(slides.length-1, n));
+    slides.forEach((s,i)=>s.classList.toggle('on', i===cur));
+    try{ location.hash = 'p' + (cur+1) }catch(e){}
+  }
+  function go(d){ show(cur + d) }
+  document.addEventListener('keydown', e=>{
+    if(['ArrowRight','ArrowDown','PageDown',' '].includes(e.key)){ e.preventDefault(); go(1) }
+    else if(['ArrowLeft','ArrowUp','PageUp'].includes(e.key)){ e.preventDefault(); go(-1) }
+    else if(e.key==='Home'){ show(0) }
+    else if(e.key==='End'){ show(slides.length-1) }
+    else if(e.key==='f'||e.key==='F'){
+      if(!document.fullscreenElement) document.documentElement.requestFullscreen();
+      else document.exitFullscreen();
+    }
+    else if(e.key==='p'||e.key==='P'){ window.print() }
+  });
+  document.getElementById('viewport').addEventListener('click', e=>{
+    if(e.clientX > window.innerWidth * 0.5) go(1); else go(-1);
+  });
+  window.addEventListener('resize', fit);
+  fit();
+  const m = location.hash.match(/^#p(\d+)$/);
+  if(m) show(parseInt(m[1],10)-1);
+</script>
+</body>
+</html>

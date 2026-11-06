@@ -1,0 +1,22 @@
+﻿file,id,name,countyName,current_lat,current_lng,new_lat,new_lng,note
+heritage.json,niuhua-malatang,牛华麻辣烫制作技艺,五通桥区,29.42,103.78,,,实点后填写 new_lat/new_lng
+heritage.json,muchuan-zhubian,沐川竹编,沐川县,28.95,103.9,,,实点后填写 new_lat/new_lng
+relics.json,emei-wanniansi,峨眉山万年寺,峨眉山市,29.56,103.43,,,实点后填写 new_lat/new_lng
+relics.json,emei-baoguosi,峨眉山报国寺,峨眉山市,29.52,103.48,,,实点后填写 new_lat/new_lng
+scenic.json,suji,苏稽古镇,市中区,29.6,103.66,,,实点后填写 new_lat/new_lng
+scenic.json,shuifo,巨型睡佛,市中区,29.55,103.79,,,实点后填写 new_lat/new_lng
+scenic.json,dongfang,东方佛都,市中区,29.55,103.78,,,实点后填写 new_lat/new_lng
+scenic.json,wumu-bowuguan,乌木文化博览苑,市中区,29.58,103.72,,,实点后填写 new_lat/new_lng
+scenic.json,lvxin,嘉州绿心公园,市中区,29.57,103.74,,,实点后填写 new_lat/new_lng
+scenic.json,suoluo,嘉阳·桫椤湖景区,犍为县,29.27,103.74,,,实点后填写 new_lat/new_lng
+scenic.json,zhuhai,沐川竹海,沐川县,28.93,103.88,,,实点后填写 new_lat/new_lng
+scenic.json,wutongqiao,五通桥小西湖,五通桥区,29.41,103.82,,,实点后填写 new_lat/new_lng
+scenic.json,mabian-dafengding,马边大风顶国家级自然保护区,马边彝族自治县,28.68,103.32,,,实点后填写 new_lat/new_lng
+scenic.json,mabian-yanfeng,烟峰彝家新寨,马边彝族自治县,28.78,103.45,,,实点后填写 new_lat/new_lng
+scenic.json,mabian-qiaoba,荞坝古镇,马边彝族自治县,28.8,103.6,,,实点后填写 new_lat/new_lng
+scenic.json,ebian-gujingcun,古井村彝族婚俗文化产业园,峨边彝族自治县,29.2,103.25,,,实点后填写 new_lat/new_lng
+scenic.json,ebian-wenhuguan,甘嫫阿妞文化馆,峨边彝族自治县,29.29,103.26,,,实点后填写 new_lat/new_lng
+scenic.json,jkh-dawashan,大瓦山,金口河区,29.3,103.05,,,实点后填写 new_lat/new_lng
+scenic.json,shawan-meinvfeng,美女峰国家森林公园,沙湾区,29.33,103.5,,,实点后填写 new_lat/new_lng
+scenic.json,jingyan-yanxi,研溪湿地公园,井研县,29.63,104.06,,,实点后填写 new_lat/new_lng
+scenic.json,muchuan-wumaping,五马坪,沐川县,28.88,103.95,,,实点后填写 new_lat/new_lng

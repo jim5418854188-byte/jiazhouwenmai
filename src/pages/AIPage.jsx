@@ -81,6 +81,18 @@ export default function AIPage() {
     setShowSettings(false)
   }
 
+  // 清除浏览器里保存的旧 key（例如已退役的密钥），回到系统默认配置。
+  // localStorage 优先级高于 .env.local，旧 key 不清会一直覆盖新配置。
+  const resetSettings = () => {
+    localStorage.removeItem('llm_api_key')
+    localStorage.removeItem('llm_base_url')
+    localStorage.removeItem('llm_model')
+    setApiKey('')
+    setBaseUrl('')
+    setModel('')
+    setShowSettings(false)
+  }
+
   async function handleSend(raw, agentOverride) {
     const question = (typeof raw === 'string' ? raw : input).trim()
     if (!question || loading) return
@@ -318,6 +330,7 @@ export default function AIPage() {
               <p className="ai-modal-tip">
                 不填也能用：系统会基于本地知识库作答，且不会编造。
                 填入后将调用真实大模型（RAG 仍会先检索本地权威资料）。
+                <br />本机浏览器保存的 Key 优先级最高；若更换过密钥或遇到鉴权失败，请点「清除本机配置」。
               </p>
               <label>API Key</label>
               <input
@@ -339,6 +352,7 @@ export default function AIPage() {
                 onChange={(e) => setModel(e.target.value)}
               />
               <button className="ai-modal-save" onClick={saveSettings}>保存</button>
+              <button className="ai-modal-reset" onClick={resetSettings}>清除本机配置 / 恢复系统默认</button>
             </motion.div>
           </motion.div>
         )}

@@ -1,9 +1,9 @@
-import { useState } from 'react'
+import { useState, useEffect, useCallback } from 'react'
 import { Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   PenLine, Send, Trash2, ShieldCheck, BookOpen, Users,
-  Landmark, ScrollText, Utensils, MapPin, HelpCircle, Sparkles, X, CheckCircle2,
+  Landmark, ScrollText, Utensils, MapPin, HelpCircle, Sparkles, X, CheckCircle2, RefreshCw,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { api } from '../api/client'
@@ -71,6 +71,31 @@ export default function ContributePage() {
   const [err, setErr] = useState('')
 
   const set = (k, v) => setForm((p) => ({ ...p, [k]: v }))
+
+  // 与后端同步审核状态：本机只保存 id 列表，进页时按 id 拉脱敏状态，
+  // 这样管理员在别的设备审完，投稿人刷新后就能看到「已入库 / 已驳回 + 理由」。
+  const refreshStatuses = useCallback(async () => {
+    const cur = load()
+    if (!cur.length) return
+    const ids = cur.map((x) => x.id).filter(Boolean).slice(-50)
+    try {
+      const remote = await api.get('/api/submissions/mine?ids=' + encodeURIComponent(ids.join(',')))
+      if (!Array.isArray(remote) || !remote.length) return
+      const map = Object.fromEntries(remote.map((r) => [r.id, r]))
+      const next = cur.map((c) => (map[c.id] ? {
+        ...c,
+        status: map[c.id].status || c.status,
+        reviewNote: map[c.id].reviewNote || '',
+        reviewedAt: map[c.id].reviewedAt || null,
+      } : c))
+      setList(next)
+      persist(next)
+    } catch {
+      // 后端离线时保留本机记录，不打断浏览
+    }
+  }, [])
+
+  useEffect(() => { refreshStatuses() }, [refreshStatuses])
 
   const submit = async (e) => {
     e.preventDefault()
@@ -196,6 +221,11 @@ export default function ContributePage() {
             <h2 className="ct-sec-title">
               <Users size={17} /> 我的提交
               <span className="ct-mine-count">{list.length} 条</span>
+              {list.length > 0 && (
+                <button className="ct-refresh" onClick={refreshStatuses} title="向编辑部查询最新审核结果">
+                  <RefreshCw size={12} /> 刷新状态
+                </button>
+              )}
             </h2>
             {list.length === 0 ? (
               <div className="ct-empty">
