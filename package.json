@@ -7,6 +7,8 @@
     "dev": "vite",
     "build": "vite build",
     "build:public": "node scripts/build-public.mjs",
+    "release": "node scripts/release.mjs",
+    "evidence": "node scripts/code-evidence.mjs",
     "lint": "oxlint",
     "preview": "vite preview",
     "start": "npm --prefix server start",
@@ -27,6 +29,7 @@
     "@types/react-dom": "^19.3.0",
     "@vitejs/plugin-react": "^6.1.2",
     "oxlint": "^1.89.0",
+    "terser": "^5.51.2",
     "vite": "^8.3.5"
   }
 }

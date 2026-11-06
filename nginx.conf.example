@@ -2,8 +2,21 @@
 # 放置：/etc/nginx/sites-available/jiazhou-wenmai   →  软链到 sites-enabled
 # 域名请自行替换 example.com；HTTPS 证书用 certbot 签发后再启用 443 段。
 #
-# 架构：Nginx 直接发静态文件（dist/ 与 uploads/），只有 /api/ 反代到 Node。
+# 架构：Nginx 直接发静态文件（release/ 与 uploads/），只有 /api/ 反代到 Node。
 #       这样 Node 完全不参与图片与 JS/CSS 传输，2 核 2G 余量最大。
+#
+# ── 代码保护要点 ─────────────────────────────────────────────────
+# 1) web 根【只】放 npm run release 生成的干净发布目录内容：
+#      /var/www/jiazhou-wenmai/release/
+#    后端源码、.env、dev.db、docs/、scripts/ 等必须放在该目录【之外】，
+#    例如 /var/www/jiazhou-wenmai/server/（与 release/ 同级，不在 web 根内）。
+#    更稳妥的做法是后端整体放 /opt/jiazhou-wenmai/server/，与 web 根分属不同父目录。
+# 2) 下面的拦截规则是兜底：即便误把源码塞进 web 根，也拿不到 .map/.env/源码文件。
+# 3) 部署后务必实测：
+#      curl -I https://你的域名/assets/index-xxx.js.map   → 404
+#      curl -I https://你的域名/server/src/index.js       → 404
+#      curl -I https://你的域名/.env                      → 404
+# ─────────────────────────────────────────────────────────────────
 
 # ---- HTTP：先用于 certbot 验证，证书签发后改为跳转 ----
 server {
@@ -28,7 +41,7 @@ server {
     ssl_protocols       TLSv1.2 TLSv1.3;
     ssl_session_cache   shared:SSL:10m;
 
-    # ---- gzip：首屏 JS 1.1M → 约 366K，是 1–3Mbps 小带宽主机最有效的优化 ----
+    # ---- gzip：首屏 JS 约 1.1M → 约 366K，是 1–3Mbps 小带宽主机最有效的优化 ----
     gzip on;
     gzip_vary on;
     gzip_comp_level 6;
@@ -39,17 +52,41 @@ server {
     client_max_body_size 50m;   # 发动态最多 9 张 × 5MB
     client_body_timeout 60s;
 
+    # 注意：Nginx 中某个 location 一旦写了 add_header，就不会继承 server 级的头部。
+    # 因此下面每个带缓存头的 location 都重复了一遍安全头，别删。
     add_header X-Content-Type-Options nosniff always;
     add_header X-Frame-Options SAMEORIGIN always;
     add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
 
-    root /var/www/jiazhou-wenmai/dist;
+    # web 根：只放干净发布产物，绝不放源码
+    root /var/www/jiazhou-wenmai/release;
     index index.html;
+    autoindex off;   # 禁止目录列表，避免暴露文件结构
+
+    # ==== 代码保护：以下正则 location 必须写在业务 location 之前 ====
+    # 隐藏文件（.env / .git / .htaccess…），放行 certbot 的 .well-known
+    location ~ /\.(?!well-known) { return 404; }
+
+    # 源码、source map、数据库、配置、备份、日志等后缀一律不对外。
+    # 注意：这里刻意不含 .js / .css，否则会把正常构建产物也挡掉。
+    location ~* \.(map|env|db|db-journal|sql|log|bak|old|orig|ts|tsx|jsx|md|yml|yaml|ini|conf|pem|key|sh|cjs|mjs|prisma|example)$ {
+        return 404;
+    }
+
+    # 即使误把源码目录放进 web 根，也挡住这些路径前缀
+    location ~ ^/(server|src|scripts|docs|prisma|node_modules|backups)/ { return 404; }
+    location ~ ^/(dist-|release-|backup-|package(-lock)?\.json|composer\.json|yarn\.lock) { return 404; }
 
     # 1) 构建产物：带内容 hash 的 JS/CSS 长缓存
+    #    ⚠️ immutable 缓存一年：一旦误发过含密钥的产物，除了换文件名还要清 CDN/浏览器缓存。
     location /assets/ {
         expires 1y;
         add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
         try_files $uri =404;
     }
 
@@ -57,6 +94,10 @@ server {
     location /images/ {
         expires 7d;
         add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
         try_files $uri =404;
     }
 
@@ -66,11 +107,15 @@ server {
         alias /var/www/jiazhou-wenmai/server/uploads/;
         expires 7d;
         add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
         try_files $uri =404;
     }
 
-    # 4) 后端 API
-    location /api/ {
+    # 4) 后端 API：加 ^~ 前缀，让上面的正则拦截规则不作用于接口路径
+    location ^~ /api/ {
         proxy_pass http://127.0.0.1:8787;
         proxy_http_version 1.1;
         proxy_set_header Host $host;
@@ -84,5 +129,15 @@ server {
     location / {
         try_files $uri $uri/ /index.html;
         add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
     }
+
+    # 6)【可选】严格 CSP：index.html 里有一段决定明暗主题的内联脚本，
+    #    直接启用 default-src 'self' 会把它拦掉导致主题闪烁/脚本报错。
+    #    要启用需为该内联脚本计算 sha256 并写进 script-src，或改用 nonce。
+    #    竞赛演示优先稳定，默认不启用：
+    # add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-<计算值>'; connect-src 'self' https://api.deepseek.com" always;
 }

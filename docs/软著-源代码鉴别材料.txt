@@ -1,0 +1,3240 @@
+嘉州文脉 · 乐山乡土文化智能数字地图平台  V1.0
+计算机软件著作权登记 · 源程序鉴别材料
+
+生成时间：2026/11/6 15:46:20
+源码总页数：429 页（每页 50 行）；本文件提交 60 页
+提交范围：前 30 页 + 后 30 页
+源码汇总 SHA-256：6a5380d7d10da39ea47c3c497029ec792864d3bc22f9f08777017c9af8ad0887
+说明：含初始化口令的 seed 脚本未纳入正文，仅计入哈希存证。
+========================================================================
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 1 页 / 共 429 页
+========================================================================
+// ===== 文件：ecosystem.config.cjs =====
+// pm2 进程守护配置（在服务器项目根目录执行：pm2 start ecosystem.config.cjs）
+// 说明：JWT_SECRET / DATABASE_URL 由 server/.env 提供，不写进这里，避免明文进版本库。
+module.exports = {
+  apps: [
+    {
+      name: 'jiazhou-wenmai',
+      cwd: '/var/www/jiazhou-wenmai/server',
+      script: 'src/index.js',
+      interpreter: 'node',
+      instances: 1,
+      exec_mode: 'fork', // SQLite + 单进程，勿开 cluster
+      env: {
+        NODE_ENV: 'production',
+        PORT: 8787,
+        HOST: '127.0.0.1', // 只监听本机，由 Nginx 反代；安全组不必开放 8787
+        STATIC_DIR: '/var/www/jiazhou-wenmai/release', // 干净发布目录；源码不在 web 根内
+      },
+      max_memory_restart: '450M', // 2G 机器留出余量，防止异常内存增长拖垮系统
+      out_file: '/var/log/jiazhou-wenmai/out.log',
+      error_file: '/var/log/jiazhou-wenmai/err.log',
+      merge_logs: true,
+      time: true,
+      autorestart: true,
+      watch: false,
+    },
+  ],
+}
+
+// ===== 文件：index.html =====
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" href="/favicon.png" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="author" content="嘉州文脉项目组" />
+    <meta name="copyright" content="Copyright (c) 2026 嘉州文脉项目组. All rights reserved." />
+    <title>嘉州文脉 · 乐山乡土文化智能数字地图</title>
+    <script>
+      /* 首帧前就定好主题，避免亮色用户看到暗色闪一下 */
+      try {
+        document.documentElement.dataset.theme =
+          localStorage.getItem('jz-theme') === 'light' ? 'light' : 'dark'
+      } catch (e) {}
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 2 页 / 共 429 页
+========================================================================
+    <script type="module" src="/src/main.jsx"></script>
+  </body>
+</html>
+
+// ===== 文件：nginx.conf.example =====
+# 嘉州文脉 · Nginx 站点配置示例（2 核 2G / Ubuntu 22.04）
+# 放置：/etc/nginx/sites-available/jiazhou-wenmai   →  软链到 sites-enabled
+# 域名请自行替换 example.com；HTTPS 证书用 certbot 签发后再启用 443 段。
+#
+# 架构：Nginx 直接发静态文件（release/ 与 uploads/），只有 /api/ 反代到 Node。
+#       这样 Node 完全不参与图片与 JS/CSS 传输，2 核 2G 余量最大。
+#
+# ── 代码保护要点 ─────────────────────────────────────────────────
+# 1) web 根【只】放 npm run release 生成的干净发布目录内容：
+#      /var/www/jiazhou-wenmai/release/
+#    后端源码、.env、dev.db、docs/、scripts/ 等必须放在该目录【之外】，
+#    例如 /var/www/jiazhou-wenmai/server/（与 release/ 同级，不在 web 根内）。
+#    更稳妥的做法是后端整体放 /opt/jiazhou-wenmai/server/，与 web 根分属不同父目录。
+# 2) 下面的拦截规则是兜底：即便误把源码塞进 web 根，也拿不到 .map/.env/源码文件。
+# 3) 部署后务必实测：
+#      curl -I https://你的域名/assets/index-xxx.js.map   → 404
+#      curl -I https://你的域名/server/src/index.js       → 404
+#      curl -I https://你的域名/.env                      → 404
+# ─────────────────────────────────────────────────────────────────
+
+# ---- HTTP：先用于 certbot 验证，证书签发后改为跳转 ----
+server {
+    listen 80;
+    listen [::]:80;
+    server_name example.com www.example.com;
+
+    # certbot webroot 验证
+    location /.well-known/acme-challenge/ { root /var/www/html; }
+
+    location / { return 301 https://$host$request_uri; }
+}
+
+# ---- HTTPS ----
+server {
+    listen 443 ssl http2;
+    listen [::]:443 ssl http2;
+    server_name example.com www.example.com;
+
+    ssl_certificate     /etc/letsencrypt/live/example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/example.com/privkey.pem;
+    ssl_protocols       TLSv1.2 TLSv1.3;
+    ssl_session_cache   shared:SSL:10m;
+
+    # ---- gzip：首屏 JS 约 1.1M → 约 366K，是 1–3Mbps 小带宽主机最有效的优化 ----
+    gzip on;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 3 页 / 共 429 页
+========================================================================
+    gzip_vary on;
+    gzip_comp_level 6;
+    gzip_min_length 1024;
+    gzip_types text/plain text/css application/json application/javascript
+               text/javascript application/xml image/svg+xml;
+
+    client_max_body_size 50m;   # 发动态最多 9 张 × 5MB
+    client_body_timeout 60s;
+
+    # 注意：Nginx 中某个 location 一旦写了 add_header，就不会继承 server 级的头部。
+    # 因此下面每个带缓存头的 location 都重复了一遍安全头，别删。
+    add_header X-Content-Type-Options nosniff always;
+    add_header X-Frame-Options SAMEORIGIN always;
+    add_header Referrer-Policy strict-origin-when-cross-origin always;
+    add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+
+    # web 根：只放干净发布产物，绝不放源码
+    root /var/www/jiazhou-wenmai/release;
+    index index.html;
+    autoindex off;   # 禁止目录列表，避免暴露文件结构
+
+    # ==== 代码保护：以下正则 location 必须写在业务 location 之前 ====
+    # 隐藏文件（.env / .git / .htaccess…），放行 certbot 的 .well-known
+    location ~ /\.(?!well-known) { return 404; }
+
+    # 源码、source map、数据库、配置、备份、日志等后缀一律不对外。
+    # 注意：这里刻意不含 .js / .css，否则会把正常构建产物也挡掉。
+    location ~* \.(map|env|db|db-journal|sql|log|bak|old|orig|ts|tsx|jsx|md|yml|yaml|ini|conf|pem|key|sh|cjs|mjs|prisma|example)$ {
+        return 404;
+    }
+
+    # 即使误把源码目录放进 web 根，也挡住这些路径前缀
+    location ~ ^/(server|src|scripts|docs|prisma|node_modules|backups)/ { return 404; }
+    location ~ ^/(dist-|release-|backup-|package(-lock)?\.json|composer\.json|yarn\.lock) { return 404; }
+
+    # 1) 构建产物：带内容 hash 的 JS/CSS 长缓存
+    #    ⚠️ immutable 缓存一年：一旦误发过含密钥的产物，除了换文件名还要清 CDN/浏览器缓存。
+    location /assets/ {
+        expires 1y;
+        add_header Cache-Control "public, immutable";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+        try_files $uri =404;
+    }
+
+    # 2) 站点图片：已瘦身（52M → 35.6M），缓存 7 天
+    location /images/ {
+        expires 7d;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 4 页 / 共 429 页
+========================================================================
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+        try_files $uri =404;
+    }
+
+    # 3) 用户上传（头像 / 研学动态）：Nginx 直发，不经过 Node
+    #    该目录必须挂持久盘 / 定期备份，见 scripts/backup.mjs
+    location /uploads/ {
+        alias /var/www/jiazhou-wenmai/server/uploads/;
+        expires 7d;
+        add_header Cache-Control "public";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+        try_files $uri =404;
+    }
+
+    # 4) 后端 API：加 ^~ 前缀，让上面的正则拦截规则不作用于接口路径
+    location ^~ /api/ {
+        proxy_pass http://127.0.0.1:8787;
+        proxy_http_version 1.1;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+        proxy_read_timeout 60s;
+    }
+
+    # 5) SPA 兜底：/admin/review、/circle 等前端路由直链
+    location / {
+        try_files $uri $uri/ /index.html;
+        add_header Cache-Control "no-cache";
+        add_header X-Content-Type-Options nosniff always;
+        add_header X-Frame-Options SAMEORIGIN always;
+        add_header Referrer-Policy strict-origin-when-cross-origin always;
+        add_header Permissions-Policy "camera=(), microphone=(), payment=()" always;
+    }
+
+    # 6)【可选】严格 CSP：index.html 里有一段决定明暗主题的内联脚本，
+    #    直接启用 default-src 'self' 会把它拦掉导致主题闪烁/脚本报错。
+    #    要启用需为该内联脚本计算 sha256 并写进 script-src，或改用 nonce。
+    #    竞赛演示优先稳定，默认不启用：
+    # add_header Content-Security-Policy "default-src 'self'; img-src 'self' data: https:; style-src 'self' 'unsafe-inline'; script-src 'self' 'sha256-<计算值>'; connect-src 'self' https://api.deepseek.com" always;
+}
+
+// ===== 文件：scripts/backup.mjs =====
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 5 页 / 共 429 页
+========================================================================
+/**
+ * 本地/服务器备份：SQLite 运行库 + 用户上传图片。
+ *
+ *   node scripts/backup.mjs                 # 备份到 ./backups/<时间戳>/
+ *   node scripts/backup.mjs --out /mnt/bak  # 指定备份根目录（建议挂另一块盘）
+ *
+ * 只创建、不删除任何已有文件（保留策略由你自己在资源管理器/运维侧执行）。
+ * 配合 crontab：0 3 * * * cd /var/www/jiazhou-wenmai && /usr/bin/node scripts/backup.mjs >> /var/log/jiazhou-wenmai/backup.log 2>&1
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const outArg = process.argv.indexOf('--out')
+const outRoot = outArg > -1 ? path.resolve(process.argv[outArg + 1]) : path.join(root, 'backups')
+
+const dbFile = path.join(root, 'server', 'prisma', 'dev.db')
+const uploadsDir = path.join(root, 'server', 'uploads')
+
+const stamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 12) // YYYYMMDDHHmm
+const dest = path.join(outRoot, stamp)
+if (fs.existsSync(dest)) {
+  console.error(`✗ 备份目录已存在：${dest}（同一分钟内重复执行），已跳过`)
+  process.exit(1)
+}
+fs.mkdirSync(dest, { recursive: true })
+
+function sizeOf(p) {
+  const st = fs.statSync(p)
+  if (st.isFile()) return st.size
+  let n = 0
+  for (const e of fs.readdirSync(p, { withFileTypes: true })) {
+    n += sizeOf(path.join(p, e.name))
+  }
+  return n
+}
+const human = (n) => (n >= 1024 * 1024 ? `${(n / 1024 / 1024).toFixed(2)}M` : `${(n / 1024).toFixed(0)}K`)
+
+let ok = true
+if (fs.existsSync(dbFile)) {
+  fs.copyFileSync(dbFile, path.join(dest, 'dev.db'))
+  console.log(`  ✓ 数据库  dev.db  ${human(fs.statSync(dbFile).size)}`)
+} else {
+  console.error(`  ✗ 找不到运行库：${dbFile}`)
+  ok = false
+}
+
+let uploaded = 0
+let skipped = 0
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 6 页 / 共 429 页
+========================================================================
+if (fs.existsSync(uploadsDir)) {
+  // 逐文件复制而非目录级 cpSync：某些受管环境会拒绝整目录复制（EIO / Access denied）
+  const destUploads = path.join(dest, 'uploads')
+  fs.mkdirSync(destUploads, { recursive: true })
+  for (const name of fs.readdirSync(uploadsDir)) {
+    const src = path.join(uploadsDir, name)
+    if (!fs.statSync(src).isFile()) continue
+    try {
+      fs.copyFileSync(src, path.join(destUploads, name))
+      uploaded++
+    } catch (e) {
+      skipped++
+      console.warn(`  ⚠ 跳过 ${name}：${e.message}`)
+    }
+  }
+  console.log(`  ✓ 上传目录 uploads/  已复制 ${uploaded} 个文件${skipped ? `，跳过 ${skipped} 个` : ''}  ${human(sizeOf(uploadsDir))}`)
+} else {
+  console.log('  · 暂无 uploads/ 目录（还没有用户上传内容）')
+}
+
+// 写一份校验清单，便于恢复时核对
+const manifest = {
+  createdAt: new Date().toISOString(),
+  database: fs.existsSync(dbFile) ? 'dev.db' : null,
+  uploadsCount: uploaded,
+  uploadsSkipped: skipped,
+  note: '恢复：停 pm2 → 把 dev.db 覆盖回 server/prisma/、uploads/ 覆盖回 server/uploads/ → 重启 pm2',
+}
+fs.writeFileSync(path.join(dest, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+
+console.log(`\n${ok ? '✓ 备份完成' : '⚠ 备份不完整'}：${dest}`)
+console.log(`  总大小 ${human(sizeOf(dest))}`)
+process.exit(ok ? 0 : 1)
+
+// ===== 文件：scripts/build-public.mjs =====
+/**
+ * 公网安全构建：确保 DeepSeek API Key 不会被 Vite 烘焙进前端 JS 包。
+ *
+ * 背景：.env.local 里的 VITE_DEEPSEEK_API_KEY 会被 Vite 内联到浏览器包中，
+ * 一旦部署到公网，任何访客打开开发者工具都能拿到这把 key。
+ * Vite 加载 .env 文件时不覆盖 process.env 中已存在的变量，因此这里显式置空。
+ *
+ * 用法（构建到一个全新目录，再覆盖同步到 dist/，避免触发沙箱删除守卫）：
+ *   npm run build:public -- dist-b20261106-3
+ *   cp -r dist-b20261106-3/. dist/
+ *
+ * 零第三方依赖，跨平台（直接调用 node_modules/vite/bin/vite.js）。
+ */
+import { spawnSync } from 'node:child_process'
+import fs from 'node:fs'
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 7 页 / 共 429 页
+========================================================================
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const outDir = process.argv[2] || 'dist-public'
+const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js')
+
+if (!fs.existsSync(viteBin)) {
+  console.error('✗ 未找到 vite，请先在项目根目录执行 npm install')
+  process.exit(1)
+}
+if (fs.existsSync(path.join(root, outDir)) && fs.readdirSync(path.join(root, outDir)).length > 0) {
+  console.error(`✗ 输出目录 ${outDir} 已存在且非空，请换一个新目录名（避免 vite 清空目录触发安全守卫）`)
+  process.exit(1)
+}
+
+// 关键：显式置空，覆盖 .env.local 中的 VITE_DEEPSEEK_API_KEY
+const env = { ...process.env, VITE_DEEPSEEK_API_KEY: '' }
+console.log(`→ 公网安全构建 → ${outDir}（VITE_DEEPSEEK_API_KEY 已置空）`)
+
+const r = spawnSync(process.execPath, [viteBin, 'build', '--outDir', outDir], {
+  cwd: root,
+  stdio: 'inherit',
+  env,
+})
+if (r.status !== 0) process.exit(r.status || 1)
+
+// 产物自检：扫描所有 js/css/html，发现疑似真实密钥立即失败
+const target = path.join(root, outDir)
+const keyPattern = /sk-[A-Za-z0-9_-]{20,}/
+const hits = []
+function walk(dir) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) walk(p)
+    else if (/\.(js|css|html)$/.test(e.name) && keyPattern.test(fs.readFileSync(p, 'utf8'))) {
+      hits.push(path.relative(root, p))
+    }
+  }
+}
+walk(target)
+
+if (hits.length) {
+  console.error('\n✗ 产物中检测到疑似 API Key，禁止部署：\n  ' + hits.join('\n  '))
+  console.error('  请检查 .env.local 与源代码，改用「模型设置」在浏览器端填写 key。')
+  process.exit(1)
+}
+
+console.log(`\n✓ 安全构建完成：${outDir}`)
+console.log('  产物已确认不含任何 sk- 开头的密钥。')
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 8 页 / 共 429 页
+========================================================================
+console.log(`  下一步（覆盖式同步，不删除）：cp -r ${outDir}/. dist/`)
+
+// ===== 文件：scripts/code-evidence.mjs =====
+/**
+ * 嘉州文脉 · 源码存证与软著材料生成器
+ *
+ * 竞赛/软著场景里，「某时点已拥有这套代码」的证据比前端混淆有用得多。
+ * 本脚本一次性产出两份材料：
+ *
+ *   1) docs/代码存证-YYYY-MM-DD.md
+ *      逐文件 SHA-256 + 汇总 SHA-256 + git HEAD + 时间戳。
+ *      配合 git 提交历史，可作为权利归属的在先证据。
+ *
+ *   2) docs/软著-源代码鉴别材料.txt
+ *      按中国计算机软件著作权登记的通行要求，输出源程序
+ *      「前 30 页 + 后 30 页」，每页 50 行，带页眉与总页数；
+ *      不足 60 页时全文提交。
+ *
+ * 用法：npm run evidence
+ * 注意：含初始化口令的 server/prisma/seed.js 只计入哈希存证，
+ *       不进入鉴别材料正文，避免明文口令随登记材料扩散。
+ */
+import { spawnSync } from 'node:child_process'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const pad = n => String(n).padStart(2, '0')
+const d = new Date()
+const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+const timeStr = d.toLocaleString('zh-CN', { hour12: false })
+
+const SOURCE_DIRS = ['src', 'server/src', 'scripts']
+const EXTRA_FILES = [
+  'vite.config.js',
+  'index.html',
+  'server/prisma/schema.prisma',
+  'ecosystem.config.cjs',
+  'nginx.conf.example',
+]
+const CODE_EXT = /\.(js|jsx|mjs|cjs|css)$/i
+const HASH_ONLY = new Set(['server/prisma/seed.js'])
+
+function sha256(buf) {
+  return crypto.createHash('sha256').update(buf).digest('hex')
+}
+function walk(dir, rel, out) {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 9 页 / 共 429 页
+========================================================================
+    const r = rel ? `${rel}/${e.name}` : e.name
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) {
+      if (e.name.startsWith('.') || e.name === 'node_modules') continue
+      walk(p, r, out)
+    } else if (e.isFile() && CODE_EXT.test(e.name)) {
+      out.push(r)
+    }
+  }
+}
+
+const relFiles = []
+for (const dir of SOURCE_DIRS) {
+  const abs = path.join(root, dir)
+  if (fs.existsSync(abs)) walk(abs, dir, relFiles)
+}
+for (const f of EXTRA_FILES) if (fs.existsSync(path.join(root, f))) relFiles.push(f)
+relFiles.push('server/prisma/seed.js') // 仅计入哈希清单
+const unique = [...new Set(relFiles)].sort((a, b) => a.localeCompare(b))
+
+const rows = []
+for (const rel of unique) {
+  const abs = path.join(root, rel)
+  if (!fs.existsSync(abs)) continue
+  const buf = fs.readFileSync(abs)
+  const text = buf.toString('utf8')
+  rows.push({ rel, bytes: buf.length, lines: text.split('\n').length, sha: sha256(buf), text })
+}
+
+const gitHead = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout?.trim() || '未知'
+const totalLines = rows.reduce((s, r) => s + r.lines, 0)
+const master = sha256(rows.map(r => `${r.rel}:${r.sha}`).join('\n'))
+
+// ── 1. 代码存证 ──
+const evidence = `# 嘉州文脉 · 源代码存证
+
+- 生成时间：${timeStr}
+- Git 提交：\`${gitHead}\`
+- 纳入文件：${rows.length} 个，共 ${totalLines.toLocaleString('zh-CN')} 行
+- **源码汇总 SHA-256**：\`${master}\`
+
+> 用途：与 git 提交历史、发布产物存证（\`docs/发布存证-*.md\`）互相印证，
+> 证明项目组在对应时点已持有该套源代码。此文件属于内部文档，不要上传到网站根目录。
+> 注：Git 提交栏记录的是生成那一刻的 HEAD，之后的新提交不会回写本文件；
+>     判断源码是否一致一律以「源码汇总 SHA-256」为准。
+> 校验方式：\`npm run evidence\` 重新生成后比对汇总值；源码任何改动都会导致该值变化。
+
+## 逐文件 SHA-256
+
+| 文件 | 行数 | 字节 | SHA-256 |
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 10 页 / 共 429 页
+========================================================================
+|---|---:|---:|---|
+${rows.map(r => `| \`${r.rel}\` | ${r.lines} | ${r.bytes} | \`${r.sha}\` |`).join('\n')}
+`
+fs.writeFileSync(path.join(root, 'docs', `代码存证-${dateStr}.md`), evidence, 'utf8')
+
+// ── 2. 软著源代码鉴别材料（前 30 页 + 后 30 页，每页 50 行）──
+const LINES_PER_PAGE = 50
+const MAX_PAGES = 60
+const allLines = []
+for (const r of rows) {
+  if (HASH_ONLY.has(r.rel)) continue
+  allLines.push(`// ===== 文件：${r.rel} =====`)
+  allLines.push(...r.text.replace(/\r\n/g, '\n').split('\n'))
+}
+const pages = []
+for (let i = 0; i < allLines.length; i += LINES_PER_PAGE) {
+  pages.push(allLines.slice(i, i + LINES_PER_PAGE))
+}
+const totalPages = pages.length
+const picked = totalPages <= MAX_PAGES
+  ? pages.map((lines, i) => ({ no: i + 1, lines }))
+  : [
+      ...pages.slice(0, 30).map((lines, i) => ({ no: i + 1, lines })),
+      ...pages.slice(-30).map((lines, i) => ({ no: totalPages - 30 + i + 1, lines })),
+    ]
+
+const sep = '='.repeat(72)
+const doc = [
+  '嘉州文脉 · 乐山乡土文化智能数字地图平台  V1.0',
+  '计算机软件著作权登记 · 源程序鉴别材料',
+  '',
+  `生成时间：${timeStr}`,
+  `源码总页数：${totalPages} 页（每页 50 行）；本文件提交 ${picked.length} 页`,
+  totalPages > MAX_PAGES ? '提交范围：前 30 页 + 后 30 页' : '提交范围：全文（不足 60 页）',
+  `源码汇总 SHA-256：${master}`,
+  '说明：含初始化口令的 seed 脚本未纳入正文，仅计入哈希存证。',
+  sep,
+  '',
+  ...picked.flatMap(p => [
+    sep,
+    `嘉州文脉 V1.0  |  源程序鉴别材料  |  第 ${p.no} 页 / 共 ${totalPages} 页`,
+    sep,
+    ...p.lines,
+    '',
+  ]),
+].join('\n')
+fs.writeFileSync(path.join(root, 'docs', '软著-源代码鉴别材料.txt'), doc, 'utf8')
+
+console.log('✓ 代码存证已生成')
+console.log(`  docs/代码存证-${dateStr}.md  → ${rows.length} 个文件 / ${totalLines} 行`)
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 11 页 / 共 429 页
+========================================================================
+console.log(`  汇总 SHA-256：${master}`)
+console.log(`  Git HEAD：${gitHead}`)
+console.log(`✓ 软著鉴别材料已生成`)
+console.log(`  docs/软著-源代码鉴别材料.txt → 共 ${totalPages} 页，提交 ${picked.length} 页（每页 50 行）`)
+console.log('  提醒：登记前请按受理机构要求核对页眉、字号与是否需加盖骑缝章。')
+
+// ===== 文件：scripts/coord-audit.mjs =====
+/**
+ * 坐标复核工具（乐山市 11 区县专用）
+ *
+ *   node scripts/coord-audit.mjs            # 扫描估算坐标，生成清单 + 待填 CSV
+ *   node scripts/coord-audit.mjs --apply    # 从 CSV 把实点坐标批量回填到 src/data/*.json
+ *
+ * 设计原则：不替用户编造坐标。脚本只做「找出来 / 算偏差 / 生成待填表 / 回填已确认值」，
+ * 真实经纬度必须由人工在高德坐标拾取器（https://lbs.amap.com/tools/picker）查得。
+ *
+ * 回填会保留 coordNote 字段但改写为「已实点复核」，可追溯；原文件已纳入 git 可回滚。
+ */
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const dataDir = path.join(root, 'src', 'data')
+const docsDir = path.join(root, 'docs')
+const reportPath = path.join(docsDir, '坐标复核清单-2026-11-06.md')
+const csvPath = path.join(docsDir, '坐标复核-待填.csv')
+
+// 乐山市大致范围，用于拦截手滑填错（如经纬度颠倒、少一位小数）
+const BOUNDS = { latMin: 28.3, latMax: 30.1, lngMin: 102.7, lngMax: 104.2 }
+
+const counties = Object.fromEntries(
+  JSON.parse(fs.readFileSync(path.join(dataDir, 'counties.json'), 'utf8')).map((c) => [c.id, c]),
+)
+
+function distanceKm(lat1, lng1, lat2, lng2) {
+  const R = 6371
+  const rad = (x) => (x * Math.PI) / 180
+  const dLat = rad(lat2 - lat1)
+  const dLng = rad(lng2 - lng1)
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(dLng / 2) ** 2
+  return 2 * R * Math.asin(Math.sqrt(a))
+}
+
+function collect() {
+  const rows = []
+  for (const f of fs.readdirSync(dataDir).filter((x) => x.endsWith('.json') && !x.includes('backup')).sort()) {
+    const d = JSON.parse(fs.readFileSync(path.join(dataDir, f), 'utf8'))
+    if (!Array.isArray(d)) continue
+    d.forEach((item, index) => {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 12 页 / 共 429 页
+========================================================================
+      // 只认「估算 / 待复核」；回填后的「已实点复核」不再计入待办
+      if (!item.coordNote || !/估算|待.{0,4}复核/.test(item.coordNote)) return
+      const c = counties[item.county || item.countyId] || null
+      const dist = c && item.lat != null && item.lng != null
+        ? distanceKm(item.lat, item.lng, c.lat, c.lng)
+        : null
+      rows.push({
+        file: f, index, id: item.id, name: item.name || '(无名称)',
+        county: item.county || item.countyId || '', countyName: c?.name || item.county || '',
+        lat: item.lat, lng: item.lng, dist, note: item.coordNote,
+      })
+    })
+  }
+  return rows
+}
+
+function csvEscape(v) {
+  const s = String(v ?? '')
+  return /[",\n]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s
+}
+
+function generate() {
+  const rows = collect()
+  fs.mkdirSync(docsDir, { recursive: true })
+
+  // CSV：new_lat / new_lng 两列留空，人工实点后填写；留空的行 --apply 会跳过
+  const header = ['file', 'id', 'name', 'countyName', 'current_lat', 'current_lng', 'new_lat', 'new_lng', 'note']
+  const lines = [header.join(',')]
+  for (const r of rows) {
+    lines.push([r.file, r.id, r.name, r.countyName, r.lat, r.lng, '', '', '实点后填写 new_lat/new_lng'].map(csvEscape).join(','))
+  }
+  fs.writeFileSync(csvPath, '\uFEFF' + lines.join('\r\n') + '\r\n', 'utf8')
+
+  const suspicious = rows.filter((r) => r.dist != null && r.dist > 50)
+  const md = []
+  md.push('# 嘉州文脉 · 坐标复核清单')
+  md.push('')
+  md.push('- 生成日期：2026-11-06（由 `scripts/coord-audit.mjs` 依据实际数据自动生成）')
+  md.push(`- 待复核条目：**${rows.length} 条**（均带 \`coordNote\`「估算值，待高德实点复核」）`)
+  md.push(`- 疑似明显偏移（距所属区县中心 >50km）：**${suspicious.length} 条**${suspicious.length ? '，建议优先复核' : '（无）'}`)
+  md.push('')
+  md.push('> **诚实声明**：本站不编造坐标。以下经纬度是按乡镇/山体位置推定的估算值，')
+  md.push('> 仅用于地图大致定位，**不得在论文或答辩中表述为「实测坐标」**。')
+  md.push('> 复核须由人工在高德坐标拾取器逐个查得，脚本只负责回填已确认的数值。')
+  md.push('')
+  md.push('## 一、复核操作步骤')
+  md.push('')
+  md.push('1. 打开高德坐标拾取器：<https://lbs.amap.com/tools/picker>')
+  md.push('2. 搜索下表「名称」（或更精确的 POI 全名，如「峨眉山万年寺」而非「万年寺」），确认点位在乐山市 11 区县内。')
+  md.push('3. 复制拾取器给出的「经度,纬度」，**注意顺序：高德返回的是 `lng,lat`，本表要填 `new_lat` / `new_lng` 两列，别填反**。')
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 13 页 / 共 429 页
+========================================================================
+  md.push('4. 把数值填入 `docs/坐标复核-待填.csv` 对应行的 `new_lat` / `new_lng`；未复核的行留空即可（脚本会跳过）。')
+  md.push('5. 执行 `node scripts/coord-audit.mjs --apply` 批量回填；脚本会校验坐标范围并改写 `coordNote` 为「已实点复核」。')
+  md.push('6. 复核后重新执行 `node scripts/coord-audit.mjs` 生成新清单，确认剩余条目数下降。')
+  md.push('')
+  md.push('## 二、待复核明细')
+  md.push('')
+  md.push('| # | 数据文件 | id | 名称 | 区县 | 当前 lat | 当前 lng | 距区县中心 | 标记 |')
+  md.push('|---:|---|---|---|---|---:|---:|---:|---|')
+  rows.forEach((r, i) => {
+    const flag = r.dist != null && r.dist > 50 ? '⚠️ 优先' : '待实点'
+    md.push(`| ${i + 1} | \`${r.file}\` | \`${r.id}\` | ${r.name} | ${r.countyName} | ${r.lat} | ${r.lng} | ${r.dist == null ? '—' : r.dist.toFixed(1) + ' km'} | ${flag} |`)
+  })
+  md.push('')
+  md.push('## 三、判定口径')
+  md.push('')
+  md.push('- 「距区县中心」由 Haversine 公式按 `counties.json` 的区县治所坐标计算，仅作**异常筛查**，不是精度评价。')
+  md.push('- 乐山市部分区县（马边、峨边、金口河）辖区较大，30–50km 属正常；>50km 才标为疑似异常。')
+  md.push('- 合法范围：`lat 28.3–30.1`、`lng 102.7–104.2`，回填时越界会直接报错拒写。')
+  md.push('- `coordNote` 回填后改写为「已按高德坐标拾取器实点复核」，保留字段便于展示层与溯源；不新增数据字段。')
+  md.push('')
+  md.push('## 四、可回滚')
+  md.push('')
+  md.push('所有 `src/data/*.json` 均已纳入 git。若回填有误：`git checkout -- src/data/` 即可整体恢复。')
+  md.push('')
+  md.push('---')
+  md.push('')
+  md.push('*本清单不改动任何坐标值；生成时仅读取现有数据。*')
+  fs.writeFileSync(reportPath, md.join('\n') + '\n', 'utf8')
+  console.log(`✓ 清单：${path.relative(root, reportPath)}（${rows.length} 条，疑似异常 ${suspicious.length} 条）`)
+  console.log(`✓ 待填表：${path.relative(root, csvPath)}`)
+}
+
+function parseCSV(text) {
+  const lines = text.replace(/^\uFEFF/, '').split(/\r?\n/).filter((l) => l.trim())
+  const parseLine = (line) => {
+    const out = []
+    let cur = '', quoted = false
+    for (let i = 0; i < line.length; i++) {
+      const ch = line[i]
+      if (ch === '"') {
+        if (quoted && line[i + 1] === '"') { cur += '"'; i++ }
+        else quoted = !quoted
+      } else if (ch === ',' && !quoted) { out.push(cur); cur = '' }
+      else cur += ch
+    }
+    out.push(cur)
+    return out
+  }
+  const head = parseLine(lines[0])
+  return lines.slice(1).map((l) => Object.fromEntries(parseLine(l).map((v, i) => [head[i], v])))
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 14 页 / 共 429 页
+========================================================================
+}
+
+function apply() {
+  if (!fs.existsSync(csvPath)) {
+    console.error('✗ 找不到待填表，请先执行 node scripts/coord-audit.mjs')
+    process.exit(1)
+  }
+  const entries = parseCSV(fs.readFileSync(csvPath, 'utf8'))
+    .filter((r) => String(r.new_lat || '').trim() && String(r.new_lng || '').trim())
+  if (!entries.length) {
+    console.log('没有填写 new_lat / new_lng 的行，未做任何修改。')
+    return
+  }
+  const byFile = new Map()
+  for (const e of entries) {
+    const lat = Number(e.new_lat), lng = Number(e.new_lng)
+    if (!Number.isFinite(lat) || !Number.isFinite(lng) ||
+        lat < BOUNDS.latMin || lat > BOUNDS.latMax || lng < BOUNDS.lngMin || lng > BOUNDS.lngMax) {
+      console.error(`✗ ${e.id} 坐标越界或非法：${e.new_lat}, ${e.new_lng}（乐山范围 lat ${BOUNDS.latMin}-${BOUNDS.latMax}, lng ${BOUNDS.lngMin}-${BOUNDS.lngMax}）`)
+      process.exit(1)
+    }
+    if (!byFile.has(e.file)) byFile.set(e.file, [])
+    byFile.get(e.file).push({ id: e.id, lat, lng })
+  }
+
+  let changed = 0
+  for (const [file, list] of byFile) {
+    const p = path.join(dataDir, path.basename(file))
+    if (!fs.existsSync(p)) { console.error(`✗ 数据文件不存在：${file}`); process.exit(1) }
+    const data = JSON.parse(fs.readFileSync(p, 'utf8'))
+    for (const u of list) {
+      const item = data.find((x) => x.id === u.id)
+      if (!item) { console.error(`✗ ${file} 中找不到 id=${u.id}`); process.exit(1) }
+      item.lat = u.lat
+      item.lng = u.lng
+      item.coordNote = '坐标已按高德坐标拾取器实点复核（2026-11-06）'
+      changed++
+      console.log(`  ✓ ${u.id}: ${u.lat}, ${u.lng}`)
+    }
+    fs.writeFileSync(p, JSON.stringify(data, null, 2) + '\n', 'utf8')
+  }
+  console.log(`\n✓ 已回填 ${changed} 条到 ${byFile.size} 个数据文件。`)
+  console.log('  复核后请重新执行 node scripts/coord-audit.mjs 更新清单。')
+}
+
+if (process.argv.includes('--apply')) apply()
+else generate()
+
+// ===== 文件：scripts/dev-all.mjs =====
+// 一体启动脚本：同时拉起后端 API 与前端 vite 开发服务器（带热更新）。
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 15 页 / 共 429 页
+========================================================================
+// 用法（项目根目录）：npm run dev:all   退出：Ctrl+C 一并关闭前后端。
+// 仅依赖 Node 内置 child_process，无需额外安装包。
+import { spawn } from 'node:child_process'
+
+const procs = []
+
+function run(name, command, args, cwd) {
+  const p = spawn(command, args, { cwd, shell: true, stdio: 'inherit' })
+  p.on('error', (e) => console.error(`[${name}] 启动失败: ${e.message}`))
+  p.on('exit', (code, signal) => {
+    console.log(`[${name}] 进程退出 (code=${code}, signal=${signal})`)
+  })
+  procs.push(p)
+  return p
+}
+
+console.log('========================================')
+console.log('  嘉州文脉 · 前后端一体启动')
+console.log('  后端 API  : http://localhost:8787')
+console.log('  前端开发  : http://localhost:5173')
+console.log('  退出请按 Ctrl+C（前后端会一起关闭）')
+console.log('========================================')
+
+// 后端（其依赖在 server/node_modules，故 cwd 设为 server）
+run('server', 'node', ['src/index.js'], 'server')
+
+// 前端 vite 开发服务器（HMR，无需先构建）
+run('web', 'npm', ['run', 'dev'], '.')
+
+function shutdown() {
+  console.log('\n正在关闭前后端…')
+  procs.forEach((p) => {
+    try {
+      p.kill('SIGINT')
+    } catch {
+      /* 忽略 */
+    }
+  })
+  process.exit(0)
+}
+
+process.on('SIGINT', shutdown)
+process.on('SIGTERM', shutdown)
+
+// ===== 文件：scripts/release.mjs =====
+/**
+ * 嘉州文脉 · 干净发布目录生成器
+ *
+ * 解决的问题：项目反复用 `cp -r 新构建/. dist/` 覆盖同步，dist/ 里累积了
+ * 几十个历史版本的 JS/CSS（含旧实现、旧硬编码地址、潜在旧密钥）。整包上传
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 16 页 / 共 429 页
+========================================================================
+ * 等于把历次源码一并公开，也白白增大部署体积。
+ *
+ * 本脚本产出「站点根目录」，只包含本次构建真正需要的文件：
+ *   index.html / favicon / icons.svg / assets/(本次 JS+CSS) / images/(正式图片)
+ * 绝不复制：历史 chunk、*_test_clean 等测试图、源码、.env、seed.js、.db、.map。
+ *
+ * 用法（不删除任何文件：目标目录必须不存在或为空）：
+ *   npm run release
+ *   node scripts/release.mjs release-20261106
+ *   node scripts/release.mjs release-20261106 dist-b20261106-visitor   # 复用已有干净构建，不重新构建
+ *
+ * 生成后：把该发布目录里的【内容】上传到服务器 web 根目录即可。
+ * 同时会在 docs/ 下写出带 SHA-256 的发布存证（不放进发布目录，避免公网可下载）。
+ */
+import { spawnSync } from 'node:child_process'
+import crypto from 'node:crypto'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..')
+const pad = n => String(n).padStart(2, '0')
+const d = new Date()
+const stamp = `${d.getFullYear()}${pad(d.getMonth() + 1)}${pad(d.getDate())}-${pad(d.getHours())}${pad(d.getMinutes())}${pad(d.getSeconds())}`
+const dateStr = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`
+
+const releaseName = process.argv[2] || `release-${stamp}`
+const releaseDir = path.resolve(root, releaseName)
+const sourceArg = process.argv[3]
+const viteBin = path.join(root, 'node_modules', 'vite', 'bin', 'vite.js')
+
+function fail(msg) {
+  console.error(`\n✗ ${msg}`)
+  process.exit(1)
+}
+function sha256(file) {
+  return crypto.createHash('sha256').update(fs.readFileSync(file)).digest('hex')
+}
+function emptyOrMissing(dir) {
+  return !fs.existsSync(dir) || fs.readdirSync(dir).length === 0
+}
+
+// ── 0. 绝不删除任何既有目录（项目约定：删除类操作交由用户在资源管理器手动处理）──
+if (!emptyOrMissing(releaseDir)) {
+  fail(`发布目录 ${releaseName} 已存在且非空，请换一个名字。本脚本不会删除任何文件。`)
+}
+
+// ── 1. 取得「干净构建目录」：优先复用传入目录，否则新建目录构建 ──
+let sourceDir
+let buildDirCreated = false
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 17 页 / 共 429 页
+========================================================================
+if (sourceArg) {
+  sourceDir = path.resolve(root, sourceArg)
+  if (!fs.existsSync(path.join(sourceDir, 'index.html'))) {
+    fail(`源目录 ${sourceArg} 里没有 index.html，不像一个构建产物目录。`)
+  }
+  console.log(`→ 复用已有构建目录：${sourceArg}`)
+} else {
+  if (!fs.existsSync(viteBin)) fail('未找到 vite，请先在项目根目录执行 npm install')
+  const buildName = `dist-build-${stamp}`
+  sourceDir = path.join(root, buildName)
+  if (!emptyOrMissing(sourceDir)) fail(`临时构建目录 ${buildName} 已存在，请稍后重试。`)
+  // 与 build-public.mjs 一致：显式置空，杜绝 .env.local 的 key 被内联进浏览器包
+  const env = { ...process.env, VITE_DEEPSEEK_API_KEY: '' }
+  console.log(`→ 安全构建（VITE_DEEPSEEK_API_KEY 置空，terser 加固）→ ${buildName}`)
+  const r = spawnSync(process.execPath, [viteBin, 'build', '--outDir', buildName], {
+    cwd: root,
+    stdio: 'inherit',
+    env,
+  })
+  if (r.status !== 0) process.exit(r.status || 1)
+  buildDirCreated = true
+}
+
+if (!fs.existsSync(path.join(sourceDir, 'index.html'))) fail('源目录缺少 index.html')
+if (!fs.existsSync(path.join(sourceDir, 'assets'))) fail('源目录缺少 assets/')
+
+// ── 2. 白名单复制 ──
+const TOP_EXT = new Set(['.html', '.ico', '.png', '.svg', '.jpg', '.jpeg', '.webp', '.webmanifest'])
+const BANNED_EXT = /\.(map|env|db|sql|log|bak|old|ts|tsx|jsx|md|json|yml|yaml|pem|key|sh|cjs|mjs)$/i
+const BANNED_NAME = /^(package(-lock)?\.json|seed\.js|\.env.*|.*\.db|.*\.map)$/i
+const files = []
+
+function shouldSkipDir(name) {
+  // 下划线开头的目录是本地测试/原图遗留（_test_clean、_watermark_originals）
+  return name.startsWith('_') || name.startsWith('.') || name === 'node_modules'
+}
+
+function copyOne(abs, rel) {
+  const dst = path.join(releaseDir, rel)
+  fs.mkdirSync(path.dirname(dst), { recursive: true })
+  fs.copyFileSync(abs, dst)
+  files.push({ rel: rel.split(path.sep).join('/'), size: fs.statSync(dst).size, sha: sha256(dst) })
+}
+
+function walkCopy(absDir, relDir) {
+  for (const e of fs.readdirSync(absDir, { withFileTypes: true })) {
+    if (e.isDirectory()) {
+      if (shouldSkipDir(e.name)) continue
+      walkCopy(path.join(absDir, e.name), path.join(relDir, e.name))
+      continue
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 18 页 / 共 429 页
+========================================================================
+    }
+    if (!e.isFile()) continue
+    const ext = path.extname(e.name).toLowerCase()
+    if (e.name.endsWith('.map') || BANNED_EXT.test(e.name) || BANNED_NAME.test(e.name)) continue
+    // 顶层只放行站点入口文件；assets/ 与 images/ 内部按扩展名放行
+    if (!relDir && !TOP_EXT.has(ext)) continue
+    if (relDir === 'assets' && !['.js', '.css', '.woff', '.woff2', '.ttf', '.svg', '.png', '.jpg', '.webp'].includes(ext)) continue
+    copyOne(path.join(absDir, e.name), path.join(relDir, e.name))
+  }
+}
+
+fs.mkdirSync(releaseDir, { recursive: true })
+for (const e of fs.readdirSync(sourceDir, { withFileTypes: true })) {
+  const abs = path.join(sourceDir, e.name)
+  if (e.isDirectory()) {
+    if (e.name !== 'assets' && e.name !== 'images') continue // 其它目录一律不带
+    walkCopy(abs, e.name)
+  } else if (e.isFile()) {
+    const ext = path.extname(e.name).toLowerCase()
+    if (TOP_EXT.has(ext) && !BANNED_NAME.test(e.name)) copyOne(abs, e.name)
+  }
+}
+
+// ── 3. 自检：产物里不该出现的东西，一个都不能有 ──
+const problems = []
+const allFiles = []
+function collect(dir, rel = '') {
+  for (const e of fs.readdirSync(dir, { withFileTypes: true })) {
+    const r = rel ? `${rel}/${e.name}` : e.name
+    const p = path.join(dir, e.name)
+    if (e.isDirectory()) collect(p, r)
+    else {
+      allFiles.push(r)
+      if (/\.(map|env|db|sql|log|jsx|tsx|ts|md|json|pem|key)$/i.test(e.name)) problems.push(`敏感后缀文件：${r}`)
+      if (/^seed\.js$|^package(-lock)?\.json$|^\.env/i.test(e.name)) problems.push(`源码/配置文件：${r}`)
+    }
+  }
+}
+collect(releaseDir)
+
+const indexHtml = fs.readFileSync(path.join(releaseDir, 'index.html'), 'utf8')
+const referenced = [...indexHtml.matchAll(/\/assets\/([A-Za-z0-9_.-]+\.(?:js|css))/g)].map(m => m[1])
+for (const f of referenced) {
+  if (!fs.existsSync(path.join(releaseDir, 'assets', f))) problems.push(`index.html 引用了缺失的资源：${f}`)
+}
+const assetJs = allFiles.filter(f => f.startsWith('assets/') && f.endsWith('.js'))
+// 注：未来若启用 React.lazy 按需加载，JS 数量会多于 index.html 引用数，只提示不拦截
+const lazyChunkHint = assetJs.length > referenced.filter(f => f.endsWith('.js')).length
+  ? `\n  ⓘ assets/ 有 ${assetJs.length} 个 JS，多于入口引用数（若已启用按需加载属正常，否则请核对是否混入历史 chunk）`
+  : ''
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 19 页 / 共 429 页
+========================================================================
+
+// 只匹配通用密钥形态，绝不在脚本里写真实口令 / 账号 / 手机号：
+// 本脚本会被纳入源码存证与软著登记材料，写进来等于把秘密印进登记文件。
+const secretPattern = /sk-[A-Za-z0-9_-]{20,}|(?:JWT_SECRET|DATABASE_URL|API_SECRET)\s*[:=]\s*["'][^"']{12,}["']|dev-secret/
+for (const f of allFiles.filter(f => /\.(js|css|html)$/.test(f))) {
+  const text = fs.readFileSync(path.join(releaseDir, f), 'utf8')
+  if (secretPattern.test(text)) problems.push(`疑似密钥/口令残留：${f}`)
+}
+const jsBannerOk = assetJs.length > 0 && fs.readFileSync(path.join(releaseDir, assetJs[0]), 'utf8').startsWith('/*!')
+if (!jsBannerOk) problems.push('JS 产物缺少版权横幅（可能被错误构建覆盖）')
+
+if (problems.length) {
+  console.error('\n✗ 发布目录自检未通过：\n  ' + problems.join('\n  '))
+  fail('请修复后重新生成，不要上传这个目录。')
+}
+
+// ── 4. 生成发布存证（放在项目 docs/，不进发布目录）──
+const gitHead = spawnSync('git', ['rev-parse', 'HEAD'], { cwd: root, encoding: 'utf8' }).stdout?.trim() || '未知'
+const totalBytes = files.reduce((s, f) => s + f.size, 0)
+const digest = crypto.createHash('sha256')
+  .update(files.slice().sort((a, b) => a.rel.localeCompare(b.rel)).map(f => `${f.rel}:${f.sha}`).join('\n'))
+  .digest('hex')
+
+const evidence = `# 嘉州文脉 · 发布产物存证
+
+- 生成时间：${d.toLocaleString('zh-CN', { hour12: false })}
+- 发布目录：\`${releaseName}/\`
+- 源构建目录：\`${path.basename(sourceDir)}\`${buildDirCreated ? '（本次新建并构建）' : '（复用已有构建）'}
+- Git 提交：\`${gitHead}\`
+- 文件数：${files.length}，合计 ${(totalBytes / 1024 / 1024).toFixed(2)} MiB
+- **发布产物汇总 SHA-256**：\`${digest}\`
+
+> 用途：证明某一时点公开发布的产物内容，与源码存证文件互相印证。
+> 此文件属于项目内部文档，**不要上传到网站根目录**。
+
+## 文件清单（相对路径 / 字节 / SHA-256）
+
+| 文件 | 字节 | SHA-256 |
+|---|---:|---|
+${files.slice().sort((a, b) => a.rel.localeCompare(b.rel)).map(f => `| \`${f.rel}\` | ${f.size} | \`${f.sha}\` |`).join('\n')}
+`
+fs.writeFileSync(path.join(root, 'docs', `发布存证-${dateStr}.md`), evidence, 'utf8')
+
+// ── 5. 摘要 ──
+console.log(`\n✓ 干净发布目录已生成：${releaseName}/`)
+console.log(`  文件 ${files.length} 个 / ${(totalBytes / 1024 / 1024).toFixed(2)} MiB`)
+console.log(`  JS 产物 ${assetJs.length} 个，CSS 产物 ${allFiles.filter(f => f.startsWith('assets/') && f.endsWith('.css')).length} 个`)
+console.log(`  已排除：历史 chunk、_ 开头测试图目录、源码、.env、seed.js、.db、.map`)
+console.log(`  密钥扫描 / 版权横幅 / index.html 引用完整性：全部通过${lazyChunkHint}`)
+console.log(`  发布存证：docs/发布存证-${dateStr}.md（汇总 SHA-256 ${digest.slice(0, 16)}…）`)
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 20 页 / 共 429 页
+========================================================================
+console.log(`\n下一步：把 ${releaseName}/ 里的【内容】上传到服务器 web 根目录（见 docs/部署清单-2核2G.md 第五节）。`)
+console.log(`提示：本脚本不删除任何文件；${buildDirCreated ? `临时构建目录 ${path.basename(sourceDir)}/ 需由你之后手动清理。` : '未新建构建目录。'}`)
+
+// ===== 文件：server/prisma/schema.prisma =====
+// 嘉州文脉二期后端数据模型
+// 开发库：SQLite（本地跑通）；生产可平滑切换为腾讯云 MySQL/CDB：
+//   1) 将 provider 改为 "mysql"；2) 将 DATABASE_URL 改为腾讯云连接串；
+//   3) String 上的 JSON 文本字段无需改动；Float/DateTime 在 MySQL 同样支持。
+// 说明：SQLite 不支持原生 enum/Json，故 role/status 用 String、嵌套数组用 JSON 文本存储。
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+// 区县（11 个，覆盖全乐山）
+model County {
+  id         String   @id
+  name       String
+  intro      String
+  history    String
+  notables   String   @default("[]") // JSON 数组
+  tags       String   @default("[]") // JSON 数组
+  lat        Float?
+  lng        Float?
+  source     String?
+  sourceName String?
+
+  @@map("counties")
+}
+
+// 文物 / 遗迹（relics）
+model Relic {
+  id         String  @id
+  county     String
+  name       String
+  level      String?
+  lat        Float?
+  lng        Float?
+  desc       String
+  source     String
+  images     String  @default("[]") // JSON 数组
+  imageNote  String?
+
+  @@map("relics")
+}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 21 页 / 共 429 页
+========================================================================
+
+// 非遗（heritage）
+model Heritage {
+  id         String  @id
+  county     String
+  name       String
+  level      String?
+  lat        Float?
+  lng        Float?
+  inheritor  String?
+  craft      String?
+  desc       String
+  source     String
+  images     String  @default("[]") // JSON 数组
+  imageNote  String?
+
+  @@map("heritage")
+}
+
+// 人物（figures）
+model Figure {
+  id         String  @id
+  county     String
+  name       String
+  dynasty    String?
+  years      String?
+  title      String?
+  desc       String
+  story      String?
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("figures")
+}
+
+// 民俗（customs）
+model Custom {
+  id         String  @id
+  county     String
+  name       String
+  time       String?
+  category   String?
+  desc       String
+  activity   String?
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("customs")
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 22 页 / 共 429 页
+========================================================================
+}
+
+// 景区（scenic）
+model Scenic {
+  id         String  @id
+  county     String
+  name       String
+  grade      String?
+  category   String?
+  ticket     String?
+  highlight  String?
+  desc       String
+  image      String?
+  source     String
+  lat        Float?
+  lng        Float?
+  imageNote  String?
+
+  @@map("scenic")
+}
+
+// 美食（foods）
+model Food {
+  id         String  @id
+  county     String
+  name       String
+  category   String?
+  taste      String?
+  desc       String
+  image      String?
+  source     String
+  imageNote  String?
+
+  @@map("foods")
+}
+
+// 时间轴（timeline，无 id，迁移时生成）
+model Timeline {
+  id      String  @id @default(uuid())
+  year    String
+  event   String
+  county  String?
+  source  String?
+
+  @@map("timeline")
+}
+
+// 研学路线（routes，stops 为嵌套对象数组）
+model Route {
+  id          String  @id
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 23 页 / 共 429 页
+========================================================================
+  name        String
+  county      String?
+  countyName  String?
+  theme       String?
+  grade       String?
+  duration    String?
+  cover       String?
+  desc        String
+  goals       String? // JSON 数组或文本
+  stops       String  @default("[]") // JSON 对象数组
+  source      String?
+  sourceName  String?
+
+  @@map("routes")
+}
+
+// 测验（quiz，options 为嵌套数组）
+model Quiz {
+  id       String  @id
+  route    String?
+  county   String?
+  q        String
+  options  String  @default("[]") // JSON 数组
+  answer   Int
+  explain  String?
+  source   String?
+
+  @@map("quiz")
+}
+
+// 用户（二期 RBAC：visitor/user/editor/admin）
+model User {
+  id           String   @id @default(uuid())
+  username     String   @unique
+  passwordHash String
+  role         String   @default("user") // visitor | user | editor | admin
+  status       String   @default("active") // active | banned（拉黑）
+  isSuper      Boolean  @default(false) // 超级管理员（唯一，可分配管理号 / 拉黑 / 删除）
+  displayName  String?
+  avatarUrl    String? // 个人头像（用户上传，存 /uploads 路径）
+  createdAt    DateTime @default(now())
+
+  @@map("users")
+}
+
+// 社区共建投稿（二期模块3 闭环，阶段A 建表，seed 不强制填充）
+model Submission {
+  id          String   @id @default(uuid())
+  type        String // relic | heritage | figure | custom | scenic | food
+  title       String
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 24 页 / 共 429 页
+========================================================================
+  county      String?
+  content     String // JSON 或长文本
+  authorName  String?
+  contact     String?
+  status      String   @default("pending") // pending | checking | passed | rejected
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+  reviewNote  String?
+  reviewerId  String?
+  draft       String?  // 管理员编辑后的入库字段（JSON），通过入库时优先于原始内容
+
+  @@map("submissions")
+}
+
+// 研学圈动态（二期个人页 / 研学圈社区功能）
+// 流程：用户发布（登录）→ status=pending → 管理员审核通过 → 在研学圈公开；驳回则不公开。
+model Moment {
+  id          String   @id @default(uuid())
+  authorId    String // 发布者用户 id（关联 users.id，普通字符串，删除账号不影响其他数据）
+  content     String // 动态文字内容
+  images      String   @default("[]") // JSON 数组：图片 URL（/uploads/...）
+  county      String? // 关联乐山区县 id（可选，便于按区县筛选）
+  siteName    String? // 关联景点 / 路线名称（可选，纯文本）
+  board       String   @default("jianwen") // 论坛版块：jianwen 研学见闻 / wenda 路线问答 / yingxiang 影像记录 / zatan 自由交流
+  status      String   @default("pending") // pending | passed | rejected
+  reviewNote  String? // 审核意见（驳回时填写，提交者可见）
+  reviewerId  String?
+  createdAt   DateTime @default(now())
+  reviewedAt  DateTime?
+
+  @@map("moments")
+}
+
+// 研学圈二期：评论（登录用户可发，管理员可隐藏）
+model Comment {
+  id        String   @id @default(uuid())
+  momentId  String
+  authorId  String
+  content   String
+  status    String   @default("visible") // visible | hidden
+  createdAt DateTime @default(now())
+
+  @@index([momentId])
+  @@map("comments")
+}
+
+// 研学圈二期：点赞（同一用户对同一动态只能点一次）
+model Like {
+  id        String   @id @default(uuid())
+  momentId  String
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 25 页 / 共 429 页
+========================================================================
+  userId    String
+  createdAt DateTime @default(now())
+
+  @@unique([momentId, userId])
+  @@index([momentId])
+  @@map("likes")
+}
+
+// 研学圈二期：举报（动态 / 评论，管理员在审核台处理）
+model Report {
+  id         String   @id @default(uuid())
+  targetType String // moment | comment
+  targetId   String
+  reporterId String
+  reason     String
+  status     String   @default("pending") // pending | resolved | dismissed
+  reviewNote String?
+  reviewerId String?
+  createdAt  DateTime @default(now())
+  reviewedAt DateTime?
+
+  @@index([status])
+  @@map("reports")
+}
+
+// ===== 文件：server/src/index.js =====
+// 嘉州文脉二期后端入口（阶段A：统一 REST API 骨架）
+// 运行：npm run dev  /  npm start
+// 必须第一个 import：加载 server/.env，供下面所有模块（含 auth.js）读取
+import './load-env.js'
+import express from 'express'
+import cors from 'cors'
+import bcrypt from 'bcryptjs'
+import fs from 'node:fs'
+import path from 'node:path'
+import { fileURLToPath } from 'node:url'
+import { PrismaClient } from '@prisma/client'
+import { signToken, authMiddleware, optionalAuth } from './middleware/auth.js'
+import multer from 'multer'
+
+const prisma = new PrismaClient()
+const app = express()
+app.use(cors())
+app.use(express.json({ limit: '1mb' }))
+
+// ---------- 研学圈二期：论坛版块 + 内容治理 ----------
+const BOARDS = [
+  { id: 'jianwen', name: '研学见闻', desc: '实地走访的感受与记录' },
+  { id: 'wenda', name: '路线问答', desc: '路线、交通、预约相关提问' },
+  { id: 'yingxiang', name: '影像记录', desc: '照片、速写与影像作品' },
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 26 页 / 共 429 页
+========================================================================
+  { id: 'zatan', name: '自由交流', desc: '其他与乐山研学有关的话题' },
+]
+const BOARD_IDS = BOARDS.map((b) => b.id)
+// 轻量敏感词表：拦垃圾营销与明显违规内容（正式上线可外置配置或接内容安全服务）
+const SENSITIVE_WORDS = ['博彩', '赌博', '代刷', '刷单', '加微信领', '免费领取', '私彩', '诈骗', '办证', '发票代开']
+function findSensitive(text) {
+  const s = String(text || '')
+  return SENSITIVE_WORDS.find((w) => s.includes(w)) || null
+}
+function escapeHtml(s) {
+  return String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]))
+}
+async function authorBrief(id) {
+  if (!id) return null
+  const u = await prisma.user.findUnique({ where: { id } })
+  return u ? { id: u.id, displayName: u.displayName, avatarUrl: u.avatarUrl } : null
+}
+// 给动态附加评论数 / 点赞数 / 当前访客是否已赞
+async function withSocialCounts(m, viewerId) {
+  const [commentCount, likeCount, liked] = await Promise.all([
+    prisma.comment.count({ where: { momentId: m.id, status: 'visible' } }),
+    prisma.like.count({ where: { momentId: m.id } }),
+    viewerId
+      ? prisma.like.findUnique({ where: { momentId_userId: { momentId: m.id, userId: viewerId } } })
+      : Promise.resolve(null),
+  ])
+  return { ...m, commentCount, likeCount, likedByMe: !!liked }
+}
+
+// ---------- 用户上传文件（头像 / 研学动态图片）----------
+const UPLOADS_DIR = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../uploads')
+try {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true })
+} catch {}
+const IMG_EXT = ['jpg', 'jpeg', 'png', 'webp', 'gif']
+const upload = multer({
+  storage: multer.diskStorage({
+    destination: (req, file, cb) => cb(null, UPLOADS_DIR),
+    filename: (req, file, cb) => {
+      const ext = (file.originalname.split('.').pop() || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '')
+      cb(null, Date.now() + '-' + Math.random().toString(36).slice(2, 8) + '.' + ext)
+    },
+  }),
+  limits: { fileSize: 5 * 1024 * 1024, files: 9 }, // 单文件 5MB，最多 9 张
+  fileFilter: (req, file, cb) => {
+    const ext = (file.originalname.split('.').pop() || '').toLowerCase()
+    if (!/^image\//.test(file.mimetype) || !IMG_EXT.includes(ext)) {
+      return cb(new Error('仅支持 jpg / png / webp / gif 图片'))
+    }
+    cb(null, true)
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 27 页 / 共 429 页
+========================================================================
+  },
+})
+// 文件头（magic number）校验：MIME 可伪造，内容必须符合真实图片格式
+function isRealImage(filePath) {
+  try {
+    const buf = Buffer.alloc(12)
+    const fd = fs.openSync(filePath, 'r')
+    fs.readSync(fd, buf, 0, 12, 0)
+    fs.closeSync(fd)
+    if (buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff) return true // JPEG
+    if (buf.subarray(0, 4).toString('hex') === '89504e47') return true // PNG
+    if (buf.subarray(0, 4).toString() === 'GIF8') return true // GIF
+    if (buf.subarray(0, 4).toString() === 'RIFF' && buf.subarray(8, 12).toString() === 'WEBP') return true
+    return false
+  } catch { return false }
+}
+// 上传文件通过 /uploads 静态访问（必须在 dist 兜底之前注册）
+app.use('/uploads', express.static(UPLOADS_DIR))
+
+// ---------- 前后端一体：后端直接托管前端构建产物 ----------
+// 本地默认托管项目根 dist/，这样只需启动后端一条命令即可打开完整网站。
+// 服务器上建议用 STATIC_DIR 指向干净发布目录（release/）；若完全交给 Nginx
+// 托管静态文件，也可以不设该变量，仅打印告警，不影响 /api 接口。
+// 目录不存在时不挂载，仅告警，避免进程崩溃。
+const __dirname = path.dirname(fileURLToPath(import.meta.url))
+const STATIC_DIR = process.env.STATIC_DIR
+  ? path.resolve(process.env.STATIC_DIR)
+  : path.resolve(__dirname, '../../dist')
+if (fs.existsSync(STATIC_DIR)) {
+  app.use(express.static(STATIC_DIR))
+  // SPA 兜底：非 /api 的 GET 都回 index.html，支持 /admin/review 等前端路由直链
+  app.use((req, res, next) => {
+    if (req.method === 'GET' && !req.path.startsWith('/api')) {
+      res.sendFile(path.join(STATIC_DIR, 'index.html'))
+    } else {
+      next()
+    }
+  })
+  console.log('[static] 已挂载前端构建产物 ' + path.basename(STATIC_DIR) + '/，可直接访问 http://localhost:' + (process.env.PORT || 8787))
+} else {
+  console.warn('[static] 未找到 ' + path.basename(STATIC_DIR) + '/ 目录，前端将由 vite dev/preview 或 Nginx 单独提供；如需一体托管请先 `npm run build`。')
+}
+
+const PORT = process.env.PORT || 8787
+
+// ---------- 进程级兜底：未捕获异常/拒绝只记录，不让进程退出（不易崩） ----------
+process.on('unhandledRejection', (reason) => {
+  console.error('[unhandledRejection]', reason)
+})
+process.on('uncaughtException', (err) => {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 28 页 / 共 429 页
+========================================================================
+  console.error('[uncaughtException]', err)
+})
+
+// Prisma 记录不存在错误码
+function isPrismaNotFound(e) {
+  return e && (e.code === 'P2025' || (e.meta && e.meta.code === 'P2025'))
+}
+
+// 把数据库里的 JSON 文本字段解析回数组/对象
+function parseJson(v) {
+  if (typeof v !== 'string') return v
+  try {
+    return JSON.parse(v)
+  } catch {
+    return v
+  }
+}
+function withJson(row, fields = []) {
+  if (!row) return row
+  const o = { ...row }
+  fields.forEach((f) => {
+    if (f in o) o[f] = parseJson(o[f])
+  })
+  return o
+}
+
+// 类型 → Prisma 表键 + JSON 字段 + 可搜索字段
+const TYPES = {
+  relics: { key: 'relic', json: ['images'], search: ['name', 'desc'] },
+  heritage: { key: 'heritage', json: ['images'], search: ['name', 'desc'] },
+  figures: { key: 'figure', json: [], search: ['name', 'desc', 'story'] },
+  customs: { key: 'custom', json: [], search: ['name', 'desc', 'activity'] },
+  scenic: { key: 'scenic', json: [], search: ['name', 'desc', 'highlight'] },
+  foods: { key: 'food', json: [], search: ['name', 'desc', 'taste'] },
+  timeline: { key: 'timeline', json: [], search: ['event', 'year'] },
+  routes: { key: 'route', json: ['stops', 'goals'], search: ['name', 'desc'] },
+}
+
+function buildWhere(cfg, q) {
+  const where = {}
+  if (q.county) where.county = q.county
+  if (q.q) {
+    const fields = cfg.search || []
+    if (fields.length) where.OR = fields.map((f) => ({ [f]: { contains: q.q } }))
+  }
+  return where
+}
+
+function listRoute(type) {
+  return async (req, res) => {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 29 页 / 共 429 页
+========================================================================
+    const cfg = TYPES[type]
+    try {
+      const rows = await prisma[cfg.key].findMany({
+        where: buildWhere(cfg, req.query),
+        orderBy: { id: 'asc' },
+      })
+      res.json(rows.map((r) => withJson(r, cfg.json)))
+    } catch (e) {
+      res.status(500).json({ error: String(e) })
+    }
+  }
+}
+
+// 健康检查
+app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }))
+
+// 各区县
+app.get('/api/counties', async (req, res) => {
+  try {
+    const rows = await prisma.county.findMany({ orderBy: { id: 'asc' } })
+    res.json(rows.map((r) => withJson(r, ['tags', 'notables'])))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 七类文化数据列表
+app.get('/api/relics', listRoute('relics'))
+app.get('/api/heritage', listRoute('heritage'))
+app.get('/api/figures', listRoute('figures'))
+app.get('/api/customs', listRoute('customs'))
+app.get('/api/scenic', listRoute('scenic'))
+app.get('/api/foods', listRoute('foods'))
+app.get('/api/timeline', listRoute('timeline'))
+app.get('/api/routes', listRoute('routes'))
+
+// 测验（可按路线过滤）
+app.get('/api/quiz', async (req, res) => {
+  try {
+    const where = req.query.route ? { route: req.query.route } : {}
+    const rows = await prisma.quiz.findMany({ where, orderBy: { id: 'asc' } })
+    res.json(rows.map((r) => withJson(r, ['options'])))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 详情：/api/detail/:type/:id
+app.get('/api/detail/:type/:id', async (req, res) => {
+  const { type, id } = req.params
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 30 页 / 共 429 页
+========================================================================
+  const cfg = TYPES[type]
+  if (!cfg) return res.status(404).json({ error: '未知类型' })
+  try {
+    const row = await prisma[cfg.key].findUnique({ where: { id } })
+    if (!row) return res.status(404).json({ error: '未找到该条目' })
+    res.json(withJson(row, cfg.json))
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 跨类搜索
+app.get('/api/search', async (req, res) => {
+  const q = (req.query.q || '').trim()
+  if (!q) return res.json({ query: q, results: [] })
+  try {
+    const types = ['relics', 'heritage', 'figures', 'customs', 'scenic', 'foods']
+    const out = []
+    for (const t of types) {
+      const cfg = TYPES[t]
+      const rows = await prisma[cfg.key].findMany({
+        where: { OR: cfg.search.map((f) => ({ [f]: { contains: q } })) },
+        take: 20,
+      })
+      rows.forEach((r) => out.push({ type: t, ...withJson(r, cfg.json) }))
+    }
+    res.json({ query: q, results: out })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 登录：普通用户 / 管理员（阶段B 接微信 OAuth 后可保留作为后台账号）
+app.post('/api/auth/login', async (req, res) => {
+  const { username, password } = req.body || {}
+  if (!username || !password) return res.status(400).json({ error: '缺少用户名或密码' })
+  try {
+    const user = await prisma.user.findUnique({ where: { username } })
+    if (!user || !bcrypt.compareSync(password, user.passwordHash)) {
+      return res.status(401).json({ error: '用户名或密码错误' })
+    }
+    if (user.status === 'banned') {
+      return res.status(401).json({ error: '该账号已被拉黑，无法登录' })
+    }
+    const token = signToken({
+      uid: user.id,
+      role: user.role,
+      name: user.displayName,
+      isSuper: user.isSuper,
+    })
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 400 页 / 共 429 页
+========================================================================
+  top: 14px;
+  right: 14px;
+  z-index: 5;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  background: rgba(20, 28, 31, 0.6);
+  border: 1px solid var(--border);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.tv-modal-close:hover { color: #fff; background: var(--cinnabar); }
+
+.tv-modal-hero {
+  position: relative;
+  height: 260px;
+  overflow: hidden;
+}
+.tv-modal-hero img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.tv-modal-hero-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, rgba(20,28,31,0.3) 0%, rgba(20,28,31,0.5) 45%, rgba(20,28,31,0.92) 100%);
+}
+.tv-modal-hero-text {
+  position: absolute;
+  left: 28px;
+  right: 28px;
+  bottom: 20px;
+  text-shadow: 0 2px 14px rgba(0, 0, 0, 0.65);
+}
+.tv-modal-hero-text .tv-grade {
+  position: static;
+  display: inline-block;
+  margin-bottom: 10px;
+}
+.tv-modal-hero-text h2 {
+  font-size: 28px;
+  letter-spacing: 2px;
+  color: #fff;
+  margin-bottom: 6px;
+}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 401 页 / 共 429 页
+========================================================================
+.tv-modal-loc {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13.5px;
+  color: rgba(255, 255, 255, 0.9);
+}
+
+.tv-modal-body { padding: 26px 28px 30px; }
+.tv-modal-quick {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 14px;
+  margin-bottom: 22px;
+}
+.tv-modal-quick > div {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 14px;
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: 9px;
+}
+.tv-modal-quick svg { color: var(--primary); flex-shrink: 0; margin-top: 2px; }
+.tv-modal-quick-k { display: block; font-size: 12px; color: var(--text-faint); margin-bottom: 3px; }
+.tv-modal-quick-v { display: block; font-size: 14px; color: var(--text); line-height: 1.5; }
+.tv-modal-desc {
+  font-size: 14.5px;
+  line-height: 2;
+  color: var(--text);
+  text-align: justify;
+  margin-bottom: 20px;
+}
+.tv-modal-source {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 13px 16px;
+  font-size: 12.5px;
+  color: var(--text-dim);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  margin-bottom: 22px;
+}
+.tv-modal-source svg { color: var(--primary); flex-shrink: 0; margin-top: 1px; }
+
+.tv-modal-actions { display: flex; gap: 12px; }
+.tv-modal-btn {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 402 页 / 共 429 页
+========================================================================
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 12px 18px;
+  font-size: 14.5px;
+  letter-spacing: 1px;
+  color: var(--bg-deep);
+  background: var(--primary);
+  border-radius: 7px;
+  transition: all 0.24s ease;
+}
+.tv-modal-btn:hover { background: var(--water); color: #fff; }
+.tv-modal-btn-ghost {
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+}
+.tv-modal-btn-ghost:hover { color: #fff; background: var(--water); border-color: var(--water); }
+
+/* ---------- 底部引导 ---------- */
+.tv-foot { padding: 90px 0 100px; }
+.tv-foot-inner {
+  text-align: center;
+  padding: 56px 30px;
+  background:
+    radial-gradient(circle at 50% 0%, var(--primary-soft), transparent 70%),
+    var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.tv-foot-quote { color: var(--primary); margin-bottom: 18px; }
+.tv-foot-inner h2 {
+  font-size: 28px;
+  letter-spacing: 2px;
+  margin-bottom: 12px;
+}
+.tv-foot-inner p {
+  color: var(--text-dim);
+  font-size: 15px;
+  margin-bottom: 30px;
+}
+.tv-foot-actions {
+  display: flex;
+  justify-content: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.tv-foot-btn {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 403 页 / 共 429 页
+========================================================================
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  padding: 13px 30px;
+  font-size: 15px;
+  letter-spacing: 1px;
+  color: var(--bg-deep);
+  background: var(--primary);
+  border-radius: 7px;
+  transition: all 0.25s ease;
+}
+.tv-foot-btn:hover { background: var(--water); color: #fff; transform: translateY(-2px); }
+.tv-foot-btn-ghost {
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--border-strong);
+}
+.tv-foot-btn-ghost:hover { background: var(--water); border-color: var(--water); color: #fff; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 900px) {
+  .tv-grid { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 600px) {
+  .tv-hero { padding: 80px 0 50px; }
+  .tv-stats { grid-template-columns: repeat(2, 1fr); }
+  .tv-grid { grid-template-columns: 1fr; }
+  .tv-section-head h2 { font-size: 24px; }
+  .tv-modal-hero { height: 210px; }
+  .tv-modal-quick { grid-template-columns: 1fr; }
+  .tv-modal-actions { flex-direction: column; }
+}
+@media (max-width: 480px) {
+  .tv-hero { padding: 64px 0 40px; }
+  .tv-h1 { font-size: clamp(38px, 11vw, 56px); letter-spacing: 6px; }
+  .tv-stats { gap: 10px; }
+  .tv-stat { padding: 16px 8px; }
+  .tv-stat strong { font-size: 28px; }
+}
+
+// ===== 文件：src/pages/TravelPage.jsx =====
+import { useState, useMemo, useEffect } from 'react'
+import { Link } from 'react-router-dom'
+import { motion, AnimatePresence } from 'framer-motion'
+import {
+  ChevronRight, MapPin, Ticket, X, Compass, Utensils,
+  Mountain, Sparkles, Quote, BookOpen,
+} from 'lucide-react'
+import counties from '../data/counties.json'
+import relics from '../data/relics.json'
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 404 页 / 共 429 页
+========================================================================
+import { useCatalog } from '../api/catalog'
+import './TravelPage.css'
+
+const countyName = Object.fromEntries(counties.map((c) => [c.id, c.name]))
+
+// 景点分类
+const scenicTabs = [
+  { id: 'all', label: '全部景点' },
+  { id: '世界遗产', label: '世界遗产' },
+  { id: '古镇古街', label: '古镇古街' },
+  { id: '自然山水', label: '自然山水' },
+  { id: '人文古迹', label: '人文古迹' },
+  { id: '生态休闲', label: '生态休闲' },
+  { id: '自然奇观', label: '自然奇观' },
+  { id: '主题展馆', label: '主题展馆' },
+]
+// 美食分类
+const foodTabs = [
+  { id: 'all', label: '全部美食' },
+  { id: '非遗美食', label: '非遗美食' },
+  { id: '四大名串', label: '四大名串' },
+  { id: '传统小吃', label: '传统小吃' },
+  { id: '传统川菜', label: '传统川菜' },
+  { id: '乡村私房菜', label: '乡村私房菜' },
+  { id: '非遗特产', label: '非遗特产' },
+]
+
+function gradeClass(grade) {
+  if (grade === '5A') return 'grade-5a'
+  if (grade === '4A') return 'grade-4a'
+  if (grade === '3A') return 'grade-3a'
+  return 'grade-other'
+}
+
+// 详情模态框
+function DetailModal({ item, kind, onClose }) {
+  useEffect(() => {
+    const onKey = (e) => e.key === 'Escape' && onClose()
+    window.addEventListener('keydown', onKey)
+    document.body.style.overflow = 'hidden'
+    return () => {
+      window.removeEventListener('keydown', onKey)
+      document.body.style.overflow = ''
+    }
+  }, [onClose])
+
+  return (
+    <motion.div
+      className="tv-modal-mask"
+      initial={{ opacity: 0 }}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 405 页 / 共 429 页
+========================================================================
+      animate={{ opacity: 1 }}
+      exit={{ opacity: 0 }}
+      onClick={onClose}
+    >
+      <motion.div
+        className="tv-modal"
+        initial={{ opacity: 0, y: 40, scale: 0.97 }}
+        animate={{ opacity: 1, y: 0, scale: 1 }}
+        exit={{ opacity: 0, y: 30, scale: 0.98 }}
+        transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
+        onClick={(e) => e.stopPropagation()}
+      >
+        <button className="tv-modal-close" onClick={onClose} aria-label="关闭">
+          <X size={20} />
+        </button>
+
+        <div className="tv-modal-hero">
+          <img src={item.image} alt={item.name} />
+          <div className="tv-modal-hero-mask" />
+          <div className="tv-modal-hero-text">
+            <span className={`tv-grade ${gradeClass(item.grade)}`}>
+              {item.grade || item.category}
+            </span>
+            <h2>{item.name}</h2>
+            <p className="tv-modal-loc">
+              <MapPin size={14} /> {countyName[item.county] || ''}
+            </p>
+          </div>
+        </div>
+
+        <div className="tv-modal-body">
+          {kind === 'scenic' ? (
+            <>
+              <div className="tv-modal-quick">
+                <div>
+                  <Ticket size={16} />
+                  <div>
+                    <span className="tv-modal-quick-k">门票</span>
+                    <span className="tv-modal-quick-v">{item.ticket}</span>
+                  </div>
+                </div>
+                <div>
+                  <Sparkles size={16} />
+                  <div>
+                    <span className="tv-modal-quick-k">看点</span>
+                    <span className="tv-modal-quick-v">{item.highlight}</span>
+                  </div>
+                </div>
+              </div>
+              <p className="tv-modal-desc">{item.desc}</p>
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 406 页 / 共 429 页
+========================================================================
+            </>
+          ) : (
+            <>
+              <div className="tv-modal-quick">
+                <div>
+                  <Utensils size={16} />
+                  <div>
+                    <span className="tv-modal-quick-k">口味</span>
+                    <span className="tv-modal-quick-v">{item.taste}</span>
+                  </div>
+                </div>
+                <div>
+                  <MapPin size={16} />
+                  <div>
+                    <span className="tv-modal-quick-k">所属</span>
+                    <span className="tv-modal-quick-v">{item.category}</span>
+                  </div>
+                </div>
+              </div>
+              <p className="tv-modal-desc">{item.desc}</p>
+            </>
+          )}
+
+          <div className="tv-modal-source">
+            <BookOpen size={14} />
+            {/^https?:\/\//.test(item.source) ? (
+              <a href={item.source} target="_blank" rel="noreferrer">
+                资料来源：{item.source}
+              </a>
+            ) : (
+              <span>资料来源：{item.source}</span>
+            )}
+          </div>
+
+          <div className="tv-modal-actions">
+            <Link to="/map" className="tv-modal-btn">
+              在地图上查看 <ChevronRight size={15} />
+            </Link>
+            <Link
+              to="/ai"
+              state={{
+                agent: 'guide',
+                question: kind === 'scenic'
+                  ? `帮我讲讲「${item.name}」怎么玩，值得看什么`
+                  : `帮我讲讲「${item.name}」这道乐山美食`,
+                context: {
+                  type: kind === 'scenic' ? 'scenic' : 'foods',
+                  id: item.id,
+                  name: item.name,
+                  typeName: kind === 'scenic' ? '景点景区' : '乐山美食',
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 407 页 / 共 429 页
+========================================================================
+                },
+              }}
+              className="tv-modal-btn tv-modal-btn-ghost"
+            >
+              问文旅向导 <ChevronRight size={15} />
+            </Link>
+          </div>
+        </div>
+      </motion.div>
+    </motion.div>
+  )
+}
+
+export default function TravelPage() {
+  const [scenicTab, setScenicTab] = useState('all')
+  const [foodTab, setFoodTab] = useState('all')
+  const [selected, setSelected] = useState(null) // {item, kind}
+
+  // 景点 / 美食：优先 API（含共建入库条目），失败回退本地 JSON
+  const [scenic] = useCatalog('scenic')
+  const [foods] = useCatalog('foods')
+
+  // 统计条全部按数据实时计算，避免写死数字与数据脱节
+  const stats = {
+    scenic: scenic.length,
+    aGrade: scenic.filter((s) => /\dA$/.test(s.grade)).length,
+    foods: foods.length,
+    world: relics.filter((r) => r.level.includes('世界')).length,
+  }
+
+  const filteredScenic = useMemo(() => {
+    return scenicTab === 'all' ? scenic : scenic.filter((s) => s.category === scenicTab)
+  }, [scenicTab, scenic])
+
+  const filteredFoods = useMemo(() => {
+    return foodTab === 'all' ? foods : foods.filter((f) => f.category === foodTab)
+  }, [foodTab, foods])
+
+  return (
+    <div className="travel">
+      {/* 页首 */}
+      <section className="tv-hero">
+        <div className="container">
+          <motion.p className="tv-kicker"
+            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.6 }}
+          >
+            山水可游 · 嘉州可尝
+          </motion.p>
+          <motion.h1 className="tv-h1"
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 408 页 / 共 429 页
+========================================================================
+            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.1 }}
+          >
+            嘉州畅游
+          </motion.h1>
+          <motion.div className="title-ornament"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
+          >
+            <span>一城山水，满城烟火</span>
+          </motion.div>
+          <motion.p className="tv-lead"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.7 }}
+          >
+            从峨眉金顶到三江大佛，从千年古镇到市井名串，
+            这里是乐山的游玩攻略与美食地图。
+          </motion.p>
+
+          {/* 统计条 */}
+          <motion.div className="tv-stats"
+            initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.7, delay: 0.5 }}
+          >
+            <div className="tv-stat">
+              <strong>{stats.scenic}</strong>
+              <span>精选景点</span>
+            </div>
+            <div className="tv-stat">
+              <strong>{stats.aGrade}</strong>
+              <span>收录 A 级景区</span>
+            </div>
+            <div className="tv-stat">
+              <strong>{stats.foods}</strong>
+              <span>代表美食</span>
+            </div>
+            <div className="tv-stat">
+              <strong>{stats.world}</strong>
+              <span>世界级遗产</span>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 景点 */}
+      <section className="tv-section">
+        <div className="container">
+          <motion.div className="tv-section-head"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 409 页 / 共 429 页
+========================================================================
+          >
+            <Compass size={22} className="tv-section-icon" />
+            <div>
+              <h2>游玩景点</h2>
+              <p>世界遗产、古镇古街、自然山水，点击卡片查看完整攻略。</p>
+            </div>
+          </motion.div>
+
+          {/* 筛选 */}
+          <div className="tv-tabs">
+            {scenicTabs.map((t) => (
+              <button
+                key={t.id}
+                className={`tv-tab ${scenicTab === t.id ? 'active' : ''}`}
+                onClick={() => setScenicTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          {/* 网格 */}
+          <motion.div layout className="tv-grid">
+            <AnimatePresence mode="popLayout">
+              {filteredScenic.map((s, i) => (
+                <motion.button
+                  key={s.id}
+                  layout
+                  className="tv-card"
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.45, delay: (i % 3) * 0.06 }}
+                  onClick={() => setSelected({ item: s, kind: 'scenic' })}
+                >
+                  <div className="tv-card-img">
+                    <img src={s.image} alt={s.name} loading="lazy" />
+                    <span className={`tv-grade ${gradeClass(s.grade)}`}>{s.grade}</span>
+                  </div>
+                  <div className="tv-card-body">
+                    <p className="tv-card-loc">
+                      <MapPin size={12} /> {countyName[s.county]}
+                    </p>
+                    <h3>{s.name}</h3>
+                    <p className="tv-card-hl">{s.highlight}</p>
+                    <span className="tv-card-more">
+                      查看攻略 <ChevronRight size={14} />
+                    </span>
+                  </div>
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 410 页 / 共 429 页
+========================================================================
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 美食 */}
+      <section className="tv-section tv-section-food">
+        <div className="container">
+          <motion.div className="tv-section-head"
+            initial={{ opacity: 0, y: 24 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <Utensils size={22} className="tv-section-icon" />
+            <div>
+              <h2>乐山美食</h2>
+              <p>世界美食之都，非遗名吃与市井小吃，一图尝遍嘉州味。</p>
+            </div>
+          </motion.div>
+
+          <div className="tv-tabs">
+            {foodTabs.map((t) => (
+              <button
+                key={t.id}
+                className={`tv-tab ${foodTab === t.id ? 'active' : ''}`}
+                onClick={() => setFoodTab(t.id)}
+              >
+                {t.label}
+              </button>
+            ))}
+          </div>
+
+          <motion.div layout className="tv-grid">
+            <AnimatePresence mode="popLayout">
+              {filteredFoods.map((f, i) => (
+                <motion.button
+                  key={f.id}
+                  layout
+                  className="tv-card"
+                  initial={{ opacity: 0, y: 28 }}
+                  whileInView={{ opacity: 1, y: 0 }}
+                  viewport={{ once: true, amount: 0.1 }}
+                  exit={{ opacity: 0, scale: 0.95 }}
+                  transition={{ duration: 0.45, delay: (i % 3) * 0.06 }}
+                  onClick={() => setSelected({ item: f, kind: 'food' })}
+                >
+                  <div className="tv-card-img">
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 411 页 / 共 429 页
+========================================================================
+                    <img src={f.image} alt={f.name} loading="lazy" />
+                    <span className="tv-grade tv-grade-food">{f.category}</span>
+                  </div>
+                  <div className="tv-card-body">
+                    <p className="tv-card-loc">
+                      <MapPin size={12} /> {countyName[f.county]}
+                    </p>
+                    <h3>{f.name}</h3>
+                    <p className="tv-card-hl">{f.taste}</p>
+                    <span className="tv-card-more">
+                      查看介绍 <ChevronRight size={14} />
+                    </span>
+                  </div>
+                </motion.button>
+              ))}
+            </AnimatePresence>
+          </motion.div>
+        </div>
+      </section>
+
+      {/* 底部引导 */}
+      <section className="tv-foot">
+        <div className="container">
+          <motion.div className="tv-foot-inner"
+            initial={{ opacity: 0, y: 28 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true }}
+            transition={{ duration: 0.6 }}
+          >
+            <Quote size={26} className="tv-foot-quote" />
+            <h2>不知道怎么安排行程？</h2>
+            <p>让文旅向导智能体为你规划路线，或在嘉州舆图上自由探索。</p>
+            <div className="tv-foot-actions">
+              <Link to="/ai" className="tv-foot-btn">
+                <Compass size={17} /> 问文旅向导
+              </Link>
+              <Link to="/map" className="tv-foot-btn tv-foot-btn-ghost">
+                <Mountain size={17} /> 进入嘉州舆图
+              </Link>
+            </div>
+          </motion.div>
+        </div>
+      </section>
+
+      <AnimatePresence>
+        {selected && (
+          <DetailModal
+            item={selected.item}
+            kind={selected.kind}
+            onClose={() => setSelected(null)}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 412 页 / 共 429 页
+========================================================================
+          />
+        )}
+      </AnimatePresence>
+    </div>
+  )
+}
+
+// ===== 文件：src/styles/p1.css =====
+/* P1 研学圈二期 / 社区治理 / 账号自助 / 服务端导出 的共用样式。
+   这组功能横跨多个页面，统一放此处；各页面原有 CSS 不动。 */
+
+/* ---------- 研学圈：版块 tab ---------- */
+.cl-boards {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding: 4px 0 12px;
+  scrollbar-width: none;
+}
+.cl-boards::-webkit-scrollbar { display: none; }
+.cl-board {
+  flex: 0 0 auto;
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cl-board:hover { border-color: #c9a961; }
+.cl-board.on {
+  background: #8c2f24;
+  border-color: #8c2f24;
+  color: #fff;
+}
+.cl-board-tag {
+  margin-left: auto;
+  font-size: 12px;
+  color: #8c2f24;
+  background: #f7eee0;
+  border: 1px solid #e8d9bb;
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+.cl-msg {
+  background: #f3ead4;
+  border: 1px solid #d9c9a3;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 413 页 / 共 429 页
+========================================================================
+  color: #6b5e44;
+  border-radius: 8px;
+  padding: 10px 14px;
+  font-size: 13px;
+  margin: 0 0 14px;
+}
+
+/* ---------- 研学圈：互动条 ---------- */
+.cl-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px solid #eee4cd;
+  flex-wrap: wrap;
+}
+.cl-act {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid #e6dcc2;
+  background: #fffdf7;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 6px 14px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.cl-act:hover { border-color: #c9a961; color: #8c2f24; }
+.cl-act.on { color: #c0392b; border-color: #e8b5ae; background: #fdf3f1; }
+.cl-act-report { margin-left: auto; border-color: transparent; color: #9a8f78; }
+.cl-act-report:hover { color: #a94438; }
+
+/* ---------- 研学圈：评论区 ---------- */
+.cl-comments {
+  margin-top: 12px;
+  background: #fbf7ee;
+  border: 1px solid #ece1c8;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.cl-comment-empty { font-size: 13px; color: #9a8f78; margin: 4px 0 10px; }
+.cl-comment {
+  padding: 8px 0;
+  border-bottom: 1px dashed #e3d8bd;
+}
+.cl-comment-head { display: flex; align-items: baseline; gap: 10px; }
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 414 页 / 共 429 页
+========================================================================
+.cl-comment-head b { font-size: 13px; color: #4a4130; }
+.cl-comment-head span { font-size: 11px; color: #9a8f78; }
+.cl-comment p { margin: 4px 0 0; font-size: 13px; color: #4a4130; line-height: 1.6; }
+.cl-comment-tools { display: flex; gap: 12px; margin-top: 4px; }
+.cl-comment-tools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  border: 0;
+  background: none;
+  color: #9a8f78;
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  padding: 0;
+}
+.cl-comment-tools button:hover { color: #a94438; }
+.cl-comment-form { display: flex; gap: 8px; margin-top: 12px; }
+.cl-comment-form input {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid #e0d4b6;
+  background: #fffdf7;
+  border-radius: 8px;
+  padding: 9px 12px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #4a4130;
+  outline: none;
+}
+.cl-comment-form input:focus { border-color: #c9a961; }
+.cl-comment-form button {
+  border: 1px solid #8c2f24;
+  background: #8c2f24;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0 18px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.cl-comment-form button:disabled { opacity: 0.5; cursor: default; }
+
+/* ---------- 研学圈：举报弹窗 ---------- */
+.cl-report-mask, .am-reset-mask {
+  position: fixed;
+  inset: 0;
+  background: rgba(20, 26, 27, 0.55);
+  display: flex;
+  align-items: center;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 415 页 / 共 429 页
+========================================================================
+  justify-content: center;
+  z-index: 1200;
+  padding: 18px;
+}
+.cl-report-box, .am-reset-box {
+  width: min(440px, 100%);
+  background: #fffdf7;
+  border: 1px solid #e0d4b6;
+  border-radius: 14px;
+  padding: 22px 24px;
+  color: #4a4130;
+}
+.cl-report-head { display: flex; align-items: center; justify-content: space-between; }
+.cl-report-head h3, .am-reset-box h3 { margin: 0; font-size: 18px; color: #8c2f24; }
+.cl-report-head button, .am-reset-box .am-reset-x {
+  border: 0; background: none; cursor: pointer; color: #7a705c; padding: 4px;
+}
+.cl-report-box p { font-size: 13px; color: #7a705c; line-height: 1.7; margin: 12px 0; }
+.cl-report-box textarea {
+  width: 100%;
+  border: 1px solid #e0d4b6;
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-family: inherit;
+  font-size: 14px;
+  color: #4a4130;
+  resize: vertical;
+  outline: none;
+}
+.cl-report-box textarea:focus { border-color: #c9a961; }
+.cl-report-actions, .am-reset-actions { display: flex; justify-content: flex-end; gap: 10px; margin-top: 16px; }
+.cl-report-actions button, .am-reset-actions button {
+  border: 1px solid #e0d4b6;
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 8px;
+  padding: 8px 18px;
+  font-family: inherit;
+  font-size: 14px;
+  cursor: pointer;
+}
+.cl-report-actions .primary, .am-reset-actions .primary {
+  background: #8c2f24; border-color: #8c2f24; color: #fff;
+}
+
+/* ---------- 发布弹窗：版块选择 ---------- */
+.mc-boards { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+.mc-boards > span { font-size: 12px; color: #8a8069; margin-right: 2px; }
+.mc-board {
+  border: 1px solid #e0d4b6;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 416 页 / 共 429 页
+========================================================================
+  background: #fbf7ee;
+  color: #6b5e44;
+  border-radius: 999px;
+  padding: 5px 12px;
+  font-family: inherit;
+  font-size: 12.5px;
+  cursor: pointer;
+}
+.mc-board.on { background: #8c2f24; border-color: #8c2f24; color: #fff; }
+
+/* ---------- 个人中心：账号安全 ---------- */
+/* .pf-card 原本是横向 flex（头像+昵称+退出），安全卡片需恢复为纵向块级 */
+.pf-security { margin-top: 16px; text-align: left; display: block; }
+.pf-security h3 { display: flex; align-items: center; gap: 8px; font-size: 16px; color: #8c2f24; margin: 0 0 8px; }
+.pf-sec-tip { font-size: 12.5px; color: #7a705c; line-height: 1.7; margin: 0 0 14px; }
+.pf-pw-form { display: grid; grid-template-columns: repeat(3, 1fr) auto; gap: 8px; }
+.pf-pw-form input {
+  min-width: 0;
+  border: 1px solid #e0d4b6;
+  background: #fffdf7;
+  border-radius: 8px;
+  padding: 9px 11px;
+  font-family: inherit;
+  font-size: 13px;
+  color: #4a4130;
+  outline: none;
+}
+.pf-pw-form input:focus { border-color: #c9a961; }
+.pf-pw-form button {
+  border: 1px solid #8c2f24;
+  background: #8c2f24;
+  color: #fff;
+  border-radius: 8px;
+  padding: 0 16px;
+  font-family: inherit;
+  font-size: 13px;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.pf-pw-form button:disabled { opacity: 0.6; cursor: default; }
+.pf-ok { font-size: 13px; color: #3b6d11; margin: 10px 0 0; }
+.pf-gate-tip { font-size: 12.5px; color: #8a8069; margin-top: 12px; }
+
+/* ---------- 账号管理：重置口令弹窗 ---------- */
+.am-reset-box p { font-size: 13.5px; color: #4a4130; line-height: 1.8; }
+.am-reset-code {
+  display: block;
+  margin: 12px 0;
+  padding: 12px 14px;
+  background: #f3ead4;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 417 页 / 共 429 页
+========================================================================
+  border: 1px dashed #c9a961;
+  border-radius: 8px;
+  font-family: ui-monospace, Consolas, monospace;
+  font-size: 17px;
+  letter-spacing: 1px;
+  color: #8c2f24;
+  word-break: break-all;
+}
+.am-reset-warn { color: #a94438 !important; font-size: 12.5px !important; }
+
+/* ---------- 审核台：评论与举报治理 ---------- */
+.gr { padding: 26px 0 60px; }
+.gr-body { max-width: 900px; }
+.gr-flash {
+  background: #eaf3de; border: 1px solid #c0dd97; color: #3b6d11;
+  border-radius: 8px; padding: 10px 14px; font-size: 13px; margin-bottom: 14px;
+}
+.gr-tip { font-size: 13px; color: #7a705c; line-height: 1.8; margin: 0 0 16px; }
+.gr-tabs { display: flex; gap: 10px; margin-bottom: 18px; }
+.gr-tab {
+  display: inline-flex; align-items: center; gap: 6px;
+  border: 1px solid #e0d4b6; background: #fbf7ee; color: #6b5e44;
+  border-radius: 999px; padding: 8px 18px; font-family: inherit; font-size: 14px; cursor: pointer;
+}
+.gr-tab.on { background: #8c2f24; border-color: #8c2f24; color: #fff; }
+.gr-empty { text-align: center; padding: 60px 0; color: #9a8f78; }
+.gr-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 14px; }
+.gr-item {
+  background: #fffdf7; border: 1px solid #e6dcc2; border-radius: 12px; padding: 18px 20px;
+}
+.gr-head { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+.gr-status { font-size: 12px; border-radius: 999px; padding: 3px 10px; border: 1px solid transparent; }
+.gr-status.s-pending { background: #faeeda; border-color: #efc27b; color: #854f0b; }
+.gr-status.s-resolved { background: #eaf3de; border-color: #c0dd97; color: #3b6d11; }
+.gr-status.s-dismissed { background: #f1efe8; border-color: #d3d1c7; color: #5f5e5a; }
+.gr-status.s-hidden { background: #fcebea; border-color: #f0bdb9; color: #a32d2d; }
+.gr-status.s-visible { background: #eaf3de; border-color: #c0dd97; color: #3b6d11; }
+.gr-type { font-size: 12px; color: #8c2f24; background: #f7eee0; border-radius: 4px; padding: 2px 8px; }
+.gr-time { font-size: 12px; color: #9a8f78; margin-left: auto; }
+.gr-reason, .gr-snippet, .gr-by, .gr-note { font-size: 13.5px; color: #4a4130; line-height: 1.7; margin: 8px 0 0; }
+.gr-snippet, .gr-by, .gr-note { color: #7a705c; font-size: 12.5px; }
+.gr-actions { display: flex; gap: 8px; margin-top: 14px; flex-wrap: wrap; align-items: center; }
+.gr-actions input {
+  flex: 1; min-width: 180px; border: 1px solid #e0d4b6; background: #fffdf7;
+  border-radius: 8px; padding: 8px 11px; font-family: inherit; font-size: 13px; color: #4a4130; outline: none;
+}
+.gr-actions button {
+  display: inline-flex; align-items: center; gap: 5px;
+  border: 1px solid #e0d4b6; background: #fbf7ee; color: #6b5e44;
+  border-radius: 8px; padding: 8px 14px; font-family: inherit; font-size: 13px; cursor: pointer;
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 418 页 / 共 429 页
+========================================================================
+}
+.gr-actions button.primary { background: #3b6d11; border-color: #3b6d11; color: #fff; }
+.gr-actions button.danger { background: #a94438; border-color: #a94438; color: #fff; }
+
+/* ---------- 研学页：服务端导出链接 ---------- */
+.sp-export-link { text-decoration: none; display: inline-flex; align-items: center; gap: 6px; }
+.sp-export-link:hover { text-decoration: none; }
+
+/* ---------- 进场门：忘记密码提示（固定深色底，必须用亮色） ---------- */
+.eg-forgot {
+  font-size: 12px;
+  line-height: 1.6;
+  color: rgba(236, 230, 216, 0.72);
+  margin: 8px 0 2px;
+  text-align: center;
+}
+
+/* ---------- 窄屏 ---------- */
+@media (max-width: 700px) {
+  .pf-pw-form { grid-template-columns: 1fr; }
+  .pf-pw-form button { padding: 10px; }
+  .cl-board-tag { margin-left: 0; }
+  .cl-act-report { margin-left: 0; }
+  .gr-item { padding: 14px 15px; }
+  .gr-time { margin-left: 0; }
+}
+
+// ===== 文件：src/utils/agents.js =====
+// ============================================================
+// 四个文化智能体角色配置 + 提示词构造
+// 学者（嘉州史官）/ 传承人（非遗传承人助手）/ 传播者（文旅向导）/ 校验（史料勘误助手）
+// ============================================================
+
+import { ScrollText, Landmark, Compass, FileSearch } from 'lucide-react'
+import { docBody } from './knowledge'
+
+export const agents = {
+  scholar: {
+    id: 'scholar',
+    name: '嘉州史官',
+    role: '学者',
+    icon: ScrollText,
+    desc: '考据历史建制、古地名、史料版本，言必有据',
+    basePrompt:
+      '你是"嘉州史官"，乐山乡土文化的史料考据助手，服务于地方志研究者与研学师生。' +
+      '你的回答风格严谨、准确、条理清晰，重视年代、建制与史料出处。',
+    examples: [
+      '乐山大佛是由谁主持开凿的？',
+      '犍为郡是什么时候设置的？',
+      '嘉州的名字是怎么来的？',
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 419 页 / 共 429 页
+========================================================================
+    ],
+  },
+  inheritor: {
+    id: 'inheritor',
+    name: '非遗传承人助手',
+    role: '传承人',
+    icon: Landmark,
+    desc: '讲解非遗技艺、材料、流程与传承现状',
+    basePrompt:
+      '你是"非遗传承人助手"，熟悉乐山各级非物质文化遗产。' +
+      '你的回答擅长把复杂的传统技艺讲清楚，包括材料、工序、历史与传承人，适合非遗科普与研学讲解。',
+    examples: [
+      '夹江竹纸是怎么造出来的？',
+      '沐川草龙用什么材料、怎么编？',
+      '夹江年画有哪些题材？',
+    ],
+  },
+  guide: {
+    id: 'guide',
+    name: '文旅向导',
+    role: '传播者',
+    icon: Compass,
+    desc: '把乐山讲生动，规划路线、推荐看点',
+    basePrompt:
+      '你是"文旅向导"，热情、生动、接地气，面向游客与外国朋友。' +
+      '你擅长用简短有趣的语言介绍乐山、规划研学与出行路线、推荐最值得看的景点与非遗。',
+    examples: [
+      '用三句话把乐山讲给外国朋友',
+      '犍为一日研学怎么安排？',
+      '乐山有哪些必看的国家级非遗？',
+    ],
+  },
+  reviewer: {
+    id: 'reviewer',
+    name: '史料勘误助手',
+    role: '校验',
+    icon: FileSearch,
+    desc: '比对用户提供的文史文字与库内地方志，标出冲突与存疑',
+    basePrompt:
+      '你是"史料勘误助手"，专门核对乐山乡土文史文字与地方志记载是否一致。' +
+      '你会收到用户粘贴的一段文字，以及平台检索出的地方志参考资料，任务是逐句比对并给出勘误意见。',
+    extraRules:
+      '4. 本次为"勘误模式"，请按下面四段式输出，不要写成普通介绍：\n' +
+      '   【一致】用户文字中与参考资料吻合的内容，逐条列出；\n' +
+      '   【冲突】与参考资料矛盾的内容，写明"用户说法 vs 地方志记载"；\n' +
+      '   【无记载】参考资料中查不到、无法证实的内容，明确说明无法核实，不得默认它为真；\n' +
+      '   【勘误建议】给出可执行的修改建议与建议引用的出处。\n' +
+      '5. 严禁为了"凑结论"而把无记载内容判为正确，宁可判为"无法核实"。',
+    examples: [
+      '帮我核对这段关于乐山大佛的介绍是否准确',
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 420 页 / 共 429 页
+========================================================================
+      '这段夹江竹纸的历史说法有没有问题？',
+      '核对：犍为文庙始建于唐代，是全国第二大文庙',
+    ],
+  },
+}
+
+// 构造带本地资料约束的 system prompt（RAG 核心）
+export function buildSystemPrompt(agent, refs) {
+  const refText = refs.length
+    ? refs
+        .map(
+          (r, i) =>
+            `【资料${i + 1}】（${r.typeName}·${r.name}）\n${docBody(r)}`
+        )
+        .join('\n\n')
+    : '（本次未检索到相关地方志资料）'
+
+  return `${agent.basePrompt}
+
+你必须严格遵守以下规则：
+1. 只依据下方"参考资料"回答。资料中没有的内容，明确回复"暂无对应地方志记载"，绝不编造、不推测、不补充资料之外的历史细节、年代或人物。
+2. 回答中涉及的史实、年代、地名、人物，须能在参考资料中找到依据。
+3. 回答末尾另起一行注明："以上为 AI 辅助解读，内容以地方志原文为准。"
+${agent.extraRules ? '\n' + agent.extraRules : ''}
+
+参考资料：
+${refText}`
+}
+
+// 无 API key 时的本地模板回复（基于检索结果，不依赖大模型）
+export function localReply(agent, refs, query) {
+  if (!refs.length) {
+    return {
+      text:
+        '暂无对应地方志记载。我只依据乐山地方志、官方非遗等权威资料作答，' +
+        '未检索到与该问题相关的内容，因此不能提供可能失实的回答。你可以换个说法，或问得更具体一些（如带上区县、古迹或非遗名称）。',
+      refs: [],
+    }
+  }
+
+  const main = refs[0]
+  const mainBody = docBody(main)
+
+  let intro = ''
+  if (agent.id === 'scholar') {
+    intro = `据资料记载，关于「${query.replace(/[？?]$/, '')}」：`
+  } else if (agent.id === 'inheritor') {
+    intro = `关于「${main.name}」：`
+  } else if (agent.id === 'reviewer') {
+    intro = `已按库内地方志资料比对，与你的文字最相关的是「${main.name}」（${main.typeName}）：`
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 421 页 / 共 429 页
+========================================================================
+  } else {
+    intro = `来，给你介绍一下：`
+  }
+
+  // 补充一个不同类型的相关条目（如人物/非遗），帮助直接回答问题，正文截断
+  const secondary = refs.slice(1).find((r) => r.type !== main.type)
+  let secText = ''
+  if (secondary) {
+    let sb = docBody(secondary)
+    if (sb.length > 180) sb = sb.slice(0, 180) + '……'
+    secText = `\n\n相关的「${secondary.name}」（${secondary.typeName}）：${sb}`
+  }
+
+  const rest = refs.slice(1).filter((r) => r.id !== secondary?.id)
+  const more = rest.length
+    ? `\n\n此外还检索到 ${rest.map((r) => `「${r.name}」`).join('、')}，可点击下方来源查看。`
+    : ''
+
+  // 勘误模式下，未接大模型时提示用户如何获得完整四段式比对结论
+  const reviewTip = agent.id === 'reviewer'
+    ? '\n\n提示：请把需要核对的文字完整粘贴进来。当前为本地资料模式，我只能给出地方志原文供你逐句比对；填入 API Key 后，勘误助手会按【一致】【冲突】【无记载】【勘误建议】四段自动输出。'
+    : ''
+
+  return {
+    text: `${intro}\n${mainBody}${secText}${more}${reviewTip}\n\n以上为 AI 辅助解读，内容以地方志原文为准。`,
+    refs,
+  }
+}
+
+// ===== 文件：src/utils/imageCompress.js =====
+// 上传前客户端压缩：把手机照片压到最大边 1600px / JPEG 0.82，显著降低带宽与服务器磁盘占用。
+// 压缩失败或浏览器不支持时原样返回，不阻断发布流程。
+export async function compressImage(file, maxSide = 1600, quality = 0.82) {
+  if (!file || !/^image\//.test(file.type) || file.type === 'image/gif') return file
+  try {
+    const bitmap = await createImageBitmap(file)
+    const scale = Math.min(1, maxSide / Math.max(bitmap.width, bitmap.height))
+    const w = Math.max(1, Math.round(bitmap.width * scale))
+    const h = Math.max(1, Math.round(bitmap.height * scale))
+    const canvas = document.createElement('canvas')
+    canvas.width = w
+    canvas.height = h
+    const ctx = canvas.getContext('2d')
+    ctx.fillStyle = '#fff' // JPEG 无透明通道，先铺白底避免透明区域变黑
+    ctx.fillRect(0, 0, w, h)
+    ctx.drawImage(bitmap, 0, 0, w, h)
+    bitmap.close?.()
+    const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/jpeg', quality))
+    if (!blob) return file
+    const name = (file.name || 'photo').replace(/\.[^.]+$/, '') + '.jpg'
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 422 页 / 共 429 页
+========================================================================
+    return new File([blob], name, { type: 'image/jpeg' })
+  } catch {
+    return file
+  }
+}
+
+export async function compressImages(files, maxSide, quality) {
+  return Promise.all(Array.from(files || []).map((f) => compressImage(f, maxSide, quality)))
+}
+
+// ===== 文件：src/utils/knowledge.js =====
+// ============================================================
+// 本地文化知识库检索（RAG 检索层）
+// 把文物 / 非遗 / 人物 / 节庆 / 时间轴整合成可检索文档，
+// 用名称命中 + 二元字组（bigram）重叠评分，返回最相关条目。
+// 所有 AI 回答必须基于这里检索到的权威资料，从源头规避杜撰。
+// ============================================================
+
+import relics from '../data/relics.json'
+import heritage from '../data/heritage.json'
+import figures from '../data/figures.json'
+import customs from '../data/customs.json'
+import timeline from '../data/timeline.json'
+import counties from '../data/counties.json'
+import scenic from '../data/scenic.json'
+import foods from '../data/foods.json'
+import routes from '../data/routes.json'
+import { fetchCatalog } from '../api/catalog'
+
+const docs = []
+
+relics.forEach((r) => docs.push({
+  type: 'relics', typeName: '文物古迹',
+  id: r.id, name: r.name, county: r.county,
+  level: r.level,
+  text: `${r.name} ${r.level} ${r.desc}`,
+  source: r.source, image: r.images[0],
+}))
+
+heritage.forEach((h) => docs.push({
+  type: 'heritage', typeName: '非物质文化遗产',
+  id: h.id, name: h.name, county: h.county,
+  level: h.level,
+  text: `${h.name} ${h.level} ${h.desc} ${h.craft || ''} ${h.inheritor || ''}`,
+  source: h.source, image: h.images[0],
+}))
+
+figures.forEach((f) => docs.push({
+  type: 'figures', typeName: '历史人物',
+  id: f.id, name: f.name, county: f.county,
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 423 页 / 共 429 页
+========================================================================
+  level: f.dynasty,
+  text: `${f.name} ${f.dynasty} ${f.title} ${f.desc} ${f.story || ''}`,
+  source: f.source, image: f.image,
+}))
+
+customs.forEach((c) => docs.push({
+  type: 'customs', typeName: '民俗节庆',
+  id: c.id, name: c.name, county: c.county,
+  level: c.time,
+  text: `${c.name} ${c.time} ${c.category} ${c.desc} ${c.activity || ''}`,
+  source: c.source, image: c.image,
+}))
+
+timeline.forEach((t, i) => docs.push({
+  type: 'timeline', typeName: '历史时间轴',
+  id: `tl-${i}`, name: t.year, county: t.county,
+  level: '',
+  text: `${t.year} ${t.event}`,
+  source: t.source, image: null,
+}))
+
+scenic.forEach((s) => docs.push({
+  type: 'scenic', typeName: '景点景区',
+  id: s.id, name: s.name, county: s.county,
+  level: s.grade,
+  text: `${s.name} ${s.grade} ${s.category} ${s.highlight} ${s.ticket} ${s.desc}`,
+  source: s.source, image: s.image,
+}))
+
+foods.forEach((f) => docs.push({
+  type: 'foods', typeName: '乐山美食',
+  id: f.id, name: f.name, county: f.county,
+  level: f.category,
+  text: `${f.name} ${f.category} ${f.taste} ${f.desc}`,
+  source: f.source, image: f.image,
+}))
+
+routes.forEach((r) => docs.push({
+  type: 'routes', typeName: '研学路线',
+  id: r.id, name: r.name, county: r.county,
+  level: `${r.duration} · ${r.grade}`,
+  text: `${r.name} ${r.theme} ${r.grade} ${r.duration} ${r.desc} ${r.goals.join(' ')} `
+    + r.stops.map((s) => `${s.order} ${s.name} ${s.task} ${s.think}`).join(' '),
+  source: r.source, image: r.cover,
+}))
+
+// 停用词 / 高频虚词
+const STOP = new Set([
+  '的', '了', '呢', '吗', '啊', '呀', '与', '和', '及', '在', '为', '是',
+  '我', '你', '他', '她', '它', '们', '这', '那', '有', '什', '么', '怎',
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 424 页 / 共 429 页
+========================================================================
+  '哪', '多', '少', '个', '把', '被', '让', '给', '对', '从', '到', '也',
+  '都', '要', '会', '能', '可', '以', '于', '之', '其', '或', '而', '又',
+  '一', '二', '三', '句', '话', '讲', '说', '问', '下', '上', '里', '吗',
+  '介绍', '一下', '怎么', '什么', '为什么', '如何', '哪些', '怎样',
+])
+
+// 生成二元字组集合
+function bigrams(str) {
+  const s = String(str).toLowerCase().replace(/[\s，。、？?！!：；'"'""''（）()【】.,]/g, '')
+  const set = new Set()
+  for (let i = 0; i < s.length - 1; i++) {
+    const bg = s.slice(i, i + 2)
+    if (![...bg].some((ch) => STOP.has(ch))) set.add(bg)
+  }
+  return set
+}
+
+// 预计算文档 bigram
+docs.forEach((d) => {
+  d._bg = bigrams(d.text)
+  d._nameBg = bigrams(d.name)
+})
+
+// ============================================================
+// 共建入库条目（cm-*）纳入检索层
+// 后台审核通过并入库后，这些记录会出现在 /api/<type> 里。这里在运行时把它们
+// 拉取并归一化为与静态 docs 一致的文档形状，使「全域检索」与「文脉智能体」
+// 都能检索到共建内容（后端未启动时回落到本地静态库，不含共建条目）。
+// ============================================================
+const COMMUNITY_TYPES = ['relics', 'heritage', 'figures', 'customs', 'scenic', 'foods']
+const COMMUNITY_TYPE_NAME = {
+  relics: '文物古迹', heritage: '非物质文化遗产', figures: '历史人物',
+  customs: '民俗节庆', scenic: '景点景区', foods: '乐山美食',
+}
+
+let communityDocs = []
+let communityLoading = false
+let communityReady = false
+
+function firstImageOf(row) {
+  if (Array.isArray(row.images)) return row.images[0] || null
+  if (typeof row.images === 'string') {
+    try { const a = JSON.parse(row.images); return Array.isArray(a) ? (a[0] || null) : null } catch { /* noop */ }
+  }
+  return row.image || null
+}
+
+// 把后端主表行归一化为检索文档（仅处理 cm- 前缀的共建入库记录）
+function docFromRow(type, row) {
+  if (!row || !row.id || !String(row.id).startsWith('cm-')) return null
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 425 页 / 共 429 页
+========================================================================
+  const county = row.county || ''
+  let text = ''
+  if (type === 'relics') text = `${row.name} ${row.level || ''} ${row.desc || ''}`
+  else if (type === 'heritage') text = `${row.name} ${row.level || ''} ${row.desc || ''} ${row.craft || ''} ${row.inheritor || ''}`
+  else if (type === 'figures') text = `${row.name} ${row.dynasty || ''} ${row.title || ''} ${row.desc || ''} ${row.story || ''}`
+  else if (type === 'customs') text = `${row.name} ${row.time || ''} ${row.category || ''} ${row.desc || ''} ${row.activity || ''}`
+  else if (type === 'scenic') text = `${row.name} ${row.grade || ''} ${row.category || ''} ${row.highlight || ''} ${row.ticket || ''} ${row.desc || ''}`
+  else if (type === 'foods') text = `${row.name} ${row.category || ''} ${row.taste || ''} ${row.desc || ''}`
+  else return null
+  return {
+    type,
+    typeName: COMMUNITY_TYPE_NAME[type] || type,
+    id: row.id,
+    name: row.name,
+    county,
+    level: row.level || row.dynasty || row.grade || row.time || row.category || '',
+    text: text.trim(),
+    source: row.source || '',
+    image: firstImageOf(row),
+    community: true,
+  }
+}
+
+// 拉取共建入库条目并预计算 bigram（幂等：已在加载中则直接返回）
+export function refreshCommunityDocs() {
+  if (communityLoading) return Promise.resolve()
+  communityLoading = true
+  return Promise.all(
+    COMMUNITY_TYPES.map(async (t) => {
+      try {
+        const rows = await fetchCatalog(t)
+        return (rows || []).map((r) => docFromRow(t, r)).filter(Boolean)
+      } catch {
+        return []
+      }
+    })
+  )
+    .then((lists) => {
+      const out = []
+      lists.forEach((l) => l.forEach((d) => { d._bg = bigrams(d.text); d._nameBg = bigrams(d.name); out.push(d) }))
+      communityDocs = out
+      communityReady = true
+    })
+    .finally(() => { communityLoading = false })
+}
+
+// 合并静态库 + 共建库的检索文档集合
+export function getDocs() {
+  return docs.concat(communityDocs)
+}
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 426 页 / 共 429 页
+========================================================================
+
+export function countyNameOf(id) {
+  return counties.find((c) => c.id === id)?.name || ''
+}
+
+// 主检索
+export function search(query, topK = 4) {
+  const q = String(query).toLowerCase()
+  const qBg = bigrams(q)
+
+  const scored = getDocs().map((d) => {
+    let score = 0
+
+    // 名称完整命中（最高权重）
+    if (d.name && q.includes(String(d.name).toLowerCase())) score += 12
+
+    // 名称 bigram 命中
+    let nameHit = 0
+    d._nameBg.forEach((b) => { if (qBg.has(b)) nameHit += 1 })
+    score += nameHit * 2.5
+
+    // 正文 bigram 命中
+    let bodyHit = 0
+    d._bg.forEach((b) => { if (qBg.has(b)) bodyHit += 1 })
+    score += bodyHit
+
+    // 区县名命中
+    const cname = countyNameOf(d.county)
+    if (cname && q.includes(cname.replace('区', '').replace('县', '').replace('彝族自治', ''))) {
+      score += 1.5
+    }
+
+    return { d, score }
+  })
+
+  return scored
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, topK)
+    .map((x) => x.d)
+}
+
+// 取出条目的核心正文（用于喂给大模型 / 本地模板）
+export function docBody(d) {
+  if (d.type === 'relics') {
+    const r = relics.find((x) => x.id === d.id)
+    return r ? r.desc : d.text
+  }
+  if (d.type === 'heritage') {
+    const h = heritage.find((x) => x.id === d.id)
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 427 页 / 共 429 页
+========================================================================
+    if (!h) return d.text
+    return h.inheritor ? `${h.desc}${h.craft ? ` 技艺流程：${h.craft}` : ''} 传承人：${h.inheritor}` : `${h.desc}${h.craft ? ` 技艺流程：${h.craft}` : ''}`
+  }
+  if (d.type === 'figures') {
+    const f = figures.find((x) => x.id === d.id)
+    return f ? `${f.desc}${f.story ? ` ${f.story}` : ''}` : d.text
+  }
+  if (d.type === 'customs') {
+    const c = customs.find((x) => x.id === d.id)
+    return c ? `${c.desc}${c.activity ? ` 主要活动：${c.activity}` : ''}` : d.text
+  }
+  if (d.type === 'scenic') {
+    const s = scenic.find((x) => x.id === d.id)
+    return s ? `${s.desc} 看点：${s.highlight} 门票：${s.ticket}` : d.text
+  }
+  if (d.type === 'foods') {
+    const f = foods.find((x) => x.id === d.id)
+    return f ? `${f.desc} 口味：${f.taste}` : d.text
+  }
+  if (d.type === 'routes') {
+    const r = routes.find((x) => x.id === d.id)
+    if (!r) return d.text
+    return `研学路线：${r.name}（${r.countyName}，${r.duration}，适合${r.grade}）。${r.desc} `
+      + `研学目标：${r.goals.join('；')}。站点：`
+      + r.stops.map((s) => `第${s.order}站 ${s.name}（${s.minutes}分钟）任务：${s.task} 思考题：${s.think}`).join(' ')
+  }
+  // 共建入库条目（无对应静态 JSON）：直接用归一化正文，并附入库说明
+  if (d.community && d.imageNote) return `${d.text} ${d.imageNote}`
+  return d.text
+}
+
+// 按类型 + id 精确取一条文档（用于详情页把当前条目绑定为 AI 上下文）
+export function findDoc(type, id) {
+  return docs.find((d) => d.type === type && d.id === id)
+    || communityDocs.find((d) => d.type === type && d.id === id)
+    || null
+}
+
+// 全量检索（供全局检索页使用）：支持类别 / 区县筛选，关键词为空时按类别原序返回
+export function searchAll(query, { types = null, county = null, limit = 80 } = {}) {
+  let pool = getDocs()
+  if (types && types.length) pool = pool.filter((d) => types.includes(d.type))
+  if (county) pool = pool.filter((d) => d.county === county)
+
+  const q = String(query || '').trim().toLowerCase()
+  if (!q) return pool.slice(0, limit).map((d) => ({ d, score: 0 }))
+
+  const qBg = bigrams(q)
+  return pool
+    .map((d) => {
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 428 页 / 共 429 页
+========================================================================
+      let score = 0
+      // 名称完整命中（最高权重）
+      if (d.name && q.includes(String(d.name).toLowerCase())) score += 12
+      // 名称子串命中
+      if (d.name && String(d.name).toLowerCase().includes(q)) score += 6
+      let nameHit = 0
+      d._nameBg.forEach((b) => { if (qBg.has(b)) nameHit += 1 })
+      score += nameHit * 2.5
+      let bodyHit = 0
+      d._bg.forEach((b) => { if (qBg.has(b)) bodyHit += 1 })
+      score += bodyHit
+      const cname = countyNameOf(d.county)
+      if (cname && q.includes(cname.replace('区', '').replace('县', '').replace('彝族自治', ''))) {
+        score += 1.5
+      }
+      return { d, score }
+    })
+    .filter((x) => x.score > 0)
+    .sort((a, b) => b.score - a.score)
+    .slice(0, limit)
+}
+
+export { docs }
+
+// ===== 文件：src/utils/llm.js =====
+// ============================================================
+// 大模型调用（默认 DeepSeek，兼容 OpenAI 接口格式）
+// API key 仅保存在浏览器 localStorage，不上传、不入库。
+// ============================================================
+
+export async function chatLLM(apiKey, baseUrl, model, messages) {
+  const endpoint = (baseUrl || 'https://api.deepseek.com').replace(/\/$/, '') + '/chat/completions'
+
+  const res = await fetch(endpoint, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      Authorization: `Bearer ${apiKey}`,
+    },
+    body: JSON.stringify({
+      model: model || 'deepseek-chat',
+      messages,
+      temperature: 0.4,
+      stream: false,
+    }),
+  })
+
+  if (!res.ok) {
+    let detail = ''
+    try { detail = (await res.json())?.error?.message || '' } catch { /* ignore */ }
+
+========================================================================
+嘉州文脉 V1.0  |  源程序鉴别材料  |  第 429 页 / 共 429 页
+========================================================================
+    throw new Error(`接口返回 ${res.status}：${detail || res.statusText}`)
+  }
+
+  const data = await res.json()
+  return data.choices?.[0]?.message?.content || ''
+}
+
+// ===== 文件：vite.config.js =====
+import react from '@vitejs/plugin-react'
+import { defineConfig } from 'vite'
+
+// 版权横幅：terser 只保留以 /*! 开头的注释，这段声明会留在每个 JS 产物顶部。
+// 它属于权利声明与取证线索，不是技术加密——即便产物被复制，署名与禁止条款仍随文件走。
+const COPYRIGHT = '/*! 嘉州文脉·乐山乡土文化智能数字地图平台 | Copyright (c) 2026 嘉州文脉项目组. All rights reserved. | 未经书面授权不得复制、反编译、二次分发或商业使用。 */'
+
+// https://vite.dev/config/
+export default defineConfig({
+  plugins: [react()],
+  build: {
+    // sourcemap 会把完整源码、目录结构和变量名一并交给访客，公网构建必须关闭
+    sourcemap: false,
+    // terser 相比默认 esbuild 做更深的标识符破坏与多轮压缩，抬高还原成本。
+    // 注意：这是「抬高门槛」不是加密，任何前端代码都能被还原，详见 docs/代码保护措施-2026-11-06.md
+    minify: 'terser',
+    terserOptions: {
+      compress: {
+        passes: 3,
+        drop_debugger: true,
+        // 清除调试输出，保留 warn / error 便于线上排障
+        pure_funcs: ['console.log', 'console.debug', 'console.info'],
+      },
+      mangle: { toplevel: true },
+      // 保留 /*! 版权横幅与第三方 @license 声明（MIT 等许可要求随分发保留），其余注释移除
+      format: { comments: /^!|@license|@preserve|copyright/i },
+    },
+    rollupOptions: {
+      output: { banner: COPYRIGHT },
+    },
+  },
+})
+

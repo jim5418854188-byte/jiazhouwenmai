@@ -91,24 +91,28 @@ function isRealImage(filePath) {
 // 上传文件通过 /uploads 静态访问（必须在 dist 兜底之前注册）
 app.use('/uploads', express.static(UPLOADS_DIR))
 
-// ---------- 前后端一体：后端直接托管前端构建产物（dist）----------
-// 这样只需启动后端一条命令，打开 http://localhost:8787 即为完整网站（前端+后端同进程）。
-// dist 不存在（如尚未构建）时不挂载，仅告警，避免进程崩溃。
+// ---------- 前后端一体：后端直接托管前端构建产物 ----------
+// 本地默认托管项目根 dist/，这样只需启动后端一条命令即可打开完整网站。
+// 服务器上建议用 STATIC_DIR 指向干净发布目录（release/）；若完全交给 Nginx
+// 托管静态文件，也可以不设该变量，仅打印告警，不影响 /api 接口。
+// 目录不存在时不挂载，仅告警，避免进程崩溃。
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
-const DIST = path.resolve(__dirname, '../../dist')
-if (fs.existsSync(DIST)) {
-  app.use(express.static(DIST))
+const STATIC_DIR = process.env.STATIC_DIR
+  ? path.resolve(process.env.STATIC_DIR)
+  : path.resolve(__dirname, '../../dist')
+if (fs.existsSync(STATIC_DIR)) {
+  app.use(express.static(STATIC_DIR))
   // SPA 兜底：非 /api 的 GET 都回 index.html，支持 /admin/review 等前端路由直链
   app.use((req, res, next) => {
     if (req.method === 'GET' && !req.path.startsWith('/api')) {
-      res.sendFile(path.join(DIST, 'index.html'))
+      res.sendFile(path.join(STATIC_DIR, 'index.html'))
     } else {
       next()
     }
   })
-  console.log('[static] 已挂载前端构建产物 dist/，可直接访问 http://localhost:' + (process.env.PORT || 8787))
+  console.log('[static] 已挂载前端构建产物 ' + path.basename(STATIC_DIR) + '/，可直接访问 http://localhost:' + (process.env.PORT || 8787))
 } else {
-  console.warn('[static] 未找到 dist/ 目录，前端将由 vite dev/preview 单独提供；如需一体托管请先 `npm run build`。')
+  console.warn('[static] 未找到 ' + path.basename(STATIC_DIR) + '/ 目录，前端将由 vite dev/preview 或 Nginx 单独提供；如需一体托管请先 `npm run build`。')
 }
 
 const PORT = process.env.PORT || 8787

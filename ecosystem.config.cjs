@@ -13,6 +13,7 @@ module.exports = {
         NODE_ENV: 'production',
         PORT: 8787,
         HOST: '127.0.0.1', // 只监听本机，由 Nginx 反代；安全组不必开放 8787
+        STATIC_DIR: '/var/www/jiazhou-wenmai/release', // 干净发布目录；源码不在 web 根内
       },
       max_memory_restart: '450M', // 2G 机器留出余量，防止异常内存增长拖垮系统
       out_file: '/var/log/jiazhou-wenmai/out.log',

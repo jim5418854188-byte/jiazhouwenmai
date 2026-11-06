@@ -15,6 +15,9 @@ dist-*/
 dist-*-legacy/
 dist-backup*/
 dist-ssr/
+# 干净发布目录（release.mjs 生成，内容可直接上传服务器；本地留存便于回溯）
+release-*/
+dist-build-*/
 *.local
 
 # 临时构建检查 / 下载缓存目录
