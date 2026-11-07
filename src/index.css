@@ -184,3 +184,30 @@ html, body { overflow-x: clip; }
 
 /* 通用媒体元素不溢出 */
 img, canvas, svg, video { max-width: 100%; height: auto; }
+
+/* ---------- 移动端底图：避开 background-attachment: fixed 的坑 ----------
+   iOS Safari / 微信内置浏览器 / 部分 Android WebView 对 fixed 背景支持有缺陷：
+   会按「整个文档高度」去 cover 底图，于是山峦被放大好几倍、首屏只剩一片纯色，
+   或滚动时背景跳动。改用一层固定定位的伪元素承载底图（相对视口，不随文档变高）。
+   只在 ≤768px 生效，桌面端完全保持原样。 */
+@media (max-width: 768px) {
+  body {
+    isolation: isolate;        /* 建 stacking context，让 z-index:-1 的伪元素稳定落在内容之下 */
+    background-image: none;    /* 关掉 body 上那张会被按文档高度拉爆的底图 */
+  }
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-color: var(--bg);
+    background-image:
+      radial-gradient(ellipse 65% 42% at 18% 8%, var(--primary-soft), transparent 60%),
+      radial-gradient(ellipse 55% 38% at 86% 26%, rgba(111, 160, 166, 0.06), transparent 60%),
+      var(--bg-mountain);
+    background-size: auto, auto, cover;
+    background-position: 0 0, 0 0, center bottom;
+    background-repeat: no-repeat;
+  }
+}

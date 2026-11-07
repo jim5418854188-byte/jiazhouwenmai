@@ -274,6 +274,18 @@
 .eg-skip:hover { color: #fff; border-color: rgba(255, 255, 255, 0.3); }
 
 @media (max-width: 480px) {
+  /* 小屏（尤其 iPhone SE / 键盘弹起时）整屏内容会超出视口，
+     原本 overflow:hidden 会把登录按钮、注册入口直接裁掉且无法滚动。
+     改成可滚动 + auto margin：内容不足一屏时仍垂直居中，超出时能滚到底。 */
+  .eg {
+    align-items: flex-start;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    padding: max(20px, env(safe-area-inset-top)) 16px max(20px, env(safe-area-inset-bottom));
+  }
+  .eg-anim, .eg-login { margin: auto 0; }
+  .eg-emblem { width: min(40vw, 140px); height: min(40vw, 140px); }
   .eg-login-card { padding: 20px; }
   .eg-title { margin-top: 24px; }
+  .eg-skip-top { top: 12px; right: 12px; }
 }
