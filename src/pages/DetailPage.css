@@ -239,4 +239,6 @@
 @media (max-width: 520px) {
   .dt-hero { height: 360px; }
   .dt-related-grid { grid-template-columns: 1fr; }
+  /* 中文两端对齐在窄屏会把非整行的字距拉得很开 */
+  .dt-para { text-align: left; font-size: 15px; line-height: 1.9; }
 }

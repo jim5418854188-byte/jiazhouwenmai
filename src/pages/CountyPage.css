@@ -426,4 +426,5 @@
   .cy-figure { flex-direction: column; align-items: center; text-align: center; }
   .cy-tl-item { flex-direction: column; gap: 6px; }
   .cy-tl-year { min-width: 0; }
+  .cy-history-text { text-align: left; line-height: 1.9; }
 }

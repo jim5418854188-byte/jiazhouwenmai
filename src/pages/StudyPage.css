@@ -917,6 +917,23 @@
   .sp-head { padding: 32px 0 22px; }
   .sp-head h1 { font-size: 26px; }
   .sp-head-inner { gap: 12px; }
+  /* 路线大图卡：原本文字绝对定位压在照片上，长描述会把整张图盖满、
+     和上方横滑的小卡片糊在一起。改成「图在上、文字在下」的普通卡片。 */
+  .sp-hero { display: flex; flex-direction: column; height: auto; }
+  .sp-hero-img { height: 170px; flex-shrink: 0; }
+  .sp-hero-mask { display: none; }
+  .sp-hero-text {
+    position: static;
+    left: auto; right: auto; bottom: auto;
+    padding: 14px 16px 18px;
+    background: var(--bg-card);
+    text-shadow: none;
+  }
+  .sp-hero-text h2 { color: var(--text); font-size: 20px; margin: 4px 0 8px; }
+  .sp-hero-text p { color: var(--text-dim); font-size: 13px; line-height: 1.75; margin-bottom: 10px; }
+  .sp-hero-tags { color: var(--text-dim); gap: 8px 12px; }
+  /* 研学目标列表直接铺在底图上，压亮山体时提一档对比度 */
+  .sp-goals li { color: var(--text); text-shadow: 0 1px 8px var(--bg); }
   .sp-map { height: 300px; }
   .sp-stop { flex-direction: column; gap: 10px; }
   .sp-stop-no { width: 28px; height: 28px; font-size: 13px; }

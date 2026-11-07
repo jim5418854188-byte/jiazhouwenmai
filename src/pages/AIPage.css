@@ -477,6 +477,10 @@
   .ai-top { flex-direction: column; }
   .ai-bubble { max-width: 88%; }
   .ai-page { padding: 24px 14px 60px; } /* 收紧：顶部两行导航，减少大留白 */
+  /* 页首说明 / 状态条 / 模型设置压在山图上发虚，提对比度 */
+  .ai-title { text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg); }
+  .ai-sub, .ai-conn { color: var(--text); text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg); }
+  .ai-settings-btn { background: var(--bg-card); color: var(--text); }
 }
 @media (max-width: 480px) {
   .ai-page { padding: 28px 16px 50px; }

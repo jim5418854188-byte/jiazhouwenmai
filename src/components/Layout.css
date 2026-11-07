@@ -369,4 +369,8 @@
 @media (max-width: 600px) {
   .container { padding: 0 16px; }
   .navbar-inner { gap: 8px 10px; }
+  /* 登录态第一行是「品牌 + 明暗 + 昵称 + 退出」，小屏把昵称与退出收紧，别挤成一团 */
+  .guest-area { gap: 6px; }
+  .guest-area .guest-name { max-width: 76px; font-size: 12px; gap: 4px; }
+  .guest-area .seal-btn { padding: 5px 9px; font-size: 12px; }
 }

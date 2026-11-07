@@ -358,6 +358,7 @@
   .fw-panel { padding: 28px 24px; }
   .fw-data { grid-template-columns: repeat(2, 1fr); }
   .fw-more-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .fw-paras p { text-align: left; }
 }
 @media (max-width: 480px) {
   .fw-more-grid { grid-template-columns: 1fr; }

@@ -40,7 +40,9 @@ export default function ProfilePage() {
     setErr('')
     try {
       const data = await social.mine()
-      setMoments(data)
+      // 后端未启动 / token 失效时可能返回 {error:...} 而非数组，
+      // 直接 .map 会让整页 React 树卸载白屏，这里做类型兜底。
+      setMoments(Array.isArray(data) ? data : [])
     } catch (e) {
       setErr(e.message || '加载失败')
     } finally {

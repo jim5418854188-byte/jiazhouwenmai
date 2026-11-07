@@ -42,7 +42,8 @@ export default function CirclePage() {
     setErr('')
     try {
       const data = await social.list({ county, board })
-      setList(data)
+      // 与 /profile 同理：接口返回非数组时不让整页白屏
+      setList(Array.isArray(data) ? data : [])
     } catch (e) {
       setErr(e.message || '加载失败')
     } finally {

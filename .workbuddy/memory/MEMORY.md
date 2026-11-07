@@ -40,6 +40,8 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 
 ## ⚠️ 操作禁忌
 - 禁止直接 `vite build` 清空 dist，重建须换输出目录或先备份。
+- **CSS 加载顺序坑**：`src/styles/p1.css` 在 App.jsx 顶层导入，页面级 CSS 后加载；同特异性下页面级的 `.pf-card{display:flex}` 会反过来覆盖 p1.css 的 `.pf-security{display:block}`，账号安全卡曾被挤成一行。凡「顶层全局样式 vs 页面样式」冲突，用更高特异性（如 `.pf .pf-card.pf-security`）钉死，别只依赖书写顺序。
+- **接口返回值必须 `Array.isArray` 兜底**：后端异常/未带 token 时 `social.mine()/list()` 会返回 `{error:...}` 对象，直接 `.map` 会让 React 生产模式卸载整棵树 → `/profile`、`/circle` 白屏（2026-11-07 修复）。
 - **临时验证用的 `npx vite build --outDir xxx` 产物绝不可直接打包公网**：Vite 会读 `.env.local` 把 `VITE_DEEPSEEK_API_KEY` 内联进 JS（2026-11-07 实测 `release-mobile-20261107` 含 2 处 `sk-`），且 `images/` 会带进 26 个 `_test_clean`/`_watermark_originals` 测试图。发布源必须走 `node scripts/release.mjs <新目录名>`（它显式置空 `VITE_DEEPSEEK_API_KEY` 并做密钥扫描+白名单复制），再 `node scripts/package-deploy.mjs <该目录名>`。打包前对产物 grep `sk-` 兜底。
 - **沙箱 safe-delete 守卫会拦截 vite 构建清空已有输出目录（>50 文件）**：报 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，构建在 `prepareOutDir` 阶段 abort，产物残缺（只剩 images+index.html，**无 assets / JS/CSS 没打包**），表现为"空输出"。**解法：构建到「不存在的新目录」（emptyDir 面对 0 文件不触发守卫）→ 完整产物，再 `cp -r 新目录/. dist/`（覆盖式、不删除、不触发守卫）**。本次用 `dist-latest` 构建成功、已同步 dist 并 preview 验证 200。
 - **删除类操作被守卫拦且用户已三次拒绝**（rm -rf dist、vite 清空 dist-final、2026-11-02 rm -rf dist-20261031-legacy）。⚠️ 聊天里口头授权 ≠ 沙箱弹窗放行：2026-11-02 用户文字说「授权清理」，但沙箱交互式弹窗仍被点拒，命令未执行。凡需在项目内删文件/目录，应让用户自己在资源管理器手动删（走回收站），不要由我执行删除命令；否则改用"构建到新目录+cp 覆盖"等不删除方案。

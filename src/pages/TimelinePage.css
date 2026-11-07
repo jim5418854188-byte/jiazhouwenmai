@@ -222,10 +222,30 @@
   .tl-card {
     max-width: 100%;
   }
+  /* 11 个区县筛选项原本堆成四行、半透明压在山图上几乎看不清，
+     改成横滑单行 + 实底按钮 */
+  .tl-filter {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -16px 32px;
+    padding: 2px 16px 8px;
+  }
+  .tl-filter::-webkit-scrollbar { display: none; }
+  .tl-filter button {
+    flex: 0 0 auto;
+    background: var(--bg-card);
+    color: var(--text);
+    white-space: nowrap;
+  }
 }
 @media (max-width: 480px) {
   .tl-hero h1 { font-size: 2.1rem; letter-spacing: 5px; }
   .tl-hero { margin-bottom: 28px; }
-  .tl-filter { gap: 8px; margin-bottom: 40px; }
+  .tl-filter { gap: 8px; margin-bottom: 28px; }
   .tl-filter button { padding: 6px 13px; font-size: 0.82rem; }
+  /* 页首说明压在底图上，提一档对比度 */
+  .tl-hero p { color: var(--text); text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg); }
 }

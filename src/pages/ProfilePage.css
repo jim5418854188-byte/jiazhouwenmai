@@ -265,3 +265,47 @@
   font-size: 13px;
   color: #a94438;
 }
+
+/* ---------- 手机端 ----------
+   根因：.pf-logout 原来绝对定位钉在卡片右上角，窄屏时「修改昵称」被挤到
+   同一位置，两个按钮重叠。改为卡片内最后一个普通元素、独占一整行。 */
+@media (max-width: 760px) {
+  .pf { padding: 20px 0 48px; }
+  .pf-card:not(.pf-security) {
+    flex-wrap: wrap;
+    gap: 14px;
+    padding: 16px;
+  }
+  .pf-avatar, .pf-avatar-empty { width: 64px; height: 64px; }
+  .pf-avatar-empty svg { width: 32px; height: 32px; }
+  .pf-id { flex: 1 1 calc(100% - 82px); min-width: 0; }
+  .pf-name-row { flex-wrap: wrap; gap: 8px; }
+  .pf-name-row h2 { font-size: 19px; overflow-wrap: anywhere; }
+  .pf-edit-btn { padding: 6px 12px; }
+  .pf-username { overflow-wrap: anywhere; }
+  .pf-name-edit input { flex: 1 1 100%; min-width: 0; font-size: 16px; }
+  .pf-logout {
+    position: static;
+    order: 3;
+    width: 100%;
+    justify-content: center;
+    padding: 10px 12px;
+  }
+  /* 安全卡：三输入框在窄屏本就单列（p1.css ≤700），字号≥16px 防 iOS 自动放大 */
+  .pf-security { padding: 16px; }
+  .pf-pw-form input { font-size: 16px; }
+  .pf-moment-imgs img { width: 64px; height: 64px; }
+  /* 卡片外的标题原为固定深墨色，深色主题压在山图上几乎看不见 */
+  .pf-moments-head h3 { color: var(--text); text-shadow: 0 1px 8px var(--bg); }
+}
+@media (max-width: 480px) {
+  .pf-gate { margin: 32px auto; padding: 28px 18px; }
+  .pf-moments-head h3 { font-size: 17px; }
+  .pf-post-btn { padding: 8px 12px; font-size: 13px; }
+  .pf-moment { padding: 12px; }
+}
+
+/* 修复历史遗留：p1.css 里 .pf-security{display:block} 会被后加载的
+   .pf-card{display:flex} 覆盖，使账号安全卡的标题 / 说明 / 三个输入框 /
+   按钮挤在同一行、标题被压成竖排。用更高特异性钉死为块级（全宽度生效）。 */
+.pf .pf-card.pf-security { display: block; }
