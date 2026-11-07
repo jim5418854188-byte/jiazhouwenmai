@@ -18,6 +18,8 @@ dist-ssr/
 # 干净发布目录（release.mjs 生成，内容可直接上传服务器；本地留存便于回溯）
 release-*/
 dist-build-*/
+# 视口实测用的临时预览构建（vite preview 指向它，不入版本库）
+preview-*/
 *.local
 
 # 临时构建检查 / 下载缓存目录
