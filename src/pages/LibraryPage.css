@@ -344,12 +344,77 @@
 }
 
 @media (max-width: 760px) {
-  .lb-page { padding: 32px 0 60px; }
-  .lb-title { font-size: 30px; }
-  .lb-cats { grid-template-columns: repeat(2, 1fr); }
-  .lb-grid { grid-template-columns: 1fr; }
-  .lb-bar { flex-direction: column; align-items: flex-start; }
-  .lb-thumb { width: 72px; height: 72px; }
-  .lb-name { font-size: 15.5px; }
-  .lb-desc { -webkit-line-clamp: 3; line-clamp: 3; }
+  .lb-page { padding: 28px 0 56px; }
+  .lb-head { margin-bottom: 22px; }
+  .lb-kicker { font-size: 11px; letter-spacing: 0.18em; }
+  .lb-title { font-size: 28px; }
+  /* 页首说明压在底图上，提一档对比度并加一层文字描边，保证浅色山体上也能读 */
+  .lb-sub {
+    font-size: 13px;
+    line-height: 1.75;
+    color: var(--text);
+    text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg);
+  }
+  .lb-cats { grid-template-columns: repeat(2, 1fr); gap: 10px; margin-bottom: 20px; }
+  .lb-cat { padding: 11px 12px; }
+  .lb-grid { grid-template-columns: 1fr; gap: 12px; }
+
+  /* 筛选条：标题一行，两个下拉各占一半，不再互相挤压 */
+  .lb-bar { flex-direction: column; align-items: stretch; gap: 10px; padding: 12px 14px; }
+  .lb-bar-right { width: 100%; display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; }
+  .lb-sel { min-width: 0; }
+  .lb-sel svg { flex-shrink: 0; width: 13px; height: 13px; }
+  .lb-sel select { flex: 1; width: 100%; min-width: 0; padding: 8px 6px; }
+
+  /* 左图右文条目：缩图、允许长标题/长标签折行，杜绝撑破卡片 */
+  .lb-card { padding: 10px; gap: 11px; align-items: flex-start; }
+  .lb-thumb { width: 68px; height: 68px; }
+  .lb-line1 { align-items: flex-start; gap: 6px; }
+  .lb-name {
+    font-size: 15px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+  .lb-meta { white-space: normal; overflow-wrap: anywhere; font-size: 11px; flex-shrink: 1; }
+  .lb-desc { -webkit-line-clamp: 2; line-clamp: 2; font-size: 12.5px; }
+  .lb-line2 { flex-wrap: wrap; gap: 6px 10px; }
+}
+
+/* 小屏：8 个类目收成一行横滑 chips，省掉四行高的类目墙 */
+@media (max-width: 480px) {
+  .lb-cats {
+    display: flex;
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    margin: 0 -16px 18px;
+    padding: 2px 16px 8px;
+  }
+  .lb-cats::-webkit-scrollbar { display: none; }
+  .lb-cat {
+    flex: 0 0 auto;
+    flex-direction: row;
+    align-items: center;
+    gap: 6px;
+    padding: 9px 12px;
+    border-radius: 999px;
+  }
+  .lb-cat svg { margin: 0; width: 15px; height: 15px; }
+  .lb-cat-name { font-size: 13px; letter-spacing: 0; white-space: nowrap; }
+  .lb-cat-n { font-size: 13px; line-height: 1; }
+  .lb-cat-cover { display: none; }
+  .lb-bar-title { font-size: 18px; }
+  .lb-bar-right { grid-template-columns: 1fr 1fr; }
+  .lb-reset { grid-column: 1 / -1; justify-self: start; }
+  .lb-thumb { width: 60px; height: 60px; }
+  .lb-card { gap: 10px; }
+  .lb-name { font-size: 14.5px; }
+  .lb-desc { font-size: 12px; }
 }

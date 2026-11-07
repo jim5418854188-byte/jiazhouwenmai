@@ -416,17 +416,75 @@
 @media (max-width: 900px) {
   .tv-grid { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* 手机端：只在小屏生效，桌面端一条都不改 */
 @media (max-width: 600px) {
-  .tv-hero { padding: 80px 0 50px; }
-  .tv-stats { grid-template-columns: repeat(2, 1fr); }
-  .tv-grid { grid-template-columns: 1fr; }
-  .tv-section-head h2 { font-size: 24px; }
-  .tv-modal-hero { height: 210px; }
-  .tv-modal-quick { grid-template-columns: 1fr; }
-  .tv-modal-actions { flex-direction: column; }
+  .tv-hero { min-height: auto; padding: 64px 0 40px; }
+  .tv-lead {
+    font-size: 14px;
+    line-height: 1.9;
+    color: var(--text);
+    text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg);
+  }
+  .tv-stats { grid-template-columns: repeat(2, 1fr); margin-top: 32px; }
+  .tv-grid { grid-template-columns: 1fr; gap: 16px; }
+  .tv-section { padding: 40px 0 56px; }
+  .tv-section-head { gap: 12px; margin-bottom: 22px; }
+  .tv-section-icon { padding: 10px; }
+  .tv-section-head h2 { font-size: 22px; }
+  .tv-section-head p { font-size: 12.5px; line-height: 1.6; }
+
+  /* 8 个分类改成横滑单行，别在首屏堆三四行 */
+  .tv-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    margin: 0 -16px 24px;
+    padding: 2px 16px 8px;
+  }
+  .tv-tabs::-webkit-scrollbar { display: none; }
+  .tv-tab { flex: 0 0 auto; padding: 8px 14px; font-size: 13px; }
+
+  /* 点「景色」弹出的详情：改成贴底抽屉，不再是一张居中大卡片 */
+  .tv-modal-mask { align-items: flex-end; padding: 0; }
+  .tv-modal {
+    width: 100%;
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .tv-modal-hero { height: clamp(150px, 44vw, 200px); }
+  .tv-modal-hero-text { left: 16px; right: 16px; bottom: 14px; }
+  .tv-modal-hero-text h2 { font-size: 22px; letter-spacing: 1px; overflow-wrap: anywhere; }
+  .tv-modal-close {
+    top: 10px; right: 10px; width: 40px; height: 40px;
+    background: rgba(20, 28, 31, 0.82);
+  }
+  .tv-modal-body { padding: 18px 16px calc(22px + env(safe-area-inset-bottom)); }
+  .tv-modal-quick { grid-template-columns: 1fr; gap: 10px; margin-bottom: 16px; }
+  .tv-modal-quick > div { padding: 11px 12px; }
+  /* 中文 text-align:justify 在窄屏会把末行字距拉得很开，改回左对齐 */
+  .tv-modal-desc { text-align: left; font-size: 14px; line-height: 1.85; margin-bottom: 16px; }
+  .tv-modal-source { padding: 11px 12px; font-size: 12px; margin-bottom: 16px; min-width: 0; }
+  .tv-modal-source a { min-width: 0; overflow-wrap: anywhere; word-break: break-all; }
+  .tv-modal-actions { flex-direction: column; gap: 10px; }
+  .tv-modal-btn { width: 100%; padding: 13px 16px; }
+
+  .tv-foot { padding: 56px 0 64px; }
+  .tv-foot-inner { padding: 36px 18px; }
+  .tv-foot-actions { flex-direction: column; }
+  .tv-foot-btn { width: 100%; justify-content: center; }
 }
+
 @media (max-width: 480px) {
-  .tv-hero { padding: 64px 0 40px; }
+  .tv-hero { padding: 56px 0 36px; }
+  .tv-kicker { font-size: 12px; letter-spacing: 3px; }
   .tv-h1 { font-size: clamp(38px, 11vw, 56px); letter-spacing: 6px; }
   .tv-stats { gap: 10px; }
   .tv-stat { padding: 16px 8px; }

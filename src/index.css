@@ -209,5 +209,8 @@ img, canvas, svg, video { max-width: 100%; height: auto; }
     background-size: auto, auto, cover;
     background-position: 0 0, 0 0, center bottom;
     background-repeat: no-repeat;
+    /* 手机屏窄，原图等比 cover 后山体会占掉大半屏；压低亮度，
+       避免半透明卡片和页首说明文字被亮色山体吃掉对比度 */
+    opacity: 0.55;
   }
 }

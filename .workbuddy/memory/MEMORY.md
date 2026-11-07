@@ -50,6 +50,7 @@ server/（二期后端，独立 npm 项目）：prisma/schema.prisma(模型:Coun
 
 ## 移动端偏好
 盲改易过犹不及；用户没点名具体别扭页面时只做共性补强（overflow-x:hidden 兜底、内边距收紧），被点名再做精修。
+- 2026-11-07 通用手机端规则：多标签筛选一律「横滑单行」不堆行；详情浮层用**贴底抽屉**（全宽 + 92dvh + 顶部圆角 + 安全区 padding），别用居中大卡片；中文 `text-align:justify` 在窄屏必须改 left；长 URL/长标题加 `overflow-wrap:anywhere` + `word-break:break-all`；左图右文列表缩图 60–68px、标题 2 行 clamp、meta pill 允许折行；固定底图加 `opacity` 压亮度，页首说明文字配 `text-shadow` 保对比度。视口实测走 Edge headless + CDP（详见当日日志）。
 - 2026-11-01 用户点名「文化地图手机端不适配」→ 已精修 /map（16d5d82）：手机端地图置顶（CSS order 换位，不动 DOM）、区县列表改横向 chips 取消嵌套滚动、筛选横滑单行、弹窗自适应窄屏、窄屏初始 zoom 8、点区县自动滚回顶部；中屏 761–1024px 导航两行时 .map-page 高度补偿为 calc(100vh - 104px)。通用经验：手机端调区块顺序优先用 CSS order；忌"页面滚动套内部滚动区"；地图页必须置顶且点选后要滚回视野。手机端点位详情已改为**自绘底部卡片 .map-sheet**（不再是 leaflet 弹窗）：narrow/active state + Marker `eventHandlers.click` 触发 + Popup 条件渲染 `{!narrow && …}`（宽屏零回归），Popup 统一 autoPan={false}。⚠️ 切勿再用 CSS 覆盖 .leaflet-popup 的定位/transform 去做定制——popup pane 是 shrink-to-fit 容器，`left+right+width:auto` 会循环依赖导致宽度塌成 0、表现为"点不开"；第三方组件的定制要自绘组件，别劫持其内部 DOM 与内联样式。
 
 ## 当前 git 状态
