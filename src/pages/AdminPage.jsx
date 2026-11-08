@@ -62,7 +62,8 @@ export default function AdminPage() {
     api
       .get('/api/users', true)
       .then((d) => {
-        if (alive) setUsers(d)
+        // 后端异常或返回非数组时兜底，避免 users.map 让整个管理页白屏
+        if (alive) setUsers(Array.isArray(d) ? d : [])
       })
       .catch((e) => {
         if (alive) setUsersErr(e.message || '加载失败')
@@ -78,7 +79,7 @@ export default function AdminPage() {
   const refreshUsers = () => {
     api
       .get('/api/users', true)
-      .then((d) => setUsers(d))
+      .then((d) => setUsers(Array.isArray(d) ? d : []))
       .catch((e) => setUsersErr(e.message || '刷新失败'))
   }
 

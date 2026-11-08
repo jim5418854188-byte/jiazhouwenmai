@@ -323,3 +323,87 @@
   .am-bar-row { grid-template-columns: 76px 1fr 30px; }
   .am-clues { grid-template-columns: repeat(2, 1fr); }
 }
+
+/* ---------- 窄屏：账号管理由六列表格改为卡片 ----------
+   原来的 .am-users 是 overflow:hidden 的容器，六列 grid 在 375px 下
+   会撑出约 100px 横向溢出：右边的「设为管理号 / 拉黑 / 重置 / 删除」
+   既看不到也划不到；真机 WebView 还会把这个「带隐藏溢出」的盒子当成
+   滚动容器，把落在列表上的竖向手势吞掉，表现为整页划不动。
+   这里改成一账号一卡、字段竖排、操作按钮整行排布，并把 overflow 放开。 */
+@media (max-width: 860px) {
+  .am-tabs {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    padding-bottom: 2px;
+  }
+  .am-tabs::-webkit-scrollbar { display: none; }
+  .am-tab { flex: 0 0 auto; }
+
+  .am-users {
+    gap: 10px;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;          /* 不再做隐藏溢出的滚动容器 */
+    overscroll-behavior: auto;
+  }
+  .am-user-head { display: none; }
+  .am-user-row {
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 9px 10px;
+    padding: 13px 14px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    border-bottom: 1px solid var(--border);
+  }
+  .am-user-row:last-child { border-bottom: 1px solid var(--border); }
+  .am-user-row.banned { background: rgba(192, 74, 62, 0.06); }
+
+  /* 账号、昵称、注册时间、操作各占整行；角色与状态并排 */
+  .am-user-row > span:nth-child(1),
+  .am-user-row > span:nth-child(2),
+  .am-user-row > span:nth-child(5),
+  .am-user-row > span:nth-child(6) { grid-column: 1 / -1; }
+
+  .am-user-name {
+    flex-wrap: wrap;
+    font-size: 14px;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .am-user-row > span:nth-child(2),
+  .am-user-row > span:nth-child(5) {
+    color: var(--text-dim);
+    font-size: 12.5px;
+    overflow-wrap: anywhere;
+    word-break: break-all;
+  }
+  .am-user-row > span:nth-child(2)::before,
+  .am-user-row > span:nth-child(5)::before {
+    color: var(--text-faint);
+    font-size: 12px;
+  }
+  .am-user-row > span:nth-child(2)::before { content: "昵称 · "; }
+  .am-user-row > span:nth-child(5)::before { content: "注册 · "; }
+  .am-user-row > span:nth-child(3),
+  .am-user-row > span:nth-child(4) { display: flex; }
+
+  .am-user-act { gap: 8px; }
+  .am-user-act .am-btn {
+    flex: 1 1 calc(50% - 8px);
+    padding: 9px 8px;
+    font-size: 12.5px;
+    text-align: center;
+  }
+  .am-super-only { display: block; padding: 4px 0; }
+  .am-hint { line-height: 1.8; }
+}
+
+/* 极窄屏（≤340px）按钮改单列，避免文字被挤换行 */
+@media (max-width: 340px) {
+  .am-user-act .am-btn { flex-basis: 100%; }
+}

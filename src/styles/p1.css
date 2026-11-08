@@ -140,7 +140,10 @@
   background: rgba(20, 26, 27, 0.55);
   display: flex;
   align-items: center;
+  align-items: safe center; /* 内容超高时不再裁掉顶部，配合下方可滚动 */
   justify-content: center;
+  overflow-y: auto;         /* 小屏弹窗内容超高也能滑动，不吞手势 */
+  overscroll-behavior: contain;
   z-index: 1200;
   padding: 18px;
 }
