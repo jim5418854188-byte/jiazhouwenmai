@@ -173,8 +173,17 @@ img { max-width: 100%; display: block; }
 }
 
 /* ---------- 移动端全局基线 ---------- */
-/* 兜底：任何子元素意外溢出都不产生横向滚动条（不破坏 sticky / 内部横滑） */
-html, body { overflow-x: clip; }
+/* 兜底：任何子元素意外溢出都不产生横向滚动条（不破坏 sticky / 内部横滑）。
+   ⚠️ clip 在 iOS 16 以下 / 部分微信 WKWebView 不被支持，会回退成 hidden，
+   而 hidden 会把另一轴计算成 auto；此时若不显式开启 iOS 惯性滚动，长页面
+   （如管理后台的账号管理）会出现「手指划不动」但桌面/模拟器正常。
+   这里只补触摸相关属性，不改变 overflow 的计算值，也不加 touch-action
+   （全局 touch-action:pan-y 会禁掉导航标签条的横滑）。 */
+html, body {
+  overflow-x: clip;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: auto;
+}
 
 /* 小屏（≤480px）收紧容器边距与基础密度，避免手机上留白过大 */
 @media (max-width: 480px) {

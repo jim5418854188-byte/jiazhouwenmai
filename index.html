@@ -4,7 +4,12 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- 入口页绝不缓存：手机浏览器（尤其微信 WKWebView）缓存住旧 index.html 时，
+         即使服务器已换新版 JS/CSS，仍会去加载被移走的旧资源，表现为「页面还是老样子 / 划不动」。 -->
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <meta name="author" content="嘉州文脉项目组" />
     <meta name="copyright" content="Copyright (c) 2026 嘉州文脉项目组. All rights reserved." />
     <title>嘉州文脉 · 乐山乡土文化智能数字地图</title>

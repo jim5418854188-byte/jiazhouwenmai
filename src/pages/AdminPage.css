@@ -334,21 +334,41 @@
   .am-tabs {
     flex-wrap: nowrap;
     overflow-x: auto;
-    overscroll-behavior-x: contain;
+    /* 不要用 overscroll-behavior-x: contain：部分真机 WebView 会把它当成
+       两轴都 contain，手指从标签栏起手时纵向手势一并被吞。 */
+    overscroll-behavior: auto;
+    touch-action: pan-x pan-y;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
     padding-bottom: 2px;
   }
   .am-tabs::-webkit-scrollbar { display: none; }
-  .am-tab { flex: 0 0 auto; }
+  .am-tab { flex: 0 0 auto; touch-action: pan-x pan-y; }
 
   .am-users {
     gap: 10px;
     border: 0;
     border-radius: 0;
-    overflow: visible;          /* 不再做隐藏溢出的滚动容器 */
-    overscroll-behavior: auto;
+    /* 卡片化后已无横向溢出，这里给列表一个明确、可滚的纵向容器：
+       即使整页因为真机 WebView 的 overflow 兼容问题滚不动，
+       手指落在账号列表里也一定能把列表滚完（iOS 惯性滚动 + 不穿透背景）。 */
+    overflow-x: clip;
+    overflow-y: auto;
+    /* 账号少时（线上目前 2 个）整张列表完整铺开、不出现内部滚动条；
+       账号多到超出 78% 屏高才启用列表内滚动，避免卡片被生硬裁切。 */
+    max-height: 700px;                 /* 旧 WebView 不认 dvh 时的兜底 */
+    max-height: min(78dvh, 700px);
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+    touch-action: pan-y;
+    scrollbar-width: thin;
+    padding: 0 2px 6px 0;
   }
+  .am-users::-webkit-scrollbar { width: 4px; }
+  .am-users::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+  /* 手势起点落在按钮上时，部分 WebView 会误判成点击/长按而不滚动；
+     显式放行纵向平移，不改变点击行为。 */
+  .am-user-row, .am-user-act, .am-btn, .am-hint { touch-action: pan-y; }
   .am-user-head { display: none; }
   .am-user-row {
     grid-template-columns: 1fr 1fr;
