@@ -569,12 +569,29 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 860px) {
   .fg-title { font-size: 38px; letter-spacing: 7px; }
+  /* 单列时若继续用 grid，行高会被正文撑开，文字区的 overflow-y:auto 形同虚设，
+     手指一划就滚到背景页。改成 flex 列 + min-height:0，文字区才真正独立滚动。 */
   .fg-modal {
-    grid-template-columns: 1fr;
+    display: flex;
+    flex-direction: column;
     max-height: 90vh;
+    max-height: 90dvh;
+    overflow: hidden;
   }
-  .fg-modal-media { max-height: 220px; }
-  .fg-modal-main { padding: 22px 20px 20px; }
+  .fg-modal-media {
+    flex: none;
+    height: clamp(150px, 34vw, 220px);
+    max-height: none;
+  }
+  .fg-modal-main {
+    flex: 1 1 auto;
+    min-height: 0;
+    padding: 22px 20px 20px;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior: contain;
+  }
+  .fg-mask { overscroll-behavior: contain; }
   .fg-modal-name { font-size: 27px; }
   .fg-era-row {
     grid-template-columns: 84px 1fr;
@@ -590,6 +607,30 @@
   .fg-card-name { font-size: 17px; }
   .fg-stat { min-width: 96px; padding: 13px 14px; }
   .fg-stat b { font-size: 23px; }
+
+  /* 手机端人物详情：贴底抽屉，图片固定、正文独立滚动，关闭按钮常驻 */
+  .fg-mask { align-items: flex-end; padding: 0; }
+  .fg-modal {
+    width: 100%;
+    max-width: none;
+    max-height: 92vh;
+    max-height: 92dvh;
+    border-radius: 16px 16px 0 0;
+    border-bottom: none;
+  }
+  .fg-modal-media { height: clamp(150px, 44vw, 200px); }
+  .fg-modal-main { padding: 18px 16px calc(24px + env(safe-area-inset-bottom)); }
+  .fg-modal-name { font-size: 24px; letter-spacing: 2px; overflow-wrap: anywhere; }
+  .fg-modal-para { text-align: left; font-size: 14px; line-height: 1.85; overflow-wrap: anywhere; }
+  .fg-modal-note { overflow-wrap: anywhere; }
+  .fg-modal-close {
+    top: 10px; right: 10px; width: 40px; height: 40px;
+    color: #fff; background: rgba(20, 28, 31, 0.82);
+  }
+  .fg-modal-actions { gap: 8px; }
+  .fg-btn { padding: 9px 13px; font-size: 13px; }
+  .fg-modal-nav { gap: 8px; font-size: 12.5px; }
+  .fg-modal-nav button { padding: 6px 2px; }
 }
 
 @media print {

@@ -117,17 +117,33 @@ export default function FiguresPage() {
     open(next.id)
   }
 
-  // 弹窗时锁定滚动 + Esc 关闭
+  // 弹窗时锁定整页滚动 + Esc 关闭。
+  // 手机浏览器（尤其 iOS/微信）只锁 body 无效，html 也要一起锁；
+  // 依赖只取布尔开关，切换上/下一位时不会反复解锁导致背景跳动。
+  const isOpen = Boolean(active)
+  const closeRef = useRef(close)
+  closeRef.current = close
+  const modalMainRef = useRef(null)
+  // 切换上/下一位时正文回到开头，避免停在上一人的半截文字处
   useEffect(() => {
-    if (!active) return
-    const onKey = (e) => { if (e.key === 'Escape') close() }
+    if (modalMainRef.current) modalMainRef.current.scrollTop = 0
+  }, [p])
+  useEffect(() => {
+    if (!isOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') closeRef.current() }
     document.addEventListener('keydown', onKey)
-    document.body.style.overflow = 'hidden'
+    const html = document.documentElement
+    const body = document.body
+    const prevHtml = html.style.overflow
+    const prevBody = body.style.overflow
+    html.style.overflow = 'hidden'
+    body.style.overflow = 'hidden'
     return () => {
       document.removeEventListener('keydown', onKey)
-      document.body.style.overflow = ''
+      html.style.overflow = prevHtml
+      body.style.overflow = prevBody
     }
-  }, [active, p, countyFilter, close])
+  }, [isOpen])
 
   const totalEras = new Set(figures.map((f) => f.dynasty)).size
   const totalCounties = new Set(figures.map((f) => f.county)).size
@@ -332,7 +348,7 @@ export default function FiguresPage() {
                 <span className="fg-modal-era">{active.dynasty}</span>
               </div>
 
-              <div className="fg-modal-main">
+              <div className="fg-modal-main" ref={modalMainRef}>
                 <h2 className="fg-modal-name">{active.name}</h2>
                 <p className="fg-modal-meta">
                   <span>{active.years}</span>
