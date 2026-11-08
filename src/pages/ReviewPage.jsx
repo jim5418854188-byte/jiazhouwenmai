@@ -100,7 +100,7 @@ export default function ReviewPage() {
     setLoading(true)
     api
       .get('/api/submissions', true)
-      .then((data) => { if (alive) { setList(data); setFetchErr('') } })
+      .then((data) => { if (alive) { setList(Array.isArray(data) ? data : []); setFetchErr('') } })
       .catch((e) => { if (alive) setFetchErr(e.message || '加载失败') })
       .finally(() => { if (alive) setLoading(false) })
     return () => { alive = false }

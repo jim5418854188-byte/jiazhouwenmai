@@ -32,8 +32,8 @@ export default function GovernanceReview() {
     setErr('')
     try {
       const [r, c] = await Promise.all([governance.reports(), governance.comments()])
-      setReports(r)
-      setComments(c)
+      setReports(Array.isArray(r) ? r : [])
+      setComments(Array.isArray(c) ? c : [])
     } catch (e) {
       setErr(e.message || '加载失败')
     } finally {

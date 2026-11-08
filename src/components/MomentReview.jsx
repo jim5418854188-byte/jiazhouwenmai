@@ -28,7 +28,7 @@ export default function MomentReview() {
     setErr('')
     try {
       const data = await social.pending()
-      setList(data)
+      setList(Array.isArray(data) ? data : [])
     } catch (e) {
       setErr(e.message || '加载失败')
     } finally {
@@ -95,7 +95,7 @@ export default function MomentReview() {
                 <p className="mr-text">{m.content}</p>
                 {m.images?.length > 0 && (
                   <div className="mr-imgs">
-                    {m.images.map((img, i) => (
+                    {(Array.isArray(m.images) ? m.images : []).map((img, i) => (
                       <img key={i} src={assetUrl(img)} alt="" />
                     ))}
                   </div>
