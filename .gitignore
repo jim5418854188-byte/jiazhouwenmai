@@ -36,6 +36,9 @@ src/data/*-backup-*.json
 cutout.py
 stat.py
 
+# 文档流水线中间产物（创作稿 / 排版 HTML / 探针文件）；成品放桌面或 docs/
+output/
+
 # 下载失败的响应残留（如 public/images/.dl3）
 *.dl3
 .dl*
