@@ -188,6 +188,89 @@ function listRoute(type) {
 // 健康检查
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }))
 
+// ---------- 文脉智能体：服务端代理大模型 ----------
+// Key 只存在 server/.env 的 DEEPSEEK_API_KEY，绝不进前端包；访客开箱即用。
+// 前端另有一道基于全量知识库的细围栏，这里做服务端兜底，域外问题直接拒绝、不耗 token。
+const LESHAN_TERMS = [
+  '乐山', '嘉州', '峨眉', '峨边', '马边', '犍为', '井研', '夹江', '沐川', '五通桥',
+  '沙湾', '金口河', '市中区', '大佛', '东方佛都', '报国寺', '伏虎寺', '金顶', '罗城',
+  '嘉阳', '文庙', '古镇', '苏稽', '西坝', '非遗', '文物', '古迹', '地方志', '史料',
+  '文史', '民俗', '节庆', '研学', '路线', '传承人', '竹纸', '年画', '草龙', '美食',
+  '跷脚牛肉', '甜皮鸭', '豆腐脑', '钵钵鸡', '叶儿粑', '郭沫若', '李调元', '张大千',
+  '建制', '古地名', '区县', '景点', '景区', '门票', '一日游', '两日游',
+]
+function isLeshanQuestion(text) {
+  const s = String(text || '').toLowerCase()
+  return LESHAN_TERMS.some((w) => s.includes(w.toLowerCase()))
+}
+// 轻量按 IP 限流，防止 key 被脚本刷爆（分钟级）
+const aiRate = new Map()
+function allowAiRequest(req) {
+  const ip = req.ip || req.socket?.remoteAddress || 'unknown'
+  const now = Date.now()
+  let rec = aiRate.get(ip)
+  if (!rec || now - rec.t > 60_000) { rec = { n: 0, t: now }; aiRate.set(ip, rec) }
+  rec.n += 1
+  if (aiRate.size > 2000) aiRate.clear()
+  return rec.n <= 25
+}
+
+// 供前端探测后端是否已配置模型（设置弹窗显示状态用）
+app.get('/api/ai/status', (req, res) => {
+  res.json({
+    configured: !!process.env.DEEPSEEK_API_KEY,
+    model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+  })
+})
+
+app.post('/api/ai/chat', async (req, res) => {
+  const messages = Array.isArray(req.body?.messages) ? req.body.messages : []
+  if (!messages.length) return res.status(400).json({ error: '缺少对话内容' })
+  if (!allowAiRequest(req)) return res.status(429).json({ error: '提问太频繁，请稍后再试' })
+
+  const lastUser = [...messages].reverse().find((m) => m && m.role === 'user')
+  const question = lastUser && typeof lastUser.content === 'string' ? lastUser.content : ''
+  if (question && !isLeshanQuestion(question)) {
+    return res.status(403).json({
+      code: 'OUT_OF_DOMAIN',
+      error: '我只能回答乐山市及下辖区县的地方文化、历史、非遗、研学问题，其他问题暂无对应资料。',
+    })
+  }
+
+  const key = process.env.DEEPSEEK_API_KEY || ''
+  if (!key) return res.status(503).json({ code: 'NO_API_KEY', error: '服务端尚未配置模型密钥' })
+
+  const safeMessages = messages.slice(-12).map((m) => ({
+    role: m.role === 'system' ? 'system' : m.role === 'assistant' ? 'assistant' : 'user',
+    content: String(m.content || '').slice(0, 12000),
+  }))
+  try {
+    const base = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, '')
+    const upstream = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+        messages: safeMessages,
+        temperature: 0.3,
+        stream: false,
+      }),
+      signal: AbortSignal.timeout(45_000),
+    })
+    if (!upstream.ok) {
+      let detail = ''
+      try { detail = (await upstream.json())?.error?.message || '' } catch { /* ignore */ }
+      console.error('[AI] 上游返回', upstream.status, detail)
+      return res.status(502).json({ error: `模型服务暂时不可用（${upstream.status}）` })
+    }
+    const data = await upstream.json()
+    res.json({ text: data?.choices?.[0]?.message?.content || '' })
+  } catch (e) {
+    console.error('[AI] 调用失败', e.message)
+    res.status(502).json({ error: '模型调用失败，请稍后再试' })
+  }
+})
+
 // 各区县
 app.get('/api/counties', async (req, res) => {
   try {

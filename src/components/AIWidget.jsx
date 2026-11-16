@@ -2,14 +2,14 @@ import { useState, useRef, useEffect } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Send, X, Sparkles, AlertTriangle } from 'lucide-react'
-import { agents, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, refreshCommunityDocs } from '../utils/knowledge'
-import { chatLLM } from '../utils/llm'
+import { agents, AGENT_ORDER, buildSystemPrompt, localReply } from '../utils/agents'
+import { search, refreshCommunityDocs, isLocalQuestion } from '../utils/knowledge'
+import { chatLLM, fetchAIStatus } from '../utils/llm'
 import './AIWidget.css'
 
-const AGENT_ORDER = ['scholar', 'inheritor', 'guide', 'reviewer']
-// 悬浮窗空间有限，角色用短名
-const SHORT_NAME = { scholar: '史官', inheritor: '传承人', guide: '向导', reviewer: '勘误' }
+// 悬浮窗空间有限，角色用短名（两角色）
+const SHORT_NAME = { qa: '问答', reviewer: '勘误' }
+const OUT_OF_DOMAIN = '我只能回答乐山及下辖区县的地方文化相关问题，换个和乐山有关的问题试试吧。'
 
 function hrefOf(d) {
   if (d.type === 'relics' || d.type === 'heritage') return `/detail/${d.type}/${d.id}`
@@ -22,20 +22,25 @@ function hrefOf(d) {
 export default function AIWidget() {
   const location = useLocation()
   const [open, setOpen] = useState(false)
-  const [agentId, setAgentId] = useState('scholar')
+  const [agentId, setAgentId] = useState('qa')
   const [messages, setMessages] = useState(() => [{
     role: 'assistant',
-    agent: 'scholar',
-    text: '你好，我是「嘉州史官」。想查什么乐山文史，直接问就行；也可以切换下方角色。',
+    agent: 'qa',
+    text: '你好，我是「文脉问答官」。想查什么乐山文史，直接问就行；也可切到「勘误」核对文字。',
     refs: [],
   }])
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
+  const [aiStatus, setAiStatus] = useState({ configured: false })
   const scrollRef = useRef(null)
 
   const agent = agents[agentId]
   // 在文脉智能体整页内不再重复挂悬浮球
   const hidden = location.pathname === '/ai'
+
+  useEffect(() => {
+    fetchAIStatus().then(setAiStatus)
+  }, [])
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
@@ -55,9 +60,6 @@ export default function AIWidget() {
   async function send() {
     const question = input.trim()
     if (!question || loading) return
-    const apiKey = localStorage.getItem('llm_api_key') || import.meta.env.VITE_DEEPSEEK_API_KEY || ''
-    const baseUrl = localStorage.getItem('llm_base_url') || ''
-    const model = localStorage.getItem('llm_model') || ''
 
     setInput('')
     setMessages((prev) => [...prev, { role: 'user', text: question }])
@@ -67,13 +69,22 @@ export default function AIWidget() {
     await refreshCommunityDocs()
     const refs = search(question, 3)
 
+    // 领域围栏：域外问题不检索、不调 API
+    if (!isLocalQuestion(question, refs)) {
+      setMessages((prev) => [...prev, {
+        role: 'assistant', agent: agentId, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
+      }])
+      setLoading(false)
+      return
+    }
+
     try {
-      if (apiKey) {
+      if (aiStatus.configured) {
         const convo = messages
-          .filter((m) => m.text)
+          .filter((m) => m.text && !m.outOfDomain)
           .slice(-6)
           .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
-        const text = await chatLLM(apiKey, baseUrl, model, [
+        const text = await chatLLM([
           { role: 'system', content: buildSystemPrompt(agent, refs) },
           ...convo,
           { role: 'user', content: question },
@@ -87,7 +98,7 @@ export default function AIWidget() {
       const result = localReply(agent, refs, question)
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: agentId,
-        text: `（大模型调用失败，已切换为本地知识库模式）\n${result.text}`,
+        text: `（智能服务暂不可用，已切换为本地知识库模式）\n${result.text}`,
         refs: result.refs,
       }])
     } finally {

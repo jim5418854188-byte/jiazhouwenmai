@@ -5,12 +5,10 @@ import {
   Send, Settings, X, Bot, AlertTriangle, ExternalLink,
   ChevronRight, Sparkles,
 } from 'lucide-react'
-import { agents, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, findDoc, refreshCommunityDocs } from '../utils/knowledge'
-import { chatLLM } from '../utils/llm'
+import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
+import { search, findDoc, refreshCommunityDocs, isLocalQuestion } from '../utils/knowledge'
+import { chatLLM, fetchAIStatus } from '../utils/llm'
 import './AIPage.css'
-
-const AGENT_ORDER = ['scholar', 'inheritor', 'guide', 'reviewer']
 
 function welcomeMsg(agent) {
   return {
@@ -21,12 +19,12 @@ function welcomeMsg(agent) {
   }
 }
 
+const OUT_OF_DOMAIN = '我只能回答乐山及下辖区县的地方文化相关问题，换个和乐山有关的问题试试吧。'
+
 export default function AIPage() {
   const location = useLocation()
-  // 跳转时可指定智能体角色（如详情页的"史料勘误"入口直接切到 reviewer）
-  const initAgentId = location.state?.agent && agents[location.state.agent]
-    ? location.state.agent
-    : 'scholar'
+  // 跳转时可指定智能体角色（详情页"史料勘误"入口等）；旧 id 自动归并到新角色
+  const initAgentId = normalizeAgentId(location.state?.agent)
   const [agentId, setAgentId] = useState(initAgentId)
   // 上下文绑定：由详情页 / 畅游页跳转带入，如 { type:'heritage', id:'jiajiang-zhuzhi', name:'夹江竹纸' }
   const [context, setContext] = useState(location.state?.context || null)
@@ -44,13 +42,14 @@ export default function AIPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
-  const [apiKey, setApiKey] = useState(localStorage.getItem('llm_api_key') || import.meta.env.VITE_DEEPSEEK_API_KEY || '')
-  const [baseUrl, setBaseUrl] = useState(localStorage.getItem('llm_base_url') || '')
-  const [model, setModel] = useState(localStorage.getItem('llm_model') || '')
-  const [notice, setNotice] = useState('')
+  const [aiStatus, setAiStatus] = useState({ configured: false, model: '' })
   const scrollRef = useRef(null)
 
   const agent = agents[agentId]
+
+  useEffect(() => {
+    fetchAIStatus().then(setAiStatus)
+  }, [])
 
   // 自动滚动到底部
   useEffect(() => {
@@ -62,7 +61,7 @@ export default function AIPage() {
     const st = location.state || {}
     if (st.question) {
       window.history.replaceState({}, document.title)
-      handleSend(st.question, st.agent ? agents[st.agent] : undefined)
+      handleSend(st.question, normalizeAgentId(st.agent))
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
@@ -71,26 +70,6 @@ export default function AIPage() {
     if (id === agentId) return
     setAgentId(id)
     setMessages([welcomeMsg(agents[id])])
-    setNotice('')
-  }
-
-  const saveSettings = () => {
-    localStorage.setItem('llm_api_key', apiKey)
-    localStorage.setItem('llm_base_url', baseUrl)
-    localStorage.setItem('llm_model', model)
-    setShowSettings(false)
-  }
-
-  // 清除浏览器里保存的旧 key（例如已退役的密钥），回到系统默认配置。
-  // localStorage 优先级高于 .env.local，旧 key 不清会一直覆盖新配置。
-  const resetSettings = () => {
-    localStorage.removeItem('llm_api_key')
-    localStorage.removeItem('llm_base_url')
-    localStorage.removeItem('llm_model')
-    setApiKey('')
-    setBaseUrl('')
-    setModel('')
-    setShowSettings(false)
   }
 
   async function handleSend(raw, agentOverride) {
@@ -98,14 +77,13 @@ export default function AIPage() {
     if (!question || loading) return
     const active = agentOverride || agent
     setInput('')
-    setNotice('')
 
     const userMsg = { role: 'user', text: question }
     const history = [...messages, userMsg]
     setMessages(history)
     setLoading(true)
 
-    // 1. 本地知识库检索；若绑定了条目上下文，则该条资料置顶参与作答
+    // 1. 领域围栏（前置）：域外问题不检索、不调 API，直接回复
     await refreshCommunityDocs()
     let refs = search(question, 4)
     const pinned = context ? findDoc(context.type, context.id) : null
@@ -113,11 +91,20 @@ export default function AIPage() {
       refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))].slice(0, 4)
     }
 
+    // 绑定上下文时天然是域内；否则按全量实体名 + 关键词 + 检索命中判断
+    if (!pinned && !isLocalQuestion(question, refs)) {
+      setMessages((prev) => [...prev, {
+        role: 'assistant', agent: active.id, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
+      }])
+      setLoading(false)
+      return
+    }
+
     try {
-      if (apiKey) {
-        // 2a. 调用大模型（RAG：system prompt 注入本地资料）
+      if (aiStatus.configured) {
+        // 2a. 后端代理调用大模型（RAG：system prompt 注入本地资料）
         const convo = messages
-          .filter((m) => m.text)
+          .filter((m) => m.text && !m.outOfDomain)
           .slice(-8)
           .map((m) => ({
             role: m.role === 'user' ? 'user' : 'assistant',
@@ -128,10 +115,10 @@ export default function AIPage() {
           ...convo,
           { role: 'user', content: question },
         ]
-        const text = await chatLLM(apiKey, baseUrl, model, llmMessages)
+        const text = await chatLLM(llmMessages)
         setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text, refs }])
       } else {
-        // 2b. 无 key：本地模板回复（基于检索，不杜撰）
+        // 2b. 服务端未配 key：本地模板回复（基于检索，不杜撰）
         const result = localReply(active, refs, question)
         setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text: result.text, refs: result.refs }])
       }
@@ -140,10 +127,9 @@ export default function AIPage() {
       const result = localReply(active, refs, question)
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: active.id,
-        text: `（大模型调用失败，已切换为本地知识库模式）\n${result.text}`,
+        text: `（智能服务暂不可用，已切换为本地知识库模式）\n${result.text}`,
         refs: result.refs,
       }])
-      setNotice(e.message || '调用失败')
     } finally {
       setLoading(false)
     }
@@ -154,18 +140,18 @@ export default function AIPage() {
       <div className="ai-top">
         <div>
           <h1 className="ai-title">文脉智能体</h1>
-        <p className="ai-sub">
-          <AlertTriangle size={13} />
-          AI 为辅助解读，所有回答基于本地地方志与官方资料，权威内容以原文为准
-        </p>
-      </div>
+          <p className="ai-sub">
+            <AlertTriangle size={13} />
+            只回答乐山及下辖区县相关问题 · AI 为辅助解读，权威内容以原文为准
+          </p>
+        </div>
         <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
-          <Settings size={17} /> 模型设置
+          <Settings size={17} /> 运行状态
         </button>
       </div>
 
-      {/* 角色选择 */}
-      <div className="ai-agents">
+      {/* 角色选择：仅两个 */}
+      <div className="ai-agents ai-agents-two">
         {AGENT_ORDER.map((id) => {
           const a = agents[id]
           const Icon = a.icon
@@ -307,9 +293,7 @@ export default function AIPage() {
         </div>
       </div>
 
-      {notice && <p className="ai-notice">{notice}</p>}
-
-      {/* 设置弹窗 */}
+      {/* 运行状态弹窗（不再收集用户 key） */}
       <AnimatePresence>
         {showSettings && (
           <motion.div
@@ -324,35 +308,28 @@ export default function AIPage() {
               onClick={(e) => e.stopPropagation()}
             >
               <div className="ai-modal-head">
-                <h3>大模型设置</h3>
+                <h3>服务运行状态</h3>
                 <button onClick={() => setShowSettings(false)}><X size={18} /></button>
               </div>
               <p className="ai-modal-tip">
-                不填也能用：系统会基于本地知识库作答，且不会编造。
-                填入后将调用真实大模型（RAG 仍会先检索本地权威资料）。
-                <br />本机浏览器保存的 Key 优先级最高；若更换过密钥或遇到鉴权失败，请点「清除本机配置」。
+                智能体已接入平台服务端，无需你填写任何密钥，打开即可提问。
               </p>
-              <label>API Key</label>
-              <input
-                type="password"
-                value={apiKey}
-                placeholder="sk-...（仅保存在本机浏览器）"
-                onChange={(e) => setApiKey(e.target.value)}
-              />
-              <label>接口地址（可选 · 兼容 OpenAI 协议）</label>
-              <input
-                value={baseUrl}
-                placeholder="https://your-llm-endpoint/v1"
-                onChange={(e) => setBaseUrl(e.target.value)}
-              />
-              <label>模型名（可选）</label>
-              <input
-                value={model}
-                placeholder="模型名称"
-                onChange={(e) => setModel(e.target.value)}
-              />
-              <button className="ai-modal-save" onClick={saveSettings}>保存</button>
-              <button className="ai-modal-reset" onClick={resetSettings}>清除本机配置 / 恢复系统默认</button>
+              <div className="ai-status-row">
+                <span>大模型服务</span>
+                <strong className={aiStatus.configured ? 'ok' : 'off'}>
+                  {aiStatus.configured ? '已就绪' : '未配置（本地知识库模式）'}
+                </strong>
+              </div>
+              <div className="ai-status-row">
+                <span>当前模型</span>
+                <strong>{aiStatus.model || '—'}</strong>
+              </div>
+              <p className="ai-modal-tip ai-status-note">
+                {aiStatus.configured
+                  ? '回答由服务端大模型结合本地地方志生成，仅覆盖乐山及下辖区县话题；其余问题将被拒答。'
+                  : '当前由本地知识库作答：检索到资料时原文摘录，检索不到时如实说明，不会编造。'}
+              </p>
+              <button className="ai-modal-save" onClick={() => { fetchAIStatus().then(setAiStatus); setShowSettings(false) }}>知道了</button>
             </motion.div>
           </motion.div>
         )}

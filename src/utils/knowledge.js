@@ -104,6 +104,50 @@ function bigrams(str) {
   return set
 }
 
+// 口语问法 → 资料用词的扩展：解决"用户问修建、资料写开凿"这类字面不匹配
+// 只做并集扩展（不替换原词），宁可多召回，也不漏掉本该命中的资料。
+const QUERY_EXPAND = [
+  [/[修建造雕凿]/, '开凿 建造 修建 雕刻 营造'],
+  [/谁|何人|什么人|哪个人|主持/, '人物 主持 传承人'],
+  [/什么时候|何时|哪年|始于|年间|朝代|建于/, '年代 始建于 年间'],
+  [/好吃|美食|特产|小吃|口味/, '美食 特色 小吃 风味'],
+  [/怎么去|交通|门票|多少钱|开放时间|几点/, '路线 门票 景区 开放'],
+  [/故事|传说|来历|典故/, '故事 传说 历史'],
+  [/怎么|如何|流程|制作/, '工序 技艺 制作 材料'],
+]
+function queryBigrams(q) {
+  let extra = ''
+  QUERY_EXPAND.forEach(([re, words]) => { if (re.test(q)) extra += ' ' + words })
+  const set = bigrams(q)
+  bigrams(extra).forEach((b) => set.add(b))
+  return set
+}
+
+// ============================================================
+// 领域围栏：只服务乐山市及下辖 11 区县的地方文化话题
+// 依据全量实体名（含共建入库）+ 区县名 + 文化类关键词，命中任一即视为域内。
+// ============================================================
+const LOCAL_KEYWORDS = [
+  '乐山', '嘉州', '峨眉', '峨边', '马边', '犍为', '井研', '夹江', '沐川',
+  '沙湾', '五通桥', '金口河', '市中区', '大佛', '佛都', '报国寺', '伏虎寺',
+  '金顶', '罗城', '嘉阳', '文庙', '古镇', '苏稽', '西坝', '非遗', '文物',
+  '古迹', '史料', '地方志', '文史', '民俗', '节庆', '研学', '路线', '传承',
+  '竹纸', '年画', '草龙', '美食', '跷脚', '甜皮鸭', '豆腐脑', '钵钵鸡',
+  '叶儿粑', '郭沫若', '李调元', '张大千', '建制', '地名', '区县', '景点',
+  '景区', '门票', '一日游', '两日游', '游江', '三江', '凌云', '乌尤',
+]
+export function isLocalQuestion(query, refs = []) {
+  const q = String(query || '').toLowerCase().replace(/\s+/g, '')
+  if (!q) return false
+  if (LOCAL_KEYWORDS.some((w) => q.includes(w.toLowerCase()))) return true
+  // 全量实体名（含共建）完整命中，或检索命中的条目名被问题包含
+  const pool = getDocs().length ? getDocs() : refs
+  return pool.some((d) => {
+    const n = String(d.name || '').toLowerCase()
+    return n.length >= 2 && q.includes(n)
+  })
+}
+
 // 预计算文档 bigram
 docs.forEach((d) => {
   d._bg = bigrams(d.text)
@@ -195,7 +239,7 @@ export function countyNameOf(id) {
 // 主检索
 export function search(query, topK = 4) {
   const q = String(query).toLowerCase()
-  const qBg = bigrams(q)
+  const qBg = queryBigrams(q)
 
   const scored = getDocs().map((d) => {
     let score = 0
@@ -284,7 +328,7 @@ export function searchAll(query, { types = null, county = null, limit = 80 } = {
   const q = String(query || '').trim().toLowerCase()
   if (!q) return pool.slice(0, limit).map((d) => ({ d, score: 0 }))
 
-  const qBg = bigrams(q)
+  const qBg = queryBigrams(q)
   return pool
     .map((d) => {
       let score = 0

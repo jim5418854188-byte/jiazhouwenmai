@@ -86,6 +86,7 @@
   gap: 16px;
   margin-bottom: 24px;
 }
+.ai-agents-two { grid-template-columns: repeat(2, 1fr); }
 
 .ai-agent {
   position: relative;
@@ -385,6 +386,26 @@
   padding: 11px 14px;
   margin: 0 0 18px;
 }
+
+.ai-status-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 2px;
+  border-bottom: 1px solid var(--border);
+  font-size: 0.86rem;
+  color: var(--text-dim);
+}
+.ai-status-row strong {
+  font-weight: 600;
+  color: var(--text);
+  text-align: right;
+  overflow-wrap: anywhere;
+}
+.ai-status-row strong.ok { color: #2e8b57; }
+.ai-status-row strong.off { color: var(--primary); }
+.ai-status-note { margin-top: 16px; margin-bottom: 0; }
 
 .ai-modal label {
   display: block;
