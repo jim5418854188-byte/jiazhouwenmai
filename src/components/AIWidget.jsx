@@ -3,18 +3,18 @@ import { useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Send, X, Sparkles, AlertTriangle } from 'lucide-react'
 import { agents, AGENT_ORDER, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, refreshCommunityDocs, isLocalQuestion } from '../utils/knowledge'
+import { search, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
 import { chatLLM, fetchAIStatus } from '../utils/llm'
 import './AIWidget.css'
 
 // 悬浮窗空间有限，角色用短名（两角色）
 const SHORT_NAME = { qa: '问答', reviewer: '勘误' }
-const OUT_OF_DOMAIN = '我只能回答乐山及下辖区县的地方文化相关问题，换个和乐山有关的问题试试吧。'
+const OUT_OF_DOMAIN = '这个问题超出了我的乐山本地资料范围。你可以问我乐山的历史、非遗、景点、小吃或研学路线。'
 
 function hrefOf(d) {
   if (d.type === 'relics' || d.type === 'heritage') return `/detail/${d.type}/${d.id}`
   if (d.type === 'routes') return '/study'
-  if (d.type === 'scenic' || d.type === 'foods') return '/travel'
+  if (d.type === 'scenic' || d.type === 'foods' || d.type === 'foodGuide') return '/travel'
   if (d.type === 'figures') return `/figures?p=${d.id}`
   return `/county/${d.county}`
 }
@@ -67,10 +67,11 @@ export default function AIWidget() {
 
     // 先确保共建入库条目已纳入检索层（首次会自动拉取，之后走缓存）
     await refreshCommunityDocs()
-    const refs = search(question, 3)
+    const resolved = resolveQuestion(question, messages)
+    const refs = search(resolved, 4, messages)
 
     // 领域围栏：域外问题不检索、不调 API
-    if (!isLocalQuestion(question, refs)) {
+    if (!isLocalQuestion(question, refs, messages)) {
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: agentId, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
       }])

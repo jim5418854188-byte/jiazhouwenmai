@@ -1,0 +1,169 @@
+[
+  {
+    "id": "guide-city-streets",
+    "name": "乐山中心城区人气美食街",
+    "county": "shizhong",
+    "area": "上中顺 · 东大街 · 张公桥 · 嘉兴路",
+    "category": "美食街区",
+    "tags": ["网红打卡", "夜宵", "本地人常去", "小吃街"],
+    "snacks": ["跷脚牛肉", "甜皮鸭", "钵钵鸡", "烧麦", "蛋烘糕", "豆腐脑", "临江鳝丝", "油炸串串"],
+    "shops": [
+      { "name": "陈老三跷脚牛肉", "area": "上中顺", "note": "川观新闻推荐" },
+      { "name": "叶婆婆钵钵鸡（总店）", "area": "东大街", "note": "川观新闻推荐" },
+      { "name": "王浩儿纪六孃甜皮鸭", "area": "东大街", "note": "川观新闻推荐" },
+      { "name": "棣爸油炸", "area": "张公桥", "note": "川观新闻推荐" },
+      { "name": "冯四孃跷脚牛肉", "area": "嘉兴路", "note": "本地人青睐的嘉兴路代表性店铺" },
+      { "name": "小豆海棠", "area": "嘉兴路", "note": "蛋冲豆腐脑等本地小吃" }
+    ],
+    "desc": "中心城区适合第一次来乐山的人边逛边吃：上中顺是游客打卡第一站，东大街汇聚经典小吃，张公桥夜晚最热闹，嘉兴路更受本地人青睐。不同街区各有侧重，不必挤在一条街从头吃到尾。",
+    "image": "/images/bobo.jpg",
+    "imageNote": "示意图：乐山钵钵鸡，非街区实拍",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-suji-beef",
+    "name": "苏稽古镇跷脚牛肉老店",
+    "county": "shizhong",
+    "area": "苏稽古镇",
+    "category": "古镇美食",
+    "tags": ["跷脚牛肉发源地", "古镇", "非遗美食", "老字号"],
+    "snacks": ["跷脚牛肉", "红糖饼", "米花糖", "豆腐脑"],
+    "shops": [
+      { "name": "古市香跷脚牛肉", "area": "苏稽古镇", "note": "川观新闻推荐" },
+      { "name": "老牛筋跷脚牛肉", "area": "苏稽古镇", "note": "川观新闻推荐" },
+      { "name": "周记跷脚牛肉", "area": "苏稽古镇", "note": "川观新闻推荐" },
+      { "name": "老石桥跷脚牛肉", "area": "苏稽古镇", "note": "川观新闻推荐" },
+      { "name": "凌汤锅跷脚牛肉", "area": "苏稽古镇", "note": "川观新闻推荐" }
+    ],
+    "desc": "苏稽是跷脚牛肉的发源地。相比中心城区，这里更适合把“吃跷脚”和逛古桥、老街结合起来：先看跷脚牛肉非遗馆了解来历，再找一家老店喝汤吃肉。公开报道列出的店铺较多，建议按当天排队情况选择。",
+    "image": "/images/beef.jpg",
+    "imageNote": "示意图：乐山跷脚牛肉，非具体店铺实拍",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-qianwei-snacks",
+    "name": "犍为地道小吃与人气店",
+    "county": "qianwei",
+    "area": "犍为县城 · 清溪古镇",
+    "category": "区县美食",
+    "tags": ["犍为", "清溪", "叶儿粑", "甜皮鸭", "串串", "本地推荐"],
+    "snacks": ["叶儿粑", "泡粑", "甜皮鸭", "钵钵鸡", "牛肉饼", "薄饼豆腐干", "肥肠汤", "蛋烘糕", "双麻酥"],
+    "shops": [
+      { "name": "钟记甜皮鸭", "area": "书田街227号", "note": "犍为本地知名度较高" },
+      { "name": "杜八孃叶儿粑", "area": "清溪镇正北街51号", "note": "清溪美食名片之一" },
+      { "name": "杨三串串香钵钵鸡", "area": "南街330号", "note": "犍为本地人气串串" },
+      { "name": "古犍刘记牛肉饼", "area": "南街334号", "note": "粉蒸牛肉咔饼" },
+      { "name": "桐子林许四孃薄饼豆腐干", "area": "南池街104号", "note": "酸辣开胃" },
+      { "name": "宝器饭店", "area": "清溪镇", "note": "以爆炒腰花出名" },
+      { "name": "蔡七嬢叶儿粑", "area": "玉津农贸市场口", "note": "手工制作，推出茉莉花叶儿粑等创新口味" }
+    ],
+    "desc": "犍为的吃法更偏市井：早上用叶儿粑、泡粑、肥肠汤开场，中午吃牛肉饼或薄饼豆腐干，晚上用钵钵鸡、甜皮鸭收尾。清溪古镇还能把小吃和老街漫游连在一起。上述店铺来自公开报道推荐，不代表官方排名。",
+    "image": "/images/yeba.jpg",
+    "imageNote": "示意图：乐山叶儿粑，非具体店铺实拍",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "publishedAt": "2025-02-28",
+    "relatedSources": [
+      "https://rmt.leshan.cn/html/a1100/2025/09/09/1965272946148560897_share.html?t=1757392574735",
+      "https://qw.leshan.cn/Home/Article/KK5UxswZpMpjZBWGyKdK4g=="
+    ]
+  },
+  {
+    "id": "guide-jiajiang-cakes",
+    "name": "夹江叶儿粑与早餐小店",
+    "county": "jiajiang",
+    "area": "夹江县城",
+    "category": "区县美食",
+    "tags": ["夹江", "叶儿粑", "早餐", "本地推荐"],
+    "snacks": ["叶儿粑", "油冻粑", "豆腐乳", "马村鱼头"],
+    "shops": [
+      { "name": "李家叶儿粑", "area": "漹城街道西街23号", "note": "乐山文旅推荐" },
+      { "name": "余家叶儿粑", "area": "复兴路夹城8号", "note": "现做鲜肉馅" },
+      { "name": "曾叶儿粑", "area": "迎春西路188号", "note": "夹江本地早餐选择" }
+    ],
+    "desc": "夹江的早晨可以从一只叶儿粑开始，再配豆腐乳或一碗豆腐脑。若安排一整天，也可以把马村鱼头作为正餐，与竹纸、年画等非遗体验连成半日游。",
+    "image": "/images/yeba.jpg",
+    "imageNote": "示意图：乐山叶儿粑，非具体店铺实拍",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-wutongqiao-cakes",
+    "name": "五通桥叶儿粑与西坝豆腐",
+    "county": "wutongqiao",
+    "area": "五通桥区 · 西坝镇",
+    "category": "区县美食",
+    "tags": ["五通桥", "西坝", "叶儿粑", "西坝豆腐", "牛华麻辣烫"],
+    "snacks": ["叶儿粑", "西坝豆腐", "牛华麻辣烫"],
+    "shops": [
+      { "name": "六哥叶儿粑", "area": "中心街663号", "note": "南瓜皮、甜皮咸心等口味较多" },
+      { "name": "兵哥叶儿粑", "area": "西坝镇正觉寺街59号", "note": "兼有手工鲜肉包、肉粽" }
+    ],
+    "desc": "五通桥可以把“盐乡+西坝古镇+牛华麻辣烫”串成一条味觉线：早上吃叶儿粑，中午在西坝尝豆腐，晚上回牛华镇吃麻辣烫。",
+    "image": "/images/tofu.jpg",
+    "imageNote": "示意图：西坝豆腐，非具体店铺实拍",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-shawan-cakes",
+    "name": "沙湾叶儿粑与福禄豆花",
+    "county": "shawan",
+    "area": "沙湾区",
+    "category": "区县美食",
+    "tags": ["沙湾", "叶儿粑", "油冻粑", "福禄豆花", "郭沫若故里"],
+    "snacks": ["叶儿粑", "泡粑", "油冻粑", "福禄豆花", "太平豆腐干"],
+    "shops": [
+      { "name": "邱泡粑、叶儿粑", "area": "沫水街171号", "note": "沙湾老字号地方小吃" },
+      { "name": "丹棱馨怡油冻粑", "area": "天市街与牌坊巷附近", "note": "叶儿粑与油冻粑可混搭" }
+    ],
+    "desc": "沙湾的早餐重点在“粑”和“豆花”：软糯的叶儿粑、油润的冻粑，配上清爽蘸水的福禄豆花，适合与郭沫若故里、铜河文化路线一起安排。",
+    "image": "/images/doufunao.jpg",
+    "imageNote": "示意图：豆花类小吃，非具体店铺实拍",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-emei-cakes",
+    "name": "峨眉山叶儿粑与登山补给",
+    "county": "emeishan",
+    "area": "峨眉山市区",
+    "category": "区县美食",
+    "tags": ["峨眉山", "叶儿粑", "登山补给", "雪魔芋", "竹叶青"],
+    "snacks": ["叶儿粑", "冻粑", "雪魔芋", "竹叶青"],
+    "shops": [
+      { "name": "天一家叶儿粑总汇", "area": "书院街110号", "note": "咸馅芽菜肉馅较受推荐" },
+      { "name": "丽华叶儿粑总汇", "area": "金顶北路32—34号", "note": "本地人气店铺" }
+    ],
+    "desc": "上山前可在峨眉山市区带几只叶儿粑作补给，甜咸口味都能填肚子；雪魔芋、竹叶青则更适合作为伴手礼。登山当天以轻便、耐饿、少汤水为宜。",
+    "image": "/images/emei-xuemoyu.jpg",
+    "imageNote": "示意图：峨眉雪魔芋，非具体店铺实拍",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "publishedAt": "2025"
+  },
+  {
+    "id": "guide-souvenirs",
+    "name": "乐山特色伴手礼清单",
+    "county": "all",
+    "area": "乐山市全域",
+    "category": "伴手礼",
+    "tags": ["伴手礼", "特产", "甜皮鸭", "米花糖", "豆腐乳", "茶叶"],
+    "snacks": ["真空甜皮鸭", "苏稽米花糖", "夹江豆腐乳", "峨眉竹叶青", "峨眉雪魔芋", "马边绿茶", "井研柑橘", "沐川猕猴桃"],
+    "shops": [],
+    "desc": "想带乐山味道回家，优先选耐存放、便于携带的品类：真空甜皮鸭和米花糖适合短途带回；夹江豆腐乳、峨眉竹叶青、马边绿茶更适合长期保存；井研柑橘、沐川猕猴桃要看季节和冷链条件。购买前确认生产日期、包装密封与携带规定。",
+    "image": "/images/duck.jpg",
+    "imageNote": "示意图：乐山甜皮鸭，非具体商品实拍",
+    "source": "https://szq.leshan.cn/Home/Article/g2nU2IoA07s2q15CaBf3PQ==",
+    "sourceName": "乐山市市中区人民政府《乐山美食》",
+    "publishedAt": "2025",
+    "relatedSources": ["https://cbgc.scol.com.cn/news/7060568"]
+  }
+]

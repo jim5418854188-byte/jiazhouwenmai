@@ -199,9 +199,26 @@ const LESHAN_TERMS = [
   '跷脚牛肉', '甜皮鸭', '豆腐脑', '钵钵鸡', '叶儿粑', '郭沫若', '李调元', '张大千',
   '建制', '古地名', '区县', '景点', '景区', '门票', '一日游', '两日游',
 ]
-function isLeshanQuestion(text) {
-  const s = String(text || '').toLowerCase()
-  return LESHAN_TERMS.some((w) => s.includes(w.toLowerCase()))
+// 服务性问题（吃什么、去哪玩、推荐店铺）在乐山本地项目中默认按乐山理解，
+// 不再要求用户每句都写出"乐山"；明确指向外地时才拒绝。
+const LOCAL_SERVICE_RE =
+  /吃|美食|小吃|好吃的|好吃|味道|早餐|夜宵|网红|打卡|店铺|伴手礼|特产|钵钵鸡|甜皮鸭|跷脚牛肉|豆腐脑|烧麦|蛋烘糕|冰粉|叶儿粑|串串|油炸|鳝丝|麻辣烫|豆花|去哪|哪里玩|怎么玩|游玩|景点|景区|路线|安排|行程|一日游|两日游|研学/
+const OTHER_PLACE_RE =
+  /成都|重庆|北京|上海|广州|深圳|杭州|西安|武汉|长沙|昆明|贵阳|拉萨|乌鲁木齐|哈尔滨|青岛|厦门|南京|苏州|天津|日本|韩国|泰国|欧洲|美国/
+
+function isLeshanQuestion(text, messages = []) {
+  const q = String(text || '').toLowerCase()
+  if (LESHAN_TERMS.some((w) => q.includes(w.toLowerCase()))) return true
+  if (OTHER_PLACE_RE.test(text) && !LESHAN_TERMS.some((w) => q.includes(w.toLowerCase()))) return false
+  if (LOCAL_SERVICE_RE.test(q)) return true
+  // 承接上一轮的省略问法（"那吃的呢""再去哪里"），用非 system 的历史判断本地语境
+  const prior = (Array.isArray(messages) ? messages : [])
+    .filter((m) => m && m.role !== 'system' && typeof m.content === 'string')
+    .slice(0, -1)
+    .map((m) => m.content)
+    .join(' ')
+    .toLowerCase()
+  return LESHAN_TERMS.some((w) => prior.includes(w.toLowerCase()))
 }
 // 轻量按 IP 限流，防止 key 被脚本刷爆（分钟级）
 const aiRate = new Map()
@@ -230,10 +247,10 @@ app.post('/api/ai/chat', async (req, res) => {
 
   const lastUser = [...messages].reverse().find((m) => m && m.role === 'user')
   const question = lastUser && typeof lastUser.content === 'string' ? lastUser.content : ''
-  if (question && !isLeshanQuestion(question)) {
+  if (question && !isLeshanQuestion(question, messages)) {
     return res.status(403).json({
       code: 'OUT_OF_DOMAIN',
-      error: '我只能回答乐山市及下辖区县的地方文化、历史、非遗、研学问题，其他问题暂无对应资料。',
+      error: '这个问题超出了我的乐山本地资料范围，你可以问我乐山的历史、非遗、景点、小吃或研学路线。',
     })
   }
 

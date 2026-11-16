@@ -6,7 +6,7 @@ import {
   ChevronRight, Sparkles,
 } from 'lucide-react'
 import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, findDoc, refreshCommunityDocs, isLocalQuestion } from '../utils/knowledge'
+import { search, findDoc, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
 import { chatLLM, fetchAIStatus } from '../utils/llm'
 import './AIPage.css'
 
@@ -19,7 +19,7 @@ function welcomeMsg(agent) {
   }
 }
 
-const OUT_OF_DOMAIN = '我只能回答乐山及下辖区县的地方文化相关问题，换个和乐山有关的问题试试吧。'
+const OUT_OF_DOMAIN = '这个问题超出了我的乐山本地资料范围。你可以问我乐山的历史、非遗、景点、小吃或研学路线。'
 
 export default function AIPage() {
   const location = useLocation()
@@ -85,14 +85,15 @@ export default function AIPage() {
 
     // 1. 领域围栏（前置）：域外问题不检索、不调 API，直接回复
     await refreshCommunityDocs()
-    let refs = search(question, 4)
+    const resolved = resolveQuestion(question, messages)
+    let refs = search(resolved, active.id === 'qa' ? 6 : 4, messages)
     const pinned = context ? findDoc(context.type, context.id) : null
     if (pinned) {
-      refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))].slice(0, 4)
+      refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))].slice(0, active.id === 'qa' ? 6 : 4)
     }
 
-    // 绑定上下文时天然是域内；否则按全量实体名 + 关键词 + 检索命中判断
-    if (!pinned && !isLocalQuestion(question, refs)) {
+    // 绑定上下文时天然是域内；否则按全量实体名 + 关键词 + 会话上下文判断
+    if (!pinned && !isLocalQuestion(question, refs, messages)) {
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: active.id, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
       }])
@@ -142,7 +143,7 @@ export default function AIPage() {
           <h1 className="ai-title">文脉智能体</h1>
           <p className="ai-sub">
             <AlertTriangle size={13} />
-            只回答乐山及下辖区县相关问题 · AI 为辅助解读，权威内容以原文为准
+            乐山文史、非遗、美食与研学 · 本地资料辅助作答，网传店铺不当官方排名
           </p>
         </div>
         <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
@@ -225,7 +226,7 @@ export default function AIPage() {
                             </Link>
                           )
                         }
-                        if (r.type === 'scenic' || r.type === 'foods') {
+                        if (r.type === 'scenic' || r.type === 'foods' || r.type === 'foodGuide') {
                           return (
                             <Link key={key} to="/travel" className="ai-ref">
                               {inner} <ChevronRight size={11} />
@@ -326,8 +327,8 @@ export default function AIPage() {
               </div>
               <p className="ai-modal-tip ai-status-note">
                 {aiStatus.configured
-                  ? '回答由服务端大模型结合本地地方志生成，仅覆盖乐山及下辖区县话题；其余问题将被拒答。'
-                  : '当前由本地知识库作答：检索到资料时原文摘录，检索不到时如实说明，不会编造。'}
+                  ? '回答由服务端大模型结合本地资料生成，覆盖乐山文史、非遗、美食与研学；其他城市或无关问题会被婉拒。'
+                  : '当前由本地知识库作答：检索到资料时摘录重点，检索不到时如实说明，不会编造。'}
               </p>
               <button className="ai-modal-save" onClick={() => { fetchAIStatus().then(setAiStatus); setShowSettings(false) }}>知道了</button>
             </motion.div>

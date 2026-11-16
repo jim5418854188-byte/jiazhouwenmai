@@ -13,6 +13,7 @@ import timeline from '../data/timeline.json'
 import counties from '../data/counties.json'
 import scenic from '../data/scenic.json'
 import foods from '../data/foods.json'
+import foodGuides from '../data/food-guides.json'
 import routes from '../data/routes.json'
 import { fetchCatalog } from '../api/catalog'
 
@@ -74,6 +75,22 @@ foods.forEach((f) => docs.push({
   source: f.source, image: f.image,
 }))
 
+// 美食打卡指南：公开报道整理的小吃街、人气店与伴手礼，供智能体做"吃什么"类问答
+foodGuides.forEach((g) => {
+  const shopText = (g.shops || [])
+    .map((s) => `${s.name}${s.area ? `（${s.area}）` : ''}${s.note ? `：${s.note}` : ''}`)
+    .join(' ')
+  docs.push({
+    type: 'foodGuide', typeName: '美食打卡指南',
+    id: g.id, name: g.name, county: g.county,
+    counties: g.counties || [],
+    level: g.category,
+    text: `${g.name} ${g.area || ''} ${g.category} ${(g.tags || []).join(' ')} `
+      + `${(g.snacks || []).join(' ')} ${g.desc} 推荐店铺：${shopText}`,
+    source: g.source, image: g.image,
+  })
+})
+
 routes.forEach((r) => docs.push({
   type: 'routes', typeName: '研学路线',
   id: r.id, name: r.name, county: r.county,
@@ -110,8 +127,9 @@ const QUERY_EXPAND = [
   [/[修建造雕凿]/, '开凿 建造 修建 雕刻 营造'],
   [/谁|何人|什么人|哪个人|主持/, '人物 主持 传承人'],
   [/什么时候|何时|哪年|始于|年间|朝代|建于/, '年代 始建于 年间'],
-  [/好吃|美食|特产|小吃|口味/, '美食 特色 小吃 风味'],
-  [/怎么去|交通|门票|多少钱|开放时间|几点/, '路线 门票 景区 开放'],
+  [/吃|好吃|美食|特产|小吃|口味|味道|早餐|夜宵|网红|打卡|店铺|伴手礼/,
+    '美食 小吃 特色 风味 味道 人气 推荐 店铺 伴手礼'],
+  [/怎么去|交通|门票|多少钱|开放时间|几点|去哪|哪里玩/, '路线 门票 景区 开放 游览'],
   [/故事|传说|来历|典故/, '故事 传说 历史'],
   [/怎么|如何|流程|制作/, '工序 技艺 制作 材料'],
 ]
@@ -121,6 +139,72 @@ function queryBigrams(q) {
   const set = bigrams(q)
   bigrams(extra).forEach((b) => set.add(b))
   return set
+}
+
+// 问法意图：用于给美食/研学类资料加权，避免"在犍为吃什么"被文物条目抢走
+const FOOD_INTENT_RE =
+  /吃|美食|小吃|好吃的|好吃|味道|早餐|夜宵|夜饭|网红|打卡|店铺|伴手礼|特产|馋|钵钵鸡|甜皮鸭|跷脚牛肉|豆腐脑|烧麦|蛋烘糕|冰粉|米花糖|叶儿粑|串串|油炸|鳝丝|麻辣烫|豆花|鱼头|茶叶|水果/
+const TRAVEL_INTENT_RE =
+  /去哪|哪里玩|怎么玩|游玩|景点|景区|路线|安排|行程|一日游|两日游|门票|研学/
+
+// 区县别名：用于把"犍为吃什么"精确路由到犍为美食资料
+const COUNTY_ALIASES = [
+  { id: 'shizhong', names: ['市中区', '中心城区', '乐山城区', '上中顺', '张公桥', '嘉兴路', '东大街', '苏稽'] },
+  { id: 'shawan', names: ['沙湾区', '沙湾', '郭沫若故里'] },
+  { id: 'wutongqiao', names: ['五通桥区', '五通桥', '牛华', '西坝'] },
+  { id: 'jinkouhe', names: ['金口河区', '金口河'] },
+  { id: 'qianwei', names: ['犍为县', '犍为', '清溪古镇', '清溪'] },
+  { id: 'jingyan', names: ['井研县', '井研'] },
+  { id: 'jiajiang', names: ['夹江县', '夹江'] },
+  { id: 'muchuan', names: ['沐川县', '沐川'] },
+  { id: 'ebian', names: ['峨边彝族自治县', '峨边'] },
+  { id: 'mabian', names: ['马边彝族自治县', '马边'] },
+  { id: 'emeishan', names: ['峨眉山市', '峨眉山', '峨眉'] },
+]
+
+export function countyIdsInQuery(text) {
+  const s = String(text || '').toLowerCase().replace(/\s+/g, '')
+  return COUNTY_ALIASES.filter((c) => c.names.some((n) => s.includes(n.toLowerCase()))).map((c) => c.id)
+}
+
+// 把"吃什么呢""那里有什么好玩的"这类省略问法，结合最近两轮对话补全为可检索的问题
+export function resolveQuestion(question, history = []) {
+  const q = String(question || '').trim()
+  if (!q) return q
+  const prevUsers = (Array.isArray(history) ? history : [])
+    .filter((m) => m && m.role !== 'system' && (m.text || m.content))
+    .slice(-4)
+    .reverse()
+    .map((m) => String(m.text || m.content))
+
+  const isEllipsis = /^(那|这|这里|这边|它|还有|再|推荐|吃什么|吃啥|好吃的|有什么|怎么安排|去哪|哪儿|怎么玩)/.test(q)
+    || /^(呢|吗|呀)\s*$/.test(q)
+  if (!isEllipsis) {
+    // 泛问"吃什么"默认按乐山本地理解，补一个本地锚点提升召回
+    if (FOOD_INTENT_RE.test(q)
+      && !q.includes('乐山')
+      && !COUNTY_ALIASES.some((c) => c.names.some((n) => q.includes(n)))) {
+      return `乐山 ${q}`
+    }
+    return q
+  }
+
+  for (const prev of prevUsers) {
+    const ids = countyIdsInQuery(prev)
+    if (ids.length) {
+      const names = ids.map((id) => COUNTY_ALIASES.find((c) => c.id === id).names[0]).join('、')
+      return `${names} ${q}`
+    }
+  }
+  return `乐山 ${q}`
+}
+
+export function questionIntent(text) {
+  const q = String(text || '')
+  return {
+    food: FOOD_INTENT_RE.test(q),
+    travel: TRAVEL_INTENT_RE.test(q),
+  }
 }
 
 // ============================================================
@@ -136,10 +220,19 @@ const LOCAL_KEYWORDS = [
   '叶儿粑', '郭沫若', '李调元', '张大千', '建制', '地名', '区县', '景点',
   '景区', '门票', '一日游', '两日游', '游江', '三江', '凌云', '乌尤',
 ]
-export function isLocalQuestion(query, refs = []) {
-  const q = String(query || '').toLowerCase().replace(/\s+/g, '')
-  if (!q) return false
+const OTHER_PLACE_RE =
+  /成都|重庆|北京|上海|广州|深圳|杭州|西安|武汉|长沙|昆明|贵阳|拉萨|乌鲁木齐|哈尔滨|青岛|厦门|南京|苏州|天津|日本|韩国|泰国|欧洲|美国/
+
+export function isLocalQuestion(query, refs = [], history = []) {
+  const raw = String(query || '').trim()
+  if (!raw) return false
+  const q = resolveQuestion(raw, history).toLowerCase().replace(/\s+/g, '')
   if (LOCAL_KEYWORDS.some((w) => q.includes(w.toLowerCase()))) return true
+  // 本站就是乐山本地文化平台："吃什么/推荐店铺"这类服务性问题默认按乐山理解，
+  // 不再因为没写出"乐山"二字就生硬拒答；明确提到外地且没有本地词时才拒绝。
+  if (FOOD_INTENT_RE.test(q) || TRAVEL_INTENT_RE.test(q)) {
+    return !OTHER_PLACE_RE.test(raw) || LOCAL_KEYWORDS.some((w) => q.includes(w.toLowerCase()))
+  }
   // 全量实体名（含共建）完整命中，或检索命中的条目名被问题包含
   const pool = getDocs().length ? getDocs() : refs
   return pool.some((d) => {
@@ -237,9 +330,12 @@ export function countyNameOf(id) {
 }
 
 // 主检索
-export function search(query, topK = 4) {
-  const q = String(query).toLowerCase()
+export function search(query, topK = 4, history = []) {
+  const resolved = resolveQuestion(query, history)
+  const q = String(resolved).toLowerCase()
   const qBg = queryBigrams(q)
+  const intent = questionIntent(q)
+  const countyIds = countyIdsInQuery(q)
 
   const scored = getDocs().map((d) => {
     let score = 0
@@ -262,6 +358,22 @@ export function search(query, topK = 4) {
     if (cname && q.includes(cname.replace('区', '').replace('县', '').replace('彝族自治', ''))) {
       score += 1.5
     }
+
+    // 意图加权：问"吃什么"时美食指南/美食条目优先，问行程时路线景区优先
+    if (intent.food && (d.type === 'foodGuide' || d.type === 'foods')) score += 7
+    if (intent.travel && (d.type === 'routes' || d.type === 'scenic')) score += 4
+    // 泛问"吃什么"先给能边逛边吃的街区，伴手礼放到追问里；明确问伴手礼时再置顶
+    if (intent.food && d.id === 'guide-city-streets') score += 4
+    if (intent.food && d.id === 'guide-souvenirs') score -= 3
+    if (/伴手礼|带回家|送人|特产/.test(q) && d.id === 'guide-souvenirs') score += 12
+    if (/小吃街|美食街|街区|逛吃|哪里吃|去哪吃/.test(q) && d.id === 'guide-city-streets') score += 10
+
+    // 区县精确加权：多区县指南只要包含目标区县也加权
+    if (countyIds.length && (
+      countyIds.includes(d.county)
+      || (Array.isArray(d.counties) && d.counties.some((id) => countyIds.includes(id)))
+    )) score += 6
+    if (countyIds.length && d.county === 'all') score += 2
 
     return { d, score }
   })
@@ -296,6 +408,17 @@ export function docBody(d) {
     const s = scenic.find((x) => x.id === d.id)
     return s ? `${s.desc} 看点：${s.highlight} 门票：${s.ticket}` : d.text
   }
+  if (d.type === 'foodGuide') {
+    const g = foodGuides.find((x) => x.id === d.id)
+    if (!g) return d.text
+    const shops = (g.shops || [])
+      .map((s) => `${s.name}${s.area ? `（${s.area}）` : ''}${s.note ? `，${s.note}` : ''}`)
+      .join('；')
+    return `${g.desc} 涉及品类：${(g.snacks || []).join('、')}。`
+      + `${shops ? `公开报道推荐店铺：${shops}。` : ''}`
+      + `资料来源：${g.sourceName || g.source}${g.publishedAt ? `（${g.publishedAt}）` : ''}。`
+      + `店铺经营、排队与价格可能变化，出行前请以商家最新信息为准。`
+  }
   if (d.type === 'foods') {
     const f = foods.find((x) => x.id === d.id)
     return f ? `${f.desc} 口味：${f.taste}` : d.text
@@ -317,6 +440,10 @@ export function findDoc(type, id) {
   return docs.find((d) => d.type === type && d.id === id)
     || communityDocs.find((d) => d.type === type && d.id === id)
     || null
+}
+
+export function foodGuideById(id) {
+  return foodGuides.find((g) => g.id === id) || null
 }
 
 // 全量检索（供全局检索页使用）：支持类别 / 区县筛选，关键词为空时按类别原序返回
