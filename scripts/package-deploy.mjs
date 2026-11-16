@@ -251,10 +251,20 @@ addText('server/.env.example', `# 嘉州文脉 · 后端环境变量模板
 DATABASE_URL="file:./dev.db"
 JWT_SECRET="<在服务器执行 openssl rand -hex 32，把 64 位输出粘到这里>"
 PORT=8787
+HOST=0.0.0.0
+NODE_ENV=production
+STATIC_DIR=C:/inetpub/wwwroot/jiazhou-wenmai/release
 
 # 首次 db:seed 创建唯一超级管理员时使用；登录后请立即在后台修改口令
 SUPER_ADMIN_USERNAME="<你的超管账号（手机号）>"
 SUPER_ADMIN_PASSWORD="<自己设定一个足够强的口令>"
+
+# 文脉智能体：DeepSeek 服务端密钥（只在后端读取，绝不进前端包）
+# 不填也能用：/api/ai/chat 返回 503，前端自动降级为本地知识库检索
+# 填写后必须重启后端服务才生效；域外问题会被前后端拦截，不消耗 token
+DEEPSEEK_API_KEY=
+DEEPSEEK_BASE_URL=https://api.deepseek.com
+DEEPSEEK_MODEL=deepseek-chat
 `)
 
 // 8) 部署说明
@@ -277,6 +287,19 @@ server/uploads/   空目录，供 Nginx 直发用户上传图片
 
 包里【没有】：.git 历史、任何 .env 真实文件、node_modules、dev.db、
 本地用户上传图片、历史 dist 构建、数据备份快照、源码存证与软著登记材料。
+
+【本次更新 · 文脉智能体改为后端代理 DeepSeek】
+- 后端新增 /api/ai/chat（源码 server/src/index.js），四个智能体合并为
+  「文脉问答官 + 史料勘误助手」，并加了乐山领域围栏，非乐山及区县相关的问题直接拒答。
+- 密钥只从 server/.env 的 DEEPSEEK_API_KEY 读取，前端包里没有任何 key。
+- 因为动了后端代码和环境变量，本次升级【必须覆盖 server/src 并重启后端服务】，
+  不像以前只覆盖前端 release/ 就行。
+- 在服务器 server/.env 末尾追加（不要上传本地 .env）：
+      DEEPSEEK_API_KEY=你的真实key
+      DEEPSEEK_BASE_URL=https://api.deepseek.com
+      DEEPSEEK_MODEL=deepseek-chat
+  追加后重启服务；校验：curl http://127.0.0.1:8080/api/ai/status 应返回 configured:true。
+  不填也能运行：会自动降级为本地知识库检索模式，其他功能不受影响。
 
 ════════════════════════════════════════════════════════
 二、三条红线
