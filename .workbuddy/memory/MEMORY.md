@@ -6,7 +6,7 @@
 ## 模块进度
 - 0 基座 ✅（含 /library 分类资源库）
 - 1 研学教育 ✅（11 条路线覆盖 11/11 区县、任务卡/测验/笔记/闯关/二维码/研学手册）
-- 2 AI 智能体 ✅（史官/传承人/文旅向导/勘误四角色 + 悬浮窗 + 详情页绑定 + 用户自填 DeepSeek）
+- 2 AI 智能体 ✅（文脉问答官/史料勘误助手两角色 + 悬浮窗 + 详情页绑定；DeepSeek 走服务端代理，访客免填 key；2026-11-16 升级口语追问承接、本地美食/人气店 RAG、域外仍拒答；`src/data/food-guides.json` 8 条指南均带公开报道出处）
 - 3 社区共建 ✅（/contribute 匿名提交 → /admin/review 审核 → pending→checking→passed/rejected；审核通过写 `cm-${id}` 真入库；`GET /api/submissions` 仅 admin，另开脱敏 `/mine?ids=`；提交者可见审核意见）
 - 4 多端导出 ✅（H5/海报/二维码/打印PDF + 服务端研学手册HTML/离线包/分享卡片SVG。真·PDF 需嵌中文字体，暂用自包含 HTML + 打印）
 - 5 管理后台 ✅（AdminGate 真登录 JWT+`role==='admin'`；`/api/admin/stats`；审核台三 tab；自注册 + 账号管理；超管＝手机号 `13540920378`，唯一 isSuper，口令仅存后端 bcrypt；演示账号已清除）
