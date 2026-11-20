@@ -3,7 +3,7 @@ import { useLocation, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, Settings, X, Bot, AlertTriangle, ExternalLink,
-  ChevronRight, Sparkles,
+  ChevronRight, Sparkles, Compass, MapPin, ScrollText, Route,
 } from 'lucide-react'
 import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
 import { search, findDoc, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
@@ -150,6 +150,38 @@ export default function AIPage() {
           <Settings size={17} /> 运行状态
         </button>
       </div>
+
+      {/* 差异化说明：这个智能体为谁服务、和通用大模型有什么不同 */}
+      <section className="ai-value">
+        <div className="ai-value-head">
+          <Compass size={17} />
+          <span>专为来乐山的人服务 · 学生研学、游客出行、本地居民查证</span>
+        </div>
+        <div className="ai-value-grid">
+          <div className="ai-value-item">
+            <span className="ai-value-icon"><MapPin size={17} /></span>
+            <div>
+              <strong>只答乐山</strong>
+              <p>专注乐山 11 个区县，范围外的问题会婉拒，不拼凑通用答案。</p>
+            </div>
+          </div>
+          <div className="ai-value-item">
+            <span className="ai-value-icon"><ScrollText size={17} /></span>
+            <div>
+              <strong>有据可查</strong>
+              <p>依据本地地方志与权威资料作答，每条答案都能点开看出处。</p>
+            </div>
+          </div>
+          <div className="ai-value-item">
+            <span className="ai-value-icon"><Route size={17} /></span>
+            <div>
+              <strong>直达本站</strong>
+              <p>回答连着地图点位、研学路线与文物条目，问完就能接着用。</p>
+            </div>
+          </div>
+        </div>
+        <p className="ai-value-foot">通用 AI 什么都答一点；文脉智能体只在"乐山乡土文化"这一件事上，答得更准、有据、能落地。</p>
+      </section>
 
       {/* 角色选择：仅两个 */}
       <div className="ai-agents ai-agents-two">
