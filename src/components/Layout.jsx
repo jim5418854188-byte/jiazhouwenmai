@@ -1,6 +1,6 @@
-import { NavLink, Link } from 'react-router-dom'
-import { useState } from 'react'
-import { Stamp } from 'lucide-react'
+import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Stamp, Menu, X } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -35,11 +35,29 @@ const adminNavItems = [
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
+  const [menuOpen, setMenuOpen] = useState(false)
+  const navigate = useNavigate()
+  const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
 
   const navList = session
     ? [...navItems, ...userNavItems, ...(session.role === 'admin' ? adminNavItems : [])]
     : navItems
+
+  // 路由变化 / Esc 关闭手机功能菜单
+  useEffect(() => { setMenuOpen(false) }, [location.pathname])
+  useEffect(() => {
+    if (!menuOpen) return
+    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [menuOpen])
+  // 菜单展开时收起 AI 悬浮球，避免它压在功能项上
+  useEffect(() => {
+    document.body.classList.toggle('jz-menu-open', menuOpen)
+    return () => document.body.classList.remove('jz-menu-open')
+  }, [menuOpen])
+
   const submitName = (e) => {
     e.preventDefault()
     const v = e.target.guestName.value.trim()
@@ -50,16 +68,27 @@ export default function Layout({ children }) {
     }
   }
 
+  // 印章图标：未登录进登录门，已登录进个人中心
+  const onSealClick = () => {
+    setMenuOpen(false)
+    if (session) navigate('/profile')
+    else if (name) navigate('/profile')  // 访客题过名也不强推登录门
+    else openEntrance()
+  }
+
   return (
     <>
+      {/* 手机菜单的遮罩：放在 navbar 外，避免 navbar 的 backdrop-filter 影响 fixed 定位 */}
+      {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
+
       <header className="navbar">
         <div className="container navbar-inner">
-          <Link to="/" className="brand">
+          <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
             {/* 品牌标识：嘉州文脉标志（圆形徽标 + 乐山 + 嘉州文脉），原件 public/images/brand-logo.jpg */}
             <img className="brand-logo" src="/images/brand-logo.jpg" alt="嘉州文脉 · 乐山" />
           </Link>
 
-          {/* 桌面端 / 移动端通用导航：移动端为可横向滑动的标签条 */}
+          {/* 桌面导航：一排描边标签（手机端隐藏，改由汉堡菜单承载） */}
           <nav className="nav-links">
             {navList.map(({ to, label, end }) => (
               <NavLink
@@ -116,7 +145,64 @@ export default function Layout({ children }) {
               </>
             )}
           </div>
+
+          {/* 手机端图标栏：印章（登录/我的）+ 主题太阳 + 汉堡菜单，仅窄屏显示 */}
+          <div className="mobile-actions">
+            <button
+              type="button"
+              className="icon-circle seal-circle"
+              onClick={onSealClick}
+              title={session || name ? '我的主页' : '登录'}
+              aria-label={session || name ? '我的主页' : '登录'}
+            >
+              {session?.avatarUrl
+                ? <img className="nav-avatar" src={assetUrl(session.avatarUrl)} alt="" />
+                : <Stamp size={18} strokeWidth={1.7} />}
+            </button>
+            <ThemeToggle compact />
+            <button
+              type="button"
+              className={'icon-circle menu-circle' + (menuOpen ? ' open' : '')}
+              onClick={() => setMenuOpen((v) => !v)}
+              title={menuOpen ? '关闭功能菜单' : '展开功能菜单'}
+              aria-label={menuOpen ? '关闭功能菜单' : '展开功能菜单'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
+            </button>
+          </div>
         </div>
+
+        {/* 手机端弹出的功能菜单：全部导航项 + 身份操作 */}
+        {menuOpen && (
+          <nav className="mobile-menu">
+            <div className="mobile-menu-head">功能导航</div>
+            <div className="mobile-menu-grid">
+              {navList.map(({ to, label, end }) => (
+                <NavLink
+                  key={to}
+                  to={to}
+                  end={end}
+                  className={({ isActive }) => 'mobile-menu-item' + (isActive ? ' active' : '')}
+                  onClick={() => setMenuOpen(false)}
+                >
+                  {label}
+                </NavLink>
+              ))}
+            </div>
+            <div className="mobile-menu-foot">
+              {session ? (
+                <button type="button" className="mobile-menu-auth" onClick={() => { logout(); setMenuOpen(false) }}>
+                  退出登录 · {session.name}
+                </button>
+              ) : (
+                <button type="button" className="mobile-menu-auth" onClick={() => { setMenuOpen(false); openEntrance() }}>
+                  登录 / 注册
+                </button>
+              )}
+            </div>
+          </nav>
+        )}
       </header>
 
       <main className="main">{children}</main>

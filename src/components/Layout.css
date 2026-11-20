@@ -269,7 +269,71 @@
   50% { opacity: 0.5; }
 }
 
-/* 移动端不再使用汉堡抽屉，导航改为可横向滑动的标签条（见下方响应式） */
+/* ============================================================
+   手机端图标栏（图标按钮 + 汉堡弹出菜单）
+   默认（桌面）隐藏，仅在 ≤1024px 媒体查询里显示，桌面端零影响
+   ============================================================ */
+.menu-backdrop { display: none; }
+.mobile-actions { display: none; }
+.mobile-menu { display: none; }
+/* 手机菜单展开时收起全局 AI 悬浮球，避免遮挡功能项 */
+body.jz-menu-open .aiw-fab { display: none; }
+
+/* 三个圆形图标按钮：描边细圈 + 主题色图标 */
+.icon-circle {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.icon-circle:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
+/* 印章（登录/我的）：朱砂描边 + 朱砂图标，呼应截图里的红色印 */
+.seal-circle {
+  color: var(--cinnabar);
+  border-color: var(--cinnabar);
+}
+.seal-circle:hover {
+  background: rgba(178, 58, 38, 0.08);
+  border-color: var(--cinnabar);
+}
+/* 汉堡打开态：填充主色、图标反白 */
+.menu-circle.open {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+}
+/* 手机主题太阳/月亮按钮：与圆图标同规格 */
+.theme-icon-btn {
+  width: 38px;
+  height: 38px;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  color: var(--primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.theme-icon-btn:hover {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+}
 
 .main { flex: 1; width: 100%; }
 
@@ -333,69 +397,121 @@
   .nav-link { padding: 6px 8px; font-size: 13.5px; letter-spacing: 0; }
 }
 
-/* 平板 / 手机：不用汉堡抽屉，logo + 流动标签条 + 开关 + 登录全部合并到同一行
-   C 方案·单行合并（2026-11-21）：彻底消掉上下分层。标签条 flex 占中间剩余宽度并横滑，
-   两端渐隐提示可滑；槽底/胶囊都用主题变量，暖版浅米+豆沙、冷版浅青+深青自动适配，桌面端不受影响 */
+/* 平板 / 手机：极简图标栏
+   左边 logo，右边三个圆图标（印章登录 / 主题太阳 / 汉堡菜单），点汉堡弹出全部功能。
+   桌面端的横滑标签条、开关、登录身份区在这里全部隐藏，由图标栏 + 弹出菜单接管。 */
 @media (max-width: 1024px) {
   .navbar-inner {
     flex-wrap: nowrap;
     height: auto;
     padding: 9px 0;
-    gap: 8px;
+    gap: 10px;
   }
   .brand { order: 1; flex-shrink: 0; }
-  /* 标签条占中间剩余宽度，min-width:0 才能在 flex 里收缩并横滑 */
-  .nav-links {
+  .brand-logo { height: 40px; }
+
+  /* 桌面三件套在窄屏隐藏 */
+  .nav-links,
+  .navbar-tools,
+  .guest-area { display: none; }
+
+  /* 手机图标栏：靠右，三个圆按钮 */
+  .mobile-actions {
     order: 2;
-    flex: 1 1 auto;
-    min-width: 0;
-    flex-wrap: nowrap;
-    gap: 2px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding: 4px 8px;
-    background: var(--bg-deep);
-    border: 1px solid var(--border);
-    border-radius: 22px;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-  }
-  .nav-links::-webkit-scrollbar { display: none; }
-  /* 开关与登录排在标签条右侧，固定不收缩，保证标签条拿到剩余宽度 */
-  .navbar-tools { order: 3; margin-left: 0; transform: scale(0.82); transform-origin: center right; flex-shrink: 0; }
-  .guest-area { order: 4; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
-  .guest-area .seal-form { display: none; }
-  .guest-area .guest-name { max-width: 96px; overflow: hidden; white-space: nowrap; }
-  .nav-link {
+    margin-left: auto;
+    display: flex;
+    align-items: center;
+    gap: 9px;
     flex-shrink: 0;
+  }
+
+  /* 汉堡遮罩：铺满视口、仅压暗内容，不动导航栏本身 */
+  .menu-backdrop {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 990;
+    background: rgba(28, 21, 17, 0.42);
+    backdrop-filter: blur(2px);
+  }
+  :root[data-theme="cool"] .menu-backdrop { background: rgba(28, 48, 56, 0.38); }
+
+  /* 弹出功能菜单：贴在导航栏下方，宣纸白卡片 + 网格入口 */
+  .mobile-menu {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    z-index: 1001;
+    padding: 16px 16px 14px;
+    background: var(--bg-card);
+    border-top: 1px solid var(--border);
+    border-bottom: 1px solid var(--border-strong);
+    box-shadow: var(--shadow);
+    animation: menu-drop 0.2s ease;
+  }
+  @keyframes menu-drop {
+    from { opacity: 0; transform: translateY(-8px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  .mobile-menu-head {
+    font-family: var(--serif);
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: var(--text-faint);
+    margin-bottom: 12px;
+    padding-left: 2px;
+  }
+  .mobile-menu-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+  .mobile-menu-item {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    padding: 8px 4px;
+    text-align: center;
+    font-family: var(--serif);
     font-size: 13.5px;
-    padding: 6px 14px;
-    letter-spacing: 0;
-    /* A·胶囊：去逐个描边，当前项单独填实色胶囊 */
-    border: none;
-    border-radius: 18px;
-    background: transparent;
+    letter-spacing: 0.5px;
+    color: var(--text);
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    transition: all 0.18s ease;
   }
-  .nav-link:hover {
-    background: var(--primary-soft);
-    border-color: transparent;
-  }
-  /* 提到 :root 以压过上面冷版 :root[data-theme] .nav-link 的高特异性，冷暖两版当前项都清晰 */
-  :root .nav-link.active {
+  .mobile-menu-item:hover { background: var(--primary-soft); border-color: var(--border-strong); }
+  .mobile-menu-item.active {
     color: var(--btn-fg);
     background: var(--btn-bg);
-    border: none;
+    border-color: var(--btn-bg);
   }
-  .brand-logo { height: 40px; }
+  .mobile-menu-foot {
+    margin-top: 14px;
+    padding-top: 12px;
+    border-top: 1px solid var(--border);
+  }
+  .mobile-menu-auth {
+    width: 100%;
+    min-height: 42px;
+    font-size: 13px;
+    color: var(--primary);
+    background: transparent;
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .mobile-menu-auth:hover { background: var(--primary-soft); }
 }
 
-/* 手机：进一步收紧容器内边距，避免内容两边留白过多 */
+/* 手机：进一步收紧容器内边距与图标间距 */
 @media (max-width: 600px) {
   .container { padding: 0 16px; }
-  .navbar-inner { gap: 6px; }
-  /* 单行合并后空间更紧：登录态把昵称与退出收紧，别挤爆标签条 */
-  .guest-area { gap: 6px; }
-  .guest-area .guest-name { max-width: 76px; font-size: 12px; gap: 4px; }
-  .guest-area .seal-btn { padding: 5px 9px; font-size: 12px; }
+  .mobile-actions { gap: 8px; }
+  .mobile-menu-grid { grid-template-columns: repeat(3, 1fr); gap: 7px; }
 }
