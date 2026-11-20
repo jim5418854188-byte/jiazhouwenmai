@@ -385,10 +385,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  background: var(--primary);
+  background: var(--btn-bg);
   border: none;
   border-radius: 8px;
-  color: #1a2428;
+  color: var(--btn-fg);
   cursor: pointer;
   transition: all 0.22s;
 }
@@ -501,11 +501,11 @@
 .ai-modal-save {
   width: 100%;
   margin-top: 22px;
-  background: var(--primary);
+  background: var(--btn-bg);
   border: none;
   border-radius: 8px;
   padding: 12px;
-  color: #1a2428;
+  color: var(--btn-fg);
   font-size: 0.95rem;
   letter-spacing: 2px;
   cursor: pointer;

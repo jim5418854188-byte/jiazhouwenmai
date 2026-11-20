@@ -147,8 +147,8 @@
 }
 .fg-view-btn:hover { color: var(--primary); }
 .fg-view-btn.on {
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
 }
 
 .fg-era-chips {
@@ -350,8 +350,8 @@
   transition: all 0.22s ease;
 }
 .fg-more-btn:hover {
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
 }
 .fg-more-btn .fg-more-num {
   padding-left: 8px;
@@ -542,7 +542,7 @@
 }
 .fg-btn:hover { color: var(--primary); border-color: var(--border-strong); background: var(--primary-soft); }
 .fg-btn.primary { color: var(--primary); border-color: var(--border-strong); background: var(--primary-soft); }
-.fg-btn.primary:hover { color: var(--bg-deep); background: var(--primary); }
+.fg-btn.primary:hover { color: var(--btn-fg); background: var(--btn-bg); }
 .fg-btn.ghost { border-style: dashed; }
 
 .fg-modal-nav {

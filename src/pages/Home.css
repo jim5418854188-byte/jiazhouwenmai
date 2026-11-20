@@ -62,8 +62,8 @@
   gap: 4px;
   padding: 10px 20px;
   font-size: 14px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 30px;
   transition: background 0.2s ease;
 }
@@ -249,8 +249,8 @@
   padding: 13px 34px;
   font-size: 15px;
   letter-spacing: 2px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 40px;
   transition: all 0.25s ease;
 }

@@ -115,9 +115,9 @@
   background: var(--primary-soft);
 }
 .tv-tab.active {
-  color: var(--bg-deep);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
   font-weight: 600;
 }
 
@@ -351,8 +351,8 @@
   padding: 12px 18px;
   font-size: 14.5px;
   letter-spacing: 1px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 7px;
   transition: all 0.24s ease;
 }
@@ -399,8 +399,8 @@
   padding: 13px 30px;
   font-size: 15px;
   letter-spacing: 1px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 7px;
   transition: all 0.25s ease;
 }

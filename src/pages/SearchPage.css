@@ -98,8 +98,8 @@
   padding: 9px 26px;
   border: none;
   border-radius: 999px;
-  background: linear-gradient(135deg, var(--primary), #b8934d);
-  color: #1a2428;
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  color: var(--btn-fg);
   font-size: 14px;
   font-weight: 600;
   letter-spacing: 0.08em;

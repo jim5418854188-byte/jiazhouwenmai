@@ -88,9 +88,9 @@
 .rv-btn:hover { color: var(--primary); border-color: var(--border-strong); }
 .rv-btn.ghost { background: transparent; }
 .rv-btn.primary {
-  color: var(--bg-deep);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
 }
 .rv-btn.primary:hover { background: var(--water); color: #fff; border-color: var(--water); }
 .rv-btn.danger { color: var(--cinnabar); border-color: var(--cinnabar); }
@@ -160,9 +160,9 @@
 }
 .rv-tab:hover { color: var(--primary); border-color: var(--border-strong); }
 .rv-tab.on {
-  color: var(--bg-deep);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
 }
 .rv-selects { display: flex; gap: 10px; }
 .rv-selects select {

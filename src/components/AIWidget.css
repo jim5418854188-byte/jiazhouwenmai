@@ -11,8 +11,8 @@
   height: 54px;
   border-radius: 50%;
   border: 1px solid var(--primary);
-  background: linear-gradient(135deg, var(--primary), #a8873f);
-  color: #1a2428;
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  color: var(--btn-fg);
   display: grid;
   place-items: center;
   cursor: pointer;
@@ -213,8 +213,8 @@
   height: 34px;
   border-radius: 50%;
   border: none;
-  background: var(--primary);
-  color: #1a2428;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   display: grid;
   place-items: center;
   cursor: pointer;

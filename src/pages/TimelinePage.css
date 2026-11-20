@@ -50,9 +50,9 @@
 }
 
 .tl-filter button.active {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: #1a2428;
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
 }
 /* 按钮上的条目数角标 */
 .tl-filter button em {
@@ -199,8 +199,8 @@
 }
 
 .tl-cta:hover {
-  background: var(--primary);
-  color: #1a2428;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 @media (max-width: 720px) {

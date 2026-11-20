@@ -187,7 +187,7 @@
   border: 1px solid var(--border);
   border-radius: 7px;
 }
-.dt-source:hover { background: var(--primary); color: var(--bg-deep); }
+.dt-source:hover { background: var(--btn-bg); color: var(--btn-fg); }
 
 /* ---------- 相关推荐 ---------- */
 .dt-related { margin-top: 64px; }

@@ -334,8 +334,8 @@
   padding: 14px 38px;
   font-size: 16px;
   letter-spacing: 2px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 6px;
   transition: all 0.25s ease;
 }

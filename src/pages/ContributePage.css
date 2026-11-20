@@ -43,8 +43,8 @@
   padding: 11px 24px;
   border-radius: 10px;
   border: none;
-  background: var(--primary);
-  color: var(--bg-deep);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-family: var(--sans);
   font-size: 14px;
   font-weight: 600;
@@ -410,9 +410,9 @@
 }
 .ct-type-btn:hover { color: var(--primary); }
 .ct-type-btn.on {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--bg-deep);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
   font-weight: 600;
 }
 
@@ -456,9 +456,9 @@
 }
 .ct-btn:hover { color: var(--primary); border-color: var(--primary); }
 .ct-btn.primary {
-  background: var(--primary);
-  border-color: var(--primary);
-  color: var(--bg-deep);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  color: var(--btn-fg);
   font-weight: 600;
 }
 .ct-btn.primary:hover { background: #d9ba74; }

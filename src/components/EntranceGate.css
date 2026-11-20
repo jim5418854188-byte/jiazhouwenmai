@@ -227,8 +227,8 @@
   font-size: 15px;
   font-family: inherit;
   border-radius: 8px;
-  background: var(--primary);
-  color: #1b2629;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   font-weight: 600;
   letter-spacing: 2px;
   transition: filter 0.2s ease;

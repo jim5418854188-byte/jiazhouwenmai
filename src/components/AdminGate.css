@@ -113,8 +113,8 @@
   padding: 11px;
   font-size: 14px;
   font-family: inherit;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border: none;
   border-radius: 8px;
   cursor: pointer;

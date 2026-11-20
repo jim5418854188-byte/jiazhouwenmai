@@ -11,8 +11,13 @@
   --primary: #d9a86a;     /* 暖金（宣纸赭金） */
   --primary-soft: rgba(217, 168, 106, 0.14);
   --water: #c98f6a;       /* 暖赭（链接/次要强调） */
-  --cinnabar: #e0644b;    /* 朱砂红（暖色提亮） */
-  --cinnabar-deep: #c14e38;
+  --cinnabar: #b5563a;    /* 朱砂赭红（沉稳，去粉味） */
+  --cinnabar-deep: #9c4530;
+  /* 按钮专用色：深色用赭褐底+宣纸米白字，取代原来的满金按钮；浅色映射回原值 */
+  --btn-bg: #8a5a38;        /* 赭褐按钮底 */
+  --btn-bg-hover: #a26a44;  /* 赭褐按钮悬停 */
+  --btn-bg-deep: #6f4429;   /* 赭褐渐变深色端 */
+  --btn-fg: #f5ead6;        /* 宣纸米白按钮字 */
   --text: #efe3d2;        /* 暖米白文字 */
   --text-dim: #b8a58f;    /* 暖灰次要文字 */
   --text-faint: #8a7965;  /* 更弱暖灰 */
@@ -55,6 +60,11 @@
   --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 同一张水墨海棠图，浅色直接铺原图 */
   --glow-2: rgba(111, 160, 166, 0.06);   /* 浅色保持原青调 */
   --bg-shade: linear-gradient(90deg, rgba(233, 241, 242, 0.30) 0%, rgba(233, 241, 242, 0.16) 55%, rgba(233, 241, 242, 0.10) 100%);   /* 浅色：左侧淡提亮保文字，右侧海棠枝更清晰 */
+  /* 浅色按钮沿用原金底深字，观感不变 */
+  --btn-bg: var(--primary);
+  --btn-bg-hover: var(--primary);
+  --btn-bg-deep: #b8934d;   /* 浅色沿用原金色渐变端 */
+  --btn-fg: var(--bg-deep);
   color-scheme: light;
 }
 

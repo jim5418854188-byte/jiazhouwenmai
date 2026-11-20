@@ -174,8 +174,8 @@
 }
 
 .lb-reset:hover {
-  background: var(--primary);
-  color: var(--bg-deep);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
 }
 
 /* ---------- 条目网格 ---------- */
@@ -330,8 +330,8 @@
 .lb-btn {
   padding: 8px 20px;
   font-size: 13.5px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border: none;
   border-radius: 999px;
   cursor: pointer;

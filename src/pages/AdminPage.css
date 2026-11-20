@@ -166,8 +166,8 @@
   gap: 7px;
   padding: 9px 16px;
   font-size: 13px;
-  color: var(--bg-deep);
-  background: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
   border-radius: 7px;
   text-decoration: none;
   transition: background 0.2s;
@@ -225,9 +225,9 @@
 }
 .am-tab:hover { border-color: var(--primary); color: var(--text); }
 .am-tab.active {
-  color: var(--bg-deep);
-  background: var(--primary);
-  border-color: var(--primary);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
 }
 
 /* ---------- 账号管理 ---------- */
