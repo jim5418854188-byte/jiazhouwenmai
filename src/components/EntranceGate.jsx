@@ -169,7 +169,8 @@ export default function EntranceGate() {
                   cy="100"
                   r="93"
                   fill="none"
-                  stroke="rgba(201,169,97,0.55)"
+                  stroke="var(--primary)"
+                  strokeOpacity="0.5"
                   strokeWidth="1.1"
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}
@@ -180,7 +181,8 @@ export default function EntranceGate() {
                   cy="100"
                   r="80"
                   fill="none"
-                  stroke="rgba(111,160,166,0.25)"
+                  stroke="var(--water)"
+                  strokeOpacity="0.4"
                   strokeWidth="0.8"
                   initial={{ pathLength: 0 }}
                   animate={{ pathLength: 1 }}

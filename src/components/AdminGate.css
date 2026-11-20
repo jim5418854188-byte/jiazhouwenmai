@@ -17,7 +17,7 @@
   background: var(--bg-card);
   border: 1px solid var(--border);
   border-radius: 14px;
-  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.28);
+  box-shadow: var(--shadow);
 }
 .ag-kicker {
   display: inline-flex;
@@ -46,7 +46,7 @@
   font-size: 12.5px !important;
   line-height: 1.75;
   color: var(--text-dim) !important;
-  background: rgba(201, 169, 97, 0.08);
+  background: var(--primary-soft);
   border-left: 2px solid var(--primary);
   border-radius: 0 7px 7px 0;
 }
