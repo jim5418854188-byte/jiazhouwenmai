@@ -29,6 +29,7 @@
 - 权威源：lsswhg.org.cn、szq.leshan.cn、emsfj.com、各区县门户。⚠️ scdfz.org.cn 已失效，统一换 scsqw.cn。
 - 研学站点只能用 relics/heritage/scenic（customs/foods 无 lat/lng）；坐标直接沿用源条目，禁止手抄；峨眉山仅 3 个可用站点。
 - 品牌：导航栏左上角 `public/images/brand-logo.jpg`（白底圆徽 + 乐山 + 嘉州文脉），Layout.jsx 用 `<img class="brand-logo">`，旁不重复文字。乐山市官方城市 LOGO 有应用规范，不可擅用。审美改动先给候选再实施。
+- **配色约定（2026-11-20 定稿）**：浅色 `:root[data-theme=light]` = 佛国青白水墨，**永久不动**（用户明确要求）；深色 `:root` = 宣纸暖赭（bg #2b241f / primary #d9a86a / cinnabar #e0644b / text #efe3d2），呼应乐山市花**海棠**。`--haitang-deco`=极淡海棠 SVG 暗纹，只在深色生效（浅色设 none）；`--glow-2` 深色暖红/浅色原青。改深浅共用背景层时用变量，别写死颜色。CSS 背景层第一层在最上——海棠暗纹必须排在 `--bg-mountain` 之前，否则被山图盖住看不见。深色改动提交 `76b9396`。
 
 ## ⚠️ 操作禁忌
 - **发布构建必须走 `node scripts/release.mjs <不存在的新目录>` → `node scripts/package-deploy.mjs <该目录> <输出zip>`**。它置空 `VITE_DEEPSEEK_API_KEY`、扫描 `sk-`、白名单复制、排除测试图。绝不可直接 `npx vite build --outDir xxx` 打包（会把 .env.local 密钥烘进 JS、带进 `_test_clean`/`_watermark_originals`）。打包前再 grep `sk-` 兜底。
