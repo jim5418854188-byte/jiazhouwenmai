@@ -333,35 +333,27 @@
   .nav-link { padding: 6px 8px; font-size: 13.5px; letter-spacing: 0; }
 }
 
-/* 平板 / 手机：不用汉堡抽屉，标签为可横向滑动的流动单行
-   顶部一行放品牌 + 冷暖切换 + 登录/身份，第二行整宽放流动的导航条
-   A 方案·流动单行（2026-11-21）：标签收进浅槽横滑、两端渐隐提示可滑动，
-   槽底/胶囊都用主题变量，暖版浅米+豆沙、冷版浅青+深青自动适配，桌面端不受影响 */
+/* 平板 / 手机：不用汉堡抽屉，logo + 流动标签条 + 开关 + 登录全部合并到同一行
+   C 方案·单行合并（2026-11-21）：彻底消掉上下分层。标签条 flex 占中间剩余宽度并横滑，
+   两端渐隐提示可滑；槽底/胶囊都用主题变量，暖版浅米+豆沙、冷版浅青+深青自动适配，桌面端不受影响 */
 @media (max-width: 1024px) {
   .navbar-inner {
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     height: auto;
     padding: 9px 0;
-    gap: 10px 12px;
+    gap: 8px;
   }
-  .brand { order: 1; }
-  /* 主题开关缩小到 82%，给第一行留出空间；transform 缩放不影响点击命中区域过大问题 */
-  .navbar-tools { order: 2; margin-left: auto; transform: scale(0.82); transform-origin: center right; }
-  /* 登录/身份区紧跟明暗切换，同处顶部第一行；隐藏「题名留印」表单以免挤压 */
-  .guest-area { order: 3; display: flex; align-items: center; gap: 8px; min-width: 0; }
-  .guest-area .seal-form { display: none; }
-  /* 长昵称不撑破第一行（避免登录区被挤到第三行） */
-  .guest-area .guest-name { max-width: 110px; overflow: hidden; white-space: nowrap; }
+  .brand { order: 1; flex-shrink: 0; }
+  /* 标签条占中间剩余宽度，min-width:0 才能在 flex 里收缩并横滑 */
   .nav-links {
-    order: 4;
-    flex-basis: 100%;
-    /* A·流动单行：不换行、横向滑动，两端渐隐提示可滑 */
+    order: 2;
+    flex: 1 1 auto;
+    min-width: 0;
     flex-wrap: nowrap;
     gap: 2px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    /* A·浅槽：整条浅底圆角槽，标签收进槽内 */
     padding: 4px 8px;
     background: var(--bg-deep);
     border: 1px solid var(--border);
@@ -370,6 +362,11 @@
     mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
   }
   .nav-links::-webkit-scrollbar { display: none; }
+  /* 开关与登录排在标签条右侧，固定不收缩，保证标签条拿到剩余宽度 */
+  .navbar-tools { order: 3; margin-left: 0; transform: scale(0.82); transform-origin: center right; flex-shrink: 0; }
+  .guest-area { order: 4; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+  .guest-area .seal-form { display: none; }
+  .guest-area .guest-name { max-width: 96px; overflow: hidden; white-space: nowrap; }
   .nav-link {
     flex-shrink: 0;
     font-size: 13.5px;
@@ -396,8 +393,8 @@
 /* 手机：进一步收紧容器内边距，避免内容两边留白过多 */
 @media (max-width: 600px) {
   .container { padding: 0 16px; }
-  .navbar-inner { gap: 8px 10px; }
-  /* 登录态第一行是「品牌 + 明暗 + 昵称 + 退出」，小屏把昵称与退出收紧，别挤成一团 */
+  .navbar-inner { gap: 6px; }
+  /* 单行合并后空间更紧：登录态把昵称与退出收紧，别挤爆标签条 */
   .guest-area { gap: 6px; }
   .guest-area .guest-name { max-width: 76px; font-size: 12px; gap: 4px; }
   .guest-area .seal-btn { padding: 5px 9px; font-size: 12px; }
