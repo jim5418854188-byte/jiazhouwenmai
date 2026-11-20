@@ -1,0 +1,179 @@
+/* ============================================================
+   手机端秩序整理层（仅 ≤600px 生效，桌面端零影响）
+   ------------------------------------------------------------
+   目的：把 8 个页面各自为政的「页首节奏、说明长度、卡片间距、
+   圆角、示例/标签排布」收成一套统一秩序，解决"看着乱"。
+
+   加载顺序：在 main.jsx 里于 App（各页面 CSS）之后 import，
+   保证同特异性下本层胜出。需要更高特异性处已显式写明。
+
+   明确不碰：地图深色底图 / 点位弹层 / 人物贴底抽屉 / 进场门 /
+   主题开关造型 / 登录卡固定深色（安全可读性相关，另有专门规则）。
+   ============================================================ */
+@media (max-width: 600px) {
+  /* ---------- 1. 统一的页首节奏 ---------- */
+  /* 各页首标题上下留白收成一致的一档，避免有的顶天有的塌底 */
+  .hero,
+  .sp-head {
+    padding-top: 28px;
+    padding-bottom: 22px;
+  }
+  .fg-hero {
+    padding: 30px 0 24px;
+  }
+  .cl-hero {
+    padding: 30px 0 24px;
+  }
+  .lb-page {
+    padding-top: 22px;
+  }
+  .lb-head {
+    margin-bottom: 16px;
+  }
+
+  /* 标题字号收敛到同一梯队，去掉夸张的字距/缩进 */
+  .hero-title {
+    font-size: 2.7rem;
+    letter-spacing: 5px;
+    text-indent: 0;
+  }
+  .fg-title,
+  .lb-title,
+  .cl-hero h1,
+  .sp-head h1 {
+    font-size: 27px;
+    letter-spacing: 4px;
+    text-indent: 0;
+  }
+
+  /* 页首说明统一为 13px / 1.65，收紧上下留白：文字更整，首屏更快见内容 */
+  .hero-sub,
+  .fg-sub,
+  .lb-sub,
+  .cl-hero p,
+  .sp-head p {
+    font-size: 13px;
+    line-height: 1.65;
+    margin-top: 12px;
+    letter-spacing: 0;
+  }
+  .ai-sub {
+    font-size: 12.5px;
+    line-height: 1.6;
+  }
+
+  /* ---------- 2. 卡片统一节奏：统一圆角与内边距档位 ---------- */
+  .stat,
+  .fg-stat,
+  .lb-bar,
+  .lb-card,
+  .pf-card:not(.pf-security),
+  .cl-empty {
+    border-radius: 12px;
+  }
+  .hero-stats {
+    margin-top: 22px;
+    gap: 9px;
+  }
+
+  /* ---------- 3. 首页示例问题：竖排四行改横滑单行 ---------- */
+  .hero-examples {
+    flex-wrap: nowrap;
+    justify-content: flex-start;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    margin-top: 14px;
+    padding: 2px 16px 8px;
+    margin-left: -16px;
+    margin-right: -16px;
+  }
+  .hero-examples::-webkit-scrollbar {
+    display: none;
+  }
+  .example-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+    font-size: 12.5px;
+    padding: 7px 14px;
+  }
+
+  /* ---------- 4. 名人谱：统计压成三小格 + 朝代标签横滑单行 ---------- */
+  .fg-stats {
+    gap: 8px;
+    margin-top: 16px;
+  }
+  .fg-stat {
+    flex: 1 1 0;
+    min-width: 0;
+    padding: 10px 6px;
+  }
+  .fg-stat b {
+    font-size: 21px;
+  }
+  .fg-era-chips {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    scrollbar-width: none;
+    gap: 8px;
+    margin-top: 14px;
+    padding-bottom: 6px;
+  }
+  .fg-era-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .fg-era-chip {
+    flex: 0 0 auto;
+    white-space: nowrap;
+  }
+
+  /* ---------- 5. AI 页差异化三卡：紧凑但完整，让对话更早出现 ---------- */
+  .ai-value {
+    padding: 14px 16px 12px;
+    margin-bottom: 16px;
+  }
+  .ai-value-head {
+    font-size: 0.82rem;
+    margin-bottom: 12px;
+  }
+  .ai-value-grid {
+    gap: 14px;
+  }
+  .ai-value-item {
+    gap: 10px;
+  }
+  .ai-value-item strong {
+    font-size: 0.92rem;
+    margin-bottom: 2px;
+  }
+  .ai-value-item p {
+    font-size: 0.75rem;
+    line-height: 1.55;
+  }
+  .ai-value-foot {
+    margin-top: 12px;
+    padding-top: 10px;
+    font-size: 0.75rem;
+  }
+
+  /* ---------- 6. 研学圈：说明收紧、板块条与区县行分明 ---------- */
+  .cl-btn {
+    padding: 9px 18px;
+    font-size: 14px;
+  }
+  .cl-body {
+    padding-top: 20px;
+  }
+  .cl-filter {
+    gap: 10px;
+    flex-wrap: wrap;
+  }
+
+  /* ---------- 7. 个人中心未登录卡：收紧上留白，去掉空旷感 ---------- */
+  .pf-gate {
+    margin-top: 24px;
+    margin-bottom: 24px;
+  }
+}
