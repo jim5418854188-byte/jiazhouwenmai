@@ -30,7 +30,7 @@
 - 研学站点只能用 relics/heritage/scenic（customs/foods 无 lat/lng）；坐标直接沿用源条目，禁止手抄；峨眉山仅 3 个可用站点。
 - 品牌：导航栏左上角 `public/images/brand-logo.jpg`（白底圆徽 + 乐山 + 嘉州文脉），Layout.jsx 用 `<img class="brand-logo">`，旁不重复文字。乐山市官方城市 LOGO 有应用规范，不可擅用。审美改动先给候选再实施。
 - **配色约定（2026-11-20 定稿）**：深色 `:root` = 宣纸暖赭（bg #2b241f / primary #d9a86a / cinnabar #e0644b / text #efe3d2），呼应乐山市花**海棠**；浅色 `:root[data-theme=light]` = 青白水墨系（原佛国青白配色变量仍在，只换了背景图）。`--glow-2` 深色暖红/浅色原青。改深浅共用背景层时用变量，别写死颜色。CSS 背景层第一层在最上——遮罩必须排在 `--bg-mountain` 之前，否则被山图盖住看不见。
-- **背景图定稿（2026-11-20，覆盖此前"浅色永久不动"约定）**：两版共用 `public/images/bg-haitang-landscape.jpg`（用户提供的「海棠嘉州水墨山水」：乐山大佛+远山+粉色海棠枝，1920x1140/227KB）。`--bg-mountain` 深浅都指向它；`--bg-shade` 深色=径向暗角（海棠枝处 78% 30% 留亮、四周压暗保暖米白文字），浅色=淡青白提亮（左 0.3→右 0.1）；已**删除**旧 `--haitang-deco` SVG 暗纹（图里已有真海棠，避免重复）。旧的 `bg-photo-dark.jpg`/`bg-photo-light.jpg` 文件保留未删。背景改动提交 `aaa4fd9`。
+- **背景图定稿（2026-11-20，覆盖此前"浅色永久不动"约定）**：两版共用 `public/images/bg-haitang-landscape.jpg`（用户提供的「海棠嘉州水墨山水」：乐山大佛+远山+粉色海棠枝，1920x1140/227KB）。`--bg-mountain` 深浅都指向它，背景定位 `88% bottom`（从 center 左移突出右上海棠枝，88% 是折中：海棠明显但大佛仍在；100% 会把大佛挤没、72% 变化太弱）；`--bg-shade` 深色=径向暗角（`at 68% 30%` 对准左移后的海棠枝留亮、四周压暗保暖米白文字），浅色=淡青白提亮（左 0.3→右 0.1）；已**删除**旧 `--haitang-deco` SVG 暗纹（图里已有真海棠，避免重复）。旧的 `bg-photo-dark.jpg`/`bg-photo-light.jpg` 文件保留未删。背景改动提交 `aaa4fd9`，左移定稿 `c37c2fd`。
 
 ## ⚠️ 操作禁忌
 - **发布构建必须走 `node scripts/release.mjs <不存在的新目录>` → `node scripts/package-deploy.mjs <该目录> <输出zip>`**。它置空 `VITE_DEEPSEEK_API_KEY`、扫描 `sk-`、白名单复制、排除测试图。绝不可直接 `npx vite build --outDir xxx` 打包（会把 .env.local 密钥烘进 JS、带进 `_test_clean`/`_watermark_originals`）。打包前再 grep `sk-` 兜底。
