@@ -1,6 +1,6 @@
 /* ============================================================
    嘉州文脉 · 全局样式
-   配色：浅色=佛国青白（不动）；深色=宣纸暖赭（呼应乐山市花海棠）
+   配色：浅色=青白水墨；深色=宣纸暖赭；两版共用「海棠嘉州水墨山水」背景（呼应乐山市花海棠）
    ============================================================ */
 
 :root {
@@ -19,9 +19,9 @@
   --border: rgba(217, 168, 106, 0.24);
   --border-strong: rgba(217, 168, 106, 0.5);
   --shadow: rgba(0, 0, 0, 0.45) 0 12px 30px -12px;
-  --bg-mountain: url('/images/bg-photo-dark.jpg');      /* 金色山峦夜景，与暖调相合 */
+  --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 海棠嘉州水墨山水：乐山大佛+市花海棠 */
   --glow-2: rgba(224, 100, 75, 0.07);   /* 第二层光晕改暖 */
-  --haitang-deco: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='420' height='420' viewBox='0 0 420 420'%3E%3Cg fill='%23e8a0a0' fill-opacity='0.1'%3E%3Cg transform='translate(330,332)'%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(288)'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23d9a86a'/%3E%3C/g%3E%3Cg transform='translate(272,362) scale(0.72)'%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(288)'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23d9a86a'/%3E%3C/g%3E%3Cg transform='translate(366,278) scale(0.85)'%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(72)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(144)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(216)'/%3E%3Cellipse cx='0' cy='-14' rx='10' ry='15' transform='rotate(288)'/%3E%3Ccircle cx='0' cy='0' r='5' fill='%23d9a86a'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");   /* 极淡海棠暗纹（市花点缀，仅深色） */
+  --bg-shade: radial-gradient(ellipse 78% 68% at 78% 30%, rgba(28, 21, 17, 0.42) 0%, rgba(24, 18, 14, 0.74) 62%, rgba(22, 17, 13, 0.88) 100%);   /* 深色：海棠枝处留亮，四周压暗保证暖米白文字清晰 */
 
   --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
   --sans: system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
@@ -52,9 +52,9 @@
   --border: rgba(47, 95, 102, 0.18);
   --border-strong: rgba(47, 95, 102, 0.38);
   --shadow: rgba(30, 60, 70, 0.14) 0 12px 30px -12px;
-  --bg-mountain: url('/images/bg-photo-light.jpg');    /* 青白照片底图（用户提供的浅色水墨山峦） */
+  --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 同一张水墨海棠图，浅色直接铺原图 */
   --glow-2: rgba(111, 160, 166, 0.06);   /* 浅色保持原青调 */
-  --haitang-deco: none;                   /* 浅色不加海棠暗纹：青白版不动 */
+  --bg-shade: linear-gradient(90deg, rgba(233, 241, 242, 0.30) 0%, rgba(233, 241, 242, 0.16) 55%, rgba(233, 241, 242, 0.10) 100%);   /* 浅色：左侧淡提亮保文字，右侧海棠枝更清晰 */
   color-scheme: light;
 }
 
@@ -67,12 +67,12 @@ body {
   /* 水墨远山底图（随主题切换）+ 云雾光晕渐变，画面下部见山，上部留白干净 */
   background-color: var(--bg);
   background-image:
-    var(--haitang-deco),
+    var(--bg-shade),
     radial-gradient(ellipse 65% 42% at 18% 8%, var(--primary-soft), transparent 60%),
     radial-gradient(ellipse 55% 38% at 86% 26%, var(--glow-2), transparent 60%),
     var(--bg-mountain);
-  background-size: 420px 420px, auto, auto, cover;
-  background-position: right bottom, 0 0, 0 0, center bottom;
+  background-size: auto, auto, auto, cover;
+  background-position: 0 0, 0 0, 0 0, center bottom;
   background-repeat: no-repeat;
   background-attachment: fixed;
 }
@@ -217,12 +217,12 @@ img, canvas, svg, video { max-width: 100%; height: auto; }
     pointer-events: none;
     background-color: var(--bg);
     background-image:
-      var(--haitang-deco),
+      var(--bg-shade),
       radial-gradient(ellipse 65% 42% at 18% 8%, var(--primary-soft), transparent 60%),
       radial-gradient(ellipse 55% 38% at 86% 26%, var(--glow-2), transparent 60%),
       var(--bg-mountain);
-    background-size: 420px 420px, auto, auto, cover;
-    background-position: right bottom, 0 0, 0 0, center bottom;
+    background-size: auto, auto, auto, cover;
+    background-position: 0 0, 0 0, 0 0, center bottom;
     background-repeat: no-repeat;
     /* 手机屏窄，原图等比 cover 后山体会占掉大半屏；压低亮度，
        避免半透明卡片和页首说明文字被亮色山体吃掉对比度 */
