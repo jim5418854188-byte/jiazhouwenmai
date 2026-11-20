@@ -176,4 +176,30 @@
     margin-top: 24px;
     margin-bottom: 24px;
   }
+
+  /* ---------- 8. 风物志页首：去掉 88vh 垂直居中造成的大片留白 ----------
+     桌面版页首居中叙事是设计意图，保留；手机上改为内容靠上、紧凑成段，
+     导航下方不再空出近四分之一屏。章节图文衔接本就紧凑，不动。 */
+  .fw-intro {
+    min-height: 0;
+    padding: 40px 0 44px;
+  }
+  .fw-kicker {
+    font-size: 12px;
+    letter-spacing: 4px;
+    margin-bottom: 12px;
+  }
+  .fw-h1 {
+    font-size: 2.4rem;
+    letter-spacing: 6px;
+    margin-bottom: 10px;
+  }
+  .fw-lead {
+    margin-top: 16px;
+    font-size: 13px;
+    line-height: 1.75;
+  }
+  .fw-scroll {
+    margin-top: 26px;
+  }
 }
