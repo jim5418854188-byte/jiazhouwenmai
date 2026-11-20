@@ -8,11 +8,10 @@
 }
 
 /* ---------- Hero ---------- */
+/* 页首去色块：透明透出海棠山水底图，文字用浅色描边提对比 */
 .fg-hero {
   padding: 76px 0 54px;
-  background:
-    radial-gradient(ellipse 60% 70% at 50% 0%, rgba(201, 169, 97, 0.10), transparent 62%),
-    rgba(26, 36, 40, 0.35);
+  background: transparent;
   border-bottom: 1px solid var(--border);
 }
 .fg-hero-inner { text-align: center; }
@@ -27,20 +26,22 @@
   color: var(--primary);
   border: 1px solid var(--border-strong);
   border-radius: 999px;
-  background: var(--primary-soft);
+  background: var(--bg-card);
 }
 .fg-title {
   margin: 22px 0 0;
   font-size: 52px;
   letter-spacing: 12px;
   text-indent: 12px;
+  text-shadow: 0 2px 14px var(--bg), 0 0 5px var(--bg);
 }
 .fg-sub {
   max-width: 660px;
   margin: 18px auto 0;
   font-size: 15px;
   line-height: 1.9;
-  color: var(--text-dim);
+  color: var(--text);
+  text-shadow: 0 1px 10px var(--bg), 0 0 4px var(--bg);
 }
 
 .fg-stats {

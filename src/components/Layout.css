@@ -105,15 +105,21 @@
   transition: all 0.2s ease;
 }
 .seal-btn:hover { color: var(--btn-fg); background: var(--cinnabar-deep); }
+/* 登录：从实心粉块降为描边小按钮，避免手机上压过导航标签条；点击区域不变 */
 .login-btn {
-  padding: 6px 14px;
+  padding: 6px 13px;
   font-size: 13px;
-  color: var(--btn-fg);
-  background: var(--btn-bg);
+  color: var(--primary);
+  background: transparent;
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   transition: all 0.2s ease;
 }
-.login-btn:hover { filter: brightness(1.08); }
+.login-btn:hover {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+}
 .guest-name {
   display: flex;
   align-items: center;
@@ -337,7 +343,8 @@
     gap: 10px 12px;
   }
   .brand { order: 1; }
-  .navbar-tools { order: 2; margin-left: auto; }
+  /* 主题开关缩小到 82%，给第一行留出空间；transform 缩放不影响点击命中区域过大问题 */
+  .navbar-tools { order: 2; margin-left: auto; transform: scale(0.82); transform-origin: center right; }
   /* 登录/身份区紧跟明暗切换，同处顶部第一行；隐藏「题名留印」表单以免挤压 */
   .guest-area { order: 3; display: flex; align-items: center; gap: 8px; min-width: 0; }
   .guest-area .seal-form { display: none; }

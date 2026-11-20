@@ -1,9 +1,10 @@
 .cl {
   min-height: 70vh;
 }
+/* 页首去色块：透明透出海棠山水底图，文字用浅色描边提对比（与全站米白一套皮肤） */
 .cl-hero {
-  background: linear-gradient(135deg, #2b3a3c, #3d5458);
-  color: #f3ecdd;
+  background: transparent;
+  color: var(--text);
   padding: 46px 0 38px;
 }
 .cl-hero .container {
@@ -13,24 +14,28 @@
   display: inline-block;
   font-size: 13px;
   letter-spacing: 2px;
-  color: #c9a961;
+  color: var(--primary);
   margin-bottom: 10px;
+  text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg);
 }
 .cl-hero h1 {
-  font-family: 'Noto Serif SC', serif;
+  font-family: var(--serif);
   font-size: 30px;
+  color: var(--primary);
   margin: 0 0 12px;
+  text-shadow: 0 1px 10px var(--bg), 0 0 4px var(--bg);
 }
 .cl-hero p {
   font-size: 14px;
   line-height: 1.8;
-  color: #d8d0bf;
+  color: var(--text);
   margin: 0 0 18px;
+  text-shadow: 0 1px 8px var(--bg), 0 0 3px var(--bg);
 }
 .cl-btn {
-  border: none;
-  background: linear-gradient(135deg, #c9a961, #b8924a);
-  color: #fff;
+  border: 1px solid var(--btn-bg);
+  background: var(--btn-bg);
+  color: var(--btn-fg);
   border-radius: 10px;
   padding: 10px 22px;
   cursor: pointer;
