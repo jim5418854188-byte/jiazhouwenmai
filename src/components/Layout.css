@@ -333,10 +333,10 @@
   .nav-link { padding: 6px 8px; font-size: 13.5px; letter-spacing: 0; }
 }
 
-/* 平板 / 手机：导航改为可横向滑动的标签条，不用汉堡抽屉
-   顶部一行放品牌 + 冷暖切换 + 登录/身份，第二行整宽放可滑动的导航
-   B 方案·浅槽胶囊（2026-11-20）：标签收进一条浅槽，当前项豆沙胶囊、其余纯文字，
-   槽底用 var(--bg-deep) 让暖版浅米 / 冷版浅青都自动适配，桌面端不受影响 */
+/* 平板 / 手机：不用汉堡抽屉，标签整宽铺开
+   顶部一行放品牌 + 冷暖切换 + 登录/身份，第二行整宽放全部导航标签
+   E 方案·两行平铺（2026-11-20）：标签在浅槽里自动换行全铺开，不再横滑截断，
+   一眼看全；槽底/胶囊都用主题变量，暖版浅米+豆沙、冷版浅青+深青自动适配，桌面端不受影响 */
 @media (max-width: 1024px) {
   .navbar-inner {
     flex-wrap: wrap;
@@ -355,29 +355,26 @@
   .nav-links {
     order: 4;
     flex-basis: 100%;
-    flex-wrap: nowrap;
-    gap: 2px;
-    overflow-x: auto;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    /* B·浅槽：整条浅底圆角槽，标签收进槽内，不再是一排散框 */
-    padding: 4px 6px;
+    /* E·两行平铺：允许换行，去掉横滑与两端渐隐；标签数多时自然多占一行 */
+    flex-wrap: wrap;
+    gap: 4px;
+    /* E·浅槽：整条浅底圆角槽，标签收进槽内，圆角比单行略小更服帖 */
+    padding: 6px;
     background: var(--bg-deep);
     border: 1px solid var(--border);
-    border-radius: 22px;
-    /* 两端渐隐，提示可横向滑动 */
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
+    border-radius: 16px;
+    /* 各行居中：尾行只剩一两个标签时不至于孤零零靠左 */
+    justify-content: center;
   }
-  .nav-links::-webkit-scrollbar { display: none; }
   .nav-link {
     flex-shrink: 0;
-    font-size: 13.5px;
-    padding: 6px 14px;
+    font-size: 12px;
+    padding: 5px 9px;
+    line-height: 1.5;
     letter-spacing: 0;
-    /* B·胶囊：去逐个描边，当前项单独填豆沙胶囊 */
+    /* E·胶囊：去逐个描边，当前项单独填实色胶囊；压紧凑让一行多放几个 */
     border: none;
-    border-radius: 18px;
+    border-radius: 14px;
     background: transparent;
   }
   .nav-link:hover {
