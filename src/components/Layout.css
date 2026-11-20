@@ -142,21 +142,21 @@
 /* 冷暖主题切换（导航右上角）
    造型来源：Uiverse「Switch by anandita-3217」
    https://uiverse.io/anandita-3217/fresh-parrot-42
-   配色已按本站中式古典调改过：赭褐暖穹 + 朱砂暖阳 + 宣纸白云 / 碧水青穹 + 宣纸白月 + 米白星子
+   配色已按本站中式古典调改过：浅豆沙暖穹 + 豆沙暖阳（去红白高对比）+ 宣纸白云 / 碧水青穹 + 宣纸白月 + 米白星子
    想换色只改下面 .uv-switch 里的变量即可 */
 .navbar-tools { flex-shrink: 0; margin-left: 6px; }
 
 /* 原组件 17px（约 60×34），整体缩到 13px（约 46×26）以贴合导航条；
    内部 em 尺寸会跟着缩，px 写死的投影/位移按 13/17≈0.76 同比例缩小 */
 .uv-switch {
-  --uv-warm: #c2858a;                   /* 豆沙粉·暖阳天穹 */
-  --uv-warm-glow: rgba(194, 133, 138, 0.55);
-  --uv-sun: #b23a26;                    /* 朱砂·暖阳 */
+  --uv-warm: #e9d5d6;                   /* 浅豆沙·暖阳天穹（低饱和，不再红白撞色） */
+  --uv-warm-glow: rgba(194, 133, 138, 0.32);
+  --uv-sun: #b06a70;                    /* 豆沙·暖阳（原朱砂红改豆沙，去掉创可贴感） */
   --uv-ink: #fff5f2;                    /* 宣纸米白·日心缺口 */
-  --uv-cool: #7ba9ae;                   /* 碧水青·冷色天穹 */
+  --uv-cool: #7ba9ae;                   /* 碧水青·冷色天穹（冷版不动） */
   --uv-paper: #f7f1e4;                  /* 宣纸白·云与月 */
   --uv-star: #f0e4c8;                   /* 米白·星子 */
-  --uv-rim: rgba(176, 106, 112, 0.38);  /* 豆沙粉细边，像印章的描边 */
+  --uv-rim: rgba(176, 106, 112, 0.3);   /* 豆沙细边，柔和 */
 
   font-size: 13px;
   position: relative;
@@ -334,7 +334,9 @@
 }
 
 /* 平板 / 手机：导航改为可横向滑动的标签条，不用汉堡抽屉
-   顶部一行放品牌 + 明暗切换 + 登录/身份，第二行整宽放可滑动的导航 */
+   顶部一行放品牌 + 冷暖切换 + 登录/身份，第二行整宽放可滑动的导航
+   B 方案·浅槽胶囊（2026-11-20）：标签收进一条浅槽，当前项豆沙胶囊、其余纯文字，
+   槽底用 var(--bg-deep) 让暖版浅米 / 冷版浅青都自动适配，桌面端不受影响 */
 @media (max-width: 1024px) {
   .navbar-inner {
     flex-wrap: wrap;
@@ -354,11 +356,15 @@
     order: 4;
     flex-basis: 100%;
     flex-wrap: nowrap;
-    gap: 8px;
+    gap: 2px;
     overflow-x: auto;
     -webkit-overflow-scrolling: touch;
     scrollbar-width: none;
-    padding-bottom: 4px;
+    /* B·浅槽：整条浅底圆角槽，标签收进槽内，不再是一排散框 */
+    padding: 4px 6px;
+    background: var(--bg-deep);
+    border: 1px solid var(--border);
+    border-radius: 22px;
     /* 两端渐隐，提示可横向滑动 */
     -webkit-mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
     mask-image: linear-gradient(to right, transparent, #000 14px, #000 calc(100% - 14px), transparent);
@@ -367,8 +373,22 @@
   .nav-link {
     flex-shrink: 0;
     font-size: 13.5px;
-    padding: 7px 13px;
+    padding: 6px 14px;
     letter-spacing: 0;
+    /* B·胶囊：去逐个描边，当前项单独填豆沙胶囊 */
+    border: none;
+    border-radius: 18px;
+    background: transparent;
+  }
+  .nav-link:hover {
+    background: var(--primary-soft);
+    border-color: transparent;
+  }
+  /* 提到 :root 以压过上面冷版 :root[data-theme] .nav-link 的高特异性，冷暖两版当前项都清晰 */
+  :root .nav-link.active {
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    border: none;
   }
   .brand-logo { height: 40px; }
 }
