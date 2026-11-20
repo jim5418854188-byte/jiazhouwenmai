@@ -122,6 +122,11 @@
   background: var(--primary-soft);
   color: var(--primary);
 }
+/* 暖色版：差异化卡片用朱砂小方块呼应宣纸暖赭风格（冷色版保留青调图标） */
+:root:not([data-theme="cool"]) .ai-value-icon {
+  background: var(--cinnabar);
+  color: var(--btn-fg);
+}
 
 .ai-value-item strong {
   display: block;
@@ -269,7 +274,7 @@
   border-color: var(--primary);
 }
 
-.is-user .ai-bubble-text { color: #1a2428; }
+.is-user .ai-bubble-text { color: var(--btn-fg); }
 
 .ai-bubble-text {
   font-size: 0.93rem;

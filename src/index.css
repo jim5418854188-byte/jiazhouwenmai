@@ -1,38 +1,38 @@
 /* ============================================================
    嘉州文脉 · 全局样式
-   配色：浅色=青白水墨；深色=宣纸暖赭；两版共用「海棠嘉州水墨山水」背景（呼应乐山市花海棠）
+   配色：暖色=宣纸暖赭（默认）；冷色=青白水墨；两版共用「海棠嘉州水墨山水」背景（呼应乐山市花海棠）
    ============================================================ */
 
 :root {
-  /* 暗色模式（宣纸暖赭：暖褐 / 暖金 / 赭红 / 暖米白） */
-  --bg: #2b241f;          /* 暖褐底色（略浅于主色，分出层次） */
-  --bg-deep: #211b17;     /* 更深的暖褐，卡片/导航 */
-  --bg-card: #332a23;     /* 暖褐卡片底 */
-  --primary: #d9a86a;     /* 暖金（宣纸赭金） */
-  --primary-soft: rgba(217, 168, 106, 0.14);
-  --water: #c98f6a;       /* 暖赭（链接/次要强调） */
-  --cinnabar: #b5563a;    /* 朱砂赭红（沉稳，去粉味） */
-  --cinnabar-deep: #9c4530;
-  /* 按钮专用色：深色用赭褐底+宣纸米白字，取代原来的满金按钮；浅色映射回原值 */
-  --btn-bg: #8a5a38;        /* 赭褐按钮底 */
-  --btn-bg-hover: #a26a44;  /* 赭褐按钮悬停 */
-  --btn-bg-deep: #6f4429;   /* 赭褐渐变深色端 */
-  --btn-fg: #f5ead6;        /* 宣纸米白按钮字 */
-  --text: #efe3d2;        /* 暖米白文字 */
-  --text-dim: #b8a58f;    /* 暖灰次要文字 */
-  --text-faint: #8a7965;  /* 更弱暖灰 */
-  --border: rgba(217, 168, 106, 0.24);
-  --border-strong: rgba(217, 168, 106, 0.5);
-  --shadow: rgba(0, 0, 0, 0.45) 0 12px 30px -12px;
+  /* 暖色模式（宣纸暖赭：宣纸米白 / 赭褐 / 朱砂 / 深褐字）——替代原暗色版 */
+  --bg: #f6efdd;          /* 宣纸米白背景 */
+  --bg-deep: #efe4c8;     /* 稍深米色：导航/输入框/消息区 */
+  --bg-card: #fdfaf1;     /* 近白宣纸卡片 */
+  --primary: #9c5233;     /* 赭褐主色（标题/链接/强调） */
+  --primary-soft: rgba(156, 82, 51, 0.10);
+  --water: #b07a4e;       /* 浅赭（次要强调） */
+  --cinnabar: #b23a26;    /* 朱砂红 */
+  --cinnabar-deep: #962f1e;
+  /* 按钮：赭褐底 + 宣纸米白字 */
+  --btn-bg: #9c5233;
+  --btn-bg-hover: #b0633f;
+  --btn-bg-deep: #7d3f26;
+  --btn-fg: #fdfaf1;
+  --text: #4a3423;        /* 深褐正文 */
+  --text-dim: #6f5238;
+  --text-faint: #99836a;
+  --border: rgba(156, 82, 51, 0.22);
+  --border-strong: rgba(156, 82, 51, 0.42);
+  --shadow: rgba(120, 80, 45, 0.16) 0 12px 30px -12px;
   --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 海棠嘉州水墨山水：乐山大佛+市花海棠 */
-  --glow-2: rgba(224, 100, 75, 0.07);   /* 第二层光晕改暖 */
-  --bg-shade: radial-gradient(ellipse 88% 72% at 62% 30%, rgba(28, 21, 17, 0.42) 0%, rgba(24, 18, 14, 0.74) 62%, rgba(22, 17, 13, 0.88) 100%);   /* 深色：海棠枝处留亮，四周压暗保证暖米白文字清晰 */
+  --glow-2: rgba(178, 58, 38, 0.05);
+  --bg-shade: linear-gradient(90deg, rgba(246, 239, 221, 0.84) 0%, rgba(246, 239, 221, 0.64) 55%, rgba(246, 239, 221, 0.40) 100%);   /* 暖色：宣纸米白遮罩，左侧文字清晰、右侧海棠与山体隐约可见 */
 
   --serif: "Songti SC", "STSong", "SimSun", "Noto Serif SC", serif;
   --sans: system-ui, "PingFang SC", "Microsoft YaHei", "Segoe UI", Roboto, sans-serif;
 
   font: 16px/1.7 var(--sans);
-  color-scheme: dark;
+  color-scheme: light;
   color: var(--text);
   background: var(--bg);
   font-synthesis: none;
@@ -41,8 +41,8 @@
   -moz-osx-font-smoothing: grayscale;
 }
 
-/* 亮色模式：青白为主 + 宣纸白卡片（水墨远山底图） */
-:root[data-theme="light"] {
+/* 冷色模式：青白为主 + 宣纸白卡片（水墨远山底图）——原「亮色」版完整保留 */
+:root[data-theme="cool"] {
   --bg: #e9f1f2;          /* 青白底，与底图同调 */
   --bg-deep: #dcebee;     /* 导航/页脚，稍深青白 */
   --bg-card: #fbf8f2;     /* 宣纸白卡片 */
@@ -57,13 +57,13 @@
   --border: rgba(47, 95, 102, 0.18);
   --border-strong: rgba(47, 95, 102, 0.38);
   --shadow: rgba(30, 60, 70, 0.14) 0 12px 30px -12px;
-  --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 同一张水墨海棠图，浅色直接铺原图 */
-  --glow-2: rgba(111, 160, 166, 0.06);   /* 浅色保持原青调 */
-  --bg-shade: linear-gradient(90deg, rgba(233, 241, 242, 0.30) 0%, rgba(233, 241, 242, 0.16) 55%, rgba(233, 241, 242, 0.10) 100%);   /* 浅色：左侧淡提亮保文字，右侧海棠枝更清晰 */
-  /* 浅色按钮沿用原金底深字，观感不变 */
+  --bg-mountain: url('/images/bg-haitang-landscape.jpg');  /* 同一张水墨海棠图，冷色直接铺原图 */
+  --glow-2: rgba(111, 160, 166, 0.06);   /* 冷色保持原青调 */
+  --bg-shade: linear-gradient(90deg, rgba(233, 241, 242, 0.30) 0%, rgba(233, 241, 242, 0.16) 55%, rgba(233, 241, 242, 0.10) 100%);   /* 冷色：左侧淡提亮保文字，右侧海棠枝更清晰 */
+  /* 冷色按钮沿用原金底深字，观感不变 */
   --btn-bg: var(--primary);
   --btn-bg-hover: var(--primary);
-  --btn-bg-deep: #b8934d;   /* 浅色沿用原金色渐变端 */
+  --btn-bg-deep: #b8934d;   /* 冷色沿用原金色渐变端 */
   --btn-fg: var(--bg-deep);
   color-scheme: light;
 }

@@ -15,11 +15,7 @@
   background: rgba(46, 160, 98, 0.12);
   border: 1px solid rgba(46, 160, 98, 0.32);
 }
-:root[data-theme='dark'] .rv-flash {
-  color: #7ee2a8;
-  background: rgba(46, 160, 98, 0.16);
-  border-color: rgba(46, 160, 98, 0.4);
-}
+/* 暖/冷两版均为浅底，统一用上面的深绿字提示 */
 
 /* ---------- 头部 ---------- */
 .rv-hero {
