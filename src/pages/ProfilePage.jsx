@@ -1,9 +1,19 @@
 import { useState, useEffect } from 'react'
+import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { Camera, User as UserIcon, Send, LogOut, LockKeyhole } from 'lucide-react'
+import {
+  Camera, User as UserIcon, Send, LogOut, LockKeyhole,
+  Bell, CalendarPlus, MapPin, BookOpen, X, ArrowRight, Clock3,
+} from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl, profile, social, uploadFiles } from '../api/client'
 import { BOARD_LABEL } from '../data/boards'
+import counties from '../data/counties.json'
+import {
+  readTrip, removeFromTrip, clearTrip,
+  readTripReminder, saveTripReminder, todayKey, tripReminderState,
+} from '../utils/trip'
+import { detailPath } from '../utils/spotDetail'
 import MomentComposer from '../components/MomentComposer'
 import './ProfilePage.css'
 
@@ -11,6 +21,157 @@ const STATUS = {
   pending: { label: '待审核', cls: 'pending' },
   passed: { label: '已公开', cls: 'passed' },
   rejected: { label: '已驳回', cls: 'rejected' },
+}
+
+const COUNTY_NAME = Object.fromEntries(
+  (Array.isArray(counties) ? counties : []).map((c) => [c.id, c.name]),
+)
+// 老数据里 county 可能是中文名，新方案点位存的是区县 id；两种都显示成人话
+const countyLabel = (v) => {
+  const s = String(v || '').trim()
+  if (!s) return ''
+  return /[\u4e00-\u9fa5]/.test(s) ? s : (COUNTY_NAME[s] || '')
+}
+
+const notifyTripChange = () => window.dispatchEvent(new Event('jz-trip-change'))
+
+/** 主页顶部提醒条：有行程才会出现，点「知道了」当天不再打扰 */
+function TripAlert({ trip, reminder }) {
+  const state = tripReminderState(trip, reminder)
+  if (state.level === 'none' || reminder.dismissedOn === todayKey()) return null
+  return (
+    <div className={'pf-trip-alert ' + state.level} role="status">
+      <span className="pf-trip-alert-icon"><Bell size={17} /></span>
+      <div className="pf-trip-alert-body">
+        <strong>{state.title}</strong>
+        <p>{state.text}</p>
+      </div>
+      <button type="button" onClick={() => saveTripReminder({ dismissedOn: todayKey() })}>
+        知道了
+      </button>
+    </div>
+  )
+}
+
+/** 我的行程：清单 + 出发提醒设置。清单存在本机，未登录也能查看 */
+function TripSection({ trip, reminder }) {
+  // 日期由父组件用 key 同步（提醒日期一变就重挂），不在 effect 里 setState
+  const [date, setDate] = useState(reminder.date || '')
+  const [confirmClear, setConfirmClear] = useState(false)
+
+  const removeOne = (t) => { removeFromTrip(t); notifyTripChange() }
+  const clearAll = () => { clearTrip(); notifyTripChange(); setConfirmClear(false) }
+  const saveDate = () => {
+    if (!date) return
+    saveTripReminder({ date, dismissedOn: '' })
+  }
+  const cancelDate = () => {
+    setDate('')
+    saveTripReminder({ date: '', dismissedOn: '' })
+  }
+  const state = tripReminderState(trip, reminder)
+
+  return (
+    <section className="pf-card pf-trip">
+      <div className="pf-trip-head">
+        <h3><CalendarPlus size={17} /> 我的行程 <span className="pf-trip-count">{trip.length} 站</span></h3>
+        <Link to="/plan">去做一版方案 <ArrowRight size={13} /></Link>
+      </div>
+      <p className="pf-trip-tip">
+        {state.fresh > 0 && <span className="pf-trip-fresh">刚刚加入 {state.fresh} 站 · </span>}
+        清单只存在本机浏览器，不会上传；从活化方案、智能体或点位档案加入的点位都会出现在这里。
+      </p>
+
+      {trip.length === 0 ? (
+        <div className="pf-trip-empty">
+          <CalendarPlus size={26} />
+          <p>还没有收进任何点位</p>
+          <Link to="/plan">去生成一版活化方案 <ArrowRight size={13} /></Link>
+        </div>
+      ) : (
+        <>
+          <ol className="pf-trip-list">
+            {trip.map((t, i) => {
+              const key = `${t.type}-${t.id}`
+              const info = [t.typeName || '点位', countyLabel(t.county)].filter(Boolean).join(' · ')
+              return (
+                <li key={key} className="pf-trip-item">
+                  <span className="pf-trip-no">{String(i + 1).padStart(2, '0')}</span>
+                  <div className="pf-trip-item-main">
+                    <strong>{t.name || '未命名点位'}</strong>
+                    {info && <small>{info}</small>}
+                  </div>
+                  <div className="pf-trip-item-ops">
+                    {COUNTY_NAME[t.county] && (
+                      <Link to={`/map?county=${t.county}`} title="在地图上看这个区县">
+                        <MapPin size={13} /> 地图
+                      </Link>
+                    )}
+                    <Link to={detailPath(t.type, t.id)} title="查看点位档案">
+                      <BookOpen size={13} /> 档案
+                    </Link>
+                    <button
+                      type="button"
+                      className="pf-trip-remove"
+                      aria-label={`把 ${t.name || '该点位'} 移出行程`}
+                      title="移出行程"
+                      onClick={() => removeOne(t)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
+
+          <div className="pf-trip-remind">
+            <div className="pf-trip-remind-head">
+              <Clock3 size={15} /> 出发提醒
+              <span>{reminder.date ? `已设 ${reminder.date}` : '未设置'}</span>
+            </div>
+            <div className="pf-trip-remind-row">
+              <label htmlFor="pf-trip-date">出发日期</label>
+              <input
+                id="pf-trip-date"
+                type="date"
+                value={date}
+                min={todayKey()}
+                onChange={(e) => setDate(e.target.value)}
+              />
+              <button
+                type="button"
+                className="pf-trip-save"
+                onClick={saveDate}
+                disabled={!date || date === reminder.date}
+              >
+                保存提醒
+              </button>
+              {reminder.date && (
+                <button type="button" className="pf-trip-cancel" onClick={cancelDate}>取消提醒</button>
+              )}
+            </div>
+            <p className="pf-trip-remind-note">
+              {reminder.date
+                ? '出发当天与前一天打开「我的」，主页顶部会提醒你；导航「我的」上的小红点是行程站数。'
+                : '设好日期后不用登录也能收到主页提醒；临时改行程，随时回来改日期。'}
+            </p>
+          </div>
+
+          <div className="pf-trip-foot">
+            <Link to="/ai">去智能体继续加点位 <ArrowRight size={13} /></Link>
+            <button
+              type="button"
+              className={confirmClear ? 'is-confirm' : ''}
+              onClick={() => (confirmClear ? clearAll() : setConfirmClear(true))}
+            >
+              {confirmClear ? '再点一次确认清空' : '清空清单'}
+            </button>
+          </div>
+        </>
+      )}
+    </section>
+  )
 }
 
 export default function ProfilePage() {
@@ -27,6 +188,8 @@ export default function ProfilePage() {
   const [pwBusy, setPwBusy] = useState(false)
   const [pwErr, setPwErr] = useState('')
   const [pwMsg, setPwMsg] = useState('')
+  const [trip, setTrip] = useState(() => readTrip())
+  const [reminder, setReminder] = useState(() => readTripReminder())
 
   useEffect(() => {
     if (session) {
@@ -34,6 +197,19 @@ export default function ProfilePage() {
       loadMoments()
     }
   }, [session])
+
+  // 行程存在本机，任何页面加入 / 移除 / 改提醒都会派发事件；跨标签页用 storage 兜底
+  useEffect(() => {
+    const sync = () => { setTrip(readTrip()); setReminder(readTripReminder()) }
+    window.addEventListener('jz-trip-change', sync)
+    window.addEventListener('storage', sync)
+    window.addEventListener('focus', sync)
+    return () => {
+      window.removeEventListener('jz-trip-change', sync)
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('focus', sync)
+    }
+  }, [])
 
   const loadMoments = async () => {
     setLoading(true)
@@ -53,14 +229,18 @@ export default function ProfilePage() {
   if (!session) {
     return (
       <div className="pf">
-        <div className="container pf-gate">
-          <UserIcon size={40} />
-          <h2>我的</h2>
-          <p>登录后可修改头像昵称与密码、发布研学动态、查看自己的投稿与动态。</p>
-          <button className="pf-login" onClick={openEntrance}>
-            登录 / 注册
-          </button>
-          <p className="pf-gate-tip">忘记密码？请联系编辑部重置临时口令。</p>
+        <div className="container pf-guest-wrap">
+          <TripAlert trip={trip} reminder={reminder} />
+          <div className="pf-gate">
+            <UserIcon size={40} />
+            <h2>我的</h2>
+            <p>登录后可修改头像昵称与密码、发布研学动态、查看自己的投稿与动态；本机行程不用登录也能看。</p>
+            <button className="pf-login" onClick={openEntrance}>
+              登录 / 注册
+            </button>
+            <p className="pf-gate-tip">忘记密码？请联系编辑部重置临时口令。</p>
+          </div>
+          <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
         </div>
       </div>
     )
@@ -121,6 +301,7 @@ export default function ProfilePage() {
   return (
     <div className="pf">
       <div className="container pf-wrap">
+        <TripAlert trip={trip} reminder={reminder} />
         <motion.div className="pf-card" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <div className="pf-avatar-box">
             {session.avatarUrl ? (
@@ -168,6 +349,8 @@ export default function ProfilePage() {
             <LogOut size={14} /> 退出登录
           </button>
         </motion.div>
+
+        <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
 
         <motion.div className="pf-card pf-security" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h3><LockKeyhole size={16} /> 账号安全</h3>

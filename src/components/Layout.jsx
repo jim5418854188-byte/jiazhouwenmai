@@ -5,6 +5,7 @@ import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl } from '../api/client'
+import { readTrip } from '../utils/trip'
 import './Layout.css'
 
 const navItems = [
@@ -12,12 +13,12 @@ const navItems = [
   { to: '/fengwu', label: '风物志' },
   { to: '/map', label: '文化地图' },
   { to: '/study', label: '乡土研学' },
+  { to: '/plan', label: '活化方案' },
   { to: '/circle', label: '研学圈' },
   { to: '/library', label: '资源库' },
   { to: '/search', label: '全域检索' },
   { to: '/timeline', label: '嘉州通史' },
-  { to: '/creative', label: '非遗文创' },
-  { to: '/shop-join', label: '商家入驻' },
+  { to: '/shops', label: '嘉州好店' },
   { to: '/ai', label: '文脉智能体' },
 ]
 
@@ -36,6 +37,7 @@ export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [tripCount, setTripCount] = useState(() => readTrip().length)
   const navigate = useNavigate()
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
@@ -43,6 +45,19 @@ export default function Layout({ children }) {
   const navList = session
     ? [...navItems, ...userNavItems, ...(session.role === 'admin' ? adminNavItems : [])]
     : navItems
+
+  // 「我的」入口的行程角标：加/删点位会派发事件，跨标签页用 storage + focus 兜底
+  useEffect(() => {
+    const sync = () => setTripCount(readTrip().length)
+    window.addEventListener('jz-trip-change', sync)
+    window.addEventListener('storage', sync)
+    window.addEventListener('focus', sync)
+    return () => {
+      window.removeEventListener('jz-trip-change', sync)
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('focus', sync)
+    }
+  }, [])
 
   // 路由变化 / Esc 关闭手机功能菜单
   useEffect(() => { setMenuOpen(false) }, [location.pathname])
@@ -98,6 +113,11 @@ export default function Layout({ children }) {
                 className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}
               >
                 {label}
+                {to === '/profile' && tripCount > 0 && (
+                  <span className="nav-trip-badge" title={`我的行程 ${tripCount} 站`}>
+                    {tripCount > 9 ? '9+' : tripCount}
+                  </span>
+                )}
               </NavLink>
             ))}
           </nav>
@@ -158,6 +178,9 @@ export default function Layout({ children }) {
               {session?.avatarUrl
                 ? <img className="nav-avatar" src={assetUrl(session.avatarUrl)} alt="" />
                 : <Stamp size={18} strokeWidth={1.7} />}
+              {(session || name) && tripCount > 0 && (
+                <span className="seal-trip-dot" title={`我的行程 ${tripCount} 站`} />
+              )}
             </button>
             <ThemeToggle compact />
             <button
@@ -187,6 +210,9 @@ export default function Layout({ children }) {
                   onClick={() => setMenuOpen(false)}
                 >
                   {label}
+                  {to === '/profile' && tripCount > 0 && (
+                    <span className="nav-trip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
+                  )}
                 </NavLink>
               ))}
             </div>

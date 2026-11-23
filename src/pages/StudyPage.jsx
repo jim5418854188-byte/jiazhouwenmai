@@ -7,7 +7,7 @@ import {
   GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
   Route as RouteIcon, BookOpen, ExternalLink, Layers,
-  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList,
+  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList, Sparkles,
 } from 'lucide-react'
 import QRCode from 'qrcode'
 import { exportsApi } from '../api/client'
@@ -313,6 +313,9 @@ export default function StudyPage() {
             </button>
             <button className="sp-tool-btn" onClick={() => setShowPlanner(true)}>
               <RouteIcon size={16} /> 行程规划 <small>按时间拼路线</small>
+            </button>
+            <button className="sp-tool-btn" onClick={() => navigate('/plan')}>
+              <Sparkles size={16} /> 活化方案 <small>一句话生成专属路线</small>
             </button>
             <button className="sp-tool-btn" onClick={() => setShowCourseKit(true)}>
               <ClipboardList size={16} /> 课程包 <small>教案 · 任务单</small>

@@ -524,6 +524,7 @@ const SUB_TYPE_LABEL = {
   figures: '乡土人物',
   foods: '风味物产',
   correction: '史料纠错',
+  shop: '好店入驻',
 }
 
 // 把数据库行展开为前端直接可用的扁平字段（解析 content JSON + 补区县名/类型名）
@@ -562,7 +563,10 @@ function expandSubmission(row) {
 
 // 提交（匿名，无需登录：用户端 /contribute 免登录提交）
 app.post('/api/submissions', async (req, res) => {
-  const { type, name, county, era, place, desc, source, contact } = req.body || {}
+  const {
+    type, name, county, era, place, desc, source, contact,
+    products, dishes, contactPublic,
+  } = req.body || {}
   if (!name || !county || !desc) {
     return res.status(400).json({ error: '名称、所属区县与描述必填' })
   }
@@ -572,7 +576,12 @@ app.post('/api/submissions', async (req, res) => {
         type,
         title: name,
         county,
-        content: JSON.stringify({ era: era || '', place: place || '', desc: desc || '', source: source || '' }),
+        // 好店目录所需字段一并入库（草稿 JSON），联系方式是否公开由提交者勾选决定
+        content: JSON.stringify({
+          era: era || '', place: place || '', desc: desc || '', source: source || '',
+          category: era || '', products: products || dishes || '',
+          contactPublic: contactPublic === true || contactPublic === 'true',
+        }),
         authorName: name,
         contact: contact || null,
         status: 'pending',
@@ -619,6 +628,55 @@ app.get('/api/submissions/mine', async (req, res) => {
     })))
   } catch (e) {
     res.status(500).json({ error: String(e) })
+  }
+})
+
+// 好店目录 / 活化方案候选池（公开、只读、严格脱敏）
+// 只放行【审核通过】的商家共建线索；未审核 / 驳回的一律不进推荐池。
+// 不返回 reviewNote（内部审核意见）、draft 原文等隐私字段。
+// 联系方式仅在提交者主动勾选「同意公开」时才返回，避免把核对用电话直接公开。
+app.get('/api/plan/shops', async (req, res) => {
+  try {
+    const rows = await prisma.submission.findMany({
+      where: { status: 'passed', type: 'shop' },
+      orderBy: { reviewedAt: 'desc' },
+      take: 60,
+    })
+    const out = []
+    for (const r of rows) {
+      // 原始提交（含招牌、是否公开联系方式）与管理员编辑稿要合并，
+      // 否则审核台一编辑 draft，招牌和联系方式就会整块丢失。
+      let raw = {}
+      let edited = {}
+      try { raw = JSON.parse(r.content || '{}') } catch { raw = {} }
+      try { edited = r.draft ? JSON.parse(r.draft) : {} } catch { edited = {} }
+      const c = { ...(raw || {}), ...(edited && typeof edited === 'object' ? edited : {}) }
+      const name = String(c.name || r.title || '').trim().slice(0, 40)
+      if (!name) continue
+      const src = String(c.source || '')
+      const publicContact = c.contactPublic === true || c.contactPublic === 'true'
+      out.push({
+        id: r.id,
+        name,
+        county: String(c.county || r.county || 'shizhong'),
+        area: String(c.place || c.area || '').slice(0, 60),
+        category: String(c.era || c.category || '本地小店').slice(0, 20),
+        desc: String(c.desc || '本地人通过文脉共建提交、经审核后收录。').slice(0, 160),
+        tags: Array.isArray(c.tags) ? c.tags.slice(0, 8).map(String) : [],
+        products: String(c.products || c.dishes || '').slice(0, 160),
+        contact: publicContact ? String(r.contact || '').slice(0, 60) : '',
+        contactPublic: publicContact,
+        source: /^https?:\/\//.test(src) ? src.slice(0, 300) : '',
+        sourceName: '嘉州文脉 · 本地人共建（审核通过）',
+        status: 'passed',
+        reviewedAt: r.reviewedAt || null,
+      })
+    }
+    res.json(out)
+  } catch (e) {
+    // 方案池为空或数据库异常时返回空数组，前端自动降级到本机已核实记录，绝不影响主流程
+    console.error('[方案池]', e)
+    res.json([])
   }
 })
 

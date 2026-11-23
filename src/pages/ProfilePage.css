@@ -309,3 +309,125 @@
    .pf-card{display:flex} 覆盖，使账号安全卡的标题 / 说明 / 三个输入框 /
    按钮挤在同一行、标题被压成竖排。用更高特异性钉死为块级（全宽度生效）。 */
 .pf .pf-card.pf-security { display: block; }
+
+/* ---------- 我的行程 + 出发提醒 ----------
+   新增区块全走主题变量，暖色 / 冷色都可读；
+   上面旧卡片是硬编码米色，这里不沿用，避免深浅模式下一块白一块暗。 */
+.pf-guest-wrap { max-width: 720px; }
+.pf-trip-alert {
+  display: flex; align-items: flex-start; gap: 12px;
+  margin: 0 0 18px; padding: 14px 16px;
+  border: 1px solid var(--border-strong); border-left: 4px solid var(--primary);
+  border-radius: 12px; background: var(--bg-card);
+  box-shadow: var(--shadow); color: var(--text);
+}
+.pf-trip-alert.today, .pf-trip-alert.tomorrow { border-left-color: var(--cinnabar); }
+.pf-trip-alert.past { border-left-color: var(--text-faint); }
+.pf-trip-alert-icon {
+  flex: none; width: 32px; height: 32px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--primary-soft); color: var(--primary);
+}
+.pf-trip-alert-body { flex: 1; min-width: 0; }
+.pf-trip-alert-body strong {
+  display: block; font-family: var(--serif); font-size: 15px; font-weight: 600;
+}
+.pf-trip-alert-body p {
+  margin: 4px 0 0; font-size: var(--fs-sm); line-height: 1.7; color: var(--text-dim);
+}
+.pf-trip-alert > button {
+  flex: none; border: 1px solid var(--border); background: transparent;
+  color: var(--text-dim); border-radius: 999px; padding: 5px 12px;
+  font: inherit; font-size: var(--fs-xs); cursor: pointer;
+}
+.pf-trip-alert > button:hover { color: var(--primary); border-color: var(--primary); }
+
+/* 高特异性钉死为块级：页面 CSS 后加载，普通 .pf-card{display:flex} 会覆盖 p1.css */
+.pf .pf-card.pf-trip {
+  display: block; margin: 16px 0 0; padding: 20px 22px;
+  background: var(--bg-card); border: 1px solid var(--border);
+  box-shadow: var(--shadow); color: var(--text);
+}
+.pf-trip-head {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; flex-wrap: wrap;
+}
+.pf-trip-head h3 {
+  display: flex; align-items: center; gap: 8px; margin: 0;
+  font-family: var(--serif); font-size: var(--fs-h3); font-weight: 500; color: var(--text);
+}
+.pf-trip-count {
+  font-family: var(--sans); font-size: var(--fs-xs); font-weight: 400;
+  padding: 2px 9px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.pf-trip-head > a {
+  display: inline-flex; align-items: center; gap: 5px;
+  font-size: var(--fs-sm); color: var(--primary); text-decoration: none;
+}
+.pf-trip-tip { margin: 8px 0 16px; font-size: var(--fs-sm); line-height: 1.8; color: var(--text-dim); }
+.pf-trip-fresh { color: var(--cinnabar); font-weight: 600; }
+.pf-trip-empty {
+  text-align: center; border: 1px dashed var(--border-strong);
+  border-radius: 12px; padding: 24px 14px; color: var(--text-dim);
+}
+.pf-trip-empty svg { color: var(--primary); }
+.pf-trip-empty p { margin: 8px 0 10px; font-size: var(--fs-sm); }
+.pf-trip-empty a, .pf-trip-foot a {
+  display: inline-flex; align-items: center; gap: 5px;
+  color: var(--primary); text-decoration: none; font-size: var(--fs-sm);
+}
+.pf-trip-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.pf-trip-item {
+  display: flex; align-items: center; gap: 12px;
+  padding: 10px 12px; border: 1px solid var(--border);
+  border-radius: 10px; background: var(--bg);
+}
+.pf-trip-no { flex: none; font-family: var(--serif); font-size: 13px; color: var(--primary); }
+.pf-trip-item-main { flex: 1; min-width: 0; }
+.pf-trip-item-main strong {
+  display: block; font-size: 14px; font-weight: 600;
+  color: var(--text); overflow-wrap: anywhere;
+}
+.pf-trip-item-main small { display: block; margin-top: 2px; font-size: var(--fs-xs); color: var(--text-faint); }
+.pf-trip-item-ops { flex: none; display: flex; align-items: center; gap: 8px; }
+.pf-trip-item-ops a, .pf-trip-item-ops button {
+  display: inline-flex; align-items: center; gap: 3px;
+  font-family: inherit; font-size: var(--fs-xs); white-space: nowrap;
+  color: var(--text-dim); text-decoration: none; cursor: pointer;
+  border: 1px solid var(--border); background: transparent;
+  border-radius: 6px; padding: 4px 7px;
+}
+.pf-trip-item-ops a:hover, .pf-trip-item-ops button:hover { color: var(--primary); border-color: var(--primary); }
+.pf-trip-remove { color: var(--text-faint) !important; }
+.pf-trip-remind { margin-top: 16px; border-top: 1px dashed var(--border-strong); padding-top: 14px; }
+.pf-trip-remind-head { display: flex; align-items: center; gap: 7px; font-size: var(--fs-sm); font-weight: 600; color: var(--text); }
+.pf-trip-remind-head svg { color: var(--primary); }
+.pf-trip-remind-head span { margin-left: auto; font-size: var(--fs-xs); font-weight: 400; color: var(--text-faint); }
+.pf-trip-remind-row { display: flex; align-items: center; flex-wrap: wrap; gap: 9px; margin-top: 10px; }
+.pf-trip-remind-row label { font-size: var(--fs-sm); color: var(--text-dim); }
+.pf-trip-remind-row input {
+  border: 1px solid var(--border-strong); border-radius: 8px; padding: 7px 10px;
+  background: var(--bg); color: var(--text); font: inherit; font-size: var(--fs-sm);
+  color-scheme: light;
+}
+.pf-trip-remind-row button { border-radius: 8px; padding: 7px 14px; font: inherit; font-size: var(--fs-sm); cursor: pointer; }
+.pf-trip-save { border: 1px solid var(--btn-bg); background: var(--btn-bg); color: var(--btn-fg); }
+.pf-trip-save:disabled { opacity: 0.5; cursor: default; }
+.pf-trip-cancel { border: 1px solid var(--border-strong); background: transparent; color: var(--text-dim); }
+.pf-trip-remind-note { margin: 10px 0 0; font-size: var(--fs-xs); line-height: 1.7; color: var(--text-faint); }
+.pf-trip-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; flex-wrap: wrap; }
+.pf-trip-foot button { border: 0; background: transparent; color: var(--text-faint); font: inherit; font-size: var(--fs-xs); cursor: pointer; padding: 4px 0; }
+.pf-trip-foot button.is-confirm { color: var(--cinnabar); font-weight: 600; }
+
+@media (max-width: 560px) {
+  .pf-trip-alert { padding: 12px; gap: 9px; }
+  .pf-trip-alert > button { align-self: flex-start; }
+  .pf .pf-card.pf-trip { padding: 16px 14px; }
+  .pf-trip-item { flex-wrap: wrap; gap: 8px; }
+  .pf-trip-item-main { flex: 1 1 calc(100% - 40px); }
+  .pf-trip-item-ops { flex: 1 1 100%; justify-content: flex-end; }
+  /* iOS 输入框字号 <16px 会自动放大页面 */
+  .pf-trip-remind-row input { flex: 1 1 100%; font-size: 16px; }
+  .pf-trip-remind-row button { flex: 1 1 40%; }
+}

@@ -20,6 +20,7 @@ release-*/
 dist-build-*/
 # 视口实测用的临时预览构建（vite preview 指向它，不入版本库）
 preview-*/
+.preview-*/
 *.local
 
 # 临时构建检查 / 下载缓存目录

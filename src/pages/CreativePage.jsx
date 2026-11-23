@@ -118,7 +118,7 @@ export default function CreativePage() {
             <h3>有好手艺，想让它被更多人看见？</h3>
             <p>非遗传承人、手作商家可提交入驻，通过核对后收录进本站推荐。</p>
           </div>
-          <Link to="/shop-join" className="cr-cta-btn"><Gift size={15} /> 申请入驻</Link>
+          <Link to="/shops" className="cr-cta-btn"><Gift size={15} /> 去嘉州好店</Link>
         </div>
       </div>
     </div>

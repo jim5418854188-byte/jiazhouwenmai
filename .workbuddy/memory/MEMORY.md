@@ -11,7 +11,9 @@
 - 4 多端导出 ✅（H5/海报/二维码/打印PDF + 服务端研学手册HTML/离线包/分享卡片SVG。真·PDF 需嵌中文字体，暂用自包含 HTML + 打印）
 - 5 管理后台 ✅（AdminGate 真登录 JWT+`role==='admin'`；`/api/admin/stats`；审核台三 tab；自注册 + 账号管理；超管＝手机号 `13540920378`，唯一 isSuper，口令仅存后端 bcrypt；演示账号已清除）
 - 6 3D非遗展厅/文创联动 ⬜未做
-- 7 研学圈/个人中心 ✅（/profile 头像昵称+我的动态、/circle 信息流、最多9图、审核后公开；Comment/Like/Report 三表 + 四版块论坛 + 评论/点赞/举报 + 敏感词/文件头校验/前端压缩 + 改密与超管重置临时口令。41/41 端到端。模块3 是结构化知识入库，模块7 是体验分享不进地图）
+- 7 研学圈/个人中心 ✅（/profile 头像昵称+我的动态、/circle 信息流、最多9图、审核后公开；Comment/Like/Report 三表 + 四版块论坛 + 评论/点赞/举报 + 敏感词/文件头校验/前端压缩 + 改密与超管重置临时口令。41/41 端到端。模块3 是结构化知识入库，模块7 是体验分享不进地图。**2026-11-23 增**：/profile 新增「我的行程」卡片与出发提醒（本机 `jz-trip` + `jz-trip-remind`，未登录也能看；提醒条可当天忽略），导航「我的」/手机印章在有行程时显示站数角标）
+- 8 智能行程规划「我的嘉州活化方案」✅（2026-11-23 本地完成、未部署）：`/plan` 独立页，**第一步大自由输入框为主、8组96个宽标签默认收起可全跳过**（用户明确反对局限式选择栏）。一至三期：67 个带出处点位（含 5 条从 scenic.json 派生的经典景区，复用原 source/实拍、公示票价标估算、不新增坐标）+ 规则生成引擎 → AI 只润色措辞（候选集锁死）→ 审核通过共建商家入池。用户曾批「不智能」：说「想看景点和吃东西」全排成吃的；已用**意图族配额**修复（看景/吃/拍照/手作/买伴手礼分别识别、各留站位、零站位给提示），并加时长硬约束、「别爬坡/安静」硬排、写偏好时不说「没写需求」。改引擎必跑多意图回归用例。返回按钮必须保持与其他详情页一致的实心胶囊（`GoBack` 全局只抹平默认样式，页面自己要给 `.pl-back` 上色）；整单加入行程后 toast 与结果区都要引导到 /profile。
+- 9 嘉州好店（真实店铺联系板块）✅（2026-11-23 本地完成、未部署）：`/shops` 把「商家入驻」与旧「非遗文创构想页」**合并为一个板块**（用户明确：不要独立构想页，要能看商家、联系商家、看产品）。36 家编辑部收录（官方/媒体出处的真实吃店）+ 审核通过的共建商家；招牌产品云/筛选/联系方式（仅 `contactPublic===true` 才展示，电话 `tel:`、网址、微信复制）/认领入口/入驻表单/我的申请进度。`/shop-join`、`/creative` 重定向到 `/shops`；导航与首页合并成单项（首页入口 10→9）。共建 `type: shop` **不写主资源库/地图**，通过后只进目录与方案候选池。
 - 一期＝React+静态JSON；二期＝Node+Express+Prisma6+SQLite+JWT（49 接口/16 模型）。浏览页 `src/api/catalog.js` API 优先 + 静态 JSON 回退。
 
 ## 技术栈
@@ -30,6 +32,7 @@
 - 权威源：lsswhg.org.cn、szq.leshan.cn、emsfj.com、各区县门户。⚠️ scdfz.org.cn 已失效，统一换 scsqw.cn。
 - **人物展示**（2026-11-23）：名人谱已并入资源库「历史人物」——导航/首页入口移除，`/figures` 只做重定向（`?p=id`→`/spot/figures/id`），FiguresPage.jsx 保留未启用。人物跳转统一 `/spot/figures/:id`。配图取景规则表 `src/data/figure-image-guides.json` + `src/utils/figureImage.js`：有脸的 13 条 cover+逐张 focus，塑像/碑刻/示意等 17 条 contain+角标；宽屏人物 header 统一 contain+模糊垫底，别再用 cover 裁脸。
 - **历史大事**（2026-11-23）：资源库历史大事点「查看」进 `/history/:key` 逐条详情，**不再跳嘉州通史**；条目无配图就**完全不渲染图片区**，禁止补示意图。解读文本在 `src/data/timeline-details.json`（由 `scripts/gen-timeline-details.mjs` 生成），key＝djb2(`年份|事件`) 转 36 进制，`src/utils/historyDetail.js` 的 historyKey 必须同算法，改生成脚本要同步改工具。原 timeline.json 不动，页面须标"解读非史料原文"。
+- **活化方案数据**（2026-11-23）：`plan-spots.json` 62 点位（official 39/media 16/ugc 7，由 `scripts/gen-plan-spots.mjs` 生成）、`plan-options.json` 8组96标签+10 prompt+31类 lexicon。**抖音/小红书原帖无稳定公开链接，禁止直接入库**；只用官方/媒体整理且正文标注「图源／小红书@」「图源／抖音」的二手源（乐山市文旅局逐店清单、市中区文旅双节攻略、四川经济网「非遗活化＋潮流表达＋沉浸体验」）。`ugc` 探店默认不进池，用户开「探店模式」才出现并标「待核实」。**点位无经纬度、用时/花费一律标估算非实测、非商业推荐无广告合作**。
 - 研学站点只能用 relics/heritage/scenic（customs/foods 无 lat/lng）；坐标直接沿用源条目，禁止手抄；峨眉山仅 3 个可用站点。
 - 品牌：导航栏左上角 `public/images/brand-logo.jpg`（白底圆徽 + 乐山 + 嘉州文脉），Layout.jsx 用 `<img class="brand-logo">`，旁不重复文字。乐山市官方城市 LOGO 有应用规范，不可擅用。审美改动先给候选再实施。
 - **配色约定（2026-11-20 定稿）**：深色 `:root` = 宣纸暖赭（bg #2b241f / primary #d9a86a / cinnabar #e0644b / text #efe3d2），呼应乐山市花**海棠**；浅色 `:root[data-theme=light]` = 青白水墨系（原佛国青白配色变量仍在，只换了背景图）。`--glow-2` 深色暖红/浅色原青。改深浅共用背景层时用变量，别写死颜色。CSS 背景层第一层在最上——遮罩必须排在 `--bg-mountain` 之前，否则被山图盖住看不见。
@@ -37,6 +40,7 @@
 - **深色按钮配色（2026-11-20 定稿，提交 `561f02f`）**：用户嫌深色按钮"又粉又金难看"。新增按钮专用变量 `--btn-bg`(#8a5a38 赭褐)/`--btn-bg-hover`(#a26a44)/`--btn-bg-deep`(#6f4429 渐变深端)/`--btn-fg`(#f5ead6 宣纸米白)，**浅色 :root[data-theme=light] 全映射回原金底深字**（`--btn-bg:var(--primary)`/`--btn-fg:var(--bg-deep)`/`--btn-bg-deep:#b8934d`），浅色观感不变。深色 `--cinnabar` 由 #e0644b 珊瑚粉改 #b5563a 赭红、`--cinnabar-deep`→#9c4530（浅色 cinnabar 仍是 #b8342a 不动）。全站 41 个实心按钮（同块含 `background:var(--primary)`+深色字的规则）改用新变量；4 处 linear-gradient 按钮（AI悬浮球/搜索/研学进度条×2）也改。保留金色的例外：滚动条/选区/聊天气泡/打字点/时间轴圆点/标题装饰渐变。`seal-btn` 钤印字改 `--primary`、hover 用 `--cinnabar-deep`+`--btn-fg`。改按钮必须走这套变量，别直接改 `--primary`（标题立意）。批量脚本按规则块判断，排除 `::` 伪元素，勿误伤装饰。
 
 ## ⚠️ 操作禁忌
+- **活化方案 AI 红线**：`src/utils/planAI.js` 的 AI 只能改 title/subtitle/每站 reason 的**措辞**；候选点位、店名、时间、价格、出处一律由 `planEngine.js` 从本地数据锁死，`applyAIWording` 只接受已在 stops 里的 id。无 key / 404 / 限流 / 格式错自动降级纯规则版，离线也要能演示。**新增可加入行程的点位类型时必须同步补 `trip.js` 的 BOOKABLE 白名单和 `spotDetail.js` 的 findSpot 分支**，否则点击静默失败或跳死链（`planSpot` 已补，含 `community-` 共建商家从本机 `jz-shops` 读详情）。
 - **发布构建必须走 `node scripts/release.mjs <不存在的新目录>` → `node scripts/package-deploy.mjs <该目录> <输出zip>`**。它置空 `VITE_DEEPSEEK_API_KEY`、扫描 `sk-`、白名单复制、排除测试图。绝不可直接 `npx vite build --outDir xxx` 打包（会把 .env.local 密钥烘进 JS、带进 `_test_clean`/`_watermark_originals`）。打包前再 grep `sk-` 兜底。
 - **禁止直接 `vite build` 清空 dist**；沙箱 safe-delete 守卫会拦「清空已有 >50 文件目录」报 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，产物残缺（只有 images+index.html）。解法：构建到不存在的新目录 → `cp -r 新目录/. dist/` 覆盖。
 - **删除类操作我不执行**（守卫拦 + 用户曾三次拒绝）。聊天里口头授权 ≠ 沙箱弹窗放行。要删的项目内文件让用户自己在资源管理器删；堆积清理清单见 `docs/本地清理清单-2026-11-06.md`。
@@ -57,7 +61,7 @@
 - Windows Server 2025 / `C:\inetpub\wwwroot\jiazhou-wenmai`，无 GUI，全 PowerShell。`STATIC_DIR=C:/inetpub/wwwroot/jiazhou-wenmai/release`，`PORT=8080`、`HOST=0.0.0.0`、`NODE_ENV=production`。计划任务 `JiazhouWenmai`（SYSTEM）+ watchdog。SSH/SCP 端口 **2222**（`scp -O -P 2222`），阿里云安全组放行 TCP 8080。
 - `.env`：`DATABASE_URL="file:./dev.db"`、`JWT_SECRET`（≥32 位强随机，服务器重新生成）、`SUPER_ADMIN_USERNAME/PASSWORD`。`.env`、`.env.local` 一律不上传、不进 dist。验收第一件事：无痕访问 `/api/submissions` 必须 401。
 - ⚠️ 旧 DeepSeek key（sk-23a9…bf36）已轮换退役；新 key 存 `.env.local` 或浏览器 localStorage('llm_api_key')，`/ai` 模型设置可清除本机配置。无 key 降级本地检索。
-- 公网部署包放 `桌面/嘉州文脉部署包/`；旧 1514 / 20261108-1805 包作废，**当前线上＝2026-11-23 版**，`嘉州文脉-公网部署包-20261123-ui.zip`（39.80 MiB，发布存证 `docs/发布存证-2026-11-23.md` 汇总 SHA-256 `725a02d9f583acec…`），资源名 `index-Dl9L7M13.js` / `index-BezD-nv4.css`。覆盖前端只需把 `release/` 内容拷过去，不动 server/.env/数据库、不重启（Node 每次现读磁盘）。SSH 端口 2222 **未配免密**，scp 需用户本人在 PowerShell 交互输密码。验收基线：首页 200 + 新资源名 + `/api/ai/status` 200 + 无 token `/api/submissions` 必须 401。
+- 公网部署包放 `桌面/嘉州文脉部署包/`；旧 1514 / 20261108-1805 包作废，**当前线上＝2026-11-23 版**，`嘉州文脉-公网部署包-20261123-ui.zip`（39.80 MiB，发布存证 `docs/发布存证-2026-11-23.md` 汇总 SHA-256 `725a02d9f583acec…`），资源名 `index-Dl9L7M13.js` / `index-BezD-nv4.css`。覆盖前端只需把 `release/` 内容拷过去，不动 server/.env/数据库、不重启（Node 每次现读磁盘）。SSH 端口 2222 **未配免密**，scp 需用户本人在 PowerShell 交互输密码。验收基线：首页 200 + 新资源名 + `/api/ai/status` 200 + 无 token `/api/submissions` 必须 401。⚠️ 这条「只覆盖前端」只适用于纯 UI 改动；模块 8/9 上线**必须同时更新 `server/src/index.js` 并重启服务**（新增 `GET /api/plan/shops`、submission 的 products/contactPublic 字段），否则线上接口不存在，前端会降级到本机数据、共建商家永远不显示。
 
 ## 协作与待办
 - 用户豆包↔我交替开发，读写同一份磁盘文件；交接给当前文件原文而非「接着改」。解释技术用生活比喻（照相簿/存档点），明确是否可逆、文件是否移动。用户不熟命令行，靠 git 存档点回滚，每次介入先查 `git status`。

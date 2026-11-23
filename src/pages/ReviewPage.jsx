@@ -18,6 +18,7 @@ const TYPE_LABEL = {
   figures: '乡土人物',
   foods: '风味物产',
   correction: '史料纠错',
+  shop: '好店入驻',
 }
 
 // 各类型在审核台可编辑的"入库字段"（管理员编辑后优先于用户原始内容入库）
@@ -36,6 +37,11 @@ const EDIT_FIELDS = {
   scenic: [
     { k: 'grade', label: '等级', ph: '如：4A 景区' },
     { k: 'category', label: '类别', ph: '如：自然风光' },
+  ],
+  // 好店不进主资源库，编辑的是名录里的招牌 / 品类信息
+  shop: [
+    { k: 'category', label: '经营品类', ph: '如：甜品冰粉 / 文创手作' },
+    { k: 'products', label: '招牌产品', ph: '逗号分隔，如：三鲜冰粉，凉糕' },
   ],
 }
 const HAS_COORD = new Set(['relics', 'heritage', 'scenic'])
@@ -122,10 +128,13 @@ export default function ReviewPage() {
       const updated = await api.patch(`/api/submissions/${id}`, { status, reviewNote: note || '' }, true)
       setList((prev) => prev.map((x) => (x.id === id ? updated : x)))
       // 闭环反馈：让用户看清"入库 / 移出资源库"已真正生效
+      const kind = list.find((x) => x.id === id)?.type
       if (status === 'passed') {
         setFlash(updated.merged
           ? '已录入主资源库，可在对应区县页 / 分类资源库 / 地图查看，且署名了提供者'
-          : '该线索为史料纠错，已标记核实，不新增条目')
+          : kind === 'shop'
+            ? '已通过：商家出现在「嘉州好店」名录，并进入活化方案候选池（不写入地图资源库）'
+            : '该线索为史料纠错，已标记核实，不新增条目')
       } else if (updated.merged === false && (updated.mergedId)) {
         setFlash('已通过 → 已撤销，对应条目已从资源库移出')
       }
@@ -192,7 +201,9 @@ export default function ReviewPage() {
           ? '已录入主资源库，采用你编辑后的内容（可在区县页 / 资源库 / 地图查看并署名）'
           : '该线索为史料纠错，已标记核实，不新增条目')
       } else {
-        setFlash('已保存编辑，尚未入库；点"保存并入库"才会写入资源库')
+        setFlash(c.type === 'shop'
+          ? '已保存商家信息；点「通过（核实）」后才会出现在嘉州好店名录'
+          : '已保存编辑，尚未入库；点"保存并入库"才会写入资源库')
       }
       setTimeout(() => setFlash(''), 4500)
     } catch (e) {
@@ -446,10 +457,10 @@ export default function ReviewPage() {
                       {c.status === 'passed' ? (
                         <>
                           <button type="button" className="rv-btn" onClick={() => backToPending(c.id)}>
-                            <RotateCcw size={14} /> 撤销入库
+                            <RotateCcw size={14} /> {c.type === 'shop' ? '撤销收录' : '撤销入库'}
                           </button>
                           <button type="button" className="rv-btn" onClick={() => openEdit(c)}>
-                            <Archive size={14} /> 重新编辑并入库
+                            <Archive size={14} /> {c.type === 'shop' ? '编辑商家信息' : '重新编辑并入库'}
                           </button>
                         </>
                       ) : (
@@ -465,7 +476,7 @@ export default function ReviewPage() {
                             </button>
                           ) : (
                             <button type="button" className="rv-btn primary" onClick={() => openDraft(c.id, 'passed')}>
-                              <CheckCircle2 size={14} /> 通过（核实）
+                              <CheckCircle2 size={14} /> {c.type === 'shop' ? '通过并收录' : '通过（核实）'}
                             </button>
                           )}
                           <button type="button" className="rv-btn danger" onClick={() => openDraft(c.id, 'rejected')}>
@@ -475,7 +486,7 @@ export default function ReviewPage() {
                       )}
                       {c.draft && <span className="rv-item-edited">已编辑</span>}
                       {c.status === 'passed' && (
-                        <span className="rv-item-done"><Archive size={13} /> 已录入资源库</span>
+                        <span className="rv-item-done"><Archive size={13} /> {c.type === 'shop' ? '已收录进好店名录' : '已录入资源库'}</span>
                       )}
                     </div>
                   )}

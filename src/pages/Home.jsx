@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
   Map, Clock, Bot, Landmark, ScrollText, GraduationCap,
-  ChevronRight, Search, ArrowDown, PenLine, BookMarked, Gift, Store,
+  ChevronRight, Search, ArrowDown, PenLine, BookMarked, Store, Sparkles,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { useCatalog } from '../api/catalog'
@@ -26,8 +26,7 @@ const entries = [
   { icon: BookMarked, no: '06', title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
   { icon: GraduationCap, no: '07', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
   { icon: PenLine, no: '08', title: '本地人带路', desc: '真实推荐 · 你也能补充家乡线索', to: '/contribute' },
-  { icon: Gift, no: '09', title: '非遗文创', desc: '把嘉州手艺带回家 · 文创构想', to: '/creative' },
-  { icon: Store, no: '10', title: '商家入驻', desc: '好店好味 · 免费申请收录推荐', to: '/shop-join' },
+  { icon: Store, no: '09', title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
 ]
 
 const carouselItems = [
@@ -109,6 +108,12 @@ export default function Home() {
             回车检索文化条目 · 想直接提问，点下方示例交给文脉智能体
           </motion.p>
 
+          <motion.div className="hero-plan-link" variants={fadeUp} initial="hidden" animate="show" custom={5}>
+            <Link to="/plan">
+              <Sparkles size={14} /> 不想翻资料？一句话生成专属于你的乐山活化方案 <ChevronRight size={14} />
+            </Link>
+          </motion.div>
+
           <motion.div className="hero-examples" variants={fadeUp} initial="hidden" animate="show" custom={5}>
             {exampleQuestions.map(q => (
               <button key={q} className="example-chip" onClick={() => ask(q)}>{q}</button>
@@ -160,7 +165,7 @@ export default function Home() {
       <section className="container entries">
         <div className="section-head">
           <h2>开始探索</h2>
-          <p className="section-dim">十个入口，走进嘉州</p>
+          <p className="section-dim">九个入口，走进嘉州</p>
         </div>
         <div className="entry-grid">
           {entries.map(({ icon: Icon, no, title, desc, to }, i) => (

@@ -90,6 +90,20 @@
   text-align: center;
 }
 
+/* 活化方案轻量入口：不占入口网格，避免首页显得太满 */
+.hero-plan-link { margin-top: 14px; text-align: center; }
+.hero-plan-link a {
+  display: inline-flex; align-items: center; justify-content: center;
+  flex-wrap: wrap; gap: 6px; max-width: 100%;
+  padding: 9px 18px; border-radius: 999px;
+  border: 1px solid var(--border-strong);
+  background: var(--primary-soft, rgba(176, 106, 112, .1));
+  color: var(--primary); font-size: 13px; text-decoration: none;
+  transition: transform .18s, border-color .18s;
+}
+.hero-plan-link a:hover { transform: translateY(-2px); border-color: var(--primary); }
+.hero-plan-link svg { flex: none; }
+
 /* 示例问题 */
 .hero-examples {
   display: flex;

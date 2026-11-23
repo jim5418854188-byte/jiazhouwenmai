@@ -21,8 +21,8 @@ import AdminPage from './pages/AdminPage'
 import AdminGate from './components/AdminGate'
 import ProfilePage from './pages/ProfilePage'
 import CirclePage from './pages/CirclePage'
-import ShopJoinPage from './pages/ShopJoinPage'
-import CreativePage from './pages/CreativePage'
+import ShopDirectoryPage from './pages/ShopDirectoryPage'
+import PlanPage from './pages/PlanPage'
 
 // 名人谱已并入资源库「历史人物」类目；老链接按意图重定向，不丢深链
 function FiguresRedirect() {
@@ -46,12 +46,15 @@ export default function App() {
             <Route path="/travel" element={<Navigate to="/library?type=scenic" replace />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/study" element={<StudyPage />} />
+            <Route path="/plan" element={<PlanPage />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/figures" element={<FiguresRedirect />} />
             <Route path="/contribute" element={<ContributePage />} />
-            <Route path="/shop-join" element={<ShopJoinPage />} />
-            <Route path="/creative" element={<CreativePage />} />
+            {/* 文创构想页与商家入驻页已合并为「嘉州好店」真实店铺名录，老链接保留重定向 */}
+            <Route path="/shops" element={<ShopDirectoryPage />} />
+            <Route path="/shop-join" element={<Navigate to="/shops" replace />} />
+            <Route path="/creative" element={<Navigate to="/shops" replace />} />
             <Route path="/profile" element={<ProfilePage />} />
             <Route path="/circle" element={<CirclePage />} />
             <Route path="/admin" element={<AdminGate title="管理后台"><AdminPage /></AdminGate>} />
