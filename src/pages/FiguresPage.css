@@ -219,6 +219,19 @@
   filter: saturate(0.86) contrast(1.02);
   transition: transform 0.5s ease, filter 0.4s ease;
 }
+.fg-card-img img.is-scene { background: var(--bg-deep); }
+.fg-img-badge {
+  position: absolute;
+  left: 8px;
+  bottom: 8px;
+  z-index: 2;
+  padding: 2px 8px;
+  font-size: 11px;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
 .fg-card:hover .fg-card-img img { transform: scale(1.06); filter: saturate(1); }
 .fg-card-img::after {
   content: "";
@@ -460,6 +473,21 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+.fg-modal-media img.is-scene { background: var(--bg-deep); }
+.fg-modal-badge {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 2;
+  max-width: calc(100% - 28px);
+  padding: 4px 11px;
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  color: var(--text);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 999px;
 }
 .fg-modal-era {
   position: absolute;

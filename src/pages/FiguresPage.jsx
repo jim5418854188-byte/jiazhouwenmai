@@ -7,6 +7,7 @@ import {
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { useCatalog } from '../api/catalog'
+import { figureImageStyle, figureImageBadge } from '../utils/figureImage'
 import './FiguresPage.css'
 
 // 朝代先后：用于给「名人谱」排序与分组，未知朝代排在最后
@@ -249,7 +250,16 @@ export default function FiguresPage() {
                 transition={{ duration: 0.45, delay: Math.min(i, 8) * 0.04 }}
               >
                 <div className="fg-card-img">
-                  <img src={f.image} alt={f.name} loading="lazy" />
+                  <img
+                    src={f.image}
+                    alt={f.name}
+                    loading="lazy"
+                    style={figureImageStyle(f.id)}
+                    className={figureImageBadge(f.id) ? 'is-scene' : ''}
+                  />
+                  {figureImageBadge(f.id) && (
+                    <span className="fg-img-badge">{figureImageBadge(f.id)}</span>
+                  )}
                   <span className="fg-card-era">{f.dynasty}</span>
                 </div>
                 <div className="fg-card-body">
@@ -344,7 +354,15 @@ export default function FiguresPage() {
               </button>
 
               <div className="fg-modal-media">
-                <img src={active.image} alt={active.name} />
+                <img
+                  src={active.image}
+                  alt={active.name}
+                  style={figureImageStyle(active.id)}
+                  className={figureImageBadge(active.id) ? 'is-scene' : ''}
+                />
+                {figureImageBadge(active.id) && (
+                  <span className="fg-modal-badge">{figureImageBadge(active.id)}</span>
+                )}
                 <span className="fg-modal-era">{active.dynasty}</span>
               </div>
 

@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import GoBack from '../components/GoBack'
 import {
   ArrowLeft, MapPin, Navigation, BookOpen, User, ExternalLink,
   Sparkles, Landmark, ChevronRight, FileSearch,
@@ -27,7 +28,7 @@ export default function DetailPage() {
     return (
       <div className="container dt-missing">
         <h1>未找到该条目</h1>
-        <Link to="/map" className="dt-back-home">返回文化地图</Link>
+        <GoBack to="/map" className="dt-back-home" />
       </div>
     )
   }
@@ -47,9 +48,9 @@ export default function DetailPage() {
         <div className="dt-hero-mask" />
         <div className="container dt-hero-inner">
           <motion.div initial="hidden" animate="show" variants={fadeUp}>
-            <Link to={`/county/${item.county}`} className="dt-crumb">
-              <ArrowLeft size={15} /> 返回{county.name}
-            </Link>
+            <GoBack to={`/county/${item.county}`} className="dt-crumb">
+              <ArrowLeft size={15} /> 返回上一步
+            </GoBack>
             <span className="dt-level">{item.level}</span>
             <h1 className="dt-name">{item.name}</h1>
             <p className="dt-loc">

@@ -1,6 +1,7 @@
 import { useState, useMemo, useEffect } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import GoBack from '../components/GoBack'
 import {
   ShieldCheck, ArrowLeft, Download, Inbox, CheckCircle2, XCircle,
   Hourglass, Archive, RotateCcw, AlertTriangle,
@@ -239,9 +240,9 @@ export default function ReviewPage() {
             二期已对接后端数据库与编辑账号权限：线索提交即入库，审核结果经管理员 JWT 校验后持久化。
           </p>
           <div className="rv-hero-actions">
-            <Link to="/admin" className="rv-btn">
-              <ArrowLeft size={15} /> 返回管理后台
-            </Link>
+            <GoBack to="/admin" className="rv-btn">
+              <ArrowLeft size={15} /> 返回上一步
+            </GoBack>
             <Link to="/contribute" className="rv-btn ghost">
               文脉共建
             </Link>

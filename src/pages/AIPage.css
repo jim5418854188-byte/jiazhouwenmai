@@ -566,6 +566,150 @@
   border-radius: 3px;
 }
 
+/* ---------- 顶部：我的行程按钮 ---------- */
+.ai-top-btns { display: flex; gap: 8px; flex-shrink: 0; }
+.ai-trip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--primary);
+  border-radius: 6px;
+  padding: 9px 14px;
+  font-size: 0.88rem;
+  cursor: pointer;
+  transition: all 0.25s;
+}
+.ai-trip-btn:hover { border-color: var(--primary); }
+.ai-trip-btn b {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 9px;
+  background: var(--primary);
+  color: var(--btn-fg);
+  font-size: 0.7rem;
+}
+
+/* ---------- 回答动作条：把点位变成可执行的动作 ---------- */
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 7px;
+  margin-top: 12px;
+}
+.ai-actions-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.74rem;
+  color: var(--text-faint);
+  letter-spacing: 0.5px;
+}
+.ai-action-group { display: inline-flex; align-items: stretch; }
+.ai-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 0.78rem;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 5px;
+  padding: 4px 9px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+.ai-action:hover { border-color: var(--primary); color: var(--primary); }
+.ai-action.added { color: var(--primary); border-color: var(--primary); background: var(--primary-soft); }
+.ai-action-map { padding: 4px 7px; border-left: none; border-radius: 0 5px 5px 0; }
+
+/* ---------- 我的行程弹窗 ---------- */
+.ai-trip-modal h3 { display: inline-flex; align-items: center; gap: 8px; }
+.ai-trip-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 36px 16px;
+  color: var(--text-faint);
+  text-align: center;
+}
+.ai-trip-empty p { color: var(--text-dim); font-weight: var(--fw-bold); margin: 0; }
+.ai-trip-empty span { font-size: 0.82rem; }
+.ai-trip-list { list-style: none; margin: 14px 0 0; padding: 0; display: grid; gap: 8px; }
+.ai-trip-list li {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 7px;
+}
+.ai-trip-type {
+  font-size: 0.7rem;
+  color: var(--text-faint);
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  padding: 2px 6px;
+  white-space: nowrap;
+}
+.ai-trip-name { font-weight: var(--fw-medium); color: var(--text); }
+.ai-trip-ops { display: flex; align-items: center; gap: 10px; }
+.ai-trip-ops a {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.78rem;
+  color: var(--water);
+  text-decoration: none;
+}
+.ai-trip-ops a:hover { color: var(--primary); }
+.ai-trip-remove {
+  display: inline-flex;
+  color: var(--text-faint);
+  background: transparent;
+  cursor: pointer;
+  padding: 3px;
+}
+.ai-trip-remove:hover { color: var(--cinnabar); }
+.ai-trip-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 18px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.ai-trip-study {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.88rem;
+  color: var(--primary);
+  font-weight: var(--fw-medium);
+  text-decoration: none;
+}
+.ai-trip-clear {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--text-faint);
+  border-radius: 5px;
+  padding: 6px 12px;
+  font-size: 0.8rem;
+  cursor: pointer;
+}
+.ai-trip-clear:hover { color: var(--cinnabar); border-color: var(--cinnabar); }
+
 /* ---------- 响应式 ---------- */
 @media (max-width: 760px) {
   .ai-value-grid { grid-template-columns: 1fr; gap: 14px; }
@@ -585,6 +729,8 @@
   .ai-messages { padding: 18px 16px 14px; }
   .ai-input { padding: 12px 14px 16px; }
   .ai-examples { padding: 12px 16px; }
+  .ai-top-btns { width: 100%; }
+  .ai-top-btns button { flex: 1; justify-content: center; }
 }
 
 /* ---------- 暖版：对话消息区与输入框改米白 ----------

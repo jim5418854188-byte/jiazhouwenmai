@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef, useCallback } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useNavigate, useSearchParams } from 'react-router-dom'
 import { MapContainer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import {
@@ -119,9 +119,13 @@ function buildAnchors(list, radius = 0.012) {
 
 export default function MapPage() {
   const navigate = useNavigate()
+  const [searchParams] = useSearchParams()
   const [pointType, setPointType] = useState('all')
   const [query, setQuery] = useState('')
-  const [selectedCounty, setSelectedCounty] = useState(null)
+  // 支持从智能体/详情页用 ?county=xxx 深链进入，自动选中并飞行定位
+  const countyParam = searchParams.get('county')
+  const initialCounty = counties.some((c) => c.id === countyParam) ? countyParam : null
+  const [selectedCounty, setSelectedCounty] = useState(initialCounty)
   const geoLayerRef = useRef(null)
 
   // 五类点位数据：优先 API（含共建入库条目），失败回退本地 JSON
@@ -217,9 +221,9 @@ export default function MapPage() {
     const to = {
       relics: `/detail/relics/${it.id}`,
       heritage: `/detail/heritage/${it.id}`,
-      scenic: '/travel',
-      foods: '/travel',
-      figures: `/figures?p=${it.id}`,
+      scenic: `/spot/scenic/${it.id}`,
+      foods: `/spot/foods/${it.id}`,
+      figures: `/spot/figures/${it.id}`,
     }[active.kind]
     const btn = {
       relics: '查看详细档案', heritage: '查看详细档案',
@@ -367,7 +371,7 @@ export default function MapPage() {
                   <h3>{s.name}</h3>
                   <p>{(s.highlight || s.desc).slice(0, 110)}……</p>
                   {s.coordNote && <p className="map-pop-note">{s.coordNote}</p>}
-                  <button className="map-pop-btn" onClick={() => navigate('/travel')}>
+                  <button className="map-pop-btn" onClick={() => navigate(`/spot/scenic/${s.id}`)}>
                     查看文旅详情 <ChevronRight size={14} />
                   </button>
                 </div>
@@ -384,7 +388,7 @@ export default function MapPage() {
                   <h3>{f.name}</h3>
                   <p>{f.desc.slice(0, 110)}……</p>
                   <p className="map-pop-note">美食按所属区县标注，点位为区县治所示意</p>
-                  <button className="map-pop-btn" onClick={() => navigate('/travel')}>
+                  <button className="map-pop-btn" onClick={() => navigate(`/spot/foods/${f.id}`)}>
                     去尝鲜攻略 <ChevronRight size={14} />
                   </button>
                 </div>
@@ -401,7 +405,7 @@ export default function MapPage() {
                   <h3>{f.name}</h3>
                   <p>{(f.title || '') + '　' + f.desc.slice(0, 90)}……</p>
                   <p className="map-pop-note">人物按籍贯区县标注，点位为区县治所示意</p>
-                  <button className="map-pop-btn" onClick={() => navigate(`/figures?p=${f.id}`)}>
+                  <button className="map-pop-btn" onClick={() => navigate(`/spot/figures/${f.id}`)}>
                     查看人物档案 <ChevronRight size={14} />
                   </button>
                 </div>

@@ -350,16 +350,81 @@
   .fw-more-grid { grid-template-columns: repeat(2, 1fr); }
 }
 @media (max-width: 700px) {
-  .fw-chapter-inner { grid-template-columns: 1fr; gap: 30px; }
-  .fw-chapter.flip .fw-figure { order: 1; }
-  .fw-chapter.flip .fw-panel { order: 2; }
-  .fw-figure { min-height: 320px; }
-  .fw-no { font-size: 80px; }
-  .fw-panel { padding: 28px 24px; }
+  /* ---------- 海报式叠排：图片铺满章节作背景，文字浮在图上 ---------- */
+  .fw-chapter { padding: 0 0 34px; }
+  .fw-chapter-inner {
+    display: block;
+    position: relative;
+    min-height: 86vh;
+    padding: 54px 0 0;
+  }
+  /* 图片脱离文档流，铺满整个章节 */
+  .fw-figure {
+    position: absolute;
+    inset: 0;
+    height: 100%;
+    min-height: 0;
+    border-radius: 12px;
+  }
+  .fw-photo, .fw-blur-bg, .fw-blur-front {
+    height: 100%;
+    border-radius: 0;
+  }
+  .fw-photo { border: 0; box-shadow: none; }
+  /* 遮罩：上浅下深，保证浮层文字可读 */
+  .fw-chapter-inner::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: 12px;
+    background: linear-gradient(180deg,
+      rgba(18, 14, 10, 0.22) 0%,
+      rgba(18, 14, 10, 0.52) 42%,
+      rgba(18, 14, 10, 0.82) 100%);
+    pointer-events: none;
+  }
+  .fw-no {
+    font-size: 80px;
+    color: rgba(255, 255, 255, 0.08);
+    -webkit-text-stroke-color: rgba(255, 255, 255, 0.34);
+    z-index: 2;
+  }
+  /* 文字浮层：半透明毛玻璃卡片，随整页滚动 */
+  .fw-panel {
+    position: relative;
+    z-index: 2;
+    height: auto;
+    overflow: visible;
+    padding: 0;
+    background: rgba(24, 18, 12, 0.44);
+    border-color: rgba(255, 255, 255, 0.16);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+  }
+  .fw-panel::before { border-color: rgba(255, 255, 255, 0.14); }
+  .fw-panel-scroll {
+    height: auto;
+    overflow: visible;
+    padding: 26px 22px;
+    scrollbar-width: none;
+  }
+  .fw-panel-scroll::-webkit-scrollbar { display: none; }
+  .fw-title { color: #fff8ec; font-size: 29px; }
+  .fw-subtitle { color: #f0dfc4; }
+  .fw-meta { color: #e8dcc8; border-color: rgba(255, 255, 255, 0.24); }
+  .fw-meta svg { color: #e6b872; }
+  .fw-paras p { color: #f5ece0; text-align: left; }
   .fw-data { grid-template-columns: repeat(2, 1fr); }
+  .fw-data-item { background: rgba(0, 0, 0, 0.24); border-color: rgba(255, 255, 255, 0.18); }
+  .fw-data-k { color: #cbbba5; }
+  .fw-related-label, .fw-related-tag { color: #e8dcc8; border-color: rgba(255, 255, 255, 0.24); }
+  .fw-link { color: #f0c98a; border-bottom-color: rgba(240, 201, 138, 0.5); }
   .fw-more-grid { grid-template-columns: repeat(2, 1fr); gap: 16px; }
-  .fw-paras p { text-align: left; }
 }
 @media (max-width: 480px) {
   .fw-more-grid { grid-template-columns: 1fr; }
+  .fw-panel-scroll { padding: 22px 18px; }
+  .fw-title { font-size: 26px; letter-spacing: 2px; }
+  .fw-no { font-size: 68px; }
 }

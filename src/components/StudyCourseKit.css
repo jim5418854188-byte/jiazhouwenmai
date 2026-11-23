@@ -1,0 +1,61 @@
+.sck-backdrop {
+  position: fixed; inset: 0; z-index: 1200;
+  background: rgba(30, 22, 18, .55);
+  display: flex; align-items: center; justify-content: center; padding: 20px;
+}
+.sck-sheet {
+  position: relative; width: min(820px, 100%); max-height: 92dvh;
+  overflow-y: auto; overscroll-behavior: contain;
+  background: var(--bg-card, #f6efdd); color: var(--text, #5b3d40);
+  border: 1px solid var(--border, rgba(120, 90, 70, .25));
+  border-radius: 18px; padding: 26px 30px 24px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, .3);
+}
+.sck-grab { display: none; }
+.sck-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 18px; }
+.sck-kicker { display: block; font-size: 12px; letter-spacing: 3px; color: var(--primary, #b06a70); }
+.sck-head h2 { margin: 4px 0 0; font-size: 23px; }
+.sck-head-btns { display: flex; gap: 8px; align-items: center; }
+.sck-print { display: inline-flex; align-items: center; gap: 5px; padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 12px; border: 1px solid var(--border); background: transparent; color: var(--text); }
+.sck-close { width: 34px; height: 34px; flex: none; border-radius: 50%; border: 1px solid var(--border, rgba(120, 90, 70, .3)); background: transparent; color: var(--text); display: grid; place-items: center; cursor: pointer; }
+.sck-card {
+  margin-bottom: 16px; padding: 18px 20px; border-radius: 12px;
+  border: 1px solid var(--border, rgba(120, 90, 70, .25));
+  background: var(--bg-inset, rgba(255, 253, 247, .5));
+}
+.sck-card h3 { display: flex; align-items: center; gap: 7px; margin: 0 0 12px; font-size: 16px; color: var(--primary, #b06a70); }
+.sck-meta { display: flex; flex-wrap: wrap; gap: 8px 18px; font-size: 12.5px; color: var(--text-dim, #8a6f6f); margin-bottom: 10px; }
+.sck-meta b { color: var(--text, #5b3d40); }
+.sck-goal-desc { font-size: 13px; line-height: 1.7; margin-bottom: 10px; }
+.sck-goals { margin: 0; padding-left: 20px; font-size: 13px; line-height: 1.9; }
+.sck-source-line { margin: 12px 0 0; font-size: 11px; color: var(--text-faint); border-top: 1px dashed var(--border); padding-top: 8px; }
+.sck-tasklist { display: flex; flex-direction: column; gap: 12px; }
+.sck-task { padding-bottom: 12px; border-bottom: 1px dashed var(--border, rgba(120, 90, 70, .25)); }
+.sck-task:last-child { border-bottom: none; padding-bottom: 0; }
+.sck-task-head { display: flex; align-items: center; gap: 8px; margin-bottom: 6px; }
+.sck-task-no { width: 22px; height: 22px; flex: none; border-radius: 50%; display: grid; place-items: center; font-size: 11px; background: var(--primary, #b06a70); color: #fff; }
+.sck-task-head strong { font-size: 14px; }
+.sck-task-head small { margin-left: auto; font-size: 11px; color: var(--text-faint); }
+.sck-task-line { margin: 4px 0; font-size: 12.5px; line-height: 1.7; }
+.sck-task-line b { color: var(--cinnabar, #b23a26); }
+.sck-task-line.think b { color: #8a7a3f; }
+.sck-write { margin-top: 6px; font-size: 12px; color: var(--text-faint); }
+.sck-quiz { margin: 0; padding-left: 20px; }
+.sck-quiz li { margin-bottom: 12px; }
+.sck-q { margin: 0 0 5px; font-size: 13px; }
+.sck-opts { margin: 0 0 5px; display: flex; flex-wrap: wrap; gap: 4px 14px; font-size: 12px; color: var(--text-dim); }
+.sck-ans { margin: 0; font-size: 12px; color: var(--cinnabar, #b23a26); line-height: 1.6; }
+.sck-rubric { font-size: 12px; }
+.sck-rub-head, .sck-rub-row { display: grid; grid-template-columns: 80px 1fr 1fr 1fr; gap: 8px; padding: 8px 6px; border-bottom: 1px solid var(--border, rgba(120, 90, 70, .2)); line-height: 1.5; }
+.sck-rub-head { font-weight: 600; color: var(--primary, #b06a70); background: var(--bg-card, rgba(246, 239, 221, .6)); border-radius: 6px 6px 0 0; }
+.sck-rub-row:last-child { border-bottom: none; }
+.sck-foot { margin: 8px 0 0; font-size: 11px; line-height: 1.6; color: var(--text-faint); text-align: center; }
+
+@media (max-width: 600px) {
+  .sck-backdrop { padding: 0; align-items: flex-end; }
+  .sck-sheet { width: 100%; max-height: 92dvh; border-radius: 20px 20px 0 0; padding: 20px 16px calc(20px + env(safe-area-inset-bottom)); }
+  .sck-grab { display: block; width: 42px; height: 4px; border-radius: 4px; background: var(--border); margin: 0 auto 14px; }
+  .sck-head h2 { font-size: 19px; }
+  .sck-card { padding: 14px; }
+  .sck-rub-head, .sck-rub-row { grid-template-columns: 60px 1fr 1fr 1fr; gap: 4px; font-size: 11px; }
+}

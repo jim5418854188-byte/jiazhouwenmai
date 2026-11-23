@@ -1,5 +1,6 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
+import GoBack from '../components/GoBack'
 import {
   ArrowLeft, MapPin, Landmark, User, CalendarClock,
   ChevronRight, ScrollText, Clock, ExternalLink,
@@ -40,7 +41,7 @@ export default function CountyPage() {
     return (
       <div className="container cy-missing">
         <h1>未找到该区县</h1>
-        <Link to="/map" className="cy-back-home">返回文化地图</Link>
+        <GoBack to="/map" className="cy-back-home" />
       </div>
     )
   }
@@ -64,9 +65,9 @@ export default function CountyPage() {
         <div className="cy-hero-mask" />
         <div className="container cy-hero-inner">
           <motion.div initial="hidden" animate="show" variants={fadeUp}>
-            <Link to="/map" className="cy-crumb">
-              <ArrowLeft size={15} /> 返回嘉州舆图
-            </Link>
+            <GoBack to="/map" className="cy-crumb">
+              <ArrowLeft size={15} /> 返回上一步
+            </GoBack>
             <h1 className="cy-name">{county.name}</h1>
             <p className="cy-intro">{county.intro}</p>
             <div className="cy-tags">
@@ -177,8 +178,8 @@ export default function CountyPage() {
               </div>
             ))}
           </div>
-          <Link to={`/figures?county=${id}`} className="cy-more-link">
-            到乡土名人谱查看{cFigures.length ? `本区县 ${cFigures.length} 位人物` : '全部人物'}
+          <Link to={`/library?type=figures&county=${id}`} className="cy-more-link">
+            到资源库查看{cFigures.length ? `本区县 ${cFigures.length} 位人物` : '全部人物'}
             <ChevronRight size={13} />
           </Link>
         </Section>
@@ -202,7 +203,7 @@ export default function CountyPage() {
         {cRelics.length + cHeritage.length + cFigures.length + cCustoms.length === 0 && (
           <div className="cy-empty">
             <p>该区县的文化资源正在整理补充中。</p>
-            <Link to="/map" className="cy-back-home">返回舆图</Link>
+            <GoBack to="/map" className="cy-back-home">返回上一步</GoBack>
           </div>
         )}
       </div>

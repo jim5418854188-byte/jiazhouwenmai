@@ -10,14 +10,14 @@ import './Layout.css'
 const navItems = [
   { to: '/', label: '首页', end: true },
   { to: '/fengwu', label: '风物志' },
-  { to: '/travel', label: '嘉州畅游' },
   { to: '/map', label: '文化地图' },
   { to: '/study', label: '乡土研学' },
   { to: '/circle', label: '研学圈' },
   { to: '/library', label: '资源库' },
   { to: '/search', label: '全域检索' },
-  { to: '/figures', label: '名人谱' },
   { to: '/timeline', label: '嘉州通史' },
+  { to: '/creative', label: '非遗文创' },
+  { to: '/shop-join', label: '商家入驻' },
   { to: '/ai', label: '文脉智能体' },
 ]
 
@@ -212,7 +212,6 @@ export default function Layout({ children }) {
           <p>嘉州文脉 · 乐山乡土文化智能数字地图平台</p>
           <div className="footer-links">
             <Link to="/library">分类资源库</Link>
-            <Link to="/figures">乡土名人谱</Link>
             <Link to="/contribute">文脉共建</Link>
             <Link to="/study">乡土研学</Link>
             <Link to="/search">全域检索</Link>

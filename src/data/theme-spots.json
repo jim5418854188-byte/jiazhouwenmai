@@ -1,0 +1,1211 @@
+[
+  {
+    "type": "scenic",
+    "id": "emeishan",
+    "name": "峨眉山风景名胜区",
+    "county": "emeishan",
+    "category": "世界遗产",
+    "kind": "景点",
+    "desc": "世界文化与自然双重遗产，中国四大佛教名山之一",
+    "image": "/images/emeishan.jpg",
+    "source": "http://www.ems517.com/",
+    "sourceName": "",
+    "themes": [
+      "shijie"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "leshan-buddha",
+    "name": "乐山大佛景区",
+    "county": "shizhong",
+    "category": "世界遗产",
+    "kind": "景点",
+    "desc": "世界最大石刻弥勒坐像，通高71米",
+    "image": "/images/buddha2.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/lsly/718267390505029.html",
+    "sourceName": "",
+    "themes": [
+      "honglv",
+      "shijie"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "suji",
+    "name": "苏稽古镇",
+    "county": "shizhong",
+    "category": "古镇古街",
+    "kind": "景点",
+    "desc": "1400余年古镇，跷脚牛肉发源地，嘉州第一镇",
+    "image": "/images/suji.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "honglv",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "shuifo",
+    "name": "巨型睡佛",
+    "county": "shizhong",
+    "category": "自然奇观",
+    "kind": "景点",
+    "desc": "乌尤山、凌云山、龟城山天然构成的隐形卧佛",
+    "image": "/images/shuifo.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/lsly/718267390505029.html",
+    "sourceName": "",
+    "themes": [
+      "shijie"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "dongfang",
+    "name": "东方佛都",
+    "county": "shizhong",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "大型石窟佛像群，荟萃三千余尊佛像",
+    "image": "/images/dongfang.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    "sourceName": "",
+    "themes": [
+      "shijie"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "wumu-bowuguan",
+    "name": "乌木文化博览苑",
+    "county": "shizhong",
+    "category": "主题展馆",
+    "kind": "景点",
+    "desc": "乌木雕刻艺术专题博物馆，国家文化产业示范基地",
+    "image": "/images/wumu-bowuguan.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "honglv",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "lvxin",
+    "name": "嘉州绿心公园",
+    "county": "shizhong",
+    "category": "生态休闲",
+    "kind": "景点",
+    "desc": "乐山城市之肺，中国地级市最大城市绿心",
+    "image": "/images/lvxin.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zzzqgsgg/5d3a74f7d295481daec63ec1a.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "heizhugou",
+    "name": "黑竹沟景区",
+    "county": "ebian",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "中国百慕大，彝族风情与原始森林秘境",
+    "image": "/images/heizhugou.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "honglv",
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "jinkou",
+    "name": "大渡河金口大峡谷",
+    "county": "jinkouhe",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "中国十大最美峡谷之一，地质天书",
+    "image": "/images/jinkou.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "honglv",
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "suoluo",
+    "name": "嘉阳·桫椤湖景区",
+    "county": "qianwei",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "绝版窄轨蒸汽小火车，桫椤密布的生态湖",
+    "image": "/images/suoluo.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "honglv",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "luocheng",
+    "name": "罗城古镇",
+    "county": "qianwei",
+    "category": "古镇古街",
+    "kind": "景点",
+    "desc": "山顶船形街，凉厅子建筑奇观",
+    "image": "/images/luocheng.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "wenmiao",
+    "name": "犍为文庙景区",
+    "county": "qianwei",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "四川规模最大的文庙之一，全国重点文保单位",
+    "image": "/images/wenmiao.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "zhuhai",
+    "name": "沐川竹海",
+    "county": "muchuan",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "丹霞地貌上的十万亩慈竹，负氧离子康养地",
+    "image": "/images/zhuhai.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "taoyuan",
+    "name": "桃源山居",
+    "county": "muchuan",
+    "category": "生态休闲",
+    "kind": "景点",
+    "desc": "川西南乡村旅游综合体，田园山居",
+    "image": "/images/taoyuan.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "qianfoyan",
+    "name": "夹江千佛岩",
+    "county": "jiajiang",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "青衣江畔2400余尊唐代摩崖造像",
+    "image": "/images/qianfoyan.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "guomoruo",
+    "name": "郭沫若故居",
+    "county": "shawan",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "郭沫若诞生地，四进穿斗木结构老宅",
+    "image": "/images/guomoruo.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/zfgb/d8c307801b264b06a61b4fcab7910325.html",
+    "sourceName": "",
+    "themes": [
+      "guzhen",
+      "mingren"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "wutongqiao",
+    "name": "五通桥小西湖",
+    "county": "wutongqiao",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "盐运码头水乡，中国唯一井盐文化龙舟会",
+    "image": "/images/wutongqiao-xiaoxihu.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650468656&idx=1&sn=d91cf925b8683470d7e129381f341bf9",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "mabian-dafengding",
+    "name": "马边大风顶国家级自然保护区",
+    "county": "mabian",
+    "category": "生态休闲",
+    "kind": "景点",
+    "desc": "大熊猫栖息地 · 小凉山原始森林",
+    "image": "/images/mabian-dafengding.jpg",
+    "source": "https://www.scsqw.cn/scdqs/sxdq/lss/mbx/",
+    "sourceName": "",
+    "themes": [
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "mabian-yanfeng",
+    "name": "烟峰彝家新寨",
+    "county": "mabian",
+    "category": "人文古迹",
+    "kind": "景点",
+    "desc": "小凉山彝族新居聚落 · 彝族文化展示",
+    "image": "/images/mabian-yanfeng.jpg",
+    "source": "https://www.mabian.gov.cn/",
+    "sourceName": "",
+    "themes": [
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "mabian-qiaoba",
+    "name": "荞坝古镇",
+    "county": "mabian",
+    "category": "古镇古街",
+    "kind": "景点",
+    "desc": "茶马古道重镇 · 贡茶故里",
+    "image": "/images/mabian-qiaoba.jpg",
+    "source": "http://www.sclsrd.gov.cn/view/A9C3DCF807923211.html",
+    "sourceName": "",
+    "themes": [
+      "guzhen",
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "ebian-gujingcun",
+    "name": "古井村彝族婚俗文化产业园",
+    "county": "ebian",
+    "category": "生态休闲",
+    "kind": "景点",
+    "desc": "黑竹沟口的彝族婚俗沉浸式体验空间",
+    "image": "/images/ebian-gujingcun.jpg",
+    "source": "https://sc.news.cn/20241024/ad869da46e4d4e3ca251083bf52baabc/c.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "ebian-wenhuguan",
+    "name": "甘嫫阿妞文化馆",
+    "county": "ebian",
+    "category": "主题展馆",
+    "kind": "景点",
+    "desc": "四川省第一批非物质文化遗产项目体验基地",
+    "image": "/images/ebian-wenhuguan.jpg",
+    "source": "http://www.eb.gov.cn/ebyzzzx/ebnyzx/fa202bf238a64b579ad571a93.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "minzu"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "jkh-dawashan",
+    "name": "大瓦山",
+    "county": "jinkouhe",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "世界最高的孤峰状平顶山，海拔 3236 米",
+    "image": "/images/jkh-dawashan.jpg",
+    "source": "https://www.toutiao.com/article/7587286313259336219",
+    "sourceName": "",
+    "themes": [
+      "honglv"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "jkh-tiedaobing",
+    "name": "铁道兵博物馆",
+    "county": "jinkouhe",
+    "category": "主题展馆",
+    "kind": "景点",
+    "desc": "全国唯一铁道兵主题博物馆，首批四川省中小学红色教育研学实践基地",
+    "image": "/images/jkh-tiedaobing.jpg",
+    "source": "https://jkh.leshan.cn/Home/Article/Ecx89zDXCDrekmAJ9Agngw==",
+    "sourceName": "",
+    "themes": [
+      "honglv"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "shawan-meinvfeng",
+    "name": "美女峰国家森林公园",
+    "county": "shawan",
+    "category": "自然山水",
+    "kind": "景点",
+    "desc": "峨眉第三峰，石林奇绝，郭沫若曾以诗赞叹",
+    "image": "/images/shawan-meinvfeng.jpg",
+    "source": "https://www.peopleapp.com/rmharticle/30016780421",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen",
+      "mingren"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "jingyan-yanxi",
+    "name": "研溪湿地公园",
+    "county": "jingyan",
+    "category": "生态休闲",
+    "kind": "景点",
+    "desc": "省级生态旅游示范区，茫溪河畔的城市绿肺",
+    "image": "/images/jingyan-yanxi.jpg",
+    "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml",
+    "sourceName": "",
+    "themes": [
+      "honglv"
+    ]
+  },
+  {
+    "type": "scenic",
+    "id": "muchuan-wumaping",
+    "name": "五马坪",
+    "county": "muchuan",
+    "category": "山地云海 · 康养",
+    "kind": "景点",
+    "desc": "云蒸霞蔚的高山草甸与原始森林",
+    "image": "/images/wumaping.jpg",
+    "source": "https://sip.scpo.cn/home/d/11690",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "qiaojiao",
+    "name": "跷脚牛肉",
+    "county": "shizhong",
+    "category": "非遗美食",
+    "kind": "风味",
+    "desc": "跷脚牛肉发源于乐山苏稽古镇，是四川省省级非物质文化遗产。相传当年食客太多、店里没有座位，大家脚踩桌下横杠'跷'着吃，因而得名。汤底以牛骨加多种中草药熬制数小时，汤清味鲜，牛肉、牛杂",
+    "image": "/images/beef.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/xwfbh/3484e04cd00d4dea9b145fe022950c16.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "tianpi",
+    "name": "乐山甜皮鸭",
+    "county": "shizhong",
+    "category": "非遗美食",
+    "kind": "风味",
+    "desc": "甜皮鸭是乐山传统名菜，非遗美食。选用本地散养鸭，经卤制、挂糖、油炸等工序，鸭皮色泽红亮、酥脆香甜，肉质鲜嫩多汁，甜咸交织。乐山街头卤味店多有售卖，王浩儿、纪六孃等老字号口碑甚佳，是",
+    "image": "/images/duck.jpg",
+    "source": "https://szq.leshan.cn/Home/Article/g2nU2IoA07s2q15CaBf3PQ==",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "bobo",
+    "name": "乐山钵钵鸡",
+    "county": "shizhong",
+    "category": "四大名串",
+    "kind": "风味",
+    "desc": "钵钵鸡是乐山'四大名串'之一，得名于盛菜的陶钵。食材用竹签串起，煮熟后浸入以红油或藤椒油、芝麻、调料调成的冷汤中，皮脆肉嫩、麻辣鲜香，有红油、藤椒两种味型。吃时自取串串，方便爽口，",
+    "image": "/images/bobo.jpg",
+    "source": "https://szq.leshan.cn/Home/Article/g2nU2IoA07s2q15CaBf3PQ==",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "niuhua",
+    "name": "牛华麻辣烫",
+    "county": "wutongqiao",
+    "category": "四大名串",
+    "kind": "风味",
+    "desc": "牛华麻辣烫发源于乐山五通桥区牛华镇，是'四大名串'之一，据传起源于清代。汤汁以鸡汤加桂皮、陈皮、干辣椒、花椒等熬制，食材串在竹签上现烫现吃，可配干碟或红油碟。20世纪80年代起在牛",
+    "image": "/images/malatang.jpg",
+    "source": "https://rb.lsrbs.net/index.php?m=home&c=Nparticle&a=view&aid=38245",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "xiba",
+    "name": "西坝豆腐",
+    "county": "shizhong",
+    "category": "传统川菜",
+    "kind": "风味",
+    "desc": "西坝豆腐产自乐山五通桥区西坝古镇，因当地水质优良，豆腐洁白细嫩、绵爽不涩。西坝豆腐可做出上百种菜品，有熊掌豆腐、灯笼豆腐、雪花豆腐、豆腐全席等，煎、炒、烧、炖各具风味，是乐山传统川",
+    "image": "/images/tofu.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/xwfbh/3484e04cd00d4dea9b145fe022950c16.html",
+    "sourceName": "",
+    "themes": [
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "macun",
+    "name": "马村鱼头",
+    "county": "jiajiang",
+    "category": "乡村私房菜",
+    "kind": "风味",
+    "desc": "马村鱼头是夹江县马村乡的乡村私房菜，相传为国画大师张大千平生钟爱。马村水库花鲢头大味美、肉多质嫩，尤以鱼唇、鱼鳃肉为精华。以野山椒、泡姜、冬菜等调成酸爽带辣的汤汁，鱼头入锅，鲜、香",
+    "image": "/images/yutou.jpg",
+    "source": "https://www.leshan.gov.cn/lsswszf/lsms/718263617593413.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "doufuru",
+    "name": "夹江豆腐乳",
+    "county": "jiajiang",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "夹江豆腐乳是夹江县传统特产，与夹江竹纸、年画并称'夹江三宝'，制作技艺列入省级非遗扩展名录。选用优质黄豆，经制坯、发酵、拌料、窖藏等工序，红油豆腐乳色泽红亮、麻辣鲜香、细腻化渣，是",
+    "image": "/images/tofu-ru.jpg",
+    "source": "http://szb.lsrbs.net/lsrb/html/2021-07/22/content_60088_13667479.htm",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "yeba",
+    "name": "叶儿粑·油冻粑",
+    "county": "qianwei",
+    "category": "传统小吃",
+    "kind": "风味",
+    "desc": "叶儿粑、油冻粑是乐山（尤其犍为、清溪一带）的传统米食小吃。以糯米、大米磨浆，包入红糖、芝麻、花生或肉馅、芽菜，用叶儿（粽叶/玉米叶）包裹蒸制，软糯香甜、清香不腻；油冻粑则富油细腻、",
+    "image": "/images/yeba.jpg",
+    "source": "http://szb.lsrbs.net/lsrb/html/2021-07/22/content_60088_13667479.htm",
+    "sourceName": "",
+    "themes": [
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "mabian-lvcha",
+    "name": "马边绿茶",
+    "county": "mabian",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "马边绿茶产于小凉山高海拔茶区，是农业农村部登记的农产品地理标志产品（登记编号 AGI2009-07-00172）。产区云雾缭绕、昼夜温差大，土壤富含有机质，茶树芽叶肥厚、内含物质丰",
+    "image": "/images/mabian-chayuan.jpg",
+    "source": "https://jgs.moa.gov.cn/nybz/201904/t20190418_6185997.htm",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "mabian-qiaobagongcha",
+    "name": "荞坝贡茶",
+    "county": "mabian",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "荞坝贡茶产于马边彝族自治县荞坝镇一带，是川南小凉山的历史名茶。荞坝自明代以来即为茶马古道上的重要茶产地，所产茶叶品质优异，曾作为贡茶进奉，因而得“贡茶”之名。当地至今保留着老川茶群",
+    "image": "/images/mabian-chayuan.jpg",
+    "source": "http://www.sclsrd.gov.cn/view/A9C3DCF807923211.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "mabian-tuotuorou",
+    "name": "坨坨肉",
+    "county": "mabian",
+    "category": "乡村私房菜",
+    "kind": "风味",
+    "desc": "坨坨肉是小凉山彝族最具代表性的传统菜肴。选用本地山地猪，宰杀后砍成拳头大小的肉块，清水煮熟，拌以盐、辣椒面、花椒与木姜子等佐料食用，讲究肉块大、火候足、本味足。彝族年、婚丧嫁娶与待",
+    "image": "/images/mabian-tuotuo.jpg",
+    "source": "http://www.scsqw.org.cn/scdqs/sxdq/lss/mbx/content_20588",
+    "sourceName": "",
+    "themes": [
+      "guzhen",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "mabian-chaoshou",
+    "name": "马边抄手",
+    "county": "mabian",
+    "category": "传统小吃",
+    "kind": "风味",
+    "desc": "马边抄手是当地最具人气的地方小吃。以薄而韧的手工面皮包裹细嫩肉馅，煮熟后盛入骨汤打底的碗中，可调红油麻辣，也可做清汤，撒上葱花、花生碎与花椒面食用。马边街头抄手店遍布，是本地人早餐",
+    "image": "/images/mabian-chaoshou.jpg",
+    "source": "https://www.mabian.gov.cn/",
+    "sourceName": "",
+    "themes": [
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "ebian-tuotuorou",
+    "name": "彝族坨坨肉",
+    "county": "ebian",
+    "category": "乡村私房菜",
+    "kind": "风味",
+    "desc": "小凉山彝家最具代表性的待客菜肴。选高山放养的猪、羊、鸡肉切成拳头大小的块，清水煮熟后捞出，拌以盐、辣椒面、花椒与木姜子，讲究大块吃肉、原汁原味。逢年过节、婚丧嫁娶与待客必上坨坨肉，",
+    "image": "/images/ebian-tuotuorou.jpg",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html",
+    "sourceName": "",
+    "themes": [
+      "guzhen",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "ebian-paoshuijiu",
+    "name": "彝族泡水酒",
+    "county": "ebian",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "彝语称'支几'，是彝族传统的低度发酵酒。以玉米、荞麦或高粱蒸熟拌曲发酵后封坛贮存，饮用时开坛注入冷开水，众人围坐用竹管吸饮，故名'泡水酒'。其酿造技艺已列入乐山市级非物质文化遗产名",
+    "image": "/images/ebian-paoshuijiu.jpg",
+    "source": "http://lsswhg.org.cn/web/view/C49F2DFCFAB37DDE.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "jkh-yongsheng-larou",
+    "name": "金口河永胜腊肉",
+    "county": "jinkouhe",
+    "category": "乡村私房菜",
+    "kind": "风味",
+    "desc": "产自金口河区永胜乡一带的高山腊肉，属乐山市级非物质文化遗产项目。取高山粮食猪肉以盐、花椒、料酒腌渍后，悬挂于灶房梁上以青冈柴、柏枝慢火熏烤数月，肉质红亮、烟香浓郁。蒸熟切片或炒蒜苗",
+    "image": "/images/jkh-larou.jpg",
+    "source": "https://www.toutiao.com/article/7587286313259336219",
+    "sourceName": "",
+    "themes": [
+      "honglv",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "shawan-fuludouhua",
+    "name": "福禄豆花",
+    "county": "shawan",
+    "category": "传统小吃",
+    "kind": "风味",
+    "desc": "沙湾福禄镇的特色豆花，已列入沙湾区非物质文化遗产代表性项目。以手工石磨磨制，豆花洁白细嫩、绵而不散，蘸水以红油辣椒、花椒、葱花、蒜泥调制，清爽可口、开胃下饭，是沙湾人日常餐桌上的当",
+    "image": "/images/shawan-douhua.jpg",
+    "source": "https://www.leshan.cn/html/96A749637040190D/2023/12/11/view_66560B3ADFEA3521.html",
+    "sourceName": "",
+    "themes": [
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "shawan-taipingdougan",
+    "name": "太平豆腐干",
+    "county": "shawan",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "沙湾太平镇的传统豆制品，已列入沙湾区非物质文化遗产代表性项目。取本地优质黄豆与天然泉水，经泡豆、磨浆、煮浆、点卤、压榨、卤煮、晾晒等多道工序手工制成，色泽酱黄油亮、质地柔韧，可佐酒",
+    "image": "/images/shawan-dougan.jpg",
+    "source": "https://www.leshan.cn/html/96A749637040190D/2023/12/11/view_66560B3ADFEA3521.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "guzhen"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "jingyan-ganju",
+    "name": "井研柑橘",
+    "county": "jingyan",
+    "category": "非遗特产",
+    "kind": "风味",
+    "desc": "井研是'中国橘乡'，柑橘种植历史悠久，司马迁《史记·货殖列传》即有'蜀汉江陵千树橘'之载。自上世纪七十年代起陆续引进椪柑、脐橙等新品种，现种植面积达 23 万亩，品种 20 余个，",
+    "image": "/images/jingyan-ganju.jpg",
+    "source": "http://www.jingyan.gov.cn/jyx/xzqh/202005/2b3e512e333949b993daf719a9495d2d.shtml",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "honglv"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "emei-xuemoyu",
+    "name": "峨眉雪魔芋",
+    "county": "emeishan",
+    "category": "山珍特产",
+    "kind": "风味",
+    "desc": "雪魔芋是峨眉僧人的传统食品。魔芋块茎煮熟后埋入冰雪之中冻结，内部形成许多小孔，烹调时更易入味，具有质地松软、入口味鲜、香而不腻、风味独特的特点，是峨眉山著名土特产。食用时以温水浸泡",
+    "image": "/images/emei-xuemoyu.jpg",
+    "source": "http://www.jjqlib.cn/html/2014/difangwenxian_1202/838.html",
+    "sourceName": "",
+    "themes": [
+      "shijie"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "emei-zhuyeqing",
+    "name": "峨眉竹叶青",
+    "county": "emeishan",
+    "category": "名茶",
+    "kind": "风味",
+    "desc": "峨眉茶叶早在晋代就很有名。峨眉山僧人清观取龙洞名茶鲜叶，采用杭州制茶工艺制作绿茶，制得「峨蕊」；万年寺觉空和尚又创制扁平直滑、形如竹叶而香味浓郁的新品种「竹叶青」，成为名茶。今峨眉",
+    "image": "/images/emei-zhuyeqing.jpg",
+    "source": "http://www.jjqlib.cn/html/2014/difangwenxian_1202/838.html",
+    "sourceName": "",
+    "themes": [
+      "feiyi",
+      "shijie",
+      "minzu"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "muchuan-kusun",
+    "name": "沐川苦笋",
+    "county": "muchuan",
+    "category": "山珍食材",
+    "kind": "风味",
+    "desc": "沐川森林覆盖率逾七成，是名副其实的竹乡。产于苍山翠岭中的沐川苦笋俗称「甜苦笋」，以味甜微苦、鲜嫩可口、清爽宜人而成为现代食中佳品，可炒、可炖、可凉拌，是沐川竹海孕育出的乡土风味，与",
+    "image": "/images/zhuhai.jpg",
+    "source": "https://www.toutiao.com/article/6923817139992265223",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "foods",
+    "id": "muchuan-mihoutao",
+    "name": "沐川猕猴桃（红心果）",
+    "county": "muchuan",
+    "category": "地理标志水果",
+    "kind": "风味",
+    "desc": "沐川地处四川盆地西南边缘，气候温润、水质纯净、土壤富硒，坐拥105万亩富硒土壤，为猕猴桃生长筑牢生态根基。全县建成标准化生产基地3万亩，年均产量达2.5万吨，年产值约3亿元，带动农",
+    "image": "/images/muchuan-mihoutao.jpg",
+    "source": "https://www.sctv.com/news/2094281900588969985",
+    "sourceName": "",
+    "themes": [
+      "feiyi"
+    ]
+  },
+  {
+    "type": "shop",
+    "id": "shop-007",
+    "name": "古市香跷脚牛肉",
+    "county": "shizhong",
+    "category": "古镇美食",
+    "kind": "商家",
+    "desc": "苏稽古镇 · 川观新闻推荐",
+    "image": "/images/beef.jpg",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-suji-beef"
+  },
+  {
+    "type": "shop",
+    "id": "shop-008",
+    "name": "老牛筋跷脚牛肉",
+    "county": "shizhong",
+    "category": "古镇美食",
+    "kind": "商家",
+    "desc": "苏稽古镇 · 川观新闻推荐",
+    "image": "/images/beef.jpg",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-suji-beef"
+  },
+  {
+    "type": "shop",
+    "id": "shop-009",
+    "name": "周记跷脚牛肉",
+    "county": "shizhong",
+    "category": "古镇美食",
+    "kind": "商家",
+    "desc": "苏稽古镇 · 川观新闻推荐",
+    "image": "/images/beef.jpg",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-suji-beef"
+  },
+  {
+    "type": "shop",
+    "id": "shop-010",
+    "name": "老石桥跷脚牛肉",
+    "county": "shizhong",
+    "category": "古镇美食",
+    "kind": "商家",
+    "desc": "苏稽古镇 · 川观新闻推荐",
+    "image": "/images/beef.jpg",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-suji-beef"
+  },
+  {
+    "type": "shop",
+    "id": "shop-011",
+    "name": "凌汤锅跷脚牛肉",
+    "county": "shizhong",
+    "category": "古镇美食",
+    "kind": "商家",
+    "desc": "苏稽古镇 · 川观新闻推荐",
+    "image": "/images/beef.jpg",
+    "source": "https://cbgc.scol.com.cn/news/7060568",
+    "sourceName": "川观新闻《抱完“佛脚”吃跷脚：一封来自乐山的“趣玩”逛吃邀请函！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-suji-beef"
+  },
+  {
+    "type": "shop",
+    "id": "shop-012",
+    "name": "钟记甜皮鸭",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "书田街227号 · 犍为本地知名度较高",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-013",
+    "name": "杜八孃叶儿粑",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "清溪镇正北街51号 · 清溪美食名片之一",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-014",
+    "name": "杨三串串香钵钵鸡",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "南街330号 · 犍为本地人气串串",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-015",
+    "name": "古犍刘记牛肉饼",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "南街334号 · 粉蒸牛肉咔饼",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-016",
+    "name": "桐子林许四孃薄饼豆腐干",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "南池街104号 · 酸辣开胃",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-017",
+    "name": "宝器饭店",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "清溪镇 · 以爆炒腰花出名",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-018",
+    "name": "蔡七嬢叶儿粑",
+    "county": "qianwei",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "玉津农贸市场口 · 手工制作，推出茉莉花叶儿粑等创新口味",
+    "image": "/images/yeba.jpg",
+    "source": "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    "sourceName": "乐山新闻网《春日推荐游｜犍为，值得去的小城！》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-qianwei-snacks"
+  },
+  {
+    "type": "shop",
+    "id": "shop-019",
+    "name": "李家叶儿粑",
+    "county": "jiajiang",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "漹城街道西街23号 · 乐山文旅推荐",
+    "image": "/images/yeba.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "feiyi"
+    ],
+    "guideId": "guide-jiajiang-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-020",
+    "name": "余家叶儿粑",
+    "county": "jiajiang",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "复兴路夹城8号 · 现做鲜肉馅",
+    "image": "/images/yeba.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "feiyi"
+    ],
+    "guideId": "guide-jiajiang-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-021",
+    "name": "曾叶儿粑",
+    "county": "jiajiang",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "迎春西路188号 · 夹江本地早餐选择",
+    "image": "/images/yeba.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "feiyi"
+    ],
+    "guideId": "guide-jiajiang-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-022",
+    "name": "六哥叶儿粑",
+    "county": "wutongqiao",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "中心街663号 · 南瓜皮、甜皮咸心等口味较多",
+    "image": "/images/tofu.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-wutongqiao-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-023",
+    "name": "兵哥叶儿粑",
+    "county": "wutongqiao",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "西坝镇正觉寺街59号 · 兼有手工鲜肉包、肉粽",
+    "image": "/images/tofu.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-wutongqiao-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-024",
+    "name": "邱泡粑、叶儿粑",
+    "county": "shawan",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "沫水街171号 · 沙湾老字号地方小吃",
+    "image": "/images/doufunao.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-shawan-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-025",
+    "name": "丹棱馨怡油冻粑",
+    "county": "shawan",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "天市街与牌坊巷附近 · 叶儿粑与油冻粑可混搭",
+    "image": "/images/doufunao.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "guzhen"
+    ],
+    "guideId": "guide-shawan-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-026",
+    "name": "天一家叶儿粑总汇",
+    "county": "emeishan",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "书院街110号 · 咸馅芽菜肉馅较受推荐",
+    "image": "/images/emei-xuemoyu.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "feiyi",
+      "shijie"
+    ],
+    "guideId": "guide-emei-cakes"
+  },
+  {
+    "type": "shop",
+    "id": "shop-027",
+    "name": "丽华叶儿粑总汇",
+    "county": "emeishan",
+    "category": "区县美食",
+    "kind": "商家",
+    "desc": "金顶北路32—34号 · 本地人气店铺",
+    "image": "/images/emei-xuemoyu.jpg",
+    "source": "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    "sourceName": "乐山文旅《甜咸双修，一口爆油！乐山吃货安利的叶儿粑地图快收藏》",
+    "themes": [
+      "feiyi",
+      "shijie"
+    ],
+    "guideId": "guide-emei-cakes"
+  },
+  {
+    "type": "figures",
+    "id": "liba",
+    "name": "李拔",
+    "county": "qianwei",
+    "category": "清代 · 福州知府，犍为名臣",
+    "kind": "人物",
+    "desc": "清代犍为县人，乾隆进士，历任福州、长沙知府等职，以清廉勤政、兴修水利、重教兴学名世。乾隆二十八年丁忧回犍为，引种茉莉花三千余株，开启犍为茉莉花规模化种植。",
+    "image": "/images/liba.jpg",
+    "source": "https://rb.lsrbs.net/index.php?m=home&c=Nparticle&a=view&aid=39132",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "leichang",
+    "name": "雷畅",
+    "county": "qianwei",
+    "category": "清代 · 内阁侍读学士，犍为名臣",
+    "kind": "人物",
+    "desc": "清代犍为县人，乾隆年间任内阁侍读学士等职，后辞官归乡。相传从台湾引进柚子树苗植于家乡，犍为'台柚'由此得名，故居雷畅故居保存完好。",
+    "image": "/images/leichang.jpg",
+    "source": "https://scsqw.cn/scdqs/sxdq/lss/content_20559",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "guomoruo",
+    "name": "郭沫若",
+    "county": "shawan",
+    "category": "近现代 · 文学家、历史学家、古文字学家",
+    "kind": "人物",
+    "desc": "乐山沙湾人，原名郭开贞。杰出的作家、诗人、戏剧家、历史学家、古文字学家、社会活动家。新诗《女神》开一代诗风，是继鲁迅之后中国文化战线的又一面旗帜。",
+    "image": "/images/guomoruo.jpg",
+    "source": "https://www.scsqw.cn/scyx/sctc/content_9150",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "liaoping",
+    "name": "廖平",
+    "county": "jingyan",
+    "category": "近现代 · 经学大师，井研人",
+    "kind": "人物",
+    "desc": "井研县人，近代著名经学家，光绪进士。一生治学经六变，集今文经学之大成，主张'托古改制'，其学说影响深远，被誉为'经学最后一位大师'。",
+    "image": "/images/liaoping.jpg",
+    "source": "https://scsqw.cn/scdqs/sxdq/lss/content_20559",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "xiongkewu",
+    "name": "熊克武",
+    "county": "jingyan",
+    "category": "近现代 · 民主革命家，开国元勋",
+    "kind": "人物",
+    "desc": "井研县人，近代民主革命家，同盟会元老，曾任四川督军、川军总司令。新中国成立后任西南军政委员会副主席、全国人大常委会委员、民革中央副主席。",
+    "image": "/images/xiongkewu.jpg",
+    "source": "https://scsqw.cn/scdqs/sxdq/lss/content_20559",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "shawan-dengtong",
+    "name": "邓通",
+    "county": "shawan",
+    "category": "西汉 · 蜀郡南安铜山铸钱，'铜河'得名所自",
+    "kind": "人物",
+    "desc": "西汉蜀郡南安（今乐山一带）人，传曾在今沙湾境内的铜山开采铜矿、铸造钱币，富甲一方。大渡河沙湾段因此得名'铜河'，沙湾亦被视为'铜河文化'的发祥地之一。",
+    "image": "/images/dengtong-huaxiang.jpg",
+    "source": "https://www.toutiao.com/article/7587766814625595930/",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  },
+  {
+    "type": "figures",
+    "id": "jingyan-heli",
+    "name": "何栗",
+    "county": "jingyan",
+    "category": "宋代 · 北宋状元，官至尚书右丞、中书侍郎",
+    "kind": "人物",
+    "desc": "井研人，北宋政和年间状元，是历史上乐山唯一的状元。才貌卓尔、气节崇高，历官翰林学士、尚书右丞、中书侍郎（副宰相）。",
+    "image": "/images/jingyan-heli.jpg",
+    "source": "http://www.jingyan.gov.cn/jyx/bmdt/202402/d2caf8d1cc524b228863a636c2ab790a.shtml",
+    "sourceName": "",
+    "themes": [
+      "mingren"
+    ]
+  }
+]

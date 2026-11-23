@@ -3,6 +3,7 @@ import { motion } from 'framer-motion'
 import { Link } from 'react-router-dom'
 import timeline from '../data/timeline.json'
 import counties from '../data/counties.json'
+import { historyKey } from '../utils/historyDetail'
 import './TimelinePage.css'
 
 const countyName = (id) => counties.find((c) => c.id === id)?.name || '乐山'
@@ -84,9 +85,14 @@ export default function TimelinePage() {
               <div className="tl-card">
                 <span className="tl-year">{item.year}</span>
                 <p className="tl-event">{item.event}</p>
-                <Link to={`/county/${item.county}`} className="tl-county">
-                  {countyName(item.county)}
-                </Link>
+                <span className="tl-card-foot">
+                  <Link to={`/county/${item.county}`} className="tl-county">
+                    {countyName(item.county)}
+                  </Link>
+                  <Link to={`/history/${historyKey(item)}`} className="tl-detail">
+                    查看解读 ›
+                  </Link>
+                </span>
               </div>
             </motion.div>
           )

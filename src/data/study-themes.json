@@ -1,0 +1,56 @@
+[
+  {
+    "id": "feiyi",
+    "name": "非遗手作",
+    "icon": "✋",
+    "color": "#b06a70",
+    "kicker": "看得见的手艺",
+    "desc": "造纸、年画、草龙、竹编、武术……跟着传承人，看一门手艺如何从生活里长出来。",
+    "routes": ["route-jiajiang", "route-muchuan", "route-emeishan", "route-shizhong", "route-qianwei"]
+  },
+  {
+    "id": "honglv",
+    "name": "红色记忆",
+    "icon": "★",
+    "color": "#b23a26",
+    "kicker": "走过的路，记住的人",
+    "desc": "成昆铁路的三线岁月、铁道兵的峡谷丰碑、井研的首战烽火——在实地读懂家国。",
+    "routes": ["route-jinkouhe", "route-jingyan", "route-shawan", "route-wutongqiao"]
+  },
+  {
+    "id": "shijie",
+    "name": "世界遗产",
+    "icon": "◎",
+    "color": "#8a7a3f",
+    "kicker": "人类的共同答案",
+    "desc": "乐山大佛与峨眉山——两处世界文化与自然遗产，理解它们为何属于全人类。",
+    "routes": ["route-shizhong", "route-emeishan"]
+  },
+  {
+    "id": "guzhen",
+    "name": "古镇商贸",
+    "icon": "⚑",
+    "color": "#8a5a38",
+    "kicker": "一条街的兴衰史",
+    "desc": "罗城、清溪、西坝……盐、茶、煤与码头如何塑造了川南集镇，走进去就懂了。",
+    "routes": ["route-qianwei", "route-wutongqiao", "route-jingyan", "route-shawan"]
+  },
+  {
+    "id": "mingren",
+    "name": "名人故里",
+    "icon": "✎",
+    "color": "#6a7a8a",
+    "kicker": "从一个人的一生读一座城",
+    "desc": "郭沫若、苏稽……循着名人的足迹，看时代如何在一个人身上留下印记。",
+    "routes": ["route-shawan", "route-jingyan", "route-qianwei"]
+  },
+  {
+    "id": "minzu",
+    "name": "民族生态",
+    "icon": "❋",
+    "color": "#4f7a5a",
+    "kicker": "小凉山的山与歌",
+    "desc": "彝族的年节、刺绣与史诗，黑竹沟的秘境生态——认识多民族共居的乐山。",
+    "routes": ["route-mabian", "route-ebian", "route-jinkouhe"]
+  }
+]

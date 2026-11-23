@@ -22,11 +22,14 @@
 
 ## 数据约定
 - 数据全放 `src/data/*.json`，每条必须带 `source` 出处链接；每条必须有图，无实拍用水墨插画 + `imageNote`，绝不可称插画为史料照片。
+- **配图铁律（2026-11-23 用户明确）**：绝不用 AI 生成图片（尝试生成水墨文创插画被用户当场拒绝），只要**真实出处可见的照片**。缺实拍时优先在站内找带权威出处的真实照片（如 figures.json 里传承人 `-photo` 实拍，可映射到对应非遗卡片并标注"传承人实拍"+出处），找不到就保留既有示意图，不编造、不 AI 生成。
 - 人物一人一图，古代优先传世画像/拓本/塑像；换图只改 figures.json 的 image 指向，不动旧图文件。
 - 坐标取自高德；21 条估算坐标待人工实点（`docs/坐标复核清单-2026-11-06.md`），**不得伪造、论文答辩不得称实测**。
 - relics.level：全国重点/省级/市级/A级景区；heritage.level：国家级/省级/市级。
 - 规模（2026-11-06）：11 区县 / relics32 / heritage34 / figures30 / customs17 / timeline63 / scenic27 / foods24 / routes11 = **238 条** + quiz51；139 图片引用 0 缺失、105 source 链接全 200。旧「237 条 / 8 路线」口径作废，以 `docs/阶段进度对照表-2026-11-06.md` 为准。
 - 权威源：lsswhg.org.cn、szq.leshan.cn、emsfj.com、各区县门户。⚠️ scdfz.org.cn 已失效，统一换 scsqw.cn。
+- **人物展示**（2026-11-23）：名人谱已并入资源库「历史人物」——导航/首页入口移除，`/figures` 只做重定向（`?p=id`→`/spot/figures/id`），FiguresPage.jsx 保留未启用。人物跳转统一 `/spot/figures/:id`。配图取景规则表 `src/data/figure-image-guides.json` + `src/utils/figureImage.js`：有脸的 13 条 cover+逐张 focus，塑像/碑刻/示意等 17 条 contain+角标；宽屏人物 header 统一 contain+模糊垫底，别再用 cover 裁脸。
+- **历史大事**（2026-11-23）：资源库历史大事点「查看」进 `/history/:key` 逐条详情，**不再跳嘉州通史**；条目无配图就**完全不渲染图片区**，禁止补示意图。解读文本在 `src/data/timeline-details.json`（由 `scripts/gen-timeline-details.mjs` 生成），key＝djb2(`年份|事件`) 转 36 进制，`src/utils/historyDetail.js` 的 historyKey 必须同算法，改生成脚本要同步改工具。原 timeline.json 不动，页面须标"解读非史料原文"。
 - 研学站点只能用 relics/heritage/scenic（customs/foods 无 lat/lng）；坐标直接沿用源条目，禁止手抄；峨眉山仅 3 个可用站点。
 - 品牌：导航栏左上角 `public/images/brand-logo.jpg`（白底圆徽 + 乐山 + 嘉州文脉），Layout.jsx 用 `<img class="brand-logo">`，旁不重复文字。乐山市官方城市 LOGO 有应用规范，不可擅用。审美改动先给候选再实施。
 - **配色约定（2026-11-20 定稿）**：深色 `:root` = 宣纸暖赭（bg #2b241f / primary #d9a86a / cinnabar #e0644b / text #efe3d2），呼应乐山市花**海棠**；浅色 `:root[data-theme=light]` = 青白水墨系（原佛国青白配色变量仍在，只换了背景图）。`--glow-2` 深色暖红/浅色原青。改深浅共用背景层时用变量，别写死颜色。CSS 背景层第一层在最上——遮罩必须排在 `--bg-mountain` 之前，否则被山图盖住看不见。
@@ -54,7 +57,7 @@
 - Windows Server 2025 / `C:\inetpub\wwwroot\jiazhou-wenmai`，无 GUI，全 PowerShell。`STATIC_DIR=C:/inetpub/wwwroot/jiazhou-wenmai/release`，`PORT=8080`、`HOST=0.0.0.0`、`NODE_ENV=production`。计划任务 `JiazhouWenmai`（SYSTEM）+ watchdog。SSH/SCP 端口 **2222**（`scp -O -P 2222`），阿里云安全组放行 TCP 8080。
 - `.env`：`DATABASE_URL="file:./dev.db"`、`JWT_SECRET`（≥32 位强随机，服务器重新生成）、`SUPER_ADMIN_USERNAME/PASSWORD`。`.env`、`.env.local` 一律不上传、不进 dist。验收第一件事：无痕访问 `/api/submissions` 必须 401。
 - ⚠️ 旧 DeepSeek key（sk-23a9…bf36）已轮换退役；新 key 存 `.env.local` 或浏览器 localStorage('llm_api_key')，`/ai` 模型设置可清除本机配置。无 key 降级本地检索。
-- 公网部署包放 `桌面/嘉州文脉部署包/`；旧 1514 包作废，当前应为 `…-20261108-1805.zip`（SHA-256 `562fd4ff…edd5`，源码 `f5f5fa7`）。覆盖前端只需把 `release/` 内容拷过去，不动 server/.env/数据库、不重启。
+- 公网部署包放 `桌面/嘉州文脉部署包/`；旧 1514 / 20261108-1805 包作废，**当前线上＝2026-11-23 版**，`嘉州文脉-公网部署包-20261123-ui.zip`（39.80 MiB，发布存证 `docs/发布存证-2026-11-23.md` 汇总 SHA-256 `725a02d9f583acec…`），资源名 `index-Dl9L7M13.js` / `index-BezD-nv4.css`。覆盖前端只需把 `release/` 内容拷过去，不动 server/.env/数据库、不重启（Node 每次现读磁盘）。SSH 端口 2222 **未配免密**，scp 需用户本人在 PowerShell 交互输密码。验收基线：首页 200 + 新资源名 + `/api/ai/status` 200 + 无 token `/api/submissions` 必须 401。
 
 ## 协作与待办
 - 用户豆包↔我交替开发，读写同一份磁盘文件；交接给当前文件原文而非「接着改」。解释技术用生活比喻（照相簿/存档点），明确是否可逆、文件是否移动。用户不熟命令行，靠 git 存档点回滚，每次介入先查 `git status`。

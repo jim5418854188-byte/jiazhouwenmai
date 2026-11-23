@@ -51,12 +51,20 @@
   padding: 1px;
 }
 
-/* 桌面导航：整齐的暗金边框 */
+/* 桌面导航：整齐的暗金边框。
+   入口较多时在导航区域内部横向滚动，不撑破页面宽度（页面本身保持不横向滚动）。 */
 .nav-links {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
 }
+.nav-links::-webkit-scrollbar { display: none; }
 .nav-link {
   padding: 7px 11px;
   white-space: nowrap;

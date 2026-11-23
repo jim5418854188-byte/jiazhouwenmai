@@ -4,10 +4,13 @@ import { motion, AnimatePresence } from 'framer-motion'
 import {
   Send, Settings, X, Bot, AlertTriangle, ExternalLink,
   ChevronRight, Sparkles, Compass, MapPin, ScrollText, Route,
+  ListChecks, Plus, Check, Trash2, BookOpen,
 } from 'lucide-react'
 import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
 import { search, findDoc, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
 import { chatLLM, fetchAIStatus } from '../utils/llm'
+import { readTrip, addToTrip, removeFromTrip, inTrip, clearTrip, canAddToTrip } from '../utils/trip'
+import { detailPath } from '../utils/spotDetail'
 import './AIPage.css'
 
 function welcomeMsg(agent) {
@@ -26,7 +29,7 @@ export default function AIPage() {
   // 跳转时可指定智能体角色（详情页"史料勘误"入口等）；旧 id 自动归并到新角色
   const initAgentId = normalizeAgentId(location.state?.agent)
   const [agentId, setAgentId] = useState(initAgentId)
-  // 上下文绑定：由详情页 / 畅游页跳转带入，如 { type:'heritage', id:'jiajiang-zhuzhi', name:'夹江竹纸' }
+  // 上下文绑定：由详情页 / 点位页跳转带入，如 { type:'heritage', id:'jiajiang-zhuzhi', name:'夹江竹纸' }
   const [context, setContext] = useState(location.state?.context || null)
   const [messages, setMessages] = useState(() => {
     const c = location.state?.context
@@ -42,6 +45,8 @@ export default function AIPage() {
   const [input, setInput] = useState('')
   const [loading, setLoading] = useState(false)
   const [showSettings, setShowSettings] = useState(false)
+  const [showTrip, setShowTrip] = useState(false)
+  const [trip, setTrip] = useState(() => readTrip())
   const [aiStatus, setAiStatus] = useState({ configured: false, model: '' })
   const scrollRef = useRef(null)
 
@@ -50,6 +55,23 @@ export default function AIPage() {
   useEffect(() => {
     fetchAIStatus().then(setAiStatus)
   }, [])
+
+  // 行程清单变化（含其他标签页的改动）时保持同步
+  useEffect(() => {
+    const sync = () => setTrip(readTrip())
+    window.addEventListener('storage', sync)
+    window.addEventListener('jz-trip-change', sync)
+    return () => {
+      window.removeEventListener('storage', sync)
+      window.removeEventListener('jz-trip-change', sync)
+    }
+  }, [])
+
+  const toggleTrip = (ref) => {
+    const next = inTrip(ref) ? removeFromTrip(ref) : addToTrip(ref)
+    setTrip(next)
+    window.dispatchEvent(new Event('jz-trip-change'))
+  }
 
   // 自动滚动到底部
   useEffect(() => {
@@ -146,16 +168,21 @@ export default function AIPage() {
             乐山文史、非遗、美食与研学 · 本地资料辅助作答，网传店铺不当官方排名
           </p>
         </div>
-        <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
-          <Settings size={17} /> 运行状态
-        </button>
+        <div className="ai-top-btns">
+          <button className="ai-trip-btn" onClick={() => setShowTrip(true)}>
+            <ListChecks size={17} /> 我的行程{trip.length > 0 && <b>{trip.length}</b>}
+          </button>
+          <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
+            <Settings size={17} /> 运行状态
+          </button>
+        </div>
       </div>
 
       {/* 差异化说明：这个智能体为谁服务、和通用大模型有什么不同 */}
       <section className="ai-value">
         <div className="ai-value-head">
           <Compass size={17} />
-          <span>专为来乐山的人服务 · 学生研学、游客出行、本地居民查证</span>
+          <span>专为第一次来乐山的人服务 · 避开游客陷阱、吃得地道、玩得有出处</span>
         </div>
         <div className="ai-value-grid">
           <div className="ai-value-item">
@@ -260,14 +287,14 @@ export default function AIPage() {
                         }
                         if (r.type === 'scenic' || r.type === 'foods' || r.type === 'foodGuide') {
                           return (
-                            <Link key={key} to="/travel" className="ai-ref">
+                            <Link key={key} to={detailPath(r.type, r.id)} className="ai-ref">
                               {inner} <ChevronRight size={11} />
                             </Link>
                           )
                         }
                         if (r.type === 'figures') {
                           return (
-                            <Link key={key} to={`/figures?p=${r.id}`} className="ai-ref">
+                            <Link key={key} to={`/spot/figures/${r.id}`} className="ai-ref">
                               {inner} <ChevronRight size={11} />
                             </Link>
                           )
@@ -283,6 +310,37 @@ export default function AIPage() {
                           <a key={key} href={r.source} target="_blank" rel="noreferrer" className="ai-ref">
                             {inner} <ExternalLink size={11} />
                           </a>
+                        )
+                      })}
+                    </div>
+                  )}
+                  {/* 动作条：把回答里提到的点位变成"能办的事"——加入行程 / 地图定位 */}
+                  {m.role === 'assistant' && m.refs && m.refs.filter(canAddToTrip).length > 0 && (
+                    <div className="ai-actions">
+                      <span className="ai-actions-label"><Route size={12} /> 接着做</span>
+                      {m.refs.filter(canAddToTrip).slice(0, 4).map((r) => {
+                        const key = `${r.type}-${r.id}`
+                        const added = inTrip(r)
+                        return (
+                          <span className="ai-action-group" key={key}>
+                            <button
+                              className={'ai-action' + (added ? ' added' : '')}
+                              onClick={() => toggleTrip(r)}
+                              title={added ? '从行程移除' : '加入我的行程'}
+                            >
+                              {added ? <Check size={12} /> : <Plus size={12} />}
+                              {r.name}
+                            </button>
+                            {r.county && (
+                              <Link
+                                to={`/map?county=${r.county}`}
+                                className="ai-action ai-action-map"
+                                title="在地图上定位到该区县"
+                              >
+                                <MapPin size={12} />
+                              </Link>
+                            )}
+                          </span>
                         )
                       })}
                     </div>
@@ -363,6 +421,88 @@ export default function AIPage() {
                   : '当前由本地知识库作答：检索到资料时摘录重点，检索不到时如实说明，不会编造。'}
               </p>
               <button className="ai-modal-save" onClick={() => { fetchAIStatus().then(setAiStatus); setShowSettings(false) }}>知道了</button>
+            </motion.div>
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* 我的行程弹窗：从智能体回答里收藏的点位清单 */}
+      <AnimatePresence>
+        {showTrip && (
+          <motion.div
+            className="ai-modal-mask"
+            initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            onClick={() => setShowTrip(false)}
+          >
+            <motion.div
+              className="ai-modal ai-trip-modal"
+              initial={{ scale: 0.94, opacity: 0 }}
+              animate={{ scale: 1, opacity: 1 }} exit={{ scale: 0.94, opacity: 0 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="ai-modal-head">
+                <h3><ListChecks size={18} /> 我的行程</h3>
+                <button onClick={() => setShowTrip(false)}><X size={18} /></button>
+              </div>
+              <p className="ai-modal-tip">
+                向智能体提问时，点回答下方点位上的「＋」就能收进这里。清单只存在本机浏览器，不会上传。
+              </p>
+              {trip.length === 0 ? (
+                <div className="ai-trip-empty">
+                  <ListChecks size={30} />
+                  <p>还没有收藏点位</p>
+                  <span>试试问「帮我在犍为规划一日游」，再把感兴趣的点位加进来。</span>
+                </div>
+              ) : (
+                <>
+                  <ul className="ai-trip-list">
+                    {trip.map((t) => {
+                      const key = `${t.type}-${t.id}`
+                      return (
+                        <li key={key}>
+                          <span className="ai-trip-type">{t.typeName || '点位'}</span>
+                          <div className="ai-trip-name">{t.name}</div>
+                          <div className="ai-trip-ops">
+                            {t.county && (
+                              <Link to={`/map?county=${t.county}`} onClick={() => setShowTrip(false)}>
+                                <MapPin size={13} /> 地图
+                              </Link>
+                            )}
+                            <Link to={detailPath(t.type, t.id)} onClick={() => setShowTrip(false)}>
+                              <BookOpen size={13} /> 档案
+                            </Link>
+                            <button
+                              className="ai-trip-remove"
+                              onClick={() => {
+                                const next = removeFromTrip(t)
+                                setTrip(next)
+                                window.dispatchEvent(new Event('jz-trip-change'))
+                              }}
+                            >
+                              <Trash2 size={13} />
+                            </button>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <div className="ai-trip-foot">
+                    <Link to="/study" className="ai-trip-study" onClick={() => setShowTrip(false)}>
+                      <Route size={15} /> 去看现成的研学路线
+                    </Link>
+                    <button
+                      className="ai-trip-clear"
+                      onClick={() => {
+                        clearTrip()
+                        setTrip([])
+                        window.dispatchEvent(new Event('jz-trip-change'))
+                      }}
+                    >
+                      清空
+                    </button>
+                  </div>
+                </>
+              )}
             </motion.div>
           </motion.div>
         )}

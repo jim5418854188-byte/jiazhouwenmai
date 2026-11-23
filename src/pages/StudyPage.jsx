@@ -7,15 +7,21 @@ import {
   GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
   Route as RouteIcon, BookOpen, ExternalLink, Layers,
-  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download,
+  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList,
 } from 'lucide-react'
 import QRCode from 'qrcode'
 import { exportsApi } from '../api/client'
+import { detailPath } from '../utils/spotDetail'
 import routes from '../data/routes.json'
 import quiz from '../data/quiz.json'
 import geojson from '../data/leshan-bound.json'
 import counties from '../data/counties.json'
 import StudyPoster from '../components/StudyPoster'
+import StudyPassport from '../components/StudyPassport'
+import StudyThemes from '../components/StudyThemes'
+import StudyPlanner from '../components/StudyPlanner'
+import StudyCourseKit from '../components/StudyCourseKit'
+import { markRouteDone, saveBestScore } from '../utils/studyProgress'
 import 'leaflet/dist/leaflet.css'
 import './StudyPage.css'
 
@@ -54,6 +60,19 @@ function shuffle(arr) {
 const noteKey = (rid, order) => `jz-note-${rid}-${order}`
 const visitKey = (rid, order) => `jz-visit-${rid}-${order}`
 
+// 直线距离估算（Haversine，单位 km）——仅作"远近"参考，非实测路程
+function straightKm(a, b) {
+  if (!a || !b) return null
+  const R = 6371
+  const rad = (d) => (d * Math.PI) / 180
+  const dLat = rad(b.lat - a.lat)
+  const dLng = rad(b.lng - a.lng)
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLng / 2) ** 2
+  return Math.round(2 * R * Math.asin(Math.sqrt(h)))
+}
+// 路线起点（第一站）中心点，用于估算距市区的远近
+const routeStart = (r) => (r.stops?.[0] ? { lat: r.stops[0].lat, lng: r.stops[0].lng } : null)
+
 // 读取某条路线已保存在本机的研学笔记
 function readNotes(rid) {
   const saved = {}
@@ -88,6 +107,8 @@ export default function StudyPage() {
   const initialRoute = routes.some((r) => r.id === fromUrl) ? fromUrl : routes[0].id
 
   const [routeId, setRouteId] = useState(initialRoute)
+  const [countyFilter, setCountyFilter] = useState('')       // 区县筛选：''=全部
+  const [sortByDistance, setSortByDistance] = useState(false) // 按距市中心由近到远
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [activeStop, setActiveStop] = useState(null)
@@ -99,9 +120,43 @@ export default function StudyPage() {
   const [quizMode, setQuizMode] = useState('route') // 'route' | 'all'
   const [allQuestions, setAllQuestions] = useState(() => shuffle(quiz)) // 综合闯关的洗牌结果
   const [showQR, setShowQR] = useState(false)
+  const [showPassport, setShowPassport] = useState(false)
+  const [showPlanner, setShowPlanner] = useState(false)
+  const [showCourseKit, setShowCourseKit] = useState(false)
   const qrRef = useRef(null)
 
   const route = useMemo(() => routes.find((r) => r.id === routeId), [routeId])
+
+  // 市中心（市中区）坐标，作为"离家多远"的参照点
+  const cityCenter = useMemo(() => {
+    const c = counties.find((x) => x.id === 'shizhong')
+    return c ? { lat: c.lat, lng: c.lng } : null
+  }, [])
+  // 每条路线到市中心的直线距离（估算），供筛选排序与卡片展示
+  const distanceById = useMemo(() => {
+    const m = {}
+    routes.forEach((r) => { m[r.id] = straightKm(routeStart(r), cityCenter) })
+    return m
+  }, [cityCenter])
+  // 侧栏可见路线：先按区县过滤，再按距离排序
+  const visibleRoutes = useMemo(() => {
+    const list = countyFilter ? routes.filter((r) => r.county === countyFilter) : [...routes]
+    if (sortByDistance) {
+      list.sort((a, b) => (distanceById[a.id] ?? 9999) - (distanceById[b.id] ?? 9999))
+    }
+    return list
+  }, [countyFilter, sortByDistance, distanceById])
+  // 侧栏出现的可选区县（去重，按路线数）
+  const routeCounties = useMemo(() => {
+    const m = {}
+    routes.forEach((r) => {
+      const cn = counties.find((c) => c.id === r.county)?.name || r.countyName
+      m[r.county] = m[r.county] || { id: r.county, name: cn, count: 0 }
+      m[r.county].count += 1
+    })
+    return Object.values(m)
+  }, [])
+
   // 路线 → 区县/名称 映射，用于综合闯关的题卡角标与薄弱项建议
   const routeLabel = useMemo(() => {
     const m = {}
@@ -251,16 +306,65 @@ export default function StudyPage() {
             <span><MapPin size={14} /> {routes.reduce((a, r) => a + r.stops.length, 0)} 个研学点位</span>
             <span><BookOpen size={14} /> {quiz.length} 道知识测验</span>
           </div>
+          {/* 研学深化工具入口 */}
+          <div className="sp-tools">
+            <button className="sp-tool-btn passport" onClick={() => setShowPassport(true)}>
+              <Award size={16} /> 研学护照 <small>勋章 · 积分</small>
+            </button>
+            <button className="sp-tool-btn" onClick={() => setShowPlanner(true)}>
+              <RouteIcon size={16} /> 行程规划 <small>按时间拼路线</small>
+            </button>
+            <button className="sp-tool-btn" onClick={() => setShowCourseKit(true)}>
+              <ClipboardList size={16} /> 课程包 <small>教案 · 任务单</small>
+            </button>
+          </div>
         </div>
       </header>
 
       <div className="container">
+        {/* 主题探索：按兴趣聚合路线（切换后滚动到详情区，让用户看到变化） */}
+        <StudyThemes onPickRoute={(id) => {
+          selectRoute(id)
+          requestAnimationFrame(() => {
+            document.querySelector('.sp-layout')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+          })
+        }} />
+
         <div className="sp-layout">
           {/* 左栏：路线列表 */}
           <aside className="sp-side">
             <h2 className="sp-side-title">研学路线</h2>
-            {routes.map((r) => {
+            {/* 筛选控件包一层，手机端独占一行、不参与路线卡片横滑 */}
+            <div className="sp-side-filter">
+              <p className="sp-side-hint">从市中心出发的直线距离，帮你先按远近挑一条（估算值，非实际路程）</p>
+              {/* 区县筛选：横滑单行 */}
+              <div className="sp-county-chips">
+                <button
+                  className={'sp-chip' + (countyFilter === '' ? ' on' : '')}
+                  onClick={() => setCountyFilter('')}
+                >全部 {routes.length}</button>
+                {routeCounties.map((c) => (
+                  <button
+                    key={c.id}
+                    className={'sp-chip' + (countyFilter === c.id ? ' on' : '')}
+                    onClick={() => setCountyFilter(c.id)}
+                  >{c.name}</button>
+                ))}
+              </div>
+              {/* 距离排序开关 */}
+              <button
+                className={'sp-distance-toggle' + (sortByDistance ? ' on' : '')}
+                onClick={() => setSortByDistance((v) => !v)}
+              >
+                <RouteIcon size={13} /> {sortByDistance ? '已按距离：近 → 远' : '按距市中心远近排序'}
+              </button>
+            </div>
+            {visibleRoutes.length === 0 && (
+              <p className="sp-side-empty">该区县暂无收录路线，点「全部」查看其余 {routes.length} 条。</p>
+            )}
+            {visibleRoutes.map((r) => {
               const cn = counties.find((c) => c.id === r.county)?.name || r.countyName
+              const km = distanceById[r.id]
               return (
                 <button
                   key={r.id}
@@ -276,6 +380,7 @@ export default function StudyPage() {
                       <span><Clock size={12} /> {r.duration}</span>
                       <span><Users size={12} /> {r.grade}</span>
                       <span><MapPin size={12} /> {r.stops.length} 站</span>
+                      {km != null && <span title="距市中心直线距离（估算，非实测）">≈{km} km</span>}
                     </div>
                   </div>
                 </button>
@@ -299,6 +404,10 @@ export default function StudyPage() {
                   <span><MapPin size={13} /> {route.stops.length} 个站点</span>
                   <span><Layers size={13} /> {route.theme}</span>
                 </div>
+                <p className="sp-hero-source">
+                  <BookOpen size={13} /> 路线依据：<a href={route.source} target="_blank" rel="noreferrer">{route.sourceName}<ExternalLink size={11} /></a>
+                  · 由本站按权威资料编写
+                </p>
               </div>
             </section>
 
@@ -343,7 +452,7 @@ export default function StudyPage() {
                           <p>建议停留 {s.minutes} 分钟</p>
                           <button
                             className="sp-pop-btn"
-                            onClick={() => navigate(`/detail/${s.refType}/${s.refId}`)}
+                            onClick={() => navigate(detailPath(s.refType, s.refId))}
                           >
                             查看详细档案 <ChevronRight size={13} />
                           </button>
@@ -434,7 +543,7 @@ export default function StudyPage() {
                       <div className="sp-stop-head">
                         <h4>{s.name}</h4>
                         <span className="sp-stop-time"><Clock size={12} /> {s.minutes} 分钟</span>
-                        <Link to={`/detail/${s.refType}/${s.refId}`} className="sp-stop-link">
+                        <Link to={detailPath(s.refType, s.refId)} className="sp-stop-link">
                           档案 <ChevronRight size={12} />
                         </Link>
                         <button
@@ -634,7 +743,13 @@ export default function StudyPage() {
                 <button
                   className="sp-submit"
                   disabled={answeredCount < questions.length}
-                  onClick={() => setSubmitted(true)}
+                  onClick={() => {
+                    setSubmitted(true)
+                    // 记录成绩到研学护照（真实答题结果）
+                    const pct = questions.length ? Math.round(correct / questions.length * 100) : 0
+                    saveBestScore(quizMode === 'all' ? 'all' : routeId, pct)
+                    if (quizMode !== 'all' && rate >= 0.6) markRouteDone(routeId)
+                  }}
                 >
                   提交作答（已答 {answeredCount}/{questions.length}）
                 </button>
@@ -697,6 +812,11 @@ export default function StudyPage() {
           </div>
         </div>
       )}
+
+      {/* 研学深化工具弹层 */}
+      <StudyPassport open={showPassport} onClose={() => setShowPassport(false)} />
+      <StudyPlanner open={showPlanner} onClose={() => setShowPlanner(false)} initialRoute={routeId} />
+      <StudyCourseKit open={showCourseKit} onClose={() => setShowCourseKit(false)} route={route} countyName={countyName} />
     </div>
   )
 }

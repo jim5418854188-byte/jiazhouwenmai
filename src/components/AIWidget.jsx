@@ -14,8 +14,8 @@ const OUT_OF_DOMAIN = '这个问题超出了我的乐山本地资料范围。你
 function hrefOf(d) {
   if (d.type === 'relics' || d.type === 'heritage') return `/detail/${d.type}/${d.id}`
   if (d.type === 'routes') return '/study'
-  if (d.type === 'scenic' || d.type === 'foods' || d.type === 'foodGuide') return '/travel'
-  if (d.type === 'figures') return `/figures?p=${d.id}`
+  if (d.type === 'scenic' || d.type === 'foods' || d.type === 'foodGuide') return `/spot/${d.type}/${d.id}`
+  if (d.type === 'figures') return `/spot/figures/${d.id}`
   return `/county/${d.county}`
 }
 

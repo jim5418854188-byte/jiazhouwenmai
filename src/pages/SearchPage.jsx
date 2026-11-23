@@ -5,6 +5,8 @@ import {
 } from 'lucide-react'
 import { searchAll, countyNameOf, getDocs, refreshCommunityDocs } from '../utils/knowledge'
 import counties from '../data/counties.json'
+import timelineLocal from '../data/timeline.json'
+import { historyKey } from '../utils/historyDetail'
 import './SearchPage.css'
 
 // 八大检索类别（顺序与知识库 docs 中的类型一致）
@@ -25,9 +27,14 @@ const HOT_WORDS = ['竹纸', '文庙', '草龙', '大佛', '小火车', '彝族�
 function hrefOf(d) {
   if (d.type === 'relics' || d.type === 'heritage') return `/detail/${d.type}/${d.id}`
   if (d.type === 'routes') return '/study'
-  if (d.type === 'scenic' || d.type === 'foods') return '/travel'
-  // 人物落到名人谱，并直接展开该人物
-  if (d.type === 'figures') return `/figures?p=${d.id}`
+  if (d.type === 'scenic' || d.type === 'foods') return `/spot/${d.type}/${d.id}`
+  // 人物落到资源库人物详情页（原名人谱已并入资源库）
+  if (d.type === 'figures') return `/spot/figures/${d.id}`
+  // 历史大事落到逐条解读（知识库 id 形如 tl-12，对应本地时间轴下标）
+  if (d.type === 'timeline') {
+    const t = timelineLocal[Number(String(d.id).slice(3))]
+    return t ? `/history/${historyKey(t)}` : '/timeline'
+  }
   return `/county/${d.county}`
 }
 

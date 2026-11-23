@@ -25,10 +25,23 @@
   color: var(--text-dim);
 }
 .hero-sub {
-  max-width: 640px;
+  max-width: 660px;
   margin: 0 auto;
   color: var(--text-dim);
-  font-size: 16px;
+  font-size: var(--fs-body);
+}
+
+/* 受众定位：把"为谁而做"讲清楚，避免"什么都有却没特色" */
+.hero-audience {
+  max-width: 660px;
+  margin: 14px auto 0;
+  color: var(--text-faint);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.5px;
+}
+.hero-audience span {
+  color: var(--cinnabar);
+  font-weight: var(--fw-bold);
 }
 
 /* 搜索框 */

@@ -204,6 +204,7 @@
 }
 
 .lb-thumb {
+  position: relative;
   flex-shrink: 0;
   width: 84px;
   height: 84px;
@@ -228,11 +229,40 @@
   color: var(--primary);
 }
 
+.lb-img-badge {
+  position: absolute;
+  left: 3px;
+  bottom: 3px;
+  z-index: 1;
+  max-width: calc(100% - 6px);
+  padding: 1px 5px;
+  font-size: 9px;
+  line-height: 1.4;
+  color: var(--text);
+  background: var(--bg-card);
+  border-radius: 999px;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
 .lb-body {
+  flex: 1 1 auto;
   min-width: 0;
   display: flex;
   flex-direction: column;
   gap: 6px;
+}
+
+/* 历史大事无缩图：事件全文直接做标题，不重复摘要，允许折到三行 */
+.lb-card.no-thumb .lb-name {
+  overflow-wrap: anywhere;
+  line-height: 1.6;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
 }
 
 .lb-line1 {

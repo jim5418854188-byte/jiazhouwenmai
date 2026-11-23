@@ -2,8 +2,8 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Map, Clock, Bot, Landmark, ScrollText, GraduationCap, Users, Feather,
-  ChevronRight, Search, ArrowDown, PenLine, BookMarked,
+  Map, Clock, Bot, Landmark, ScrollText, GraduationCap,
+  ChevronRight, Search, ArrowDown, PenLine, BookMarked, Gift, Store,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { useCatalog } from '../api/catalog'
@@ -25,9 +25,9 @@ const entries = [
   { icon: ScrollText, no: '05', title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
   { icon: BookMarked, no: '06', title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
   { icon: GraduationCap, no: '07', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-  { icon: Users, no: '08', title: '乡土名人谱', desc: '乐山人物，按朝代排列', to: '/figures' },
-  { icon: Feather, no: '09', title: '风味嘉州', desc: '景点美食 · 三江滋味', to: '/travel' },
-  { icon: PenLine, no: '10', title: '文脉共建', desc: '提交线索 · 人人都是地方志编者', to: '/contribute' },
+  { icon: PenLine, no: '08', title: '本地人带路', desc: '真实推荐 · 你也能补充家乡线索', to: '/contribute' },
+  { icon: Gift, no: '09', title: '非遗文创', desc: '把嘉州手艺带回家 · 文创构想', to: '/creative' },
+  { icon: Store, no: '10', title: '商家入驻', desc: '好店好味 · 免费申请收录推荐', to: '/shop-join' },
 ]
 
 const carouselItems = [
@@ -82,11 +82,14 @@ export default function Home() {
             嘉州文脉
           </motion.h1>
           <motion.div className="title-ornament hero-ornament" variants={fadeUp} initial="hidden" animate="show" custom={2}>
-            <span>乐山乡土文化智能数字地图</span>
+            <span>乐山本地人带路的文化旅行指南</span>
           </motion.div>
           <motion.p className="hero-sub" variants={fadeUp} initial="hidden" animate="show" custom={3}>
-            整合地方志、文物古迹、非遗民俗与历史人物，
-            以交互式地图与文化智能体，让千年嘉州可看、可问、可研学。
+            本地人的真实推荐，讲清每一处古迹、非遗与小吃的来龙去脉——
+            不踩坑、有出处，跟着地图和文化智能体，把乐山玩得明白又地道。
+          </motion.p>
+          <motion.p className="hero-audience" variants={fadeUp} initial="hidden" animate="show" custom={3}>
+            <span>为谁而做</span> · 第一次来乐山、想避开游客陷阱的旅行者，以及做乡土研学的师生
           </motion.p>
 
           <motion.div className="hero-search" variants={fadeUp} initial="hidden" animate="show" custom={4}>
@@ -149,29 +152,6 @@ export default function Home() {
           >
             <ArrowDown size={18} />
             <span>向下滑动</span>
-          </motion.div>
-        </div>
-      </section>
-
-      {/* 风物志入口（沉浸式叙事） */}
-      <section className="fengwu-cta">
-        <div className="container">
-          <motion.div className="fengwu-cta-inner"
-            initial={{ opacity: 0, y: 40 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.8, ease: 'easeOut' }}
-          >
-            <Feather className="fengwu-cta-icon" size={26} />
-            <p className="fengwu-cta-kicker">山水有形 · 风物留名</p>
-            <h2 className="fengwu-cta-title">嘉州风物志</h2>
-            <p className="fengwu-cta-desc">
-              佛是一座山，火车穿云过，彝家灯火明。
-              三章风物，以长卷展开，带你走进乐山最具代表性的山水人文。
-            </p>
-            <Link to="/fengwu" className="fengwu-cta-btn">
-              展开长卷 <ChevronRight size={16} />
-            </Link>
           </motion.div>
         </div>
       </section>

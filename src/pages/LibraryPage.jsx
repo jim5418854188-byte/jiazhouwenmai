@@ -6,6 +6,8 @@ import {
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import { useCatalog } from '../api/catalog'
+import { historyKey } from '../utils/historyDetail'
+import { figureImageStyle, figureImageBadge } from '../utils/figureImage'
 import './LibraryPage.css'
 
 const countyNameOf = (id) => counties.find((c) => c.id === id)?.name || '乐山'
@@ -31,7 +33,9 @@ const CATS = [
     img: (x) => x.image,
     meta: (x) => [x.dynasty, x.title].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
-    to: (x) => `/figures?p=${x.id}`,
+    imgStyle: (x) => figureImageStyle(x.id),
+    imgBadge: (x) => figureImageBadge(x.id),
+    to: (x) => `/spot/figures/${x.id}`,
   },
   {
     id: 'customs', label: '民俗节庆', icon: CalendarDays,
@@ -42,25 +46,27 @@ const CATS = [
   },
   {
     id: 'timeline', label: '历史大事', icon: Clock3,
+    // 历史大事没有配图，不显示占位缩图；点卡片进入逐条详情页
     img: () => null,
+    noThumb: true,
     meta: (x) => x.year,
-    sub: (x) => x.event,
+    sub: () => '', // 事件全文直接做标题，不再重复一遍摘要
     title: (x) => x.event,
-    to: () => '/timeline',
+    to: (x) => `/history/${historyKey(x)}`,
   },
   {
     id: 'scenic', label: '景点景区', icon: Mountain,
     img: (x) => x.image,
     meta: (x) => [x.grade, x.category].filter(Boolean).join(' · '),
     sub: (x) => x.highlight || x.desc,
-    to: () => '/travel',
+    to: (x) => `/spot/scenic/${x.id}`,
   },
   {
     id: 'foods', label: '乐山美食', icon: Utensils,
     img: (x) => x.image,
     meta: (x) => [x.category, x.taste].filter(Boolean).join(' · '),
     sub: (x) => x.desc,
-    to: () => '/travel',
+    to: (x) => `/spot/foods/${x.id}`,
   },
   {
     id: 'routes', label: '研学路线', icon: Signpost,
@@ -212,18 +218,40 @@ export default function LibraryPage() {
                 ? { to: href }
                 : { href, target: '_blank', rel: 'noopener' }
               return (
-                <Wrapper key={x.id || `${type}-${i}`} className="lb-card" {...wrapProps}>
-                  <div className="lb-thumb">
-                    {img
-                      ? <img src={img} alt={titleOf(x)} loading="lazy" />
-                      : <span className="lb-thumb-txt">{cat.label.slice(0, 2)}</span>}
-                  </div>
+                <Wrapper
+                  key={x.id || historyKey(x) || `${type}-${i}`}
+                  className={'lb-card' + (cat.noThumb ? ' no-thumb' : '')}
+                  {...wrapProps}
+                >
+                  {!cat.noThumb && (
+                    <div className="lb-thumb">
+                      {img
+                        ? (
+                          <img
+                            src={img}
+                            alt={titleOf(x)}
+                            loading="lazy"
+                            style={cat.imgStyle?.(x)}
+                            className={cat.imgBadge?.(x) ? 'is-scene' : ''}
+                          />
+                        )
+                        : <span className="lb-thumb-txt">{cat.label.slice(0, 2)}</span>}
+                      {cat.imgBadge?.(x) && (
+                        <span className="lb-img-badge">{cat.imgBadge(x)}</span>
+                      )}
+                    </div>
+                  )}
                   <div className="lb-body">
                     <div className="lb-line1">
                       <h3 className="lb-name">{titleOf(x)}</h3>
                       {meta && <span className="lb-meta">{meta}</span>}
                     </div>
-                    <p className="lb-desc">{String(cat.sub(x) || '').slice(0, 78)}……</p>
+                    {cat.sub && cat.sub(x) && (
+                      <p className="lb-desc">
+                        {String(cat.sub(x)).slice(0, cat.len || 78)}
+                        {String(cat.sub(x)).length > (cat.len || 78) ? '……' : ''}
+                      </p>
+                    )}
                     <div className="lb-line2">
                       <span className="lb-county">{countyNameOf(x.county)}</span>
                       {x.source && String(x.source).startsWith('http') && (

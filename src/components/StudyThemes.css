@@ -1,0 +1,36 @@
+.sthemes { margin: 0 0 30px; }
+.sthemes-head { text-align: center; margin-bottom: 20px; }
+.sthemes-kicker { display: inline-block; font-size: 12px; letter-spacing: 3px; color: var(--primary, #b06a70); margin-bottom: 6px; }
+.sthemes-head h2 { font-size: 26px; margin: 0 0 8px; }
+.sthemes-head p { margin: 0; font-size: 14px; color: var(--text-dim, #8a6f6f); }
+.sthemes-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.stheme {
+  position: relative; padding: 18px 18px 14px; border-radius: 14px;
+  border: 1px solid var(--border, rgba(120, 90, 70, .25));
+  background: var(--bg-card, rgba(246, 239, 221, .7));
+  border-top: 3px solid var(--theme-color, #b06a70);
+  display: flex; flex-direction: column;
+}
+.stheme-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px; }
+.stheme-icon { font-size: 22px; color: var(--theme-color, #b06a70); line-height: 1; }
+.stheme-count { font-size: 11px; color: var(--text-faint, #a08c8c); }
+.stheme-kicker { display: block; font-size: 11px; letter-spacing: 1px; color: var(--text-dim, #8a6f6f); }
+.stheme-name { margin: 3px 0 8px; font-size: 19px; color: var(--theme-color, #b06a70); }
+.stheme-desc { margin: 0 0 12px; font-size: 12.5px; line-height: 1.65; color: var(--text-dim, #8a6f6f); flex: 1; }
+.stheme-routes { display: flex; flex-direction: column; gap: 5px; border-top: 1px dashed var(--border, rgba(120, 90, 70, .25)); padding-top: 10px; }
+.stheme-route {
+  display: flex; align-items: center; justify-content: space-between; gap: 6px;
+  border: none; background: transparent; cursor: pointer;
+  font-size: 12px; color: var(--text, #5b3d40); text-align: left;
+  padding: 5px 8px; border-radius: 7px;
+}
+.stheme-route:hover { background: var(--bg-inset, rgba(180, 140, 110, .12)); color: var(--theme-color, #b06a70); }
+.stheme-route span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.stheme-route svg { flex: none; opacity: .5; }
+
+@media (max-width: 900px) { .sthemes-grid { grid-template-columns: repeat(2, 1fr); } }
+@media (max-width: 600px) {
+  .sthemes-head h2 { font-size: 22px; }
+  .sthemes-grid { grid-template-columns: 1fr; }
+  .stheme-desc { font-size: 13px; }
+}
