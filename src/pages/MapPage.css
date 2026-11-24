@@ -4,8 +4,7 @@
 
 .map-page {
   display: flex;
-  /* 桌面导航改两行后约 110px，补偿以免地图底部被顶出滚动条 */
-  height: calc(100vh - 116px);
+  height: calc(100vh - 64px);
   min-height: 560px;
   width: 100%;
 }
