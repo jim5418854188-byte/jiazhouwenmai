@@ -148,6 +148,41 @@
   background: var(--bg-card);
 }
 
+/* 管理员「管理」下拉：主导航不放管理两项，避免 14 项挤在一起被主题开关遮挡 */
+.admin-menu { position: relative; flex-shrink: 0; }
+.admin-menu-trigger {
+  display: flex; align-items: center; gap: 4px;
+  padding: 6px 10px; font-family: var(--serif); font-size: 13px;
+  color: var(--primary); background: transparent;
+  border: 1px solid var(--border-strong); border-radius: 6px;
+  white-space: nowrap; cursor: pointer; transition: all .2s ease;
+}
+.admin-menu-trigger:hover, .admin-menu-trigger.open {
+  color: var(--btn-fg); background: var(--btn-bg); border-color: var(--btn-bg);
+}
+.admin-menu-caret { transition: transform .2s ease; }
+.admin-menu-trigger.open .admin-menu-caret { transform: rotate(180deg); }
+/* 点击外部关闭：透明遮罩盖住页面（不盖触发器本身），z-index 高于主导航 */
+.admin-menu-backdrop { position: fixed; inset: 0; z-index: 60; }
+.admin-menu-pop {
+  position: absolute; top: calc(100% + 8px); right: 0; z-index: 61;
+  min-width: 156px; padding: 6px;
+  background: var(--bg-card); border: 1px solid var(--border-strong);
+  border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,.28);
+}
+.admin-menu-item {
+  display: flex; align-items: center; gap: 9px;
+  padding: 9px 11px; border-radius: 7px;
+  font-family: var(--serif); font-size: 13px;
+  color: var(--text); text-decoration: none; white-space: nowrap;
+}
+.admin-menu-item:hover { background: var(--btn-bg); color: var(--btn-fg); }
+.admin-menu-item.active { color: var(--primary); background: rgba(217,168,106,.12); }
+.admin-menu-note {
+  margin-top: 5px; padding: 8px 11px 4px; border-top: 1px solid var(--border);
+  font-family: sans-serif; font-size: 10px; color: var(--text-faint);
+}
+
 /* 冷暖主题切换（导航右上角）
    造型来源：Uiverse「Switch by anandita-3217」
    https://uiverse.io/anandita-3217/fresh-parrot-42

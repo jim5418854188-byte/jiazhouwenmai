@@ -160,13 +160,14 @@
   font-size: 12.5px;
   font-family: inherit;
   color: var(--primary);
-  background: transparent;
-  border: 1px solid var(--border);
+  /* 横幅本身是半透明淡色，透明底按钮压在背景水墨图上几乎看不清，给实底保证可读 */
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
   border-radius: 6px;
   cursor: pointer;
   transition: all 0.2s;
 }
-.ag-bar-btn:hover { background: var(--bg-card); border-color: var(--border-strong); }
+.ag-bar-btn:hover { background: var(--primary-soft); border-color: var(--primary); }
 
 @media (max-width: 760px) {
   .ag { padding: 34px 16px 60px; min-height: 62vh; }

@@ -1,6 +1,6 @@
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Stamp, Menu, X } from 'lucide-react'
+import { Stamp, Menu, X, ShieldCheck, ChevronDown } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -27,24 +27,25 @@ const userNavItems = [
   { to: '/profile', label: '我的' },
 ]
 
-// 管理员额外可见的入口（登录后从顶部导航直达，避免找不到线索审核）
+// 管理员入口放进「管理」下拉，不再占用主导航位（14 项会把末尾入口挤到被主题开关遮挡）
 const adminNavItems = [
-  { to: '/admin', label: '管理后台' },
-  { to: '/admin/review', label: '线索审核' },
+  { to: '/admin', label: '管理后台', icon: ShieldCheck },
+  { to: '/admin/review', label: '线索审核', icon: Stamp },
 ]
 
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
   const [menuOpen, setMenuOpen] = useState(false)
+  const [adminOpen, setAdminOpen] = useState(false)
   const [tripCount, setTripCount] = useState(() => readTrip().length)
   const navigate = useNavigate()
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
 
-  const navList = session
-    ? [...navItems, ...userNavItems, ...(session.role === 'admin' ? adminNavItems : [])]
-    : navItems
+  const isAdmin = session?.role === 'admin'
+  // 主导航最多 12 项（登录态）；管理入口走下拉，手机端菜单里单独补回
+  const navList = session ? [...navItems, ...userNavItems] : navItems
 
   // 「我的」入口的行程角标：加/删点位会派发事件，跨标签页用 storage + focus 兜底
   useEffect(() => {
@@ -59,8 +60,8 @@ export default function Layout({ children }) {
     }
   }, [])
 
-  // 路由变化 / Esc 关闭手机功能菜单
-  useEffect(() => { setMenuOpen(false) }, [location.pathname])
+  // 路由变化 / Esc 关闭手机功能菜单与管理下拉
+  useEffect(() => { setMenuOpen(false); setAdminOpen(false) }, [location.pathname])
   useEffect(() => {
     if (!menuOpen) return
     const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
@@ -125,6 +126,39 @@ export default function Layout({ children }) {
           <div className="navbar-tools">
             <ThemeToggle />
           </div>
+
+          {/* 管理员入口收进下拉：主导航不再放两项，避免末尾被主题开关/身份区挤掉 */}
+          {isAdmin && (
+            <div className="admin-menu">
+              <button
+                type="button"
+                className={'admin-menu-trigger' + (adminOpen ? ' open' : '')}
+                onClick={() => setAdminOpen((v) => !v)}
+                aria-expanded={adminOpen}
+                aria-label="管理入口"
+              >
+                <ShieldCheck size={14} /> 管理 <ChevronDown size={12} className="admin-menu-caret" />
+              </button>
+              {adminOpen && (
+                <>
+                  <div className="admin-menu-backdrop" onClick={() => setAdminOpen(false)} />
+                  <div className="admin-menu-pop">
+                    {adminNavItems.map(({ to, label, icon: Icon }) => (
+                      <NavLink
+                        key={to}
+                        to={to}
+                        className={({ isActive }) => 'admin-menu-item' + (isActive ? ' active' : '')}
+                        onClick={() => setAdminOpen(false)}
+                      >
+                        <Icon size={15} /> {label}
+                      </NavLink>
+                    ))}
+                    <div className="admin-menu-note">编辑部专用 · 仅管理员可见</div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
 
           <div className="guest-area">
             {session ? (
@@ -201,7 +235,7 @@ export default function Layout({ children }) {
           <nav className="mobile-menu">
             <div className="mobile-menu-head">功能导航</div>
             <div className="mobile-menu-grid">
-              {navList.map(({ to, label, end }) => (
+              {[...navList, ...(isAdmin ? adminNavItems : [])].map(({ to, label, end }) => (
                 <NavLink
                   key={to}
                   to={to}
