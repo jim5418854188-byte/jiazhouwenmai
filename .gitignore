@@ -70,4 +70,5 @@ public/images/_test_clean/
 public/images/_watermark_originals/
 
 # 双端逐页截图（本地验收存证，体积大不入库；报告 JSON 保留）
+docs/shots-*/**/*.png
 docs/shots-*/*.png
