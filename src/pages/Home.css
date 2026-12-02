@@ -2,8 +2,8 @@
 .home { padding-bottom: var(--sp-7); }
 .pv-hero-inner { position: relative; z-index: 1; display: contents; }
 
-/* 首页分区标题（宫格 / 推荐） */
-.pv-quick, .pv-recommend { margin-top: var(--sp-6); }
+/* 首页分区标题（推荐） */
+.pv-recommend { margin-top: var(--sp-6); }
 .pv-section-head {
   display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap;
   margin-bottom: var(--sp-4); padding-bottom: var(--sp-2);
@@ -35,7 +35,7 @@
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
-  .pv-quick, .pv-recommend { margin-top: var(--sp-5); }
+  .pv-recommend { margin-top: var(--sp-5); }
 }
 @media (max-width: 600px) {
   .contribute-cta { flex-direction: column; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg); }

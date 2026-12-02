@@ -18,22 +18,6 @@ const exampleQuestions = [
   '用三句话把乐山讲给外国朋友',
 ]
 
-// 首屏宫格入口（预览版手机端 12 宫格）：用文字符号呼应预览版的圆形图标
-const quickEntries = [
-  { ic: '◎', title: '数字地图', to: '/map' },
-  { ic: '▤', title: '资源库', to: '/library' },
-  { ic: '◉', title: '乡土研学', to: '/study' },
-  { ic: '✦', title: '智能体', to: '/ai' },
-  { ic: '✎', title: '活化方案', to: '/plan' },
-  { ic: '⌂', title: '嘉州好店', to: '/shops' },
-  { ic: '◈', title: '嘉州通史', to: '/timeline' },
-  { ic: '⚑', title: '风物志', to: '/fengwu' },
-  { ic: '◇', title: '全域检索', to: '/search' },
-  { ic: '☷', title: '研学圈', to: '/circle' },
-  { ic: '✉', title: '文脉共建', to: '/contribute' },
-  { ic: '❖', title: '我的行程', to: '/profile' },
-]
-
 const carouselItems = [
   { src: '/images/buddha_raw.jpg', alt: '乐山大佛', title: '乐山大佛', subtitle: '世界双遗产' },
   { src: '/images/train.jpg', alt: '嘉阳小火车', title: '嘉阳小火车', subtitle: '工业活化石' },
@@ -146,23 +130,8 @@ export default function Home() {
         </div>
       </section>
 
-      {/* 功能宫格 + 环形轮播 + 分组入口 */}
+      {/* 环形轮播 + 今日推荐 + 共建入口 */}
       <div className="container">
-        <section className="pv-quick">
-          <div className="pv-section-head">
-            <h2>全部功能</h2>
-            <span>一图纵览 · 点选即达</span>
-          </div>
-          <div className="pv-grid">
-            {quickEntries.map(({ ic, title, to }) => (
-              <Link key={title} to={to} className="pv-grid-item">
-                <span className="pv-grid-ic">{ic}</span>
-                <b>{title}</b>
-              </Link>
-            ))}
-          </div>
-        </section>
-
         <section className="pv-carousel">
           <div className="pv-carousel-head">
             <h2>嘉州文化巡礼</h2>
