@@ -1,6 +1,6 @@
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Stamp, ShieldCheck, ChevronDown } from 'lucide-react'
+import { Stamp, ShieldCheck, ChevronDown, Home as HomeIcon, Map as MapIcon, GraduationCap, Bot, User } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -25,6 +25,15 @@ const navItems = [
 // 登录用户额外可见的入口
 const userNavItems = [
   { to: '/profile', label: '我的' },
+]
+
+// 手机底部固定 Tab：预览版标志性 5 入口，全功能仍由上方横滑标签条承载
+const bottomTabs = [
+  { to: '/', label: '首页', ic: '◈', icon: HomeIcon, end: true },
+  { to: '/map', label: '地图', ic: '◎', icon: MapIcon },
+  { to: '/study', label: '研学', ic: '◉', icon: GraduationCap },
+  { to: '/ai', label: '智能体', ic: '✦', icon: Bot },
+  { to: '/profile', label: '我的', ic: '◇', icon: User },
 ]
 
 // 管理员入口放进「管理」下拉，不再占用主导航位（14 项会把末尾入口挤到被主题开关遮挡）
@@ -99,6 +108,11 @@ export default function Layout({ children }) {
           <Link to="/" className="brand">
             {/* 品牌标识：嘉州文脉标志（圆形徽标 + 乐山 + 嘉州文脉），原件 public/images/brand-logo.jpg */}
             <img className="brand-logo" src="/images/brand-logo.jpg" alt="嘉州文脉 · 乐山" />
+            {/* 门户式品牌副题：中文名 + 英文小字（预览版顶栏样式） */}
+            <span className="brand-word">
+              <b>嘉州文脉</b>
+              <small>JIAZHOU WENMAI</small>
+            </span>
           </Link>
 
           {/* 桌面导航：一排描边标签（手机端隐藏，改由汉堡菜单承载） */}
@@ -121,6 +135,7 @@ export default function Layout({ children }) {
           </nav>
 
           <div className="navbar-tools">
+            <span className="nav-badge">◈ 乡土文化智能数字地图</span>
             <ThemeToggle />
           </div>
 
@@ -257,6 +272,24 @@ export default function Layout({ children }) {
           </p>
         </div>
       </footer>
+
+      {/* 手机底部固定 Tab：预览版标志性 5 入口（桌面隐藏） */}
+      <nav className="pv-tabbar" aria-label="底部导航">
+        {bottomTabs.map(({ to, label, ic, icon: Icon, end }) => (
+          <NavLink
+            key={to}
+            to={to}
+            end={end}
+            className={({ isActive }) => 'pv-tab' + (isActive ? ' active' : '')}
+          >
+            <span className="pv-tab-ic" aria-hidden="true">{ic}</span>
+            <span>{label}</span>
+            {to === '/profile' && tripCount > 0 && (
+              <span className="nav-trip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
+            )}
+          </NavLink>
+        ))}
+      </nav>
 
       {/* 全局悬浮文脉智能体（/ai 整页内自动隐藏，避免重复入口） */}
       <AIWidget />

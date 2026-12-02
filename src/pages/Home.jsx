@@ -2,10 +2,10 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Map, Clock, Bot, Landmark, ScrollText, GraduationCap,
-  ChevronRight, Search, ArrowDown, PenLine, BookMarked, Store, Sparkles,
+  Map, Bot, ChevronRight, Search, PenLine, Sparkles,
 } from 'lucide-react'
 import counties from '../data/counties.json'
+import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
 import './Home.css'
@@ -17,26 +17,40 @@ const exampleQuestions = [
   '用三句话把乐山讲给外国朋友',
 ]
 
-// 入口按功能域分组：同类的收在一起，不再九宫格平铺占地方
+// 首屏宫格入口（预览版手机端 12 宫格）：用文字符号呼应预览版的圆形图标
+const quickEntries = [
+  { ic: '◎', title: '数字地图', to: '/map' },
+  { ic: '▤', title: '资源库', to: '/library' },
+  { ic: '◉', title: '乡土研学', to: '/study' },
+  { ic: '✦', title: '智能体', to: '/ai' },
+  { ic: '✎', title: '活化方案', to: '/plan' },
+  { ic: '⌂', title: '嘉州好店', to: '/shops' },
+  { ic: '◈', title: '嘉州通史', to: '/timeline' },
+  { ic: '⚑', title: '风物志', to: '/fengwu' },
+  { ic: '◇', title: '全域检索', to: '/search' },
+  { ic: '☷', title: '研学圈', to: '/circle' },
+  { ic: '✉', title: '文脉共建', to: '/contribute' },
+  { ic: '❖', title: '我的行程', to: '/profile' },
+]
+
+// 功能分组卡片：同类收在一起，不占地方
 const groups = [
   {
     title: '读懂嘉州',
-    hint: '查得到、说得清',
+    hint: '查得到 · 说得清',
     items: [
       { icon: Map, title: '文化地图', desc: '11 区县山水文脉，一图纵览', to: '/map' },
-      { icon: BookMarked, title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
-      { icon: Clock, title: '嘉州通史', desc: '从秦汉南安到今日嘉州', to: '/timeline' },
-      { icon: Landmark, title: '区县档案', desc: '犍为 · 沐川 · 夹江重点深挖', to: '/county/qianwei' },
-      { icon: ScrollText, title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
+      { icon: PenLine, title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
+      { icon: Bot, title: '文脉智能体', desc: '多角色 RAG · 只答乐山 · 答必带出处', to: '/ai' },
     ],
   },
   {
-    title: '走进嘉州',
-    hint: '走得动、玩得明白',
+    title: '带走嘉州',
+    hint: '走得动 · 玩得明白',
     items: [
-      { icon: GraduationCap, title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-      { icon: Bot, title: '文脉智能体', desc: '多角色 RAG · 只答乐山 · 答必带出处', to: '/ai' },
-      { icon: Store, title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
+      { icon: Sparkles, title: '活化方案', desc: '一句话生成专属于你的乐山行程', to: '/plan' },
+      { icon: Map, title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
+      { icon: Bot, title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
     ],
   },
 ]
@@ -54,18 +68,26 @@ const carouselItems = [
   { src: '/images/jinkou.jpg', alt: '金口大峡谷', title: '金口大峡谷', subtitle: '国家地质公园' },
 ]
 
+// 海棠花瓣：固定位置数组，保证每次渲染一致（不引入随机数导致抖动）
+const petals = [
+  { left: '6%', size: 11, dur: 13, delay: 0 }, { left: '18%', size: 8, dur: 17, delay: 3 },
+  { left: '29%', size: 13, dur: 15, delay: 7 }, { left: '41%', size: 9, dur: 19, delay: 1 },
+  { left: '52%', size: 12, dur: 14, delay: 5 }, { left: '63%', size: 8, dur: 18, delay: 9 },
+  { left: '74%', size: 11, dur: 16, delay: 2 }, { left: '85%', size: 10, dur: 20, delay: 6 },
+  { left: '93%', size: 9, dur: 15, delay: 11 }, { left: '12%', size: 10, dur: 21, delay: 8 },
+]
+
 const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 22 },
   show: (i = 0) => ({
     opacity: 1, y: 0,
-    transition: { duration: 0.6, delay: i * 0.08, ease: 'easeOut' },
+    transition: { duration: 0.6, delay: i * 0.07, ease: 'easeOut' },
   }),
 }
 
 export default function Home() {
   const navigate = useNavigate()
   const [kw, setKw] = useState('')
-  // 文物 / 非遗计数：优先 API（含共建入库条目），失败回退本地 JSON
   const [relics] = useCatalog('relics')
   const [heritage] = useCatalog('heritage')
   const stats = [
@@ -73,6 +95,7 @@ export default function Home() {
     { num: relics.length, label: '文物古迹' },
     { num: heritage.length, label: '非遗项目' },
     { num: heritage.filter(h => h.level.includes('国家级')).length, label: '国家级非遗' },
+    { num: routes.length, label: '研学路线' },
   ]
   const ask = (q) => navigate('/ai', { state: { question: q } })
   const find = (v) => {
@@ -82,90 +105,150 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="hero">
-        <div className="container hero-inner">
-          <motion.p className="hero-kicker" variants={fadeUp} initial="hidden" animate="show" custom={0}>
-            古嘉州 · 今乐山
-          </motion.p>
-          <motion.h1 className="hero-title" variants={fadeUp} initial="hidden" animate="show" custom={1}>
-            嘉州文脉
-          </motion.h1>
-          <motion.div className="title-ornament hero-ornament" variants={fadeUp} initial="hidden" animate="show" custom={2}>
-            <span>乐山本地人带路的文化旅行指南</span>
-          </motion.div>
-          <motion.p className="hero-sub" variants={fadeUp} initial="hidden" animate="show" custom={3}>
-            本地人的真实推荐，讲清每一处古迹、非遗与小吃的来龙去脉——
-            不踩坑、有出处，跟着地图和文化智能体，把乐山玩得明白又地道。
-          </motion.p>
-          <motion.p className="hero-audience" variants={fadeUp} initial="hidden" animate="show" custom={3}>
-            <span>为谁而做</span> · 第一次来乐山、想避开游客陷阱的旅行者，以及做乡土研学的师生
-          </motion.p>
-
-          <motion.div className="hero-search" variants={fadeUp} initial="hidden" animate="show" custom={4}>
-            <Search size={18} className="search-icon" />
-            <input
-              value={kw}
-              onChange={(e) => setKw(e.target.value)}
-              placeholder="检索乐山的历史、非遗、古迹……"
-              onKeyDown={(e) => e.key === 'Enter' && find()}
+      <section className="pv-hero">
+        <div className="pv-petals" aria-hidden="true">
+          {petals.map((p, i) => (
+            <span
+              key={i}
+              className="pv-petal"
+              style={{
+                left: p.left,
+                width: p.size,
+                height: p.size,
+                animationDuration: p.dur + 's',
+                animationDelay: p.delay + 's',
+              }}
             />
-            <button onClick={() => find()}>检索 <ChevronRight size={16} /></button>
-          </motion.div>
+          ))}
+        </div>
 
-          <motion.p className="hero-search-hint" variants={fadeUp} initial="hidden" animate="show" custom={5}>
-            回车检索文化条目 · 想直接提问，点下方示例交给文脉智能体
-          </motion.p>
-
-          <motion.div className="hero-plan-link" variants={fadeUp} initial="hidden" animate="show" custom={5}>
-            <Link to="/plan">
-              <Sparkles size={14} /> 不想翻资料？一句话生成专属于你的乐山活化方案 <ChevronRight size={14} />
-            </Link>
-          </motion.div>
-
-          <motion.div className="hero-examples" variants={fadeUp} initial="hidden" animate="show" custom={5}>
-            {exampleQuestions.map(q => (
-              <button key={q} className="example-chip" onClick={() => ask(q)}>{q}</button>
-            ))}
-          </motion.div>
-
-          <motion.div className="hero-carousel"
-            initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
-          >
-            <p className="hero-carousel-label">嘉州文化巡礼 · 拖动旋转 · 点击聚焦</p>
-            <div className="carousel-wrap">
-              <CircularCarousel
-                items={carouselItems}
-                preset="cylinder"
-                intro="rise"
-                cardWidth={190}
-                aspectRatio={1}
-                gap={18}
-                speed={9}
-                captions
-                autoplay="drift"
-                fadeColor="#222d31"
+        <div className="container pv-hero-inner">
+          {/* 左：文案 + 搜索 + 按钮 */}
+          <motion.div className="pv-hero-copy" variants={fadeUp} initial="hidden" animate="show" custom={0}>
+            <motion.span className="pv-kicker" variants={fadeUp} custom={0}>古嘉州 · 今乐山</motion.span>
+            <motion.h1 className="pv-title" variants={fadeUp} custom={1}>
+              嘉州<em>文脉</em>
+            </motion.h1>
+            <motion.p className="pv-lead" variants={fadeUp} custom={2}>
+              一图读尽乐山 11 区县的真实文脉。文物、非遗、人物、民俗、小吃——
+              每一条都带出处，跟着地图与文化智能体，把嘉州玩得明白又地道。
+            </motion.p>
+            <motion.p className="pv-audience" variants={fadeUp} custom={3}>
+              <b>为谁而做</b> · 第一次来乐山、想避开游客陷阱的旅行者，以及做乡土研学的师生
+            </motion.p>
+            <motion.div className="pv-actions" variants={fadeUp} custom={4}>
+              <Link to="/map" className="pv-btn pv-btn-primary">
+                <Map size={17} /> 开始逛地图 <ChevronRight size={16} />
+              </Link>
+              <Link to="/plan" className="pv-btn pv-btn-ghost">
+                <Sparkles size={17} /> 一句话生成活化方案
+              </Link>
+            </motion.div>
+            <motion.div className="pv-search" variants={fadeUp} custom={5}>
+              <Search size={18} className="pv-search-icon" />
+              <input
+                value={kw}
+                onChange={(e) => setKw(e.target.value)}
+                placeholder="检索乐山的历史、非遗、古迹……"
+                onKeyDown={(e) => e.key === 'Enter' && find()}
               />
+              <button onClick={() => find()}>检索 <ChevronRight size={16} /></button>
+            </motion.div>
+            <motion.p className="pv-search-hint" variants={fadeUp} custom={6}>
+              回车检索文化条目 · 或直接点下方示例交给文脉智能体
+            </motion.p>
+            <motion.div className="pv-examples" variants={fadeUp} custom={7}>
+              {exampleQuestions.map(q => (
+                <button key={q} className="pv-example" onClick={() => ask(q)}>{q}</button>
+              ))}
+            </motion.div>
+          </motion.div>
+
+          {/* 右：大佛配图卡 */}
+          <motion.div
+            className="pv-hero-art"
+            initial={{ opacity: 0, y: 28 }} animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.25, duration: 0.8, ease: 'easeOut' }}
+          >
+            <img src="/images/buddha_raw.jpg" alt="乐山大佛" />
+            <span className="pv-art-stamp">世界双遗产</span>
+            <div className="pv-art-cap">
+              <b>乐山大佛</b>
+              开凿于唐代 · 通高 71 米 · 世界文化与自然双重遗产
             </div>
           </motion.div>
 
-          <motion.div className="hero-stats" variants={fadeUp} initial="hidden" animate="show" custom={6}>
+          {/* 玻璃数字条 */}
+          <motion.div className="pv-stats" variants={fadeUp} initial="hidden" animate="show" custom={6}>
             {stats.map(s => (
-              <div key={s.label} className="stat">
-                <span className="stat-num">{s.num}</span>
-                <span className="stat-label">{s.label}</span>
+              <div key={s.label} className="pv-stat">
+                <span className="pv-stat-num">{s.num}</span>
+                <span className="pv-stat-label">{s.label}</span>
               </div>
             ))}
-          </motion.div>
-
-          <motion.div className="scroll-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
-            <ArrowDown size={18} />
-            <span>向下滑动</span>
           </motion.div>
         </div>
       </section>
 
-      <div className="container home-entries">
+      {/* 功能宫格 + 环形轮播 + 分组入口 */}
+      <div className="container">
+        <section className="pv-quick">
+          <div className="pv-section-head">
+            <h2>全部功能</h2>
+            <span>一图纵览 · 点选即达</span>
+          </div>
+          <div className="pv-grid">
+            {quickEntries.map(({ ic, title, to }) => (
+              <Link key={title} to={to} className="pv-grid-item">
+                <span className="pv-grid-ic">{ic}</span>
+                <b>{title}</b>
+              </Link>
+            ))}
+          </div>
+        </section>
+
+        <section className="pv-carousel">
+          <div className="pv-carousel-head">
+            <h2>嘉州文化巡礼</h2>
+            <span>拖动旋转 · 点击聚焦 · 10 处真实文脉</span>
+          </div>
+          <div className="pv-carousel-stage">
+            <CircularCarousel
+              items={carouselItems}
+              preset="cylinder"
+              intro="rise"
+              cardWidth={180}
+              aspectRatio={1}
+              gap={18}
+              speed={9}
+              captions
+              autoplay="drift"
+              fadeColor="#2b241f"
+            />
+          </div>
+        </section>
+
+        {/* 今日推荐：杂志式大图卡 */}
+        <section className="pv-recommend">
+          <div className="pv-section-head">
+            <h2>今日推荐</h2>
+            <span>真实出处 · 本地带路</span>
+          </div>
+          <div className="pv-mag">
+            {[
+              { src: '/images/buddha_raw.jpg', title: '乐山大佛', sub: '世界双遗产', to: '/detail/scenic/leshan-buddha' },
+              { src: '/images/zhuzhi.jpg', title: '夹江竹纸', sub: '国家级非遗', to: '/detail/heritage/jiajiang-zhuzhi' },
+              { src: '/images/train.jpg', title: '嘉阳小火车', sub: '工业活化石', to: '/detail/scenic/jiayang-train' },
+              { src: '/images/caolong.jpg', title: '沐川草龙', sub: '国家级非遗', to: '/detail/heritage/muchuan-caolong' },
+            ].map(it => (
+              <Link key={it.title} to={it.to} className="pv-mag-card">
+                <img src={it.src} alt={it.title} />
+                <div className="pv-mag-txt"><b>{it.title}</b><span>{it.sub}</span></div>
+              </Link>
+            ))}
+          </div>
+        </section>
+
         {groups.map((group, gi) => (
           <section className="entry-section" key={group.title}>
             <div className="entry-section-head">
@@ -187,7 +270,7 @@ export default function Home() {
           </section>
         ))}
 
-        {/* 文脉共建：从九宫格里拎出来做成首页入口卡片，但仍保留直达路由 */}
+        {/* 文脉共建：首页入口卡片，路由保留 */}
         <section className="contribute-cta">
           <div className="contribute-cta-icon"><PenLine size={26} /></div>
           <div className="contribute-cta-text">
