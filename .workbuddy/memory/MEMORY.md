@@ -15,6 +15,7 @@
 - 8 智能行程规划「我的嘉州活化方案」✅（2026-11-23 本地完成、未部署）：`/plan` 独立页，**第一步大自由输入框为主、8组96个宽标签默认收起可全跳过**（用户明确反对局限式选择栏）。一至三期：67 个带出处点位（含 5 条从 scenic.json 派生的经典景区，复用原 source/实拍、公示票价标估算、不新增坐标）+ 规则生成引擎 → AI 只润色措辞（候选集锁死）→ 审核通过共建商家入池。用户曾批「不智能」：说「想看景点和吃东西」全排成吃的；已用**意图族配额**修复（看景/吃/拍照/手作/买伴手礼分别识别、各留站位、零站位给提示），并加时长硬约束、「别爬坡/安静」硬排、写偏好时不说「没写需求」。改引擎必跑多意图回归用例。返回按钮必须保持与其他详情页一致的实心胶囊（`GoBack` 全局只抹平默认样式，页面自己要给 `.pl-back` 上色）；整单加入行程后 toast 与结果区都要引导到 /profile。
 - 9 嘉州好店（真实店铺联系板块）✅（2026-11-23 本地完成、未部署）：`/shops` 把「商家入驻」与旧「非遗文创构想页」**合并为一个板块**（用户明确：不要独立构想页，要能看商家、联系商家、看产品）。36 家编辑部收录（官方/媒体出处的真实吃店）+ 审核通过的共建商家；招牌产品云/筛选/联系方式（仅 `contactPublic===true` 才展示，电话 `tel:`、网址、微信复制）/认领入口/入驻表单/我的申请进度。`/shop-join`、`/creative` 重定向到 `/shops`；导航与首页合并成单项（首页入口 10→9）。共建 `type: shop` **不写主资源库/地图**，通过后只进目录与方案候选池。
 - 一期＝React+静态JSON；二期＝Node+Express+Prisma6+SQLite+JWT（49 接口/16 模型）。浏览页 `src/api/catalog.js` API 优先 + 静态 JSON 回退。
+- **前端 v8（2026-12-02 提交 0eaf3ea）＝整体推翻重做**：19 个路由页逐页重写 JSX 结构 + 全量 CSS，按比赛预览版 `desktop.html` 的版式（返回实心胶囊 / pv-sec 标题 / 左图右档案 / 面板 / 胶囊筛选 / 卡片墙 / 玻璃统计条），**配色一个没改**（暖 #f6efdd/#b06a70、冷 #e9f1f2/#2f5f66）。视觉基础层是新增的 `src/styles/preview-ui.css`（`pv-*` 类名，作用域 `.pv`，main.jsx 最后导入，零硬编码色值）。旧 `portal-preview.css`/`portal-pages.css` 覆盖层保留但对重写页基本失配。
 
 ## 技术栈
 前端 React19 + Vite8 + react-router7 + framer-motion + lucide-react + leaflet，纯手写 CSS，脚本 dev/build/preview/lint(oxlint)、`dev:all` 一键同启（5173 常被别的项目占用→落到 5174）。
@@ -45,6 +46,9 @@
 - **禁止直接 `vite build` 清空 dist**；沙箱 safe-delete 守卫会拦「清空已有 >50 文件目录」报 `SAFE_DELETE_BULK_CONFIRM_REQUIRED`，产物残缺（只有 images+index.html）。解法：构建到不存在的新目录 → `cp -r 新目录/. dist/` 覆盖。
 - **删除类操作我不执行**（守卫拦 + 用户曾三次拒绝）。聊天里口头授权 ≠ 沙箱弹窗放行。要删的项目内文件让用户自己在资源管理器删；堆积清理清单见 `docs/本地清理清单-2026-11-06.md`。
 - **接口返回值必须 `Array.isArray` 兜底**：后端异常/未带 token/静态预览 SPA 兜底时 `req()` 返回 `{error}` 或 `{}`，直接 `.map` 会让生产模式卸载整棵树 → `/profile`、`/circle`、`/admin/review`、`/admin` 账号列表白屏。凡新增列表页先写兜底。
+- **preview-ui.css 加载顺序铁律**：它在 main.jsx 最后一个导入 → **同特异性下永远压过页面级 CSS**。页面要覆盖它必须写 `.页面前缀 .类名`（例 `.pf .pf-mini`/`.detail .dt-hero-fig .dt-level`）。另 `portal-pages.css` 用 `:is(.dt-level, .his-kind, …)` 批量套皮肤，特异性同为 0,1,0 但加载更晚，会盖掉页面自己的徽章配色——被它点名的类要显式提权。
+- **大模型答案要过 `src/components/RichText.jsx`**：DeepSeek 返回 Markdown，直接 `{m.text}` 会把 `**加粗**` 星号露出来。AIPage 气泡与 AIWidget 悬浮窗都必须用 `<RichText text={…} />`。
+- **改页面 JSX 禁整块字符串替换**：曾用脚本整段替换 ShopDirectoryPage 的 return，把 `export default function` 头部一起截断，构建报 `[MISSING_EXPORT]`；大文件一律用 Edit 精确匹配，或先备份。
 - **CSS 加载顺序坑**：`src/styles/p1.css` 在 App.jsx 顶层导入，页面级 CSS 后加载；同特异性下页面级 `.pf-card{display:flex}` 会覆盖 p1.css 的 `.pf-security{display:block}`。冲突时用更高特异性（`.pf .pf-card.pf-security`）钉死。
 - **进场门 `EntranceGate` 固定深色水墨场景，不跟随明暗主题**：表单/标签/边框/占位符/自动填充一律固定亮色，绝不能套 `--text`/`--border`，浅色主题会「深字压深底」看不清。同类固定深色覆盖层同样处理。
 - 清 `public/images` 前先 grep 引用（曾误删 train_cut.png）。
