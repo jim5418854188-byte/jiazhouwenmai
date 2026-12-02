@@ -22,21 +22,7 @@
   letter-spacing: 0.22em;
   margin-top: 3px;
 }
-.nav-badge {
-  flex: none;
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  padding: 6px 12px;
-  font-family: var(--sans);
-  font-size: var(--fs-xs);
-  letter-spacing: 0.08em;
-  color: var(--primary);
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
-  background: var(--primary-soft);
-  white-space: nowrap;
-}
+
 
 /* ============================================================
    沉浸式首屏（桌面左右两栏 / 手机大图卡片）
@@ -413,8 +399,6 @@
 
 @media (max-width: 620px) {
   .pv-stats { grid-template-columns: repeat(3, 1fr); }
-  /* 手机端隐藏顶栏上的桌面导航徽章，避免拥挤 */
-  .nav-badge { display: none; }
 }
 
 /* 尊重减少动效偏好 */

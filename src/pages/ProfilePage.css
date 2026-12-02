@@ -58,32 +58,50 @@
 }
 .pf-trip-alert > button:hover { border-color: var(--primary); color: var(--primary); }
 
-/* ---------- 登录态头部 ---------- */
+/* ---------- 登录态身份卡 ---------- */
 .pf-profile-head {
-  background: linear-gradient(135deg, var(--primary-soft), color-mix(in srgb, var(--cinnabar) 9%, transparent));
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  padding: 24px 26px;
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(120% 180% at 92% 0%, color-mix(in srgb, var(--primary) 24%, transparent), transparent 62%),
+    linear-gradient(100deg,
+      color-mix(in srgb, var(--btn-bg) 40%, var(--bg-card)) 0%,
+      color-mix(in srgb, var(--btn-bg) 18%, var(--bg-card)) 56%,
+      var(--bg-card) 100%);
+  border: 1px solid color-mix(in srgb, var(--primary) 26%, var(--border));
+  border-radius: 14px;
+  padding: 22px 26px;
   display: flex;
   align-items: center;
   gap: 20px;
   flex-wrap: wrap;
-  margin-bottom: 20px;
+  margin-bottom: 18px;
 }
 .pf .pf-avatar-box { position: relative; flex: none; }
 .pf .pf-avatar {
-  width: 68px;
-  height: 68px;
+  width: 62px;
+  height: 62px;
   border-radius: 50%;
   object-fit: cover;
-  border: 2px solid color-mix(in srgb, var(--primary) 32%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 40%, transparent);
   display: flex;
   align-items: center;
   justify-content: center;
-  background: color-mix(in srgb, var(--primary) 12%, transparent);
+  background: color-mix(in srgb, var(--primary) 14%, transparent);
   color: var(--primary);
 }
-.pf .pf-avatar-empty { width: 68px; height: 68px; }
+.pf .pf-avatar-empty {
+  width: 62px;
+  height: 62px;
+  font-family: var(--serif);
+  font-size: 24px;
+  letter-spacing: 0;
+  background: linear-gradient(135deg,
+    color-mix(in srgb, var(--primary) 78%, var(--bg-deep)),
+    color-mix(in srgb, var(--cinnabar) 55%, var(--primary)));
+  color: var(--btn-fg);
+  border-color: color-mix(in srgb, var(--primary) 55%, transparent);
+}
 .pf-avatar-edit {
   position: absolute;
   right: -2px;
@@ -103,8 +121,8 @@
 .pf-name-row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .pf-id h3 {
   font-family: var(--serif);
-  font-size: 22px;
-  letter-spacing: 2px;
+  font-size: 21px;
+  letter-spacing: 1.6px;
   color: var(--primary);
   margin: 0;
   font-weight: 600;
@@ -155,9 +173,33 @@
   margin: 7px 0 0;
   line-height: 1.7;
 }
+.pf-username-dim { color: var(--text-faint); margin-top: 2px; }
+
+/* 身份卡右侧「账号设置」：描边按钮，滚到账号与安全卡 */
+.pf-head-btn {
+  margin-left: auto;
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 9px 20px;
+  font-size: 12.5px;
+  letter-spacing: 0.06em;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--bg-deep) 22%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent);
+  border-radius: 999px;
+  text-decoration: none;
+  transition: all 0.2s ease;
+}
+.pf-head-btn:hover {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+  text-decoration: none;
+}
 .pf-id-dot { margin: 0 6px; opacity: 0.5; }
 .pf-logout {
-  margin-left: auto;
   display: inline-flex;
   align-items: center;
   gap: 6px;
@@ -171,24 +213,47 @@
   transition: 0.2s;
 }
 .pf-logout:hover { border-color: var(--cinnabar); color: var(--cinnabar); }
+/* 账号与安全卡底部：登录账号 + 退出 */
+.pf-sec-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px dashed var(--border);
+}
+.pf-sec-id { font-size: 11px; color: var(--text-faint); letter-spacing: 0.04em; }
 
 /* ---------- 快捷宫格 ---------- */
 .pf .pf-mini {
-  grid-template-columns: repeat(6, 1fr);
-  margin-bottom: 20px;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 14px;
+  margin-bottom: 22px;
 }
 .pf .pf-mini .mg {
-  display: block;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
   text-decoration: none;
-  padding: 16px 10px;
+  min-height: 74px;
+  padding: 15px 10px;
 }
-.pf .pf-mini .mg .i { display: flex; justify-content: center; margin-bottom: 8px; }
+.pf .pf-mini .mg .i {
+  display: flex;
+  justify-content: center;
+  margin: 0;
+  color: var(--primary);
+}
 .pf .pf-mini .mg b { display: block; font-size: 12.5px; color: var(--text); font-weight: 400; }
 .pf .pf-mini .mg small {
   display: block;
   font-size: 10px;
   color: var(--text-faint);
-  margin-top: 4px;
+  margin: 0;
   font-family: var(--sans);
 }
 
@@ -514,7 +579,9 @@
 }
 
 /* ---------- 账号安全 ---------- */
-.pf .pf-two { margin-bottom: 20px; }
+.pf .pf-two { margin-bottom: 20px; gap: 22px; align-items: start; }
+/* 顶栏「导出 / 行程」锚点跳转：别被吸顶导航压住标题 */
+#pf-trip, #pf-export, #pf-moments, #pf-security { scroll-margin-top: 92px; }
 .pf .pf-security h3,
 .pf .pf-moments h3 {
   display: inline-flex;
@@ -569,25 +636,67 @@
 .pf-empty { text-align: center; padding: 34px 10px; }
 .pf-empty p { font-size: 12.5px; color: var(--text-faint); margin: 0; }
 
-.pf-moment-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
-.pf-moment {
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 14px 16px;
-  background: color-mix(in srgb, var(--primary) 3%, transparent);
+/* 动态：默认只占一行（标题 + 状态），点开才展开全文与图片 */
+.pf-moment-list { list-style: none; margin: 0; padding: 0; }
+.pf-moment { border-bottom: 1px dashed var(--border); }
+.pf-moment:last-child { border-bottom: 0; }
+.pf-moment details { padding: 0; }
+.pf-moment summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 12px 2px;
+  cursor: pointer;
+  list-style: none;
 }
-.pf-moment-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 9px; }
+.pf-moment summary::-webkit-details-marker { display: none; }
+.pf-moment summary:hover .pf-moment-title { color: var(--primary); }
+.pf-moment-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 12.5px;
+  color: var(--text);
+  transition: color 0.2s ease;
+}
+.pf-moment-meta {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  letter-spacing: 0.04em;
+}
+.pf-moment-meta em { font-style: normal; }
+.pf-moment-body { padding: 2px 2px 14px; }
 .pf-badge {
   font-size: 10.5px;
   letter-spacing: 0.5px;
-  padding: 3px 10px;
-  border-radius: 20px;
-  color: var(--text-dim);
-  background: color-mix(in srgb, var(--text-dim) 11%, transparent);
+  padding: 2px 0;
+  color: var(--text-faint);
+  background: transparent;
 }
-.pf-badge.passed { color: var(--btn-fg); background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep)); }
-.pf-badge.rejected { color: var(--cinnabar); background: color-mix(in srgb, var(--cinnabar) 12%, transparent); }
-.pf-site { font-size: 10.5px; color: var(--primary); opacity: 0.8; }
+.pf-badge.passed { color: var(--primary); }
+.pf-badge.rejected { color: var(--cinnabar); }
+.pf-site { font-size: 10.5px; color: var(--primary); opacity: 0.8; margin-right: 8px; }
+.pf-moments-foot {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.pf-moments-foot a {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  color: var(--primary);
+  text-decoration: none;
+}
+.pf-moments-foot a:hover { text-decoration: underline; }
 .pf-moment-text {
   font-size: 12.5px;
   color: var(--text);
@@ -616,15 +725,16 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 1100px) {
   .pf .pf-mini { grid-template-columns: repeat(3, 1fr); }
+  .pf-moment-title { white-space: normal; }
 }
 @media (max-width: 900px) {
   .pf .pf-two { grid-template-columns: 1fr; }
 }
 @media (max-width: 700px) {
   .pf { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
-  .pf-profile-head { padding: 20px 18px; gap: 14px; }
+  .pf-profile-head { padding: 18px 16px; gap: 14px; }
   .pf-id h3 { font-size: 19px; }
-  .pf-logout { margin-left: 0; width: 100%; justify-content: center; }
+  .pf-head-btn { margin-left: 0; width: 100%; }
   .pf .pf-mini { grid-template-columns: repeat(3, 1fr); gap: 10px; }
   .pf .pf-mini .mg { padding: 13px 6px; }
   .pf .pf-mini .mg b { font-size: 11.5px; }

@@ -1,10 +1,10 @@
 import { useState, useEffect } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
   Camera, User as UserIcon, Send, LogOut, LockKeyhole,
   Bell, CalendarPlus, MapPin, BookOpen, X, ArrowRight, Clock3,
-  Download, FileText, Package, Image as ImageIcon,
+  Download, FileText, Package, Image as ImageIcon, Store, ShieldCheck,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl, profile, social, uploadFiles, exportsApi } from '../api/client'
@@ -213,6 +213,7 @@ function ExportSection() {
 
 export default function ProfilePage() {
   const { session, openEntrance, updateProfile, logout } = useAuth()
+  const location = useLocation()
   const [displayName, setDisplayName] = useState('')
   const [editingName, setEditingName] = useState(false)
   const [nameErr, setNameErr] = useState('')
@@ -234,6 +235,16 @@ export default function ProfilePage() {
       loadMoments()
     }
   }, [session])
+
+  // 顶栏「导出 / 行程」用 /profile#hash 直达：路由换页后滚动到对应区块
+  useEffect(() => {
+    if (!location.hash) return undefined
+    const id = location.hash.replace('#', '')
+    const t = setTimeout(() => {
+      document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, 160)
+    return () => clearTimeout(t)
+  }, [location.hash])
 
   // 行程存在本机，任何页面加入 / 移除 / 改提醒都会派发事件；跨标签页用 storage 兜底
   useEffect(() => {
@@ -267,9 +278,9 @@ export default function ProfilePage() {
     return (
       <div className="pf pv">
         <TripAlert trip={trip} reminder={reminder} />
-        <h2 className="pv-sec">我的 · 个人中心</h2>
+        <h2 className="pv-sec">个人中心 · 我的嘉州</h2>
         <p className="pv-sub">
-          登录后可修改头像昵称与密码、发布研学动态、查看自己的投稿与动态；本机行程不用登录也能看。
+          头像昵称、我的动态、账号与安全都在这里；行程清单只存在本机浏览器，未登录也能查看与提醒。
         </p>
 
         <div className="pf-gate pv-panel">
@@ -345,7 +356,7 @@ export default function ProfilePage() {
   return (
     <div className="pf pv">
       <TripAlert trip={trip} reminder={reminder} />
-      <h2 className="pv-sec">我的 · 个人中心</h2>
+      <h2 className="pv-sec">个人中心 · 我的嘉州</h2>
       <p className="pv-sub">
         头像昵称、我的动态、账号与安全都在这里；行程清单只存在本机浏览器，未登录也能查看与提醒。
       </p>
@@ -356,7 +367,7 @@ export default function ProfilePage() {
             <img className="pf-avatar" src={assetUrl(session.avatarUrl)} alt="" />
           ) : (
             <div className="pf-avatar pf-avatar-empty">
-              <UserIcon size={30} />
+              {(session.name || '').trim().slice(0, 1) || <UserIcon size={28} />}
             </div>
           )}
           <label className="pf-avatar-edit" title="更换头像">
@@ -390,54 +401,51 @@ export default function ProfilePage() {
             <span className="pf-id-dot">·</span>
             行程只存本机，动态审核通过后公开
           </p>
+          <p className="pf-username pf-username-dim">
+            手机号登录、JWT 会话、多角色权限判断；改密需验证原密码，忘记可由编辑部重置临时口令。
+          </p>
           {nameErr && <p className="pf-err">{nameErr}</p>}
         </div>
 
-        <button className="pf-logout" onClick={logout}>
-          <LogOut size={14} /> 退出登录
-        </button>
+        <a className="pf-head-btn" href="#pf-security">账号设置</a>
       </motion.div>
 
       <div className="pv-mini-grid pf-mini">
         <a className="mg" href="#pf-trip">
-          <div className="i"><CalendarPlus size={20} /></div>
+          <div className="i"><MapPin size={19} /></div>
           <b>我的行程</b>
           <small>{trip.length} 站</small>
         </a>
+        <Link className="mg" to="/contribute">
+          <div className="i"><FileText size={19} /></div>
+          <b>我的投稿</b>
+          <small>审核进度</small>
+        </Link>
         <a className="mg" href="#pf-moments">
-          <div className="i"><Send size={20} /></div>
+          <div className="i"><Send size={19} /></div>
           <b>我的动态</b>
           <small>{moments.length} 条</small>
         </a>
         <a className="mg" href="#pf-export">
-          <div className="i"><Download size={20} /></div>
+          <div className="i"><Download size={19} /></div>
           <b>我的导出</b>
           <small>手册 · 离线包</small>
         </a>
-        <Link className="mg" to="/contribute">
-          <div className="i"><FileText size={20} /></div>
-          <b>我的投稿</b>
-          <small>审核进度</small>
-        </Link>
-        <Link className="mg" to="/plan">
-          <div className="i"><MapPin size={20} /></div>
-          <b>去排方案</b>
-          <small>一句话生成</small>
-        </Link>
         <Link className="mg" to="/shops">
-          <div className="i"><BookOpen size={20} /></div>
+          <div className="i"><Store size={19} /></div>
           <b>嘉州好店</b>
           <small>真实店铺</small>
         </Link>
+        <a className="mg" href="#pf-security">
+          <div className="i"><ShieldCheck size={19} /></div>
+          <b>安全设置</b>
+          <small>密码与登录</small>
+        </a>
       </div>
 
-      <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
-
-      <div className="pv-two-col wide-left pf-two">
-        <ExportSection />
-
+      <div className="pv-two-col pf-two">
         <motion.div id="pf-security" className="pv-panel pf-security" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }}>
-          <h3><LockKeyhole size={17} /> 账号安全</h3>
+          <h3><LockKeyhole size={17} /> 账号与安全</h3>
           <p className="pf-sec-tip">
             修改密码需验证原密码。若忘记密码，请联系编辑部由超级管理员重置临时口令，登录后在此修改。
           </p>
@@ -469,56 +477,80 @@ export default function ProfilePage() {
           </div>
           {pwErr && <p className="pf-err">{pwErr}</p>}
           {pwMsg && <p className="pf-ok">{pwMsg}</p>}
-        </motion.div>
-      </div>
-
-      <div id="pf-moments" className="pv-panel pf-moments">
-        <div className="pf-moments-head">
-          <h3><Send size={17} /> 我的动态</h3>
-          <button className="pv-btn p sm" onClick={() => setComposer(true)}>
-            <Send size={13} /> 发动态
-          </button>
-        </div>
-
-        {loading ? (
-          <p className="pf-loading">加载中…</p>
-        ) : err ? (
-          <p className="pf-err">{err}</p>
-        ) : moments.length === 0 ? (
-          <div className="pf-empty">
-            <p>还没有动态，记录你的第一次研学吧。</p>
+          <div className="pf-sec-foot">
+            <span className="pf-sec-id">
+              {session.username ? `登录账号 · ${session.username}` : '已登录'}
+            </span>
+            <button className="pf-logout" onClick={logout}>
+              <LogOut size={14} /> 退出登录
+            </button>
           </div>
-        ) : (
-          <ul className="pf-moment-list">
-            {moments.map((m) => {
-              const st = STATUS[m.status] || STATUS.pending
-              return (
-                <li key={m.id} className="pf-moment">
-                  <div className="pf-moment-top">
-                    <span className={'pf-badge ' + st.cls}>{st.label}</span>
-                    {m.board && <span className="pf-site">#{BOARD_LABEL[m.board] || m.board}</span>}
-                    {m.siteName && <span className="pf-site">@{m.siteName}</span>}
-                  </div>
-                  <p className="pf-moment-text">{m.content}</p>
-                  {m.images?.length > 0 && (
-                    <div className="pf-moment-imgs">
-                      {m.images.map((img, i) => (
-                        <img key={i} src={assetUrl(img)} alt="" />
-                      ))}
-                    </div>
-                  )}
-                  {m.status === 'rejected' && m.reviewNote && (
-                    <div className="pf-reject-note">
-                      <b>驳回理由：</b>
-                      {m.reviewNote}
-                    </div>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
-        )}
+        </motion.div>
+
+        <div id="pf-moments" className="pv-panel pf-moments">
+          <div className="pf-moments-head">
+            <h3><Send size={17} /> 我的动态</h3>
+            <button className="pv-btn p sm" onClick={() => setComposer(true)}>
+              <Send size={13} /> 发动态
+            </button>
+          </div>
+
+          {loading ? (
+            <p className="pf-loading">加载中…</p>
+          ) : err ? (
+            <p className="pf-err">{err}</p>
+          ) : moments.length === 0 ? (
+            <div className="pf-empty">
+              <p>还没有动态，记录你的第一次研学吧。</p>
+            </div>
+          ) : (
+            <ul className="pf-moment-list">
+              {moments.map((m) => {
+                const st = STATUS[m.status] || STATUS.pending
+                const title = (m.content || '未命名动态').replace(/\s+/g, ' ').slice(0, 18)
+                return (
+                  <li key={m.id} className="pf-moment">
+                    <details>
+                      <summary>
+                        <span className="pf-moment-title">{title}{(m.content || '').length > 18 ? '…' : ''}</span>
+                        <span className="pf-moment-meta">
+                          <span className={'pf-badge ' + st.cls}>{st.label}</span>
+                          {m.images?.length > 0 && <em>{m.images.length} 张图</em>}
+                        </span>
+                      </summary>
+                      <div className="pf-moment-body">
+                        {m.board && <span className="pf-site">#{BOARD_LABEL[m.board] || m.board}</span>}
+                        {m.siteName && <span className="pf-site">@{m.siteName}</span>}
+                        <p className="pf-moment-text">{m.content}</p>
+                        {m.images?.length > 0 && (
+                          <div className="pf-moment-imgs">
+                            {m.images.map((img, i) => (
+                              <img key={i} src={assetUrl(img)} alt="" />
+                            ))}
+                          </div>
+                        )}
+                        {m.status === 'rejected' && m.reviewNote && (
+                          <div className="pf-reject-note">
+                            <b>驳回理由：</b>
+                            {m.reviewNote}
+                          </div>
+                        )}
+                      </div>
+                    </details>
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          <div className="pf-moments-foot">
+            <Link to="/circle">去研学圈看大家的动态 <ArrowRight size={13} /></Link>
+          </div>
+        </div>
       </div>
+
+      <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
+
+      <ExportSection />
 
       {composer && <MomentComposer onClose={() => setComposer(false)} onPosted={loadMoments} />}
     </div>

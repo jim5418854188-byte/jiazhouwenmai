@@ -15,8 +15,8 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  height: 68px;
-  gap: 12px;
+  height: 74px;
+  gap: 14px;
   /* 顶栏单独放宽：11 项导航 + 主题开关 + 身份区要在常见桌面宽度下全部可见，
      不受正文 1200px 容器限制；横滑仅作为窄屏兜底 */
   max-width: 1600px;
@@ -29,14 +29,18 @@
   box-shadow: var(--shadow);
 }
 :root[data-theme="cool"] .nav-link {
-  color: var(--text);
-  border-color: var(--border-strong);
+  color: var(--text-dim);
 }
 :root[data-theme="cool"] .nav-link:hover {
   color: var(--primary);
-  border-color: var(--primary);
-  background: var(--primary-soft);
+  background: transparent;
 }
+:root[data-theme="cool"] .nav-link.active { color: var(--primary); }
+
+/* 顶栏品牌字：门户版中文名更大、英文副题拉开字距 */
+.navbar .brand-word b { font-size: 18px; letter-spacing: 0.14em; }
+.navbar .brand-word small { font-size: 8.5px; letter-spacing: 0.22em; margin-top: 3px; }
+.navbar .brand-logo { height: 42px; }
 
 /* 品牌 */
 .brand {
@@ -57,48 +61,102 @@
   padding: 1px;
 }
 
-/* 桌面导航：紧凑单行，全部入口可见。
-   字号与内边距比普通标签略小，给 11–13 项腾出空间；窄屏由下方媒体查询再收紧。 */
+/* 桌面导航：纯文字横排，不用胶囊。
+   项与项之间靠行距呼吸；当前页用「文字提亮 + 短金线」标记，与门户版一致。 */
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: flex-start;
+  justify-content: space-between;
   flex-wrap: nowrap;
-  gap: 4px;
+  gap: 2px;
   flex: 1 1 auto;
   min-width: 0;
   overflow-x: auto;
   overscroll-behavior-x: contain;
   scrollbar-width: none;
-  padding: 2px 2px 4px;
+  padding: 4px 2px;
 }
 .nav-links::-webkit-scrollbar { display: none; }
 .nav-link {
+  position: relative;
   flex: none;
-  padding: 7px 12px;
+  padding: 9px 13px;
   white-space: nowrap;
   color: var(--text-dim);
   font-family: var(--serif);
-  font-size: 13px;
-  letter-spacing: 0.02em;
-  border: 1px solid var(--border);
-  border-radius: var(--r-pill);
+  font-size: 13.5px;
+  letter-spacing: 0.08em;
+  line-height: 1;
+  border: 0;
+  border-radius: 0;
   background: transparent;
-  transition: all 0.22s ease;
+  text-decoration: none;
+  transition: color 0.2s ease;
 }
-.nav-link:hover {
-  color: var(--primary);
-  border-color: var(--border-strong);
-  background: var(--primary-soft);
-}
-.nav-link.active {
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-  border-color: var(--btn-bg);
+.nav-link:hover { color: var(--primary); background: transparent; text-decoration: none; }
+.nav-link.active { color: var(--primary); font-weight: 600; }
+/* 当前页短金线：宽 16px、贴文字下方，不用整块色块 */
+.nav-link.active::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  bottom: 2px;
+  width: 16px;
+  height: 2px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: var(--primary);
 }
 
+/* 顶栏小图标入口（全域检索）：与文字导航同一视觉重量 */
+.nav-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--text-dim);
+  border-radius: 50%;
+  text-decoration: none;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.nav-icon:hover { color: var(--primary); background: var(--primary-soft); }
+
 /* 题名留印 + 登录 / 已登录身份：单行右侧，和品牌分列两端 */
-.guest-area { flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.guest-area { position: relative; flex-shrink: 0; display: flex; align-items: center; gap: 8px; }
+.seal-wrap { position: relative; display: flex; align-items: center; }
+/* 题名留印：默认只占一个图标，点开才在下方浮出输入框，不再挤占导航宽度 */
+.seal-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 30px;
+  flex: none;
+  color: var(--text-dim);
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  cursor: pointer;
+  transition: color 0.2s ease, background 0.2s ease;
+}
+.seal-icon:hover { color: var(--primary); background: var(--primary-soft); }
+.seal-pop {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 1020;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 10px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: 10px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.22);
+  white-space: nowrap;
+}
 .seal-form { display: flex; align-items: center; gap: 6px; }
 .seal-input {
   width: 108px;
@@ -445,14 +503,14 @@ body.jz-menu-open .aiw-fab { display: none; }
 /* 导航项较多，中等宽度下再收紧间距，保证 11–13 项仍能单行完整显示 */
 @media (max-width: 1400px) {
   .navbar-inner { gap: 8px; }
-  .nav-links { gap: 3px; }
-  .nav-link { padding: 6px 6px; font-size: 12.5px; }
+  .nav-links { gap: 0; }
+  .nav-link { padding: 8px 7px; font-size: 13px; letter-spacing: 0.08em; }
   .seal-input { width: 88px; }
 }
 /* 1100–1280 更窄桌面：进一步收紧，管理员 13 项也不裁切 */
 @media (min-width: 1025px) and (max-width: 1280px) {
-  .nav-links { gap: 2px; }
-  .nav-link { padding: 5px 5px; font-size: 12px; }
+  .nav-links { gap: 0; }
+  .nav-link { padding: 8px 5px; font-size: 12.5px; letter-spacing: 0.05em; }
   .seal-input { width: 76px; }
   .guest-area { gap: 5px; }
 }
@@ -629,7 +687,7 @@ body.jz-menu-open .aiw-fab { display: none; }
   font-family: var(--sans); font-size: 10px; line-height: 1;
   letter-spacing: 0; vertical-align: middle;
 }
-.nav-link.active .nav-trip-badge { background: #fff; color: var(--btn-bg); }
+.nav-link.active .nav-trip-badge { background: var(--cinnabar); color: #fff; }
 .seal-circle { position: relative; }
 .seal-trip-dot {
   position: absolute; top: -2px; right: -2px;

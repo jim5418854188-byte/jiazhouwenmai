@@ -1,6 +1,6 @@
-import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
+import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Stamp, ShieldCheck, ChevronDown } from 'lucide-react'
+import { Stamp, ShieldCheck, ChevronDown, Search } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -8,21 +8,25 @@ import { assetUrl } from '../api/client'
 import { readTrip } from '../utils/trip'
 import './Layout.css'
 
-// 桌面门户顶栏导航（预览版 desktop.html 的门户式横排）
+// 桌面门户顶栏：纯文字横排（无胶囊），激活项文字提亮 + 短下划线
 const navItems = [
-  { to: '/', label: '首页', end: true },
-  { to: '/fengwu', label: '风物志' },
-  { to: '/map', label: '文化地图' },
-  { to: '/study', label: '乡土研学' },
-  { to: '/plan', label: '活化方案' },
-  { to: '/circle', label: '研学圈' },
+  { to: '/', label: '概览', end: true },
+  { to: '/map', label: '地图' },
   { to: '/library', label: '资源库' },
-  { to: '/search', label: '全域检索' },
-  { to: '/timeline', label: '嘉州通史' },
-  { to: '/shops', label: '嘉州好店' },
-  { to: '/ai', label: '文脉智能体' },
+  { to: '/study', label: '研学' },
+  { to: '/ai', label: '智能体' },
+  { to: '/plan', label: '活化方案' },
+  { to: '/shops', label: '好店' },
+  { to: '/timeline', label: '通史' },
+  { to: '/fengwu', label: '风物志' },
+  { to: '/contribute', label: '共建' },
+  { to: '/circle', label: '研学圈' },
 ]
-const userNavItems = [{ to: '/profile', label: '我的' }]
+// 个人中心内的两个锚点：同页时直接滚动，跨页时交给 ProfilePage 的 hash 处理
+const profileAnchors = [
+  { hash: 'pf-export', label: '导出' },
+  { hash: 'pf-trip', label: '行程' },
+]
 const adminNavItems = [
   { to: '/admin', label: '管理后台', icon: ShieldCheck },
   { to: '/admin/review', label: '线索审核', icon: Stamp },
@@ -31,14 +35,16 @@ const adminNavItems = [
 export default function DesktopShell({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
-  const [adminOpen, setAdminOpen] = useState(false)
+  const [sealOpen, setSealOpen] = useState(false)
+  // 菜单「开在哪一页」：换页自动收起，无需在 effect 里 setState
+  const [adminPath, setAdminPath] = useState('')
   const [tripCount, setTripCount] = useState(() => readTrip().length)
-  const navigate = useNavigate()
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
 
   const isAdmin = session?.role === 'admin'
-  const navList = session ? [...navItems, ...userNavItems] : navItems
+  const adminOpen = adminPath === location.pathname
+  const openAdmin = (v) => setAdminPath(v ? location.pathname : '')
 
   useEffect(() => {
     const sync = () => setTripCount(readTrip().length)
@@ -51,9 +57,8 @@ export default function DesktopShell({ children }) {
       window.removeEventListener('focus', sync)
     }
   }, [])
-  useEffect(() => { setAdminOpen(false) }, [location.pathname])
   useEffect(() => {
-    const onKey = (e) => { if (e.key === 'Escape') setAdminOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setAdminPath('') }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
   }, [])
@@ -66,6 +71,13 @@ export default function DesktopShell({ children }) {
       setShowSeal(true)
       setTimeout(() => setShowSeal(false), 1200)
     }
+  }
+
+  // 锚点：已在个人中心就地滚动（不刷新路由），否则正常跳转由 ProfilePage 兜底滚动
+  const jumpAnchor = (hash) => (e) => {
+    if (location.pathname !== '/profile') return
+    e.preventDefault()
+    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
   return (
@@ -81,21 +93,32 @@ export default function DesktopShell({ children }) {
           </Link>
 
           <nav className="nav-links" aria-label="主导航">
-            {navList.map(({ to, label, end }) => (
+            {navItems.map(({ to, label, end }) => (
               <NavLink key={to} to={to} end={end}
                 className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
                 {label}
-                {to === '/profile' && tripCount > 0 && (
-                  <span className="nav-trip-badge" title={`我的行程 ${tripCount} 站`}>
-                    {tripCount > 9 ? '9+' : tripCount}
-                  </span>
-                )}
               </NavLink>
             ))}
+            {profileAnchors.map(({ hash, label }) => (
+              <Link key={hash} to={`/profile#${hash}`} className="nav-link" onClick={jumpAnchor(hash)}>
+                {label}
+              </Link>
+            ))}
+            <NavLink to="/profile"
+              className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
+              我的
+              {tripCount > 0 && (
+                <span className="nav-trip-badge" title={`我的行程 ${tripCount} 站`}>
+                  {tripCount > 9 ? '9+' : tripCount}
+                </span>
+              )}
+            </NavLink>
           </nav>
 
           <div className="navbar-tools">
-            <span className="nav-badge">◈ 乡土文化智能数字地图</span>
+            <Link to="/search" className="nav-icon" title="全域检索" aria-label="全域检索">
+              <Search size={16} />
+            </Link>
             <ThemeToggle />
           </div>
 
@@ -103,18 +126,18 @@ export default function DesktopShell({ children }) {
             <div className="admin-menu">
               <button type="button"
                 className={'admin-menu-trigger' + (adminOpen ? ' open' : '')}
-                onClick={() => setAdminOpen((v) => !v)}
+                onClick={() => openAdmin(!adminOpen)}
                 aria-expanded={adminOpen} aria-label="管理入口">
                 <ShieldCheck size={14} /> 管理 <ChevronDown size={12} className="admin-menu-caret" />
               </button>
               {adminOpen && (
                 <>
-                  <div className="admin-menu-backdrop" onClick={() => setAdminOpen(false)} />
+                  <div className="admin-menu-backdrop" onClick={() => setAdminPath('')} />
                   <div className="admin-menu-pop">
                     {adminNavItems.map(({ to, label, icon: Icon }) => (
                       <NavLink key={to} to={to}
                         className={({ isActive }) => 'admin-menu-item' + (isActive ? ' active' : '')}
-                        onClick={() => setAdminOpen(false)}>
+                        onClick={() => setAdminPath('')}>
                         <Icon size={15} /> {label}
                       </NavLink>
                     ))}
@@ -143,10 +166,18 @@ export default function DesktopShell({ children }) {
                     <Stamp size={14} /> 访客 · {name}
                   </span>
                 ) : (
-                  <form className="seal-form" onSubmit={submitName}>
-                    <input name="guestName" className="seal-input" placeholder="题名留印" maxLength={12} />
-                    <button type="submit" className="seal-btn">钤印</button>
-                  </form>
+                  <div className="seal-wrap">
+                    <button type="button" className="seal-icon" title="题名留印" aria-label="题名留印"
+                      onClick={() => setSealOpen((v) => !v)}>
+                      <Stamp size={15} />
+                    </button>
+                    {sealOpen && (
+                      <form className="seal-pop" onSubmit={(e) => { submitName(e); setSealOpen(false) }}>
+                        <input autoFocus name="guestName" className="seal-input" placeholder="题名留印，钤印留念" maxLength={12} />
+                        <button type="submit" className="seal-btn">钤印</button>
+                      </form>
+                    )}
+                  </div>
                 )}
                 <button type="button" className="login-btn" onClick={openEntrance}>登录</button>
               </>
