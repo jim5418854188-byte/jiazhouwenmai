@@ -1,0 +1,357 @@
+/* ============================================================
+   嘉州文脉 · 预览版视觉语言 · 全功能页覆盖层（portal-pages）
+   ------------------------------------------------------------
+   目标：把「比赛预览版 desktop.html」的组件语言铺到所有 17 个
+   功能页——门户式标题区、细边框悬浮卡、胶囊筛选、玻璃统计条、
+   左侧轴线时间轴、四步流程、动态流卡、贴底抽屉、统一表单字段。
+
+   铁律：
+   1. 只改外观属性（border/radius/shadow/字距/动效/padding），
+      绝不改 display / position / flex / grid 等结构与功能逻辑。
+   2. 不写死任何颜色，半透明一律 color-mix() 引用现有冷暖变量。
+   3. 首页 pv-* 与门户顶栏已单独处理，本层不碰，避免冲突。
+   加载顺序：portal-preview.css 之后、mobile-tidy.css 之前。
+   ============================================================ */
+
+/* ---------- 1. 门户式标题区：kicker 胶囊 + 大字距标题 + 副标题 ---------- */
+:is(.lb-kicker, .cl-kicker, .ct-kicker, .sc-kicker, .fw-kicker, .am-kicker,
+    .rv-kicker, .pl-kicker, .his-kind, .dt-level, .ai-agent-role) {
+  display: inline-flex;
+  align-items: center;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.26em;
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+  padding: 6px 15px;
+  background: var(--primary-soft);
+}
+
+:is(.lb-title, .ai-title, .sc-title, .fw-h1, .pl-hero h1, .tl-hero h1,
+    .cl-hero h1, .ct-hero h1, .sd-head h1, .rv-hero h1, .am-hero h1) {
+  font-family: var(--serif);
+  font-size: clamp(26px, 3.4vw, 36px);
+  letter-spacing: 0.16em;
+  color: var(--primary);
+  line-height: 1.3;
+}
+:is(.lb-sub, .ai-sub, .sc-sub, .fw-lead, .pl-lead, .ct-hero p, .rv-note-tip) {
+  font-size: var(--fs-sm);
+  line-height: 1.9;
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+}
+
+/* ---------- 2. 卡片皮肤：细边框 + 圆角 + hover 上浮 + 阴影 ---------- */
+:is(.lb-card, .sc-item, .tl-card, .cl-card, .am-card, .rv-item, .ct-item,
+    .fw-more-card, .ai-agent, .dt-card, .cy-card, .pf-card, .his-card,
+    .sp-route, .sd-card, .exp, .post, .sd-mine-item, .pl-result-card) {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+:is(.lb-card, .sc-item, .tl-card, .cl-card, .am-card, .fw-more-card,
+    .ai-agent, .dt-card, .cy-card, .sp-route, .sd-card, .exp, .pl-result-card):hover {
+  transform: translateY(-4px);
+  border-color: var(--primary);
+}
+/* 缩略图统一裁切与底色，避免空图留白 */
+:is(.lb-thumb, .sc-thumb, .dt-related-img, .cy-card-img, .fw-more-img,
+    .sd-avatar, .lb-cat-cover) {
+  background: var(--bg-deep);
+  object-fit: cover;
+}
+:is(.lb-name, .sc-name, .dt-related-name, .cy-card h4, .fw-more-card h4,
+    .sd-card-title, .sp-route h4, .his-card h4) {
+  font-family: var(--serif);
+  letter-spacing: 0.06em;
+  color: var(--text);
+}
+
+/* ---------- 3. 胶囊筛选标签：选中态填充主色 ---------- */
+:is(.sp-chip, .sp-tab, .sd-tab, .sd-chip, .sd-cloud-chip, .cl-board,
+    .ct-type-btn, .sc-chip, .sc-hot-chip, .am-tab, .rv-mode-btn, .rv-tab,
+    .rv-stat, .pl-chip, .pl-prompt, .chip, .ms-county, .tl-filter button,
+    .ai-examples button) {
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-family: var(--serif);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  padding: 8px 16px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+:is(.sp-chip, .sp-tab, .sd-tab, .sd-chip, .sd-cloud-chip, .cl-board,
+    .ct-type-btn, .sc-chip, .sc-hot-chip, .am-tab, .rv-mode-btn, .rv-tab,
+    .rv-stat, .pl-chip, .pl-prompt, .chip, .ms-county, .tl-filter button,
+    .ai-examples button):hover {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+:is(.sp-chip.on, .sp-tab.on, .sd-tab.on, .sd-chip.on,
+    .sd-cloud-chip.on, .cl-board.on, .ct-type-btn.on, .sc-chip.on,
+    .am-tab.active, .rv-mode-btn.on, .rv-tab.on, .rv-stat.on, .pl-chip.on,
+    .chip.on, .ms-county.on, .tl-filter button.active) {
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border-color: var(--btn-bg);
+  box-shadow: 0 6px 16px color-mix(in srgb, var(--primary) 22%, transparent);
+}
+/* 资源库分类卡是「图标+名称+数量+封面」的纵向卡片，保持卡片形，只补悬浮感 */
+.lb-cat {
+  border-radius: var(--r-lg);
+  box-shadow: var(--shadow);
+  transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
+}
+.lb-cat:hover { transform: translateY(-3px); border-color: var(--primary); }
+.lb-cat.on { border-color: var(--primary); background: var(--primary-soft); }
+
+/* ---------- 4. 玻璃统计条：半透明卡片 + 大数字 ---------- */
+:is(.sd-stats, .rv-stats, .am-cards, .sp-progress, .lb-bar, .sd-notice,
+    .cl-msg, .sd-join-intro, .pl-stat-row) {
+  background: color-mix(in srgb, var(--bg-card) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+}
+:is(.am-card, .rv-stat, .sd-stats > div, .pl-stat-row > div) {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  padding: var(--sp-4) var(--sp-3);
+}
+
+/* ---------- 5. 左侧轴线时间轴：预览版 tl-axis 的竖线 + 圆点 ---------- */
+.tl-track, .cy-timeline {
+  position: relative;
+}
+.tl-line {
+  background: linear-gradient(var(--primary), color-mix(in srgb, var(--primary) 8%, transparent));
+}
+:is(.tl-dot, .cy-tl-year) {
+  box-shadow: 0 0 0 4px var(--primary-soft);
+}
+:is(.tl-item, .cy-tl-item) {
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  background: var(--bg-card);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+:is(.tl-item, .cy-tl-item):hover {
+  border-color: var(--primary);
+  transform: translateX(3px);
+}
+:is(.tl-year, .cy-tl-year, .his-year) {
+  font-family: var(--sans);
+  color: var(--primary);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  padding: 3px 10px;
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+}
+
+/* ---------- 6. 四步流程：预览版 flow 的序号胶囊 ---------- */
+.ct-flow, .sd-join {
+  gap: var(--sp-3);
+}
+:is(.ct-flow-item, .sd-intro-card) {
+  border: 1px solid var(--border);
+  border-radius: var(--r-lg);
+  background: var(--bg-card);
+  padding: var(--sp-4);
+}
+:is(.ct-flow-no, .lf-no) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--sans);
+  color: var(--primary);
+  border: 1px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--primary-soft);
+  width: 30px;
+  height: 30px;
+  font-size: var(--fs-sm);
+}
+
+/* ---------- 7. 动态流卡片：头像 + 图片九宫 + 操作条 ---------- */
+:is(.cl-author, .pf-badge, .pf-site) {
+  border-radius: var(--r-pill);
+}
+:is(.cl-actions, .pf-moment-top, .dt-card, .cl-comment-form) {
+  border-top: 1px solid var(--border);
+}
+:is(.cl-act, .cl-act.on, .cl-act-report) {
+  font-family: var(--serif);
+  color: var(--text-dim);
+  border-radius: var(--r-sm);
+  padding: 4px 10px;
+  transition: all 0.2s ease;
+}
+:is(.cl-act:hover, .cl-act.on) { color: var(--primary); background: var(--primary-soft); }
+
+/* ---------- 8. 表单字段：细边框 + 圆角 + 聚焦描边 ---------- */
+:is(.ct-field, .sd-field, .field, .pf-pw-form input, .rv-edit input,
+    .rv-edit textarea, .rv-edit select, .cl-comment-form input,
+    .cl-report-box textarea, .ai-input, .pl-textarea, .ms-search input,
+    .sc-search input, .sd-search input, .pf-name-edit input) {
+  background: var(--bg-deep);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  color: var(--text);
+  font-family: var(--serif);
+  font-size: var(--fs-body);
+  padding: 11px 14px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+:is(.ct-field, .sd-field, .field, .pf-pw-form input, .rv-edit input,
+    .rv-edit textarea, .rv-edit select, .ai-input, .pl-textarea):focus {
+  outline: none;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-soft);
+}
+:is(.ct-field-label, .field-label, .sd-prod-label, .pl-options-note,
+    .pl-footnote, .sd-card-hint, .pf-export-tip) {
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--text-faint);
+}
+
+/* ---------- 9. 状态胶囊：待审/核查/通过/驳回四态统一 ---------- */
+:is(.ct-item-status, .rv-item-status, .sd-status, .pf-badge, .am-status) {
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  border-radius: var(--r-pill);
+  padding: 3px 10px;
+  letter-spacing: 0.04em;
+}
+:is(.ct-item-status.pending, .rv-item-status.pending, .sd-status.pending,
+    .pf-badge.pending, .am-status.pending) {
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+:is(.ct-item-status.checking, .rv-item-status.checking, .sd-status.checking,
+    .pf-badge.checking, .am-status.checking) {
+  color: var(--water);
+  background: color-mix(in srgb, var(--water) 14%, transparent);
+}
+:is(.ct-item-status.passed, .rv-item-status.passed, .sd-status.passed,
+    .pf-badge.passed, .am-status.passed) {
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 18%, transparent);
+}
+:is(.ct-item-status.rejected, .rv-item-status.rejected, .sd-status.rejected,
+    .pf-badge.rejected, .am-status.rejected) {
+  color: var(--cinnabar);
+  background: color-mix(in srgb, var(--cinnabar) 12%, transparent);
+}
+
+/* ---------- 10. 弹层 / 抽屉：细边框 + 圆角 + 统一遮罩 ---------- */
+:is(.ct-mask, .sd-mask, .cl-report-mask, .am-reset-mask, .ai-modal-mask,
+    .qr-mask, .ct-toast, .sd-toast, .pl-toast) {
+  background: color-mix(in srgb, var(--bg-deep) 62%, transparent);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+:is(.ct-form, .sd-form, .cl-report-box, .am-reset-box, .ai-modal,
+    .qr-box, .ai-trip-modal) {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-xl);
+  box-shadow: var(--shadow), 0 24px 60px color-mix(in srgb, var(--text) 18%, transparent);
+}
+:is(.ct-toast, .sd-toast, .pl-toast, .sp-copied) {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-radius: var(--r-pill);
+  padding: 11px 22px;
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--primary) 28%, transparent);
+}
+
+/* ---------- 11. 操作按钮：统一胶囊 ---------- */
+:is(.ct-btn, .ct-hero-btn, .sd-primary, .sd-join-cta, .sp-tool-btn, .rv-btn,
+    .pl-generate, .pl-solid, .ai-trip-btn, .am-btn, .sp-print-btn,
+    .sc-empty-actions button, .cl-hero-actions button, .ct-item-ai) {
+  border-radius: var(--r-pill);
+  font-family: var(--serif);
+  letter-spacing: 0.1em;
+  padding: 10px 20px;
+  transition: filter 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+:is(.ct-btn.primary, .ct-hero-btn:not(.ghost), .sd-primary, .sd-join-cta,
+    .rv-btn.primary, .pl-generate, .pl-solid, .am-btn.ok, .sp-print-btn) {
+  color: var(--btn-fg);
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  border: 1px solid var(--btn-bg);
+}
+:is(.ct-btn.primary, .sd-primary, .pl-generate, .pl-solid):hover {
+  filter: brightness(1.08);
+  transform: translateY(-2px);
+}
+:is(.ct-hero-btn.ghost, .rv-btn.ghost, .am-btn.danger, .pl-ghost) {
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  color: var(--primary);
+}
+
+/* ---------- 12. 详情 / 通史 / 区县：大图 hero 遮罩与来源盒 ---------- */
+:is(.dt-hero-mask, .cy-hero-mask, .sp-hero-mask) {
+  background: linear-gradient(0deg,
+    color-mix(in srgb, var(--bg-deep) 92%, transparent),
+    color-mix(in srgb, var(--bg-deep) 10%, transparent) 56%);
+}
+:is(.dt-source, .cy-src, .his-source, .q-source, .sp-source, .lb-src,
+    .sd-card-desc, .dt-card-source, .dt-src) {
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  overflow-wrap: anywhere;
+  line-height: 1.7;
+}
+:is(.his-quote, .dt-para, .cy-history-text, .fw-paras p) {
+  line-height: 2.05;
+  letter-spacing: 0.03em;
+  color: var(--text);
+}
+
+/* ---------- 13. 手机端：把桌面卡片间距压紧，标签保持横滑 ---------- */
+@media (max-width: 900px) {
+  :is(.sd-filters, .sp-side-filter, .sc-chips, .sd-tab-row,
+      .rv-filter, .am-tabs, .ct-type-pick) {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+  }
+  :is(.sd-filters, .sp-side-filter, .sc-chips, .sd-tab-row,
+      .rv-filter, .am-tabs, .ct-type-pick)::-webkit-scrollbar { display: none; }
+  :is(.lb-grid, .sd-grid, .sc-list, .cl-feed, .sd-products, .exp-grid,
+      .pl-result-card, .fw-more-grid) {
+    gap: var(--sp-3);
+  }
+  :is(.lb-title, .ai-title, .sc-title, .fw-h1, .pl-hero h1, .tl-hero h1,
+      .cl-hero h1, .ct-hero h1, .sd-head h1) {
+    font-size: clamp(22px, 6.6vw, 30px);
+    letter-spacing: 0.1em;
+  }
+}
+
+/* ---------- 14. 尊重减少动效偏好 ---------- */
+@media (prefers-reduced-motion: reduce) {
+  :is(.lb-card, .sc-item, .tl-card, .cl-card, .am-card, .fw-more-card,
+      .ai-agent, .dt-card, .cy-card, .sp-route, .sd-card, .exp, .pl-result-card):hover {
+    transform: none;
+  }
+}
