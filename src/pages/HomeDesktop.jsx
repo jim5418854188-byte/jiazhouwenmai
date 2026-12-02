@@ -2,7 +2,7 @@ import { Link, useNavigate } from 'react-router-dom'
 import { useState } from 'react'
 import { motion } from 'framer-motion'
 import {
-  Map, Bot, ChevronRight, Search, PenLine, Sparkles,
+  Map, ChevronRight, Search, PenLine, Sparkles,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import routes from '../data/routes.json'
@@ -32,28 +32,6 @@ const quickEntries = [
   { ic: '☷', title: '研学圈', to: '/circle' },
   { ic: '✉', title: '文脉共建', to: '/contribute' },
   { ic: '❖', title: '我的行程', to: '/profile' },
-]
-
-// 功能分组卡片：同类收在一起，不占地方
-const groups = [
-  {
-    title: '读懂嘉州',
-    hint: '查得到 · 说得清',
-    items: [
-      { icon: Map, title: '文化地图', desc: '11 区县山水文脉，一图纵览', to: '/map' },
-      { icon: PenLine, title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
-      { icon: Bot, title: '文脉智能体', desc: '多角色 RAG · 只答乐山 · 答必带出处', to: '/ai' },
-    ],
-  },
-  {
-    title: '带走嘉州',
-    hint: '走得动 · 玩得明白',
-    items: [
-      { icon: Sparkles, title: '活化方案', desc: '一句话生成专属于你的乐山行程', to: '/plan' },
-      { icon: Map, title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-      { icon: Bot, title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
-    ],
-  },
 ]
 
 const carouselItems = [
@@ -226,27 +204,6 @@ export default function Home() {
             ))}
           </div>
         </section>
-
-        {groups.map((group, gi) => (
-          <section className="entry-section" key={group.title}>
-            <div className="entry-section-head">
-              <h2>{group.title}</h2>
-              <span>{group.hint}</span>
-            </div>
-            <div className="entry-grid">
-              {group.items.map(({ icon: Icon, title, desc, to }, i) => (
-                <motion.div key={title} variants={fadeUp} initial="hidden" animate="show" custom={i + gi * 2}>
-                  <Link to={to} className="card entry-card">
-                    <Icon size={24} className="entry-icon" />
-                    <h3 className="entry-title">{title}</h3>
-                    <p className="entry-desc">{desc}</p>
-                    <span className="entry-go">查看 <ChevronRight size={14} /></span>
-                  </Link>
-                </motion.div>
-              ))}
-            </div>
-          </section>
-        ))}
 
         {/* 文脉共建：首页入口卡片，路由保留 */}
         <section className="contribute-cta">

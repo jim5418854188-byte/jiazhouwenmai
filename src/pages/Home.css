@@ -1,4 +1,4 @@
-/* 首页：预览版沉浸式外壳（pv-*，定义在 portal-preview.css）+ 分组入口卡片 */
+/* 首页：预览版沉浸式外壳（pv-*，定义在 portal-preview.css）+ 共建入口卡片 */
 .home { padding-bottom: var(--sp-7); }
 .pv-hero-inner { position: relative; z-index: 1; display: contents; }
 
@@ -14,22 +14,6 @@
 
 /* 环形轮播上下留白 */
 .pv-carousel { margin-top: var(--sp-7); }
-
-/* ---------- 功能分组入口（保留 v4 分组卡片） ---------- */
-.entry-section { margin-top: var(--sp-7); }
-.entry-section-head {
-  display: flex; align-items: baseline; gap: var(--sp-3);
-  margin-bottom: var(--sp-4); padding-bottom: var(--sp-2);
-  border-bottom: 1px solid var(--border);
-}
-.entry-section-head h2 { font-size: var(--fs-h2); margin: 0; }
-.entry-section-head span { font-size: var(--fs-sm); color: var(--text-faint); }
-.entry-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-4); }
-.entry-card { display: block; padding: var(--sp-5); min-height: 168px; }
-.entry-icon { color: var(--primary); }
-.entry-title { margin: var(--sp-3) 0 var(--sp-2); font-size: var(--fs-h3); }
-.entry-desc { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.7; }
-.entry-go { display: inline-flex; align-items: center; gap: 4px; margin-top: var(--sp-3); font-size: var(--fs-sm); color: var(--water); }
 
 /* ---------- 共建入口卡片 ---------- */
 .contribute-cta {
@@ -52,18 +36,10 @@
 /* ---------- 响应式 ---------- */
 @media (max-width: 900px) {
   .pv-quick, .pv-recommend { margin-top: var(--sp-5); }
-  .entry-section { margin-top: var(--sp-6); }
 }
 @media (max-width: 600px) {
-  .entry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); }
-  .entry-card { padding: var(--sp-4); min-height: 150px; }
-  .entry-title { font-size: 15px; }
-  .entry-desc { font-size: 12px; -webkit-line-clamp: 2; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden; }
   .contribute-cta { flex-direction: column; align-items: flex-start; gap: var(--sp-3); padding: var(--sp-4); border-radius: var(--r-lg); }
   .contribute-cta-icon { width: 46px; height: 46px; }
   .contribute-cta-text h2 { font-size: 19px; }
   .contribute-cta-btn { width: 100%; }
-}
-@media (max-width: 400px) {
-  .entry-grid { grid-template-columns: 1fr; }
 }
