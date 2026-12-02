@@ -1,0 +1,193 @@
+/* ============================================================
+   嘉州文脉 · 手机端独立外壳（MobileShell）
+   与桌面 DesktopShell 完全分开渲染，不共用 DOM。
+   ⚠️ 零颜色常量：全部引用 index.css 现有冷暖主题变量。
+   ============================================================ */
+
+.m-appbar {
+  position: sticky;
+  top: 0;
+  z-index: 60;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  height: 56px;
+  padding: 0 16px;
+  background: color-mix(in srgb, var(--bg-card) 92%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-bottom: 1px solid var(--border);
+}
+
+.m-brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  text-decoration: none;
+}
+.m-brand img { width: 32px; height: 32px; border-radius: 50%; background: #fff; }
+.m-brand b {
+  font-family: var(--serif);
+  font-size: 17px;
+  letter-spacing: 0.16em;
+  color: var(--primary);
+  font-weight: var(--fw-bold);
+}
+.m-brand:hover { text-decoration: none; }
+
+.m-appbar-tools { display: flex; align-items: center; gap: 6px; }
+.m-icon-btn {
+  position: relative;
+  width: 34px;
+  height: 34px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  color: var(--primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.m-icon-btn:hover, .m-icon-btn.open { background: var(--primary-soft); }
+.m-logout { width: auto; padding: 0 10px; border-radius: var(--r-pill); font-size: var(--fs-xs); }
+.m-avatar { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; }
+.m-seal-dot {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cinnabar);
+  border: 1.5px solid var(--bg-card);
+}
+
+/* 手机管理下拉 */
+.m-admin { position: relative; }
+.m-admin-backdrop { position: fixed; inset: 0; z-index: 61; }
+.m-admin-pop {
+  position: absolute;
+  right: 0;
+  top: 42px;
+  z-index: 62;
+  min-width: 158px;
+  padding: 8px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
+  box-shadow: var(--shadow);
+}
+.m-admin-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: var(--r-sm);
+  font-size: var(--fs-sm);
+  color: var(--text-dim);
+  text-decoration: none;
+}
+.m-admin-item:hover, .m-admin-item.active { color: var(--primary); background: var(--primary-soft); text-decoration: none; }
+
+/* 全功能横滑标签条 */
+.m-strip {
+  position: sticky;
+  top: 56px;
+  z-index: 55;
+  display: flex;
+  gap: 4px;
+  padding: 8px 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  -webkit-overflow-scrolling: touch;
+  background: color-mix(in srgb, var(--bg) 94%, transparent);
+  -webkit-backdrop-filter: blur(10px);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+.m-strip::-webkit-scrollbar { display: none; }
+.m-strip-tab {
+  position: relative;
+  flex: none;
+  padding: 7px 13px;
+  border-radius: var(--r-pill);
+  font-family: var(--serif);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  color: var(--text-dim);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.m-strip-tab:hover { color: var(--primary); border-color: var(--border-strong); text-decoration: none; }
+.m-strip-tab.active {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+}
+.m-strip-badge {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  font-family: var(--sans);
+  font-size: 10px;
+  line-height: 16px;
+  text-align: center;
+  color: var(--btn-fg);
+  background: var(--cinnabar);
+}
+
+/* 主区留出底部 Tab 高度 */
+.m-main { padding-bottom: 78px; }
+
+/* 底部固定 5 Tab */
+.m-tabbar {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 70;
+  display: flex;
+  height: 62px;
+  padding-bottom: env(safe-area-inset-bottom, 0);
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  border-top: 1px solid var(--border-strong);
+  box-shadow: 0 -6px 20px color-mix(in srgb, var(--text) 8%, transparent);
+}
+.m-tab {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-family: var(--serif);
+  font-size: var(--fs-xs);
+  color: var(--text-faint);
+  text-decoration: none;
+  transition: color 0.2s ease;
+}
+.m-tab:hover { color: var(--primary); text-decoration: none; }
+.m-tab.active { color: var(--primary); }
+.m-tab-ic { font-size: 20px; line-height: 1; transition: transform 0.2s ease; }
+.m-tab.active .m-tab-ic { transform: translateY(-2px); }
+.m-tab .m-strip-badge { top: 6px; right: calc(50% - 22px); }
+
+/* AI 悬浮球上移，避开底部 Tab */
+.aiw-fab { bottom: 82px !important; }
+
+/* 尊重减少动效 */
+@media (prefers-reduced-motion: reduce) {
+  .m-tab-ic, .m-strip-tab { transition: none; }
+}

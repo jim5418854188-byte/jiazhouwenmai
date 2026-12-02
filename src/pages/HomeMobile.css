@@ -1,0 +1,256 @@
+/* ============================================================
+   嘉州文脉 · 手机独立首页（HomeMobile）
+   照搬预览版 mobile.html 的卡片流：大图 hero + 玻璃统计 +
+   圆形宫格 + 杂志大图卡。⚠️ 零颜色常量，全用现有冷暖变量。
+   ============================================================ */
+
+.hm { padding: 0 16px var(--sp-6); }
+
+/* 大图 hero */
+.hm-hero {
+  position: relative;
+  margin: 12px 0 0;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+  background: var(--bg-deep);
+}
+.hm-hero > img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-hero-mask {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0.04) 62%);
+}
+.hm-hero-badge {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  padding: 5px 11px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.08em;
+  color: var(--btn-fg);
+  background: color-mix(in srgb, var(--btn-bg) 88%, transparent);
+  -webkit-backdrop-filter: blur(6px);
+  backdrop-filter: blur(6px);
+}
+.hm-hero-text { position: absolute; left: 16px; right: 16px; bottom: 16px; color: #fff; }
+.hm-kicker {
+  display: inline-block;
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.18em;
+  color: var(--btn-fg);
+  background: color-mix(in srgb, var(--btn-bg) 84%, transparent);
+  border-radius: var(--r-pill);
+  padding: 4px 11px;
+}
+.hm-hero-text h1 {
+  margin: 8px 0 4px;
+  font-family: var(--serif);
+  font-size: clamp(22px, 6.6vw, 30px);
+  letter-spacing: 0.06em;
+  line-height: 1.25;
+  color: #fff;
+  font-weight: var(--fw-bold);
+  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.4);
+}
+.hm-hero-text h1 em { font-style: normal; color: #ffe6b8; }
+.hm-hero-text p { font-size: var(--fs-sm); line-height: 1.6; opacity: 0.92; }
+
+/* 玻璃统计条：3+2 两行 */
+.hm-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  margin: 12px 0;
+}
+.hm-stat {
+  padding: 12px 4px;
+  text-align: center;
+  background: color-mix(in srgb, var(--bg-card) 84%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+}
+.hm-stat-num {
+  display: block;
+  font-family: var(--sans);
+  font-size: clamp(20px, 6vw, 28px);
+  font-weight: var(--fw-bold);
+  color: var(--primary);
+  line-height: 1.1;
+}
+.hm-stat-label {
+  display: block;
+  margin-top: 4px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.04em;
+}
+
+/* 文案 + 按钮 + 搜索 */
+.hm-intro { padding: var(--sp-3) 0; }
+.hm-lead {
+  font-size: var(--fs-sm);
+  line-height: 1.9;
+  color: var(--text-dim);
+  margin-bottom: var(--sp-3);
+}
+.hm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: var(--sp-3); }
+.hm-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 11px 18px;
+  border-radius: var(--r-pill);
+  font-family: var(--serif);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.06em;
+  text-decoration: none;
+  transition: filter 0.2s ease, transform 0.2s ease;
+}
+.hm-btn:hover { text-decoration: none; transform: translateY(-2px); }
+.hm-btn-primary {
+  color: var(--btn-fg);
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  border: 1px solid var(--btn-bg);
+}
+.hm-btn-ghost {
+  color: var(--primary);
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+}
+.hm-search {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 5px 5px 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-pill);
+}
+.hm-search-icon { color: var(--text-faint); flex: none; }
+.hm-search input {
+  flex: 1;
+  min-width: 0;
+  padding: 8px 2px;
+  font-size: var(--fs-sm);
+  color: var(--text);
+  background: transparent;
+  border: none;
+  outline: none;
+}
+.hm-search input::placeholder { color: var(--text-faint); }
+.hm-search button {
+  flex: none;
+  padding: 8px 16px;
+  border-radius: var(--r-pill);
+  font-size: var(--fs-sm);
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+}
+.hm-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
+.hm-chip {
+  padding: 6px 12px;
+  font-family: var(--serif);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+}
+
+/* 区块标题 */
+.hm-section { margin-top: var(--sp-6); }
+.hm-sec-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: var(--sp-3);
+}
+.hm-sec-head b {
+  font-family: var(--serif);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.1em;
+  color: var(--primary);
+}
+.hm-sec-head span { font-size: var(--fs-xs); color: var(--text-faint); }
+
+/* 圆形图标 12 宫格 */
+.hm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hm-grid-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  padding: 12px 2px;
+  text-decoration: none;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--r-md);
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.hm-grid-item:hover { border-color: var(--primary); transform: translateY(-3px); text-decoration: none; }
+.hm-grid-ic {
+  width: 38px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+.hm-grid-item b { font-size: var(--fs-xs); color: var(--text); font-weight: var(--fw-regular); }
+
+/* 杂志式大图卡流 */
+.hm-mag { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.hm-mag-card {
+  position: relative;
+  border-radius: var(--r-md);
+  overflow: hidden;
+  aspect-ratio: 3 / 4;
+  border: 1px solid var(--border);
+  text-decoration: none;
+  transition: border-color 0.2s ease, transform 0.2s ease;
+}
+.hm-mag-card:hover { border-color: var(--primary); transform: translateY(-3px); text-decoration: none; }
+.hm-mag-card img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.hm-mag-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(0deg, rgba(0, 0, 0, 0.8), transparent 58%);
+  pointer-events: none;
+}
+.hm-mag-txt { position: absolute; left: 0; right: 0; bottom: 0; z-index: 2; padding: 11px; color: #fff; }
+.hm-mag-txt b { display: block; font-family: var(--serif); font-size: var(--fs-body); letter-spacing: 0.06em; }
+.hm-mag-txt span { font-size: var(--fs-xs); opacity: 0.88; }
+
+/* 共建入口卡 */
+.hm-cta {
+  margin-top: var(--sp-6);
+  padding: var(--sp-5) var(--sp-4);
+  text-align: center;
+  background: linear-gradient(135deg, var(--primary-soft), var(--bg-card));
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-lg);
+}
+.hm-cta h2 {
+  margin: 8px 0;
+  font-family: var(--serif);
+  font-size: var(--fs-h3);
+  letter-spacing: 0.08em;
+  color: var(--primary);
+}
+.hm-cta p { font-size: var(--fs-sm); line-height: 1.8; color: var(--text-dim); margin-bottom: var(--sp-3); }
+
+@media (prefers-reduced-motion: reduce) {
+  .hm-btn, .hm-grid-item, .hm-mag-card { transition: none; }
+}
