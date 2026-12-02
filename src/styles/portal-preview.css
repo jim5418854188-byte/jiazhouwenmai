@@ -44,13 +44,14 @@
 .pv-hero {
   position: relative;
   display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
+  /* 左文右图：图片列固定窄栏（≈400px），文案吃剩余空间，两者之间留出大块呼吸感 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
   grid-template-rows: auto auto;
-  gap: var(--sp-6) var(--sp-7);
+  gap: var(--sp-6) clamp(32px, 5vw, 72px);
   align-items: center;
   min-height: calc(100vh - 150px);
-  /* pv-hero-inner 用 display:contents，容器内边距需在这里补回，宽度对齐 .container(1200px) */
-  padding: var(--sp-8) max(24px, calc((100vw - 1248px) / 2)) var(--sp-7);
+  /* 文案往左靠：左右留白只保留窄边距，不再按 1248 容器居中 */
+  padding: var(--sp-8) clamp(20px, 3.2vw, 68px) var(--sp-7);
   overflow: hidden;
 }
 .pv-hero-copy { position: relative; z-index: 1; max-width: 680px; }
@@ -183,7 +184,7 @@
   z-index: 1;
   justify-self: end;
   width: 100%;
-  max-width: 540px;
+  max-width: 400px;
   border-radius: var(--r-xl);
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -191,7 +192,9 @@
 }
 .pv-hero-art img {
   width: 100%;
-  height: clamp(280px, 40vh, 430px);
+  height: auto;
+  /* 图片高度跟着窄栏走，比例压扁一点，不再撑到 430px 那么高 */
+  aspect-ratio: 5 / 3;
   object-fit: cover;
   display: block;
 }
@@ -347,6 +350,18 @@
    手机端：顶部 appbar + 底部 Tab
    ============================================================ */
 .pv-tabbar { display: none; }
+
+/* 平板窄桌面：图片栏再收一档，别把文案挤成窄条 */
+@media (max-width: 1100px) {
+  .pv-hero {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 320px);
+    gap: var(--sp-6) var(--sp-5);
+  }
+  .pv-hero-art { max-width: 320px; }
+  .pv-hero-copy,
+  .pv-lead,
+  .pv-audience { max-width: 100%; }
+}
 
 @media (max-width: 900px) {
   /* 沉浸首屏：大图卡片在上、文案在下，单栏 */
