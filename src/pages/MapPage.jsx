@@ -5,6 +5,8 @@ import L from 'leaflet'
 import { Search, ChevronRight, RotateCcw, X } from 'lucide-react'
 import counties from '../data/counties.json'
 import geojson from '../data/leshan-bound.json'
+import customs from '../data/customs.json'
+import timeline from '../data/timeline.json'
 import { useCatalog } from '../api/catalog'
 import 'leaflet/dist/leaflet.css'
 import './MapPage.css'
@@ -26,11 +28,11 @@ function makeDot(color, size = 20) {
   })
 }
 const ICON = {
-  relics: makeDot('#c9a961'),
-  heritage: makeDot('#c04a3e'),
-  scenic: makeDot('#6fa0a6'),
-  foods: makeDot('#b07d4a', 16),
-  figures: makeDot('#7a6b8f', 16),
+  relics: makeDot('#c9a961', 16),
+  heritage: makeDot('#c04a3e', 16),
+  scenic: makeDot('#6fa0a6', 16),
+  foods: makeDot('#b07d4a', 13),
+  figures: makeDot('#7a6b8f', 13),
 }
 
 const TYPES = [
@@ -43,14 +45,60 @@ const TYPES = [
 ]
 const DOT_COLOR = { relics: '#c9a961', heritage: '#c04a3e', scenic: '#6fa0a6', foods: '#b07d4a', figures: '#7a6b8f' }
 
+// 区县填色：两套冷暖主题各一组（深色=墨底赭金，浅色=青白水墨）
+// 区县填色：跟随本站冷暖两套配色（暖=宣纸米+赭粉，冷=青白+墨青）
+const MAP_COLORS = {
+  warm: { fill: '#dcc7a6', fillOn: '#b06a70', line: '#b3926b', lineOn: '#8f4b55' },
+  cool: { fill: '#bfd3d5', fillOn: '#2f5f66', line: '#7fa2a6', lineOn: '#1f4449' },
+}
+
+// 右栏统计的固定顺序与标签（对齐预览版：文保/非遗/人物/民俗/美食/景区/大事）
+const STAT_ROWS = [
+  { k: 'relics', label: '文保' },
+  { k: 'heritage', label: '非遗' },
+  { k: 'figures', label: '人物' },
+  { k: 'customs', label: '民俗' },
+  { k: 'foods', label: '美食' },
+  { k: 'scenic', label: '景区' },
+  { k: 'timeline', label: '大事' },
+]
+const STAT_KEYS = STAT_ROWS.map(r => r.k)
+
 const INITIAL_ZOOM = typeof window !== 'undefined' && window.innerWidth < 760 ? 8 : 9
+
+const boundsOf = (id) => {
+  const adcode = adcodeMap[id]
+  const feat = geojson.features.find(f => f.properties.adcode === adcode)
+  return feat ? L.geoJSON(feat).getBounds() : null
+}
+
+/** 初始把整幅 11 区县铺满地图卡（无底图舆图，边界自适应） */
+function FitBounds() {
+  const map = useMap()
+  useEffect(() => {
+    const run = () => {
+      map.invalidateSize()
+      const b = L.geoJSON(geojson).getBounds()
+      if (b.isValid()) map.fitBounds(b, { padding: [8, 8] })
+    }
+    // 等容器拿到真实尺寸（进场门收起、字体加载后高度会变）再适配
+    const t1 = setTimeout(run, 260)
+    const t2 = setTimeout(run, 900)
+    return () => { clearTimeout(t1); clearTimeout(t2) }
+  }, [map])
+  return null
+}
 
 function MapController({ selectedCounty }) {
   const map = useMap()
   useEffect(() => {
-    if (!selectedCounty) return
-    const c = counties.find(x => x.id === selectedCounty)
-    if (c) map.flyTo([c.lat, c.lng], 11, { duration: 1.1 })
+    if (!selectedCounty) {
+      const b = L.geoJSON(geojson).getBounds()
+      if (b.isValid()) map.flyToBounds(b, { padding: [8, 8], duration: 1 })
+      return
+    }
+    const b = boundsOf(selectedCounty)
+    if (b && b.isValid()) map.flyToBounds(b, { padding: [34, 34], duration: 1.1, maxZoom: 12 })
   }, [selectedCounty, map])
   return null
 }
@@ -72,11 +120,10 @@ function MapResizer() {
 }
 
 function ResetButton({ onReset }) {
-  const map = useMap()
   return (
     <button
       className="map-reset leaflet-control"
-      onClick={() => { map.flyTo([29.35, 103.72], 9, { duration: 1 }); onReset() }}
+      onClick={onReset}
       title="重置视图"
     >
       <RotateCcw size={16} />
@@ -118,6 +165,20 @@ export default function MapPage() {
   const [foods] = useCatalog('foods')
   const [figures] = useCatalog('figures')
 
+  // 冷暖主题：切换时重算区县填色（GeoJSON 靠 key 重建）
+  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'cool' ? 'cool' : 'warm'))
+  useEffect(() => {
+    const onSync = (e) => setTheme(e.detail === 'cool' ? 'cool' : 'warm')
+    window.addEventListener('jz-theme-sync', onSync)
+    return () => window.removeEventListener('jz-theme-sync', onSync)
+  }, [])
+  const mapColors = MAP_COLORS[theme]
+
+  const pools = useMemo(
+    () => ({ relics, heritage, scenic, foods, figures, customs, timeline }),
+    [relics, heritage, scenic, foods, figures],
+  )
+
   const pickCounty = (id) => {
     setSelectedCounty(id)
     if (window.innerWidth < 760) window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -146,38 +207,42 @@ export default function MapPage() {
     const cid = adcodeToId[feature.properties.adcode]
     const active = cid === selectedCounty
     return {
-      fillColor: active ? '#c9a961' : '#6fa0a6',
-      fillOpacity: active ? 0.30 : 0.11,
-      color: '#c9a961',
-      weight: active ? 2.4 : 1.5,
-      opacity: active ? 0.95 : 0.72,
+      fillColor: active ? mapColors.fillOn : mapColors.fill,
+      fillOpacity: active ? 0.95 : 0.88,
+      color: active ? mapColors.lineOn : mapColors.line,
+      weight: active ? 2 : 1.2,
+      opacity: active ? 1 : 0.8,
     }
   }
 
   const onEachFeature = (feature, layer) => {
-    layer.bindTooltip(feature.properties.name, { className: 'map-tooltip', direction: 'top' })
+    const cid = adcodeToId[feature.properties.adcode]
+    layer.bindTooltip(feature.properties.name, {
+      permanent: true,
+      direction: 'center',
+      className: 'map-label' + (cid === selectedCounty ? ' on' : ''),
+      opacity: 1,
+    })
     layer.on({
-      click: () => setSelectedCounty(adcodeToId[feature.properties.adcode]),
-      mouseover: (e) => e.target.setStyle({ fillOpacity: 0.28, weight: 1.6 }),
+      click: () => setSelectedCounty(cid),
+      mouseover: (e) => e.target.setStyle({ fillOpacity: cid === selectedCounty ? 1 : 0.98, weight: 1.6 }),
       mouseout: (e) => geoLayerRef.current && geoLayerRef.current.resetStyle(e.target),
     })
   }
 
   const countOf = (kind, id) => {
-    const pool = { relics, heritage, scenic, foods, figures }[kind] || []
+    const pool = pools[kind] || []
     return id ? pool.filter(x => x.county === id).length : pool.length
   }
-  const countyTotal = (id) => ['relics', 'heritage', 'scenic', 'foods', 'figures']
-    .reduce((sum, k) => sum + countOf(k, id), 0)
+  const countyTotal = (id) => STAT_KEYS.reduce((sum, k) => sum + countOf(k, id), 0)
 
-  const BAR_LABELS = { relics: '文保', heritage: '非遗', scenic: '景区', foods: '美食', figures: '人物' }
   const barRows = useMemo(() => {
-    const keys = Object.keys(BAR_LABELS).filter(k => countOf(k, selectedCounty) > 0)
-    if (!keys.length) return []
-    const max = Math.max(...keys.map(k => countOf(k, selectedCounty)))
-    return keys.map(k => ({
-      k, label: BAR_LABELS[k], n: countOf(k, selectedCounty),
-      pct: Math.round((countOf(k, selectedCounty) / max) * 100),
+    const nums = STAT_ROWS.map(r => countOf(r.k, selectedCounty))
+    if (!nums.some(n => n > 0)) return []
+    const max = Math.max(...nums, 1)
+    return STAT_ROWS.map((r, i) => ({
+      k: r.k, label: r.label, n: nums[i],
+      pct: Math.round((nums[i] / max) * 100),
     }))
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [selectedCounty, relics, heritage, scenic, foods, figures])
@@ -283,6 +348,8 @@ export default function MapPage() {
               zoom={INITIAL_ZOOM}
               minZoom={7}
               maxZoom={16}
+              zoomSnap={0.1}
+              zoomDelta={0.5}
               scrollWheelZoom
               className="map-container"
               zoomControl={false}
@@ -290,11 +357,12 @@ export default function MapPage() {
             >
               <GeoJSON
                 ref={geoLayerRef}
-                key={selectedCounty || 'none'}
+                key={`${selectedCounty || 'none'}-${theme}`}
                 data={geojson}
                 style={geoStyle}
                 onEachFeature={onEachFeature}
               />
+              <FitBounds />
 
               {show('relics') && relicPoints.map(r => (
                 <Marker key={r.id} position={[r.lat, r.lng]} icon={ICON.relics} eventHandlers={{ click: () => narrow && setActive({ kind: 'relics', id: r.id }) }}>
@@ -407,53 +475,57 @@ export default function MapPage() {
         <aside className="pv-map-side">
           <div className="ctitle">{selectedName || '全域总览'}</div>
           <div className="chint">
-            {selectedName ? `${selectedName} · 共 ${countyTotal(selectedCounty)} 条真实条目` : '点击左侧区县或下方列表查看明细'}
+            {selectedName ? '真实资源分布 · 点击其他区县切换' : '全市真实资源总览 · 点地图或下方列表选区县'}
           </div>
 
-          {barRows.length > 0 ? (
-            <>
-              {barRows.map(r => (
-                <div className="pv-bar-row" key={r.k}>
-                  <div className="bl"><span>{r.label}</span><b>{r.n}</b></div>
-                  <div className="pv-bar"><i style={{ width: `${r.pct}%` }} /></div>
+          <div className="map-stats">
+            {barRows.length > 0 ? (
+              <>
+                {barRows.map(r => (
+                  <div className="pv-bar-row" key={r.k}>
+                    <div className="bl"><span>{r.label}</span><b>{r.n}</b></div>
+                    <div className="pv-bar"><i style={{ width: `${r.pct}%` }} /></div>
+                  </div>
+                ))}
+                <div className="map-stats-total">
+                  <span>合计</span>
+                  <b>{countyTotal(selectedCounty)} 条</b>
                 </div>
-              ))}
-              <div className="pv-bar-row" style={{ marginTop: 6 }}>
-                <div className="bl">
-                  <span style={{ color: 'var(--primary)' }}>合计</span>
-                  <b style={{ color: 'var(--primary)', fontSize: 16 }}>{countyTotal(selectedCounty)} 条</b>
-                </div>
-              </div>
-            </>
-          ) : (
-            <div className="pv-hint">该区县暂无逐条归类数据，可在资源库按区县筛选查看。</div>
-          )}
-
-          <div className="map-county-grid">
-            {counties.map(c => (
-              <div
-                key={c.id}
-                className={'map-county' + (selectedCounty === c.id ? ' on' : '')}
-                onClick={() => pickCounty(c.id)}
-              >
-                <span className="nm">{c.name}</span>
-                <span className="ct">{countyTotal(c.id)}</span>
-                <button
-                  className="go"
-                  onClick={(e) => { e.stopPropagation(); navigate(`/county/${c.id}`) }}
-                  title="进入区县档案"
-                >
-                  <ChevronRight size={13} />
-                </button>
-              </div>
-            ))}
+              </>
+            ) : (
+              <div className="pv-hint">该区县暂无逐条归类数据，可在资源库按区县筛选查看。</div>
+            )}
           </div>
 
           <div className="pv-map-note">
-            数据来源：乐山市 11 区县真实行政边界；资源条数由项目内 5 类真实条目按区县字段统计得出。<br />
-            所有条目出处见「资源库」对应卡片。
+            数据来源：乐山市 11 区县真实行政边界；资源条数由项目内 7 类真实条目按区县字段统计得出。<br />
+            标注点位仅含文物、非遗、景区、美食、人物五类；所有条目出处见「资源库」对应卡片。
           </div>
         </aside>
+      </div>
+
+      {/* 区县快捷切换：横排 chips，不占右栏统计的位置 */}
+      <div className="map-county-strip">
+        <span className="map-county-strip-label">区县切换</span>
+        <div className="map-county-grid">
+          {counties.map(c => (
+            <div
+              key={c.id}
+              className={'map-county' + (selectedCounty === c.id ? ' on' : '')}
+              onClick={() => pickCounty(c.id)}
+              title={`${c.name} · ${countyTotal(c.id)} 条资源`}
+            >
+              <span className="nm">{c.name}</span>
+              <button
+                className="go"
+                onClick={(e) => { e.stopPropagation(); navigate(`/county/${c.id}`) }}
+                title="进入区县档案"
+              >
+                <ChevronRight size={13} />
+              </button>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )

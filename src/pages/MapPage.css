@@ -56,38 +56,42 @@
 .map-legend-tip { color: var(--text-faint); margin-left: auto; }
 
 /* ---------- 地图画布 ---------- */
+/* 舆图底色：暖=墨褐，冷=青白（与 JS 里的 MAP_COLORS 填色配套） */
 .map-stage {
+  --map-bg: #fffdf6;
   position: relative;
-  height: 620px;
-  border-radius: 12px;
+  height: 600px;
+  border-radius: 14px;
   overflow: hidden;
+  background: var(--map-bg);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent);
 }
+:root[data-theme="cool"] .map-stage { --map-bg: #f7fbfb; }
+
 .map-container {
   width: 100%;
   height: 100%;
-  /* 宣纸底 + 经纬网格：浅色主题下仍是一张"舆图"，不依赖在线瓦片 */
-  background:
-    repeating-linear-gradient(0deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 1px, transparent 1px 46px),
-    repeating-linear-gradient(90deg, color-mix(in srgb, var(--primary) 7%, transparent) 0 1px, transparent 1px 46px),
-    var(--bg-deep);
+  /* 无在线瓦片：纯色舆图底，区县多边形由 GeoJSON 绘制 */
+  background: var(--map-bg);
 }
 
 /* 重置按钮 */
-.map-reset {
+.pv .map-reset {
   position: absolute;
   top: 14px;
   right: 14px;
   z-index: 1000;
   display: flex;
-  padding: 9px;
-  background: var(--bg-card);
+  padding: 8px;
+  background: color-mix(in srgb, var(--bg-card) 88%, transparent);
   color: var(--primary);
   border: 1px solid var(--border-strong);
-  border-radius: 8px;
+  border-radius: 50%;
   cursor: pointer;
   transition: 0.2s;
+  box-shadow: 0 2px 8px color-mix(in srgb, #000 10%, transparent);
 }
-.map-reset:hover { background: var(--btn-bg); color: var(--btn-fg); }
+.pv .map-reset:hover { background: var(--btn-bg); color: var(--btn-fg); }
 
 /* 点位圆点 */
 .map-dot { background: transparent; border: none; }
@@ -97,8 +101,8 @@
   height: 14px;
   border-radius: 50%;
   background: var(--dot);
-  border: 2px solid var(--bg-card);
-  box-shadow: 0 0 0 3px color-mix(in srgb, var(--dot) 26%, transparent), 0 0 10px var(--dot);
+  border: 1.5px solid var(--map-bg);
+  box-shadow: 0 0 0 2px color-mix(in srgb, var(--dot) 22%, transparent), 0 0 7px color-mix(in srgb, var(--dot) 75%, transparent);
   transition: transform 0.15s ease;
 }
 .map-dot:hover span { transform: scale(1.35); }
@@ -115,6 +119,31 @@
   box-shadow: var(--shadow);
 }
 .leaflet-tooltip.map-tooltip::before { display: none; }
+
+/* 区县名永久标签（居中压在多边形上，不挡点击） */
+.leaflet-tooltip.map-label {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+  pointer-events: none;
+  font-family: var(--serif);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 2px;
+  color: #3b2f26;
+  text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75);
+  white-space: nowrap;
+}
+.leaflet-tooltip.map-label::before { display: none; }
+.leaflet-tooltip.map-label.on {
+  color: #fffaf3;
+  font-weight: 700;
+  letter-spacing: 2.5px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+}
+:root[data-theme="cool"] .leaflet-tooltip.map-label { color: #26464b; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7); }
+:root[data-theme="cool"] .leaflet-tooltip.map-label.on { color: #f4fbfb; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 
 /* popup 卡片（保留自绘结构，不劫持内部定位） */
 .leaflet-popup-content-wrapper {
@@ -185,7 +214,74 @@
 }
 .map-pop-btn:hover { filter: brightness(1.08); }
 
-/* ---------- 右栏区县列表 ---------- */
+/* ---------- 地图卡 / 右栏统计（压过 preview-ui 的基础皮肤） ---------- */
+.pv .pv-map-box { padding: 10px; border-radius: 18px; }
+.pv .pv-map-side { padding: 26px 26px 22px; min-height: 620px; justify-content: flex-start; }
+.pv .pv-map-side .ctitle { font-size: 26px; letter-spacing: 3px; }
+.pv .pv-map-side .chint { margin-bottom: 20px; }
+
+.map-stats { flex: 1 1 auto; min-height: 0; }
+.map-stats .pv-bar-row { margin-bottom: 14px; }
+.map-stats .pv-bar-row:last-of-type { margin-bottom: 0; }
+.map-stats .pv-bar-row .bl { font-size: 13px; margin-bottom: 7px; }
+.map-stats .pv-bar-row .bl b { font-size: 13px; }
+.map-stats .pv-bar {
+  height: 8px;
+  background: color-mix(in srgb, var(--text) 9%, transparent);
+}
+.map-stats .pv-bar i {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--primary) 72%, #ffffff), var(--primary));
+}
+
+.map-stats-total {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-top: 16px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+.map-stats-total span { font-size: 13px; color: var(--text-dim); letter-spacing: 1px; }
+.map-stats-total b { font-family: var(--sans); font-size: 17px; color: var(--primary); }
+
+/* ---------- 区县快捷切换（横排 chips） ---------- */
+.map-county-strip {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 18px;
+}
+.map-county-strip-label {
+  flex: none;
+  font-size: 12px;
+  letter-spacing: 2px;
+  color: var(--text-faint);
+  font-family: var(--sans);
+}
+.map-county-strip .map-county-grid {
+  display: flex;
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+  align-items: center;
+  align-content: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+.map-county-strip .map-county {
+  padding: 7px 14px;
+  height: 34px;
+  border-radius: 999px;
+  flex: 0 0 auto;
+  align-self: center;
+  gap: 7px;
+  min-width: max-content;
+}
+.map-county-strip .map-county .nm { flex: none; font-size: 12.5px; }
+
+/* ---------- 右栏区县列表（旧结构，保留兜底） ---------- */
 .map-county-grid {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -306,16 +402,28 @@
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1100px) {
-  .map-stage { height: 520px; }
+  .map-stage { height: 560px; }
+  .pv .pv-map-side { padding: 22px; min-height: 580px; }
 }
 @media (max-width: 900px) {
   .map-legend-tip { margin-left: 0; width: 100%; }
-  .map-county-grid { grid-template-columns: repeat(3, 1fr); }
+  .map-stage { height: 460px; }
+  .pv .pv-map-side { min-height: 0; }
+  .map-county-strip { flex-direction: column; align-items: stretch; gap: 8px; }
+  .map-county-strip .map-county-grid {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    padding-bottom: 4px;
+    scrollbar-width: none;
+  }
+  .map-county-strip .map-county-grid::-webkit-scrollbar { display: none; }
 }
 @media (max-width: 760px) {
   .map-toolbar { gap: 10px; }
   .map-search { flex-basis: 100%; padding: 9px 13px; }
-  .map-stage { height: 58vh; min-height: 340px; }
-  .map-county-grid { grid-template-columns: repeat(2, 1fr); }
-  .map-reset { top: 10px; right: 10px; padding: 7px; }
+  .map-stage { height: 56vh; min-height: 340px; }
+  .pv .map-reset { top: 10px; right: 10px; padding: 6px; }
+  .leaflet-tooltip.map-label { font-size: 11px; letter-spacing: 1px; }
+  .pv .pv-map-side { padding: 20px 18px; }
+  .pv .pv-map-side .ctitle { font-size: 22px; }
 }
