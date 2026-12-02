@@ -30,8 +30,8 @@
 .pv-hero {
   position: relative;
   display: grid;
-  /* 左文右图：图片列固定窄栏（≈400px），文案吃剩余空间，两者之间留出大块呼吸感 */
-  grid-template-columns: minmax(0, 1fr) minmax(0, 400px);
+  /* 左文右图：图片列固定 500.56px（图 500.56×354），文案吃剩余空间，两者之间留出大块呼吸感 */
+  grid-template-columns: minmax(0, 1fr) minmax(0, 500.56px);
   grid-template-rows: auto auto;
   gap: var(--sp-6) clamp(32px, 5vw, 72px);
   align-items: center;
@@ -170,7 +170,7 @@
   z-index: 1;
   justify-self: end;
   width: 100%;
-  max-width: 400px;
+  max-width: 500.56px;
   border-radius: var(--r-xl);
   overflow: hidden;
   border: 1px solid var(--border-strong);
@@ -179,8 +179,8 @@
 .pv-hero-art img {
   width: 100%;
   height: auto;
-  /* 图片高度跟着窄栏走，比例压扁一点，不再撑到 430px 那么高 */
-  aspect-ratio: 5 / 3;
+  /* 图片按 500.56×354 的比例铺满窄栏，不再撑到 430px 那么高 */
+  aspect-ratio: 500.56 / 354;
   object-fit: cover;
   display: block;
 }
