@@ -65,7 +65,7 @@ export default function MomentReview() {
 
   return (
     <div className="mr">
-      <div className="container mr-body">
+      <div className="mr-body">
         {msg && <div className="mr-flash">{msg}</div>}
         <p className="mr-tip">
           研学动态审核：通过后将公开显示在「研学圈」；驳回需写明理由，发布者可在"我的动态"看到。

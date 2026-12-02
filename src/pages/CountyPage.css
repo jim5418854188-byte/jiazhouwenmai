@@ -1,430 +1,265 @@
-/* ============================================================
-   区县主页 · 一县一档
-   ============================================================ */
+/* 区县档案 /county/:id —— 对齐比赛预览版：左图右沿革 + 玻璃统计条 + 卡片墙 */
 
-.county { width: 100%; padding-bottom: 90px; }
+.county { padding-bottom: 72px; }
 
-/* ---------- 顶部大图 ---------- */
+/* 返回：实心胶囊 */
+.county .cy-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  color: var(--btn-fg);
+  border: 0;
+  border-radius: 22px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: 0.2s;
+}
+.county .cy-back:hover { filter: brightness(1.07); }
+
+/* ---------- 标签 ---------- */
+.cy-tags { display: flex; gap: 8px; flex-wrap: wrap; margin: -14px 0 22px; }
+.cy-tag {
+  font-size: 11px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  border-radius: 20px;
+  padding: 4px 13px;
+}
+
+/* ---------- 左图右沿革 ---------- */
 .cy-hero {
-  position: relative;
-  height: 460px;
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 20px;
+  align-items: start;
+  margin-bottom: 20px;
+}
+.cy-hero-fig {
+  border-radius: 18px;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  min-height: 280px;
 }
 .cy-hero-img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  min-height: 280px;
+  max-height: 380px;
   object-fit: cover;
+  display: block;
 }
-.cy-hero-mask {
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, var(--bg-deep) 0%, var(--bg-deep) 16%, rgba(26, 36, 40, 0.5) 52%, rgba(26, 36, 40, 0.3) 100%),
-    linear-gradient(to right, rgba(26, 36, 40, 0.55), transparent 55%);
-}
-.cy-hero-inner { position: relative; z-index: 2; padding-bottom: 44px; }
-
-.cy-crumb {
+.county .cy-history h3 {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.85);
-  letter-spacing: 1px;
-  margin-bottom: 18px;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
-}
-.cy-crumb:hover { color: #fff; }
-
-.cy-name {
-  font-size: clamp(34px, 5vw, 54px);
-  letter-spacing: 6px;
-  line-height: 1.15;
-  margin-bottom: 14px;
-  color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
-}
-
-.cy-intro {
-  font-size: 15.5px;
-  line-height: 1.95;
-  color: var(--text);
-  max-width: 720px;
-  margin-bottom: 18px;
-}
-
-.cy-tags { display: flex; flex-wrap: wrap; gap: 10px; }
-.cy-tag {
-  font-size: 12.5px;
-  letter-spacing: 1px;
-  color: var(--water);
-  border: 1px solid rgba(111, 160, 166, 0.35);
-  border-radius: 4px;
-  padding: 3px 12px;
-}
-
-/* ---------- 主体容器 ---------- */
-.cy-content { margin-top: 48px; }
-
-/* ---------- 建置沿革 ---------- */
-.cy-history {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 26px 28px;
-  margin-bottom: 26px;
-  position: relative;
-}
-.cy-history::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 26px;
-  bottom: 26px;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: linear-gradient(to bottom, var(--primary), transparent);
-}
-.cy-history-text {
-  font-size: 15.5px;
-  line-height: 2;
-  color: var(--text);
-  text-align: justify;
-}
-.cy-coord {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  margin-top: 16px;
-  font-size: 13.5px;
-  color: var(--text-faint);
-  letter-spacing: 0.5px;
-}
-.cy-coord svg { color: var(--primary); }
-
-/* ---------- 统计条 ---------- */
-.cy-stats {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
-  margin-bottom: 46px;
-}
-.cy-stats > div {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 20px 12px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  transition: all 0.25s ease;
-}
-.cy-stats > div:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-3px);
-}
-.cy-stats svg { color: var(--primary); margin-bottom: 2px; }
-.cy-stats b {
   font-family: var(--serif);
-  font-size: 26px;
-  font-weight: 600;
-  color: var(--primary);
-  line-height: 1;
-}
-.cy-stats span {
-  font-size: 13px;
-  color: var(--text-dim);
-  letter-spacing: 1px;
-}
-
-/* ---------- 分区标题 ---------- */
-.cy-section { margin-bottom: 52px; }
-.cy-h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 21px;
-  letter-spacing: 3px;
-  margin-bottom: 22px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.cy-h2 svg { color: var(--primary); }
-.cy-count {
-  margin-left: auto;
-  font-family: var(--serif);
-  font-size: 14px;
-  letter-spacing: 0;
-  color: var(--text-faint);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 1px 11px;
-}
-
-/* ---------- 卡片网格（文物 / 非遗 / 民俗） ---------- */
-.cy-grid {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 20px;
-}
-.cy-card {
-  display: block;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-  transition: all 0.28s ease;
-}
-.cy-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-5px);
-  box-shadow: var(--shadow);
-}
-.cy-card-img {
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: var(--bg-deep);
-}
-.cy-card-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.5s ease;
-}
-.cy-card:hover .cy-card-img img { transform: scale(1.07); }
-
-.cy-card-body { padding: 16px 18px 18px; }
-.cy-card-level {
-  display: inline-block;
-  font-size: 11.5px;
+  font-size: 18px;
   letter-spacing: 1.5px;
   color: var(--primary);
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 3px;
-  padding: 2px 9px;
-  margin-bottom: 10px;
+  margin: 0 0 13px;
+  font-weight: 600;
 }
-.cy-card-body h3 {
-  font-size: 17px;
-  letter-spacing: 2px;
-  margin-bottom: 8px;
-  color: var(--primary);
-}
-.cy-card-body p {
-  font-size: 13.5px;
-  line-height: 1.8;
+.cy-history-text {
+  font-size: 13px;
   color: var(--text-dim);
-  display: -webkit-box;
-  -webkit-line-clamp: 3;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
+  line-height: 2.05;
+  margin: 0 0 14px;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
+.cy-coord {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--text-faint);
+  margin: 0 0 12px;
+  font-family: var(--sans);
+}
+.cy-src {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11px;
+  color: var(--primary);
+  text-decoration: none;
+  border-top: 1px dashed var(--border);
+  padding-top: 11px;
+  overflow-wrap: anywhere;
+}
+.cy-src:hover { text-decoration: underline; }
+
+/* ---------- 统计条 ---------- */
+.cy-stats { margin-bottom: 8px; }
+.cy-stats .n { font-size: 28px; }
+
+/* ---------- 分区 ---------- */
+.cy-section { margin-top: 30px; }
+.cy .cy-h2,
+.county .cy-h2 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: 2px;
+  color: var(--primary);
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+.cy-h2 svg { flex: none; opacity: 0.85; }
+.cy-count {
+  font-family: var(--sans);
+  font-size: 11px;
+  letter-spacing: 0;
+  color: var(--text-dim);
+  background: color-mix(in srgb, var(--primary) 10%, transparent);
+  border-radius: 20px;
+  padding: 2px 9px;
+}
+
+/* 卡片墙 */
+.cy-grid.pv-cards { grid-template-columns: repeat(4, 1fr); }
+.cy-card { text-decoration: none; }
+.cy-card .pv-card-label { color: var(--cinnabar); }
+.cy-card .pv-card-body p { -webkit-line-clamp: 2; }
 .cy-card-more {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
-  margin-top: 12px;
-  font-size: 13px;
-  color: var(--water);
-  transition: gap 0.25s ease;
-}
-.cy-card:hover .cy-card-more { gap: 9px; }
-
-/* 民俗卡（无链接态） */
-.cy-custom .cy-card-level { color: var(--cinnabar); border-color: rgba(192, 74, 62, 0.35); }
-
-/* ---------- 历史人物 ---------- */
-.cy-figures {
-  display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
-}
-.cy-figure {
-  display: flex;
-  gap: 18px;
-  align-items: flex-start;
-  padding: 18px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  transition: all 0.28s ease;
-}
-.cy-figure:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-3px);
-}
-.cy-figure-img {
-  flex-shrink: 0;
-  width: 88px;
-  height: 88px;
-  border-radius: 50%;
-  overflow: hidden;
-  border: 2px solid var(--border-strong);
-  background: var(--bg-deep);
-}
-.cy-figure-img img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  filter: grayscale(0.35) sepia(0.18);
-  transition: filter 0.4s ease;
-}
-.cy-figure:hover .cy-figure-img img { filter: none; }
-.cy-figure-body h3 {
-  font-size: 18px;
-  letter-spacing: 2px;
-  margin-bottom: 4px;
-}
-.cy-figure-dy {
-  display: inline-block;
-  font-size: 12px;
-  color: var(--water);
-  letter-spacing: 1px;
-  margin-bottom: 8px;
-}
-.cy-figure-body p {
-  font-size: 13.5px;
-  line-height: 1.8;
-  color: var(--text-dim);
-}
-.cy-figure-story {
-  margin-top: 8px;
-  padding-left: 12px;
-  border-left: 2px solid var(--border-strong);
-  color: var(--text-faint);
-}
-.cy-figure-src {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  margin-top: 8px;
-  font-size: 12px;
-  color: var(--text-faint);
-}
-.cy-figure-src:hover { color: var(--primary); }
-
-/* 分区末尾的跨板块跳转（历史人物 → 乡土名人谱） */
-.cy-more-link {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 16px;
-  padding: 8px 16px;
-  font-size: 13.5px;
+  gap: 3px;
+  margin-top: auto;
+  padding-top: 10px;
+  font-size: 11px;
   color: var(--primary);
-  border: 1px solid var(--border-strong);
-  border-radius: 999px;
-  background: var(--primary-soft);
-  transition: all 0.22s ease;
 }
-.cy-more-link:hover {
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-}
+.cy-custom { cursor: default; }
 
-.cy-src {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  margin-top: 10px;
-  font-size: 12px;
-  color: var(--text-faint);
-}
-.cy-src:hover { color: var(--primary); }
-
-/* ---------- 本县大事记 ---------- */
+/* 大事记 */
 .cy-timeline {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-  padding-left: 20px;
-  border-left: 1px solid var(--border-strong);
+  display: grid;
+  gap: 10px;
+  border-left: 1px solid var(--border);
+  padding-left: 18px;
 }
-.cy-tl-item {
-  position: relative;
-  display: flex;
-  gap: 16px;
-  align-items: flex-start;
-  padding: 12px 16px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  transition: border-color 0.25s ease;
-}
-.cy-tl-item::before {
-  content: "";
+.cy-tl-item { position: relative; display: flex; gap: 14px; align-items: flex-start; }
+.cy-tl-item:before {
+  content: '';
   position: absolute;
-  left: -25px;
-  top: 20px;
-  width: 9px;
-  height: 9px;
+  left: -23px;
+  top: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: var(--primary);
 }
-.cy-tl-item:hover { border-color: var(--border-strong); }
 .cy-tl-year {
-  flex-shrink: 0;
-  min-width: 76px;
-  font-family: var(--serif);
-  font-size: 15px;
+  flex: none;
+  min-width: 74px;
+  font-family: var(--sans);
+  font-size: 11.5px;
   color: var(--primary);
-  letter-spacing: 1px;
+  padding-top: 2px;
 }
+.cy-tl-body { flex: 1; min-width: 0; }
 .cy-tl-event {
-  font-size: 13.5px;
-  line-height: 1.8;
+  font-size: 12.5px;
   color: var(--text-dim);
+  line-height: 1.9;
+  margin: 0 0 4px;
 }
 .cy-tl-src {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  margin-top: 6px;
-  font-size: 12px;
+  font-size: 10.5px;
   color: var(--text-faint);
+  text-decoration: none;
 }
 .cy-tl-src:hover { color: var(--primary); }
 
-/* ---------- 空态 / 未找到 ---------- */
-.cy-empty {
-  text-align: center;
-  padding: 60px 0;
+/* 人物 */
+.cy-figures { display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px; }
+.cy-figure { display: flex; gap: 14px; padding: 16px; align-items: flex-start; }
+.cy-figure-img {
+  flex: none;
+  width: 84px;
+  height: 104px;
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--bg-deep);
+}
+.cy-figure-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.cy-figure-body { flex: 1; min-width: 0; }
+.cy-figure-body h4 {
+  font-size: 15px;
+  color: var(--text);
+  margin: 0 0 5px;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+}
+.cy-figure-dy { font-size: 10.5px; color: var(--primary); letter-spacing: 0.5px; }
+.cy-figure-body p {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+  margin: 8px 0 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.cy-figure-story { color: var(--text-faint) !important; }
+.cy-figure-src {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: 9px;
+  font-size: 10.5px;
   color: var(--text-faint);
+  text-decoration: none;
 }
-.cy-empty p { margin-bottom: 22px; font-size: 15px; }
-.cy-missing { padding: 130px 0; text-align: center; }
-.cy-missing h1 { margin-bottom: 26px; }
-.cy-back-home {
-  display: inline-block;
-  color: var(--primary);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 11px 28px;
-  letter-spacing: 1px;
-  transition: all 0.25s ease;
-}
-.cy-back-home:hover { background: var(--btn-bg); color: var(--btn-fg); }
+.cy-figure-src:hover { color: var(--primary); }
+.cy-more-link { margin-top: 16px; font-size: 12.5px; }
+
+/* 空态 */
+.cy-empty { text-align: center; padding: 48px 16px; margin-top: 24px; }
+.cy-empty p { font-size: 12.5px; color: var(--text-faint); margin: 0 0 16px; }
+.cy-missing { text-align: center; padding: 60px 0 80px; }
+.cy-missing .pv-sub { margin-bottom: 20px; }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 960px) {
-  .cy-grid { grid-template-columns: repeat(2, 1fr); }
+@media (max-width: 1100px) {
+  .cy-grid.pv-cards { grid-template-columns: repeat(3, 1fr); }
   .cy-figures { grid-template-columns: 1fr; }
-  .cy-stats { grid-template-columns: repeat(2, 1fr); }
 }
-@media (max-width: 560px) {
-  .cy-hero { height: 360px; }
-  .cy-hero-inner { padding-bottom: 32px; }
-  .cy-grid { grid-template-columns: 1fr; }
-  .cy-history { padding: 20px; }
-  .cy-figure { flex-direction: column; align-items: center; text-align: center; }
-  .cy-tl-item { flex-direction: column; gap: 6px; }
-  .cy-tl-year { min-width: 0; }
-  .cy-history-text { text-align: left; line-height: 1.9; }
+@media (max-width: 1000px) {
+  .cy-hero { grid-template-columns: 1fr; }
+  .cy-hero-fig,
+  .cy-hero-img { min-height: 220px; max-height: 300px; }
+}
+@media (max-width: 900px) {
+  .cy-grid.pv-cards { grid-template-columns: repeat(2, 1fr); gap: 14px; }
+}
+@media (max-width: 700px) {
+  .county { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .cy-grid.pv-cards { grid-template-columns: 1fr; gap: 12px; }
+  .cy-card .pv-card-img { height: 148px; }
+  .cy-hero-fig,
+  .cy-hero-img { min-height: 190px; max-height: 240px; border-radius: 14px; }
+  .cy-stats .n { font-size: 22px; }
+  .cy-stats .pv-stat { padding: 14px 8px; }
+  .cy-stats .l { font-size: 11px; letter-spacing: 1px; }
+  .cy-timeline { padding-left: 14px; }
+  .cy-tl-item { flex-direction: column; gap: 4px; }
+  .cy-tl-item:before { left: -19px; }
+  .cy-figure { padding: 13px; }
+  .cy-figure-img { width: 68px; height: 86px; }
+  .cy .cy-h2,
+  .county .cy-h2 { font-size: 17px; }
+  .county .cy-back { font-size: 12px; padding: 8px 16px; }
 }

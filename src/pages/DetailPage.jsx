@@ -26,9 +26,12 @@ export default function DetailPage() {
   // 后端数据未到位前，先不要误报"未找到"（共建入库的 cm-* 条目首屏走本地兜底）
   if (!item && !loading) {
     return (
-      <div className="container dt-missing">
-        <h1>未找到该条目</h1>
-        <GoBack to="/map" className="dt-back-home" />
+      <div className="detail pv dt-missing">
+        <h2 className="pv-sec">未找到该条目</h2>
+        <p className="pv-sub">这条档案可能已合并或下架，回地图按区县再找一次。</p>
+        <GoBack to="/map" className="pv-btn p dt-back">
+          <ArrowLeft size={15} /> 返回上一步
+        </GoBack>
       </div>
     )
   }
@@ -41,88 +44,25 @@ export default function DetailPage() {
   ].slice(0, 4)
 
   return (
-    <div className="detail">
-      {/* 顶部大图 */}
-      <header className="dt-hero">
-        <img src={item.images[0]} alt={item.name} className="dt-hero-img" />
-        <div className="dt-hero-mask" />
-        <div className="container dt-hero-inner">
-          <motion.div initial="hidden" animate="show" variants={fadeUp}>
-            <GoBack to={`/county/${item.county}`} className="dt-crumb">
-              <ArrowLeft size={15} /> 返回上一步
-            </GoBack>
-            <span className="dt-level">{item.level}</span>
-            <h1 className="dt-name">{item.name}</h1>
-            <p className="dt-loc">
-              <MapPin size={15} /> {county.name}
-            </p>
-          </motion.div>
-        </div>
-      </header>
+    <div className="detail pv">
+      <GoBack to={`/county/${item.county}`} className="pv-back dt-back">
+        <ArrowLeft size={15} /> 返回上一步
+      </GoBack>
 
-      {/* 主体 */}
-      <div className="container dt-body">
-        <motion.article className="dt-main"
-          initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp}
-        >
-          <h2 className="dt-h2"><BookOpen size={20} /> 详细介绍</h2>
-          <p className="dt-para">{item.desc}</p>
+      <h2 className="pv-sec">{item.name}</h2>
+      <p className="pv-sub">
+        {county.name} · {item.level}　档案内容据地方志与官方公开资料整理，出处见右栏；坐标与级别以文物普查名录为准。
+      </p>
 
-          {isHeritage && item.craft && (
-            <>
-              <h2 className="dt-h2"><Landmark size={20} /> 技艺流程</h2>
-              <p className="dt-para">{item.craft}</p>
-            </>
-          )}
+      {/* 左图右档 */}
+      <div className="dt-hero">
+        <motion.div className="dt-hero-fig" initial="hidden" animate="show" variants={fadeUp}>
+          <img src={item.images[0]} alt={item.name} className="dt-hero-img" />
+          <span className="dt-level">{item.level}</span>
+        </motion.div>
 
-          {isHeritage && item.inheritor && (
-            <div className="dt-inheritor">
-              <User size={17} /> 代表性传承人：{item.inheritor}
-            </div>
-          )}
-
-          {/* AI 入口：带上当前条目作为对话上下文 */}
-          <Link
-            to="/ai"
-            state={{
-              question: `请介绍一下「${item.name}」`,
-              context: {
-                type: isHeritage ? 'heritage' : 'relics',
-                id: item.id,
-                name: item.name,
-                typeName: isHeritage ? '非物质文化遗产' : '文物古迹',
-              },
-            }}
-            className="dt-ai"
-          >
-            <Sparkles size={17} /> 和 AI 聊聊「{item.name}」
-            <ChevronRight size={16} className="dt-ai-arrow" />
-          </Link>
-
-          <Link
-            to="/ai"
-            state={{
-              agent: 'reviewer',
-              question: `请核对下面这段关于「${item.name}」的介绍，判断哪些与地方志记载一致、哪些有冲突或查无记载：\n${item.desc}`,
-              context: {
-                type: isHeritage ? 'heritage' : 'relics',
-                id: item.id,
-                name: item.name,
-                typeName: isHeritage ? '非物质文化遗产' : '文物古迹',
-              },
-            }}
-            className="dt-ai dt-ai-ghost"
-          >
-            <FileSearch size={17} /> 让史料勘误助手核对此条
-            <ChevronRight size={16} className="dt-ai-arrow" />
-          </Link>
-        </motion.article>
-
-        {/* 信息栏 */}
-        <motion.aside className="dt-aside"
-          initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp}
-        >
-          <div className="dt-card">
+        <motion.aside className="dt-aside" initial="hidden" animate="show" variants={fadeUp}>
+          <div className="pv-panel dt-card">
             <h3>档案信息</h3>
             <ul>
               <li><MapPin size={15} /> <span>所属区县</span><b>{county.name}</b></li>
@@ -132,19 +72,76 @@ export default function DetailPage() {
             <a className="dt-source" href={item.source} target="_blank" rel="noreferrer">
               <ExternalLink size={15} /> 查看原始资料来源
             </a>
+
+            <Link
+              to="/ai"
+              state={{
+                question: `请介绍一下「${item.name}」`,
+                context: {
+                  type: isHeritage ? 'heritage' : 'relics',
+                  id: item.id,
+                  name: item.name,
+                  typeName: isHeritage ? '非物质文化遗产' : '文物古迹',
+                },
+              }}
+              className="pv-btn p dt-ai"
+            >
+              <Sparkles size={15} /> 和 AI 聊聊「{item.name}」
+            </Link>
+
+            <Link
+              to="/ai"
+              state={{
+                agent: 'reviewer',
+                question: `请核对下面这段关于「${item.name}」的介绍，判断哪些与地方志记载一致、哪些有冲突或查无记载：\n${item.desc}`,
+                context: {
+                  type: isHeritage ? 'heritage' : 'relics',
+                  id: item.id,
+                  name: item.name,
+                  typeName: isHeritage ? '非物质文化遗产' : '文物古迹',
+                },
+              }}
+              className="pv-btn g dt-ai dt-ai-ghost"
+            >
+              <FileSearch size={15} /> 让史料勘误助手核对此条
+            </Link>
           </div>
         </motion.aside>
       </div>
 
+      {/* 正文 */}
+      <motion.article className="pv-panel dt-main"
+        initial="hidden" whileInView="show" viewport={{ once: true }} variants={fadeUp}
+      >
+        <h3><BookOpen size={17} /> 详细介绍</h3>
+        <p className="dt-para">{item.desc}</p>
+
+        {isHeritage && item.craft && (
+          <>
+            <h3 className="dt-h2-sp"><Landmark size={17} /> 技艺流程</h3>
+            <p className="dt-para">{item.craft}</p>
+          </>
+        )}
+
+        {isHeritage && item.inheritor && (
+          <div className="dt-inheritor">
+            <User size={15} /> 代表性传承人：{item.inheritor}
+          </div>
+        )}
+      </motion.article>
+
       {/* 同区县相关 */}
       {related.length > 0 && (
-        <section className="container dt-related">
-          <h2 className="dt-h2">同区县相关条目</h2>
-          <div className="dt-related-grid">
+        <section className="dt-related">
+          <h3 className="dt-related-title">同区县相关条目 <ChevronRight size={15} /></h3>
+          <div className="pv-cards dt-related-grid">
             {related.map(r => (
-              <Link key={r.id} to={`/detail/${r.t}/${r.id}`} className="dt-related-card">
-                <div className="dt-related-img"><img src={r.images[0]} alt={r.name} loading="lazy" /></div>
-                <span className="dt-related-name">{r.name}</span>
+              <Link key={r.id} to={`/detail/${r.t}/${r.id}`} className="pv-card dt-related-card">
+                <img className="pv-card-img" src={r.images[0]} alt={r.name} loading="lazy" />
+                <div className="pv-card-body">
+                  <span className="pv-card-label">{r.t === 'heritage' ? '非物质文化遗产' : '文物古迹'}</span>
+                  <h4>{r.name}</h4>
+                </div>
               </Link>
             ))}
           </div>

@@ -15,6 +15,9 @@ import './styles/portal-pages.css'
 // 手机端秩序整理层：必须放在 App（各页面 CSS）之后导入，
 // 才能在同特异性下覆盖页面级样式；内部用 ≤600px 媒体查询，桌面端零影响。
 import './styles/mobile-tidy.css'
+// 页面视觉层：逐页对齐比赛预览版 desktop.html 的设计语言（pv-* 类名，作用域 .pv）。
+// 必须最后导入，确保这一版版式优先于历史页面样式。
+import './styles/preview-ui.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

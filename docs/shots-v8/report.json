@@ -1,0 +1,535 @@
+[
+  {
+    "vp": "pc",
+    "route": "home",
+    "title": "嘉州文脉",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 3108,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-home.png"
+  },
+  {
+    "vp": "pc",
+    "route": "fengwu",
+    "title": "嘉州风物志 · 三章山水",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 3760,
+    "offenders": [
+      "IMG.fw-blur-bg @-36~651"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/pc-fengwu.png"
+  },
+  {
+    "vp": "pc",
+    "route": "map",
+    "title": "数字地图 · 11 区县",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1795,
+    "offenders": [
+      "svg.[object SVGAnimatedString] @-10~824"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/pc-map.png"
+  },
+  {
+    "vp": "pc",
+    "route": "library",
+    "title": "资源库 · 238 条真实条目",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 3400,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-library.png"
+  },
+  {
+    "vp": "pc",
+    "route": "study",
+    "title": "乡土研学 · 11 条路线",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 6705,
+    "offenders": [
+      "svg.[object SVGAnimatedString] @305~1471"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/pc-study.png"
+  },
+  {
+    "vp": "pc",
+    "route": "plan",
+    "title": "活化方案 · 一句话生成",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1296,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-plan.png"
+  },
+  {
+    "vp": "pc",
+    "route": "search",
+    "title": "全域检索 · 嘉州词条",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 2308,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-search.png"
+  },
+  {
+    "vp": "pc",
+    "route": "ai",
+    "title": "文脉智能体 · 多角色 RAG",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 958,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-ai.png"
+  },
+  {
+    "vp": "pc",
+    "route": "shops",
+    "title": "嘉州好店 · 真实店铺联系",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 5992,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-shops.png"
+  },
+  {
+    "vp": "pc",
+    "route": "circle",
+    "title": "研学圈 · 真实体验分享",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 900,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-circle.png"
+  },
+  {
+    "vp": "pc",
+    "route": "contribute",
+    "title": "社区共建 · 投稿与审核闭环",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1303,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-contribute.png"
+  },
+  {
+    "vp": "pc",
+    "route": "profile",
+    "title": "我的 · 个人中心",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1493,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-profile.png"
+  },
+  {
+    "vp": "pc",
+    "route": "timeline",
+    "title": "嘉州通史 · 63 件大事",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 10115,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-timeline.png"
+  },
+  {
+    "vp": "pc",
+    "route": "county",
+    "title": "峨眉山市",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 2823,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-county.png"
+  },
+  {
+    "vp": "pc",
+    "route": "detail",
+    "title": "乐山大佛",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1419,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-detail.png"
+  },
+  {
+    "vp": "pc",
+    "route": "spot",
+    "title": "跷脚牛肉",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1503,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-spot.png"
+  },
+  {
+    "vp": "pc",
+    "route": "history",
+    "title": "汉武帝开西南夷，置犍为郡，南安县由蜀郡改属犍为郡。",
+    "scrollW": 1440,
+    "clientW": 1440,
+    "hOverflow": false,
+    "docH": 1331,
+    "offenders": [],
+    "errors": [],
+    "file": "docs/shots-v8/pc-history.png"
+  },
+  {
+    "vp": "mb",
+    "route": "home",
+    "title": "一图读尽嘉州文脉",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 2071,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-home.png"
+  },
+  {
+    "vp": "mb",
+    "route": "fengwu",
+    "title": "嘉州风物志 · 三章山水",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 7079,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-fengwu.png"
+  },
+  {
+    "vp": "mb",
+    "route": "map",
+    "title": "数字地图 · 11 区县",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 2447,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-map.png"
+  },
+  {
+    "vp": "mb",
+    "route": "library",
+    "title": "资源库 · 238 条真实条目",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 5703,
+    "offenders": [
+      "A.m-strip-tab @-308~-253",
+      "A.m-strip-tab @-249~-180",
+      "A.m-strip-tab @-176~-94",
+      "A.m-strip-tab @-90~-8",
+      "A.m-strip-tab @-4~78",
+      "A.m-strip-tab @313~395"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-library.png"
+  },
+  {
+    "vp": "mb",
+    "route": "study",
+    "title": "乡土研学 · 11 条路线",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 8123,
+    "offenders": [
+      "A.m-strip-tab @-71~-16",
+      "A.m-strip-tab @-12~57",
+      "A.m-strip-tab @319~387",
+      "A.m-strip-tab @391~460",
+      "A.m-strip-tab @464~546",
+      "A.m-strip-tab @550~632"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-study.png"
+  },
+  {
+    "vp": "mb",
+    "route": "plan",
+    "title": "活化方案 · 一句话生成",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 1754,
+    "offenders": [
+      "A.m-strip-tab @-157~-102",
+      "A.m-strip-tab @-98~-29",
+      "A.m-strip-tab @-25~57",
+      "A.m-strip-tab @378~460",
+      "A.m-strip-tab @464~546",
+      "A.m-strip-tab @550~632"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-plan.png"
+  },
+  {
+    "vp": "mb",
+    "route": "search",
+    "title": "全域检索 · 嘉州词条",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 3222,
+    "offenders": [
+      "A.m-strip-tab @-388~-333",
+      "A.m-strip-tab @-329~-260",
+      "A.m-strip-tab @-256~-174",
+      "A.m-strip-tab @-170~-88",
+      "A.m-strip-tab @-84~-2",
+      "A.m-strip-tab @319~401"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-search.png"
+  },
+  {
+    "vp": "mb",
+    "route": "ai",
+    "title": "文脉智能体 · 多角色 RAG",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 1393,
+    "offenders": [
+      "A.m-strip-tab @-499~-444",
+      "A.m-strip-tab @-440~-371",
+      "A.m-strip-tab @-367~-285",
+      "A.m-strip-tab @-281~-199",
+      "A.m-strip-tab @-195~-113",
+      "A.m-strip-tab @-109~-41"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-ai.png"
+  },
+  {
+    "vp": "mb",
+    "route": "shops",
+    "title": "嘉州好店 · 真实店铺联系",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 16177,
+    "offenders": [
+      "A.m-strip-tab @-499~-444",
+      "A.m-strip-tab @-440~-371",
+      "A.m-strip-tab @-367~-285",
+      "A.m-strip-tab @-281~-199",
+      "A.m-strip-tab @-195~-113",
+      "A.m-strip-tab @-109~-41"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-shops.png"
+  },
+  {
+    "vp": "mb",
+    "route": "circle",
+    "title": "研学圈 · 真实体验分享",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 812,
+    "offenders": [
+      "A.m-strip-tab @-236~-181",
+      "A.m-strip-tab @-177~-108",
+      "A.m-strip-tab @-104~-22",
+      "A.m-strip-tab @-18~64",
+      "A.m-strip-tab @299~381",
+      "A.m-strip-tab @385~467"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-circle.png"
+  },
+  {
+    "vp": "mb",
+    "route": "contribute",
+    "title": "社区共建 · 投稿与审核闭环",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 1868,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-contribute.png"
+  },
+  {
+    "vp": "mb",
+    "route": "profile",
+    "title": "我的 · 个人中心",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 1567,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-profile.png"
+  },
+  {
+    "vp": "mb",
+    "route": "timeline",
+    "title": "嘉州通史 · 63 件大事",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 11616,
+    "offenders": [
+      "A.m-strip-tab @-474~-419",
+      "A.m-strip-tab @-415~-346",
+      "A.m-strip-tab @-342~-260",
+      "A.m-strip-tab @-256~-174",
+      "A.m-strip-tab @-170~-88",
+      "A.m-strip-tab @-84~-16"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-timeline.png"
+  },
+  {
+    "vp": "mb",
+    "route": "county",
+    "title": "峨眉山市",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 4671,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-county.png"
+  },
+  {
+    "vp": "mb",
+    "route": "detail",
+    "title": "乐山大佛",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 2266,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-detail.png"
+  },
+  {
+    "vp": "mb",
+    "route": "spot",
+    "title": "跷脚牛肉",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 2418,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-spot.png"
+  },
+  {
+    "vp": "mb",
+    "route": "history",
+    "title": "汉武帝开西南夷，置犍为郡，南安县由蜀郡改属犍为郡。",
+    "scrollW": 375,
+    "clientW": 375,
+    "hOverflow": false,
+    "docH": 2420,
+    "offenders": [
+      "A.m-strip-tab @316~398",
+      "A.m-strip-tab @402~470",
+      "A.m-strip-tab @474~543",
+      "A.m-strip-tab @547~629",
+      "A.m-strip-tab @633~715",
+      "A.m-strip-tab @719~801"
+    ],
+    "errors": [],
+    "file": "docs/shots-v8/mb-history.png"
+  }
+]

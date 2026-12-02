@@ -103,17 +103,13 @@ export default function SearchPage() {
   }
 
   return (
-    <div className="sc-page">
-      <div className="container">
-        {/* 标题 */}
-        <div className="sc-head">
-          <p className="sc-kicker">全域检索 · 按名称 / 年代 / 区县 / 关键词</p>
-          <h1 className="sc-title">检索嘉州</h1>
-          <p className="sc-sub">
-            共收录 <strong>{getDocs().length}</strong> 条乐山乡土文化条目，
-            涵盖 {TYPES.length} 大类、{counties.length} 个区县，每条均可溯源。
-          </p>
-        </div>
+    <div className="sc-page pv">
+      {/* 标题 */}
+      <h2 className="pv-sec">全域检索 · 嘉州词条</h2>
+      <p className="pv-sub">
+        共收录 <strong>{getDocs().length}</strong> 条乐山乡土文化条目，涵盖 {TYPES.length} 大类、
+        {counties.length} 个区县，按名称 / 年代 / 区县 / 关键词都能查，每条均可溯源。
+      </p>
 
         {/* 搜索框 */}
         <form className="sc-search" onSubmit={submit}>
@@ -128,12 +124,12 @@ export default function SearchPage() {
               <X size={16} />
             </button>
           )}
-          <button type="submit" className="sc-go">检索</button>
+          <button type="submit" className="pv-btn p sc-go">检索</button>
         </form>
 
         {/* 筛选 */}
         <div className="sc-filters">
-          <div className="sc-chips">
+          <div className="pv-tabs scroll sc-chips">
             <button
               className={'sc-chip' + (type === 'all' ? ' on' : '')}
               onClick={() => setType('all')}
@@ -169,7 +165,7 @@ export default function SearchPage() {
         {/* 热词 */}
         {!submitted && (
           <div className="sc-hot">
-            <span>大家都在查：</span>
+            <span className="sc-hot-label">大家都在查</span>
             {HOT_WORDS.map((w) => (
               <button key={w} className="sc-hot-chip" onClick={() => pickHot(w)}>{w}</button>
             ))}
@@ -247,9 +243,9 @@ export default function SearchPage() {
               你可以换个关键词，或让文脉智能体基于现有资料作答。
             </p>
             <div className="sc-empty-actions">
-              <button className="sc-btn" onClick={reset}>返回全部条目</button>
+              <button className="pv-btn p" onClick={reset}>返回全部条目</button>
               <Link
-                className="sc-btn sc-btn-gold"
+                className="pv-btn g"
                 to="/ai"
                 state={{ question: submitted ? `乐山地方志里有关于「${submitted}」的记载吗？` : '' }}
               >
@@ -258,7 +254,6 @@ export default function SearchPage() {
             </div>
           </div>
         )}
-      </div>
     </div>
   )
 }

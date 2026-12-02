@@ -2,22 +2,22 @@ import { useState, useEffect, useRef } from 'react'
 import { useLocation, Link } from 'react-router-dom'
 import { motion, AnimatePresence } from 'framer-motion'
 import {
-  Send, Settings, X, Bot, AlertTriangle, ExternalLink,
-  ChevronRight, Sparkles, Compass, MapPin, ScrollText, Route,
-  ListChecks, Plus, Check, Trash2, BookOpen,
+  Send, Settings, X, Bot, ExternalLink, ChevronRight, Sparkles,
+  MapPin, ScrollText, Route, ListChecks, Plus, Check, Trash2, BookOpen,
 } from 'lucide-react'
 import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
 import { search, findDoc, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
 import { chatLLM, fetchAIStatus } from '../utils/llm'
 import { readTrip, addToTrip, removeFromTrip, inTrip, clearTrip, canAddToTrip } from '../utils/trip'
 import { detailPath } from '../utils/spotDetail'
+import RichText from '../components/RichText'
 import './AIPage.css'
 
 function welcomeMsg(agent) {
   return {
     role: 'assistant',
     agent: agent.id,
-    text: `你好，我是「${agent.name}」。${agent.desc}。你可以直接提问，或点下方的示例问题。`,
+    text: `你好，我是「${agent.name}」。${agent.desc}。你可以直接提问，或点上方示例问题。`,
     refs: [],
   }
 }
@@ -26,10 +26,8 @@ const OUT_OF_DOMAIN = '这个问题超出了我的乐山本地资料范围。你
 
 export default function AIPage() {
   const location = useLocation()
-  // 跳转时可指定智能体角色（详情页"史料勘误"入口等）；旧 id 自动归并到新角色
   const initAgentId = normalizeAgentId(location.state?.agent)
   const [agentId, setAgentId] = useState(initAgentId)
-  // 上下文绑定：由详情页 / 点位页跳转带入，如 { type:'heritage', id:'jiajiang-zhuzhi', name:'夹江竹纸' }
   const [context, setContext] = useState(location.state?.context || null)
   const [messages, setMessages] = useState(() => {
     const c = location.state?.context
@@ -38,7 +36,7 @@ export default function AIPage() {
     return [base, {
       role: 'assistant',
       agent: initAgentId,
-      text: `已绑定上下文「${c.name}」。接下来你的提问会优先以这条地方志资料为依据作答；点右侧"解除绑定"可恢复自由提问。`,
+      text: `已绑定上下文「${c.name}」。接下来你的提问会优先以这条地方志资料为依据作答；点上方"解除绑定"可恢复自由提问。`,
       refs: [],
     }]
   })
@@ -52,11 +50,8 @@ export default function AIPage() {
 
   const agent = agents[agentId]
 
-  useEffect(() => {
-    fetchAIStatus().then(setAiStatus)
-  }, [])
+  useEffect(() => { fetchAIStatus().then(setAiStatus) }, [])
 
-  // 行程清单变化（含其他标签页的改动）时保持同步
   useEffect(() => {
     const sync = () => setTrip(readTrip())
     window.addEventListener('storage', sync)
@@ -73,12 +68,10 @@ export default function AIPage() {
     window.dispatchEvent(new Event('jz-trip-change'))
   }
 
-  // 自动滚动到底部
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
   }, [messages, loading])
 
-  // 接收首页 / 详情页传入的问题（可同时指定角色与条目上下文）
   useEffect(() => {
     const st = location.state || {}
     if (st.question) {
@@ -105,16 +98,15 @@ export default function AIPage() {
     setMessages(history)
     setLoading(true)
 
-    // 1. 领域围栏（前置）：域外问题不检索、不调 API，直接回复
     await refreshCommunityDocs()
     const resolved = resolveQuestion(question, messages)
     let refs = search(resolved, active.id === 'qa' ? 6 : 4, messages)
     const pinned = context ? findDoc(context.type, context.id) : null
     if (pinned) {
-      refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))].slice(0, active.id === 'qa' ? 6 : 4)
+      refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))]
+        .slice(0, active.id === 'qa' ? 6 : 4)
     }
 
-    // 绑定上下文时天然是域内；否则按全量实体名 + 关键词 + 会话上下文判断
     if (!pinned && !isLocalQuestion(question, refs, messages)) {
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: active.id, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
@@ -125,14 +117,10 @@ export default function AIPage() {
 
     try {
       if (aiStatus.configured) {
-        // 2a. 后端代理调用大模型（RAG：system prompt 注入本地资料）
         const convo = messages
           .filter((m) => m.text && !m.outOfDomain)
           .slice(-8)
-          .map((m) => ({
-            role: m.role === 'user' ? 'user' : 'assistant',
-            content: m.text,
-          }))
+          .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
         const llmMessages = [
           { role: 'system', content: buildSystemPrompt(active, refs) },
           ...convo,
@@ -141,12 +129,10 @@ export default function AIPage() {
         const text = await chatLLM(llmMessages)
         setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text, refs }])
       } else {
-        // 2b. 服务端未配 key：本地模板回复（基于检索，不杜撰）
         const result = localReply(active, refs, question)
         setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text: result.text, refs: result.refs }])
       }
     } catch (e) {
-      // 接口失败时降级为本地回复
       const result = localReply(active, refs, question)
       setMessages((prev) => [...prev, {
         role: 'assistant', agent: active.id,
@@ -158,233 +144,168 @@ export default function AIPage() {
     }
   }
 
+  const renderRef = (r) => {
+    const key = `${r.type}-${r.id}`
+    const inner = (<><span className="ai-ref-type">{r.typeName}</span>{r.name}</>)
+    if (r.type === 'relics' || r.type === 'heritage') {
+      return <Link key={key} to={`/detail/${r.type}/${r.id}`} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
+    }
+    if (r.type === 'scenic' || r.type === 'foods' || r.type === 'foodGuide') {
+      return <Link key={key} to={detailPath(r.type, r.id)} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
+    }
+    if (r.type === 'figures') {
+      return <Link key={key} to={`/spot/figures/${r.id}`} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
+    }
+    if (r.type === 'routes') {
+      return <Link key={key} to="/study" className="ai-ref">{inner} <ChevronRight size={11} /></Link>
+    }
+    return <a key={key} href={r.source} target="_blank" rel="noreferrer" className="ai-ref">{inner} <ExternalLink size={11} /></a>
+  }
+
   return (
-    <div className="ai-page">
-      <div className="ai-top">
-        <div>
-          <h1 className="ai-title">文脉智能体</h1>
-          <p className="ai-sub">
-            <AlertTriangle size={13} />
-            乐山文史、非遗、美食与研学 · 本地资料辅助作答，网传店铺不当官方排名
-          </p>
-        </div>
-        <div className="ai-top-btns">
-          <button className="ai-trip-btn" onClick={() => setShowTrip(true)}>
-            <ListChecks size={17} /> 我的行程{trip.length > 0 && <b>{trip.length}</b>}
-          </button>
-          <button className="ai-settings-btn" onClick={() => setShowSettings(true)}>
-            <Settings size={17} /> 运行状态
-          </button>
-        </div>
+    <div className="pv">
+      <h2 className="pv-sec">文脉智能体 · 多角色 RAG</h2>
+      <p className="pv-sub">
+        只回答乐山相关文化问题，无权威来源即拒答。依据本地地方志与权威资料作答，每条答案都能点开看出处。
+      </p>
+
+      <div className="ai-values">
+        <span><MapPin size={13} /> 只答乐山</span>
+        <span><ScrollText size={13} /> 有据可查</span>
+        <span><Route size={13} /> 直达本站</span>
+        <span className="ai-values-tip">通用 AI 什么都答一点；这里只在「乐山乡土文化」这件事上答得更准</span>
       </div>
 
-      {/* 差异化说明：这个智能体为谁服务、和通用大模型有什么不同 */}
-      <section className="ai-value">
-        <div className="ai-value-head">
-          <Compass size={17} />
-          <span>专为第一次来乐山的人服务 · 避开游客陷阱、吃得地道、玩得有出处</span>
-        </div>
-        <div className="ai-value-grid">
-          <div className="ai-value-item">
-            <span className="ai-value-icon"><MapPin size={17} /></span>
-            <div>
-              <strong>只答乐山</strong>
-              <p>专注乐山 11 个区县，范围外的问题会婉拒，不拼凑通用答案。</p>
-            </div>
-          </div>
-          <div className="ai-value-item">
-            <span className="ai-value-icon"><ScrollText size={17} /></span>
-            <div>
-              <strong>有据可查</strong>
-              <p>依据本地地方志与权威资料作答，每条答案都能点开看出处。</p>
-            </div>
-          </div>
-          <div className="ai-value-item">
-            <span className="ai-value-icon"><Route size={17} /></span>
-            <div>
-              <strong>直达本站</strong>
-              <p>回答连着地图点位、研学路线与文物条目，问完就能接着用。</p>
-            </div>
-          </div>
-        </div>
-        <p className="ai-value-foot">通用 AI 什么都答一点；文脉智能体只在"乐山乡土文化"这一件事上，答得更准、有据、能落地。</p>
-      </section>
-
-      {/* 角色选择：仅两个 */}
-      <div className="ai-agents ai-agents-two">
-        {AGENT_ORDER.map((id) => {
-          const a = agents[id]
-          const Icon = a.icon
-          const active = id === agentId
-          return (
-            <button
-              key={id}
-              className={`ai-agent ${active ? 'active' : ''}`}
-              onClick={() => switchAgent(id)}
-            >
-              <span className="ai-agent-role">{a.role}</span>
-              <Icon size={24} className="ai-agent-icon" />
-              <span className="ai-agent-name">{a.name}</span>
-              <span className="ai-agent-desc">{a.desc}</span>
-            </button>
-          )
-        })}
-      </div>
-
-      {/* 条目上下文绑定提示 */}
-      {context && (
-        <div className="ai-context">
-          <Sparkles size={14} />
-          <span>已绑定</span>
-          <span className="ai-context-name">{context.name}</span>
-          {context.typeName && <span className="ai-context-type">· {context.typeName}</span>}
-          <button
-            className="ai-context-clear"
-            onClick={() => setContext(null)}
-            title="解除上下文绑定"
-          >
-            <X size={13} /> 解除绑定
-          </button>
-        </div>
-      )}
-
-      {/* 对话窗口 */}
-      <div className="ai-chat">
-        <div className="ai-messages" ref={scrollRef}>
-          <AnimatePresence initial={false}>
-            {messages.map((m, i) => (
-              <motion.div
-                key={i}
-                className={`ai-msg ${m.role === 'user' ? 'is-user' : 'is-bot'}`}
-                initial={{ opacity: 0, y: 14 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.35 }}
-              >
-                {m.role === 'assistant' && (
-                  <div className="ai-avatar">
-                    <Bot size={18} />
-                  </div>
-                )}
-                <div className="ai-bubble">
-                  <p className="ai-bubble-text">{m.text}</p>
-                  {m.refs && m.refs.length > 0 && (
-                    <div className="ai-refs">
-                      <span className="ai-refs-label"><Sparkles size={12} /> 参考来源</span>
-                      {m.refs.map((r) => {
-                        const key = `${r.type}-${r.id}`
-                        const inner = (
-                          <>
-                            <span className="ai-ref-type">{r.typeName}</span>
-                            {r.name}
-                          </>
-                        )
-                        if (r.type === 'relics' || r.type === 'heritage') {
-                          return (
-                            <Link key={key} to={`/detail/${r.type}/${r.id}`} className="ai-ref">
-                              {inner} <ChevronRight size={11} />
-                            </Link>
-                          )
-                        }
-                        if (r.type === 'scenic' || r.type === 'foods' || r.type === 'foodGuide') {
-                          return (
-                            <Link key={key} to={detailPath(r.type, r.id)} className="ai-ref">
-                              {inner} <ChevronRight size={11} />
-                            </Link>
-                          )
-                        }
-                        if (r.type === 'figures') {
-                          return (
-                            <Link key={key} to={`/spot/figures/${r.id}`} className="ai-ref">
-                              {inner} <ChevronRight size={11} />
-                            </Link>
-                          )
-                        }
-                        if (r.type === 'routes') {
-                          return (
-                            <Link key={key} to="/study" className="ai-ref">
-                              {inner} <ChevronRight size={11} />
-                            </Link>
-                          )
-                        }
-                        return (
-                          <a key={key} href={r.source} target="_blank" rel="noreferrer" className="ai-ref">
-                            {inner} <ExternalLink size={11} />
-                          </a>
-                        )
-                      })}
-                    </div>
-                  )}
-                  {/* 动作条：把回答里提到的点位变成"能办的事"——加入行程 / 地图定位 */}
-                  {m.role === 'assistant' && m.refs && m.refs.filter(canAddToTrip).length > 0 && (
-                    <div className="ai-actions">
-                      <span className="ai-actions-label"><Route size={12} /> 接着做</span>
-                      {m.refs.filter(canAddToTrip).slice(0, 4).map((r) => {
-                        const key = `${r.type}-${r.id}`
-                        const added = inTrip(r)
-                        return (
-                          <span className="ai-action-group" key={key}>
-                            <button
-                              className={'ai-action' + (added ? ' added' : '')}
-                              onClick={() => toggleTrip(r)}
-                              title={added ? '从行程移除' : '加入我的行程'}
-                            >
-                              {added ? <Check size={12} /> : <Plus size={12} />}
-                              {r.name}
-                            </button>
-                            {r.county && (
-                              <Link
-                                to={`/map?county=${r.county}`}
-                                className="ai-action ai-action-map"
-                                title="在地图上定位到该区县"
-                              >
-                                <MapPin size={12} />
-                              </Link>
-                            )}
-                          </span>
-                        )
-                      })}
-                    </div>
-                  )}
-                </div>
-              </motion.div>
+      <div className="pv-ai-layout">
+        <div className="pv-chat">
+          <div className="pv-chip-row">
+            {agent.examples.map((q) => (
+              <button key={q} className="pv-chip" onClick={() => handleSend(q)} disabled={loading}>{q}</button>
             ))}
-          </AnimatePresence>
+          </div>
 
-          {loading && (
-            <div className="ai-msg is-bot">
-              <div className="ai-avatar"><Bot size={18} /></div>
-              <div className="ai-bubble ai-typing">
-                <span /><span /><span />
-              </div>
+          {context && (
+            <div className="ai-context">
+              <Sparkles size={14} />
+              <span>已绑定</span>
+              <span className="ai-context-name">{context.name}</span>
+              {context.typeName && <span className="ai-context-type">· {context.typeName}</span>}
+              <button className="ai-context-clear" onClick={() => setContext(null)} title="解除上下文绑定">
+                <X size={13} /> 解除绑定
+              </button>
             </div>
           )}
-        </div>
 
-        {/* 示例问题 */}
-        <div className="ai-examples">
-          {agent.examples.map((q) => (
-            <button key={q} onClick={() => handleSend(q)} disabled={loading}>
-              {q}
+          <div className="ai-messages" ref={scrollRef}>
+            <AnimatePresence initial={false}>
+              {messages.map((m, i) => (
+                <motion.div
+                  key={i}
+                  className={`ai-msg ${m.role === 'user' ? 'is-user' : 'is-bot'}`}
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.3 }}
+                >
+                  <div className={`pv-msg ${m.role === 'user' ? 'u' : 'a'}`}>
+                    <p className="ai-bubble-text"><RichText text={m.text} /></p>
+                    {m.refs && m.refs.length > 0 && (
+                      <div className="ai-refs">
+                        <span className="ai-refs-label"><Sparkles size={12} /> 参考来源</span>
+                        {m.refs.map(renderRef)}
+                      </div>
+                    )}
+                    {m.role === 'assistant' && m.refs && m.refs.filter(canAddToTrip).length > 0 && (
+                      <div className="ai-actions">
+                        <span className="ai-actions-label"><Route size={12} /> 接着做</span>
+                        {m.refs.filter(canAddToTrip).slice(0, 4).map((r) => {
+                          const key = `${r.type}-${r.id}`
+                          const added = inTrip(r)
+                          return (
+                            <span className="ai-action-group" key={key}>
+                              <button
+                                className={'ai-action' + (added ? ' added' : '')}
+                                onClick={() => toggleTrip(r)}
+                                title={added ? '从行程移除' : '加入我的行程'}
+                              >
+                                {added ? <Check size={12} /> : <Plus size={12} />}
+                                {r.name}
+                              </button>
+                              {r.county && (
+                                <Link to={`/map?county=${r.county}`} className="ai-action ai-action-map" title="在地图上定位到该区县">
+                                  <MapPin size={12} />
+                                </Link>
+                              )}
+                            </span>
+                          )
+                        })}
+                      </div>
+                    )}
+                  </div>
+                </motion.div>
+              ))}
+            </AnimatePresence>
+
+            {loading && (
+              <div className="ai-msg is-bot">
+                <div className="pv-msg a ai-typing"><span /><span /><span /></div>
+              </div>
+            )}
+          </div>
+
+          <div className="ai-input">
+            <input
+              value={input}
+              placeholder={`向「${agent.name}」提问，回车发送……`}
+              onChange={(e) => setInput(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              disabled={loading}
+            />
+            <button onClick={() => handleSend()} disabled={loading || !input.trim()} aria-label="发送">
+              <Send size={17} />
             </button>
-          ))}
+          </div>
         </div>
 
-        {/* 输入区 */}
-        <div className="ai-input">
-          <input
-            value={input}
-            placeholder={`向「${agent.name}」提问，回车发送……`}
-            onChange={(e) => setInput(e.target.value)}
-            onKeyDown={(e) => e.key === 'Enter' && handleSend()}
-            disabled={loading}
-          />
-          <button onClick={() => handleSend()} disabled={loading || !input.trim()}>
-            <Send size={17} />
-          </button>
-        </div>
+        <aside className="pv-role-panel">
+          <h3 className="role-panel-title">两个专业角色</h3>
+          {AGENT_ORDER.map((id) => {
+            const a = agents[id]
+            const Icon = a.icon
+            const activeRole = id === agentId
+            return (
+              <button
+                key={id}
+                className={'pv-role' + (activeRole ? ' on' : '')}
+                onClick={() => switchAgent(id)}
+              >
+                <span className="ri"><Icon size={24} /></span>
+                <span className="role-txt">
+                  <h4>{a.role} · {a.name}</h4>
+                  <p>{a.desc}</p>
+                </span>
+              </button>
+            )
+          })}
+
+          <div className="role-tools">
+            <button className="pv-btn g xs" onClick={() => setShowTrip(true)}>
+              <ListChecks size={14} /> 我的行程{trip.length > 0 ? ` ${trip.length}` : ''}
+            </button>
+            <button className="pv-btn g xs" onClick={() => setShowSettings(true)}>
+              <Settings size={14} /> 运行状态
+            </button>
+          </div>
+
+          <div className="pv-srcbox">
+            技术：检索增强（RAG）+ 服务端代理调用大模型，无需用户填写密钥；
+            无密钥或离线时自动降级为本地检索，路演断网也能演示。
+            <br />
+            当前状态：{aiStatus.configured ? `已就绪 · ${aiStatus.model || '服务端模型'}` : '本地知识库模式'}
+          </div>
+        </aside>
       </div>
 
-      {/* 运行状态弹窗（不再收集用户 key） */}
+      {/* 运行状态 */}
       <AnimatePresence>
         {showSettings && (
           <motion.div
@@ -400,11 +321,9 @@ export default function AIPage() {
             >
               <div className="ai-modal-head">
                 <h3>服务运行状态</h3>
-                <button onClick={() => setShowSettings(false)}><X size={18} /></button>
+                <button onClick={() => setShowSettings(false)} aria-label="关闭"><X size={18} /></button>
               </div>
-              <p className="ai-modal-tip">
-                智能体已接入平台服务端，无需你填写任何密钥，打开即可提问。
-              </p>
+              <p className="ai-modal-tip">智能体已接入平台服务端，无需你填写任何密钥，打开即可提问。</p>
               <div className="ai-status-row">
                 <span>大模型服务</span>
                 <strong className={aiStatus.configured ? 'ok' : 'off'}>
@@ -426,7 +345,7 @@ export default function AIPage() {
         )}
       </AnimatePresence>
 
-      {/* 我的行程弹窗：从智能体回答里收藏的点位清单 */}
+      {/* 我的行程 */}
       <AnimatePresence>
         {showTrip && (
           <motion.div
@@ -442,7 +361,7 @@ export default function AIPage() {
             >
               <div className="ai-modal-head">
                 <h3><ListChecks size={18} /> 我的行程</h3>
-                <button onClick={() => setShowTrip(false)}><X size={18} /></button>
+                <button onClick={() => setShowTrip(false)} aria-label="关闭"><X size={18} /></button>
               </div>
               <p className="ai-modal-tip">
                 向智能体提问时，点回答下方点位上的「＋」就能收进这里。清单只存在本机浏览器，不会上传。
@@ -456,35 +375,32 @@ export default function AIPage() {
               ) : (
                 <>
                   <ul className="ai-trip-list">
-                    {trip.map((t) => {
-                      const key = `${t.type}-${t.id}`
-                      return (
-                        <li key={key}>
-                          <span className="ai-trip-type">{t.typeName || '点位'}</span>
-                          <div className="ai-trip-name">{t.name}</div>
-                          <div className="ai-trip-ops">
-                            {t.county && (
-                              <Link to={`/map?county=${t.county}`} onClick={() => setShowTrip(false)}>
-                                <MapPin size={13} /> 地图
-                              </Link>
-                            )}
-                            <Link to={detailPath(t.type, t.id)} onClick={() => setShowTrip(false)}>
-                              <BookOpen size={13} /> 档案
+                    {trip.map((t) => (
+                      <li key={`${t.type}-${t.id}`}>
+                        <span className="ai-trip-type">{t.typeName || '点位'}</span>
+                        <div className="ai-trip-name">{t.name}</div>
+                        <div className="ai-trip-ops">
+                          {t.county && (
+                            <Link to={`/map?county=${t.county}`} onClick={() => setShowTrip(false)}>
+                              <MapPin size={13} /> 地图
                             </Link>
-                            <button
-                              className="ai-trip-remove"
-                              onClick={() => {
-                                const next = removeFromTrip(t)
-                                setTrip(next)
-                                window.dispatchEvent(new Event('jz-trip-change'))
-                              }}
-                            >
-                              <Trash2 size={13} />
-                            </button>
-                          </div>
-                        </li>
-                      )
-                    })}
+                          )}
+                          <Link to={detailPath(t.type, t.id)} onClick={() => setShowTrip(false)}>
+                            <BookOpen size={13} /> 档案
+                          </Link>
+                          <button
+                            className="ai-trip-remove"
+                            onClick={() => {
+                              const next = removeFromTrip(t)
+                              setTrip(next)
+                              window.dispatchEvent(new Event('jz-trip-change'))
+                            }}
+                          >
+                            <Trash2 size={13} />
+                          </button>
+                        </div>
+                      </li>
+                    ))}
                   </ul>
                   <div className="ai-trip-foot">
                     <Link to="/study" className="ai-trip-study" onClick={() => setShowTrip(false)}>

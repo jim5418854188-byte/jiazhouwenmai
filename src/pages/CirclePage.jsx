@@ -126,22 +126,21 @@ export default function CirclePage() {
   }
 
   return (
-    <div className="cl">
+    <div className="cl pv">
       <header className="cl-hero">
         <motion.div className="container" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
-          <span className="cl-kicker">研学圈</span>
-          <h1>乐山研学朋友圈</h1>
-          <p>
+          <h2 className="pv-sec">研学圈 · 真实体验分享</h2>
+          <p className="pv-sub">
             按版块分享真实的研学足迹与感受，点赞、评论、互相答疑。发布动态需经编辑部审核，
-            通过后公开；不良内容可举报，由编辑部核实处理。
+            通过后公开；最多 9 图，不良内容可举报，由编辑部核实处理。
           </p>
           <div className="cl-hero-actions">
             {session ? (
-              <button className="cl-btn" onClick={() => setComposer(true)}>
+              <button className="pv-btn p" onClick={() => setComposer(true)}>
                 <Send size={14} /> 发动态
               </button>
             ) : (
-              <button className="cl-btn" onClick={openEntrance}>
+              <button className="pv-btn g" onClick={openEntrance}>
                 登录后发布
               </button>
             )}
@@ -149,8 +148,8 @@ export default function CirclePage() {
         </motion.div>
       </header>
 
-      <div className="container cl-body">
-        <div className="cl-boards">
+      <div className="cl-body">
+        <div className="pv-tabs scroll cl-boards">
           <button className={'cl-board' + (board === '' ? ' on' : '')} onClick={() => setBoard('')}>全部</button>
           {BOARDS.map((b) => (
             <button

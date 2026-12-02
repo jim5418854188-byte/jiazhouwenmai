@@ -1,6 +1,6 @@
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ChevronRight, ArrowDown, MapPin, CalendarDays, Quote } from 'lucide-react'
+import { ChevronRight, MapPin, CalendarDays, Quote } from 'lucide-react'
 import './Fengwu.css'
 
 // mode: photo=整图卡片 / cut=抠图透明底 / blur=整图虚化
@@ -136,166 +136,128 @@ const moreSpots = [
 
 export default function Fengwu() {
   return (
-    <div className="fengwu">
-      {/* 页首引子 */}
-      <section className="fw-intro">
-        <div className="container">
-          <motion.p className="fw-kicker"
-            initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
+    <div className="fengwu pv">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.6 }}
+      >
+        <h2 className="pv-sec">嘉州风物志 · 三章山水</h2>
+        <p className="pv-sub">
+          佛是一座山，火车穿云过，彝家灯火明。三章长卷写乐山最具代表性的山水人文，
+          每章的关键数据都可对照公开资料，点「进入详细档案」看完整条目与出处。
+        </p>
+      </motion.div>
+
+      {chapters.map((c, ci) => (
+        <section key={c.id} className={'fw-chapter' + (ci % 2 ? ' flip' : '')}>
+          <motion.div
+            className="fw-figure"
+            initial={{ opacity: 0, x: ci % 2 ? 40 : -40 }}
+            whileInView={{ opacity: 1, x: 0 }}
+            viewport={{ once: true, amount: 0.3 }}
+            transition={{ duration: 0.75, ease: [0.22, 1, 0.36, 1] }}
           >
-            山水有形 · 风物留名
-          </motion.p>
-          <motion.h1 className="fw-h1"
-            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7, delay: 0.1 }}
-          >
-            嘉州风物志
-          </motion.h1>
-          <motion.div className="title-ornament"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.3 }}
-          >
-            <span>三章风物，一卷嘉州</span>
+            {c.mode === 'blur' && <img className="fw-blur-bg" src={c.image} alt="" />}
+            <img
+              src={c.image}
+              alt={c.title}
+              className={c.mode === 'blur' ? 'fw-photo fw-blur-front' : 'fw-photo'}
+              loading="lazy"
+            />
+            <span className="fw-no">{c.no}</span>
           </motion.div>
-          <motion.p className="fw-lead"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.4, duration: 0.7 }}
-          >
-            佛是一座山，火车穿云过，彝家灯火明。
-            滚动长卷，走进乐山最具代表性的三幅山水人文。
-          </motion.p>
-          <motion.div className="fw-scroll"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 0.9 }}
-          >
-            <ArrowDown size={17} />
-          </motion.div>
-        </div>
-      </section>
 
-      {/* 三章 */}
-      {chapters.map((c) => {
-        return (
-          <section key={c.id} className="fw-chapter">
-            <div className="container fw-chapter-inner">
-              {/* 图片 */}
-              <motion.div
-                className="fw-figure"
-                initial={{ opacity: 0, x: -70 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, amount: 0.4 }}
-                transition={{ duration: 0.8, ease: [0.22, 1, 0.36, 1] }}
-              >
-                {c.mode === 'cut' && <span className="fw-halo" />}
-                {c.mode === 'blur' && <img className="fw-blur-bg" src={c.image} alt="" />}
-                <motion.img
-                  src={c.image}
-                  alt={c.title}
-                  className={
-                    c.mode === 'photo' ? 'fw-photo'
-                    : c.mode === 'cut' ? 'fw-cut'
-                    : 'fw-blur-front'
-                  }
-                  animate={c.mode === 'cut' ? {
-                    y: [0, -12, 0],
-                    transition: { duration: 6, repeat: Infinity, ease: 'easeInOut' },
-                  } : {}}
-                />
-                <span className="fw-no">{c.no}</span>
-              </motion.div>
-
-              {/* 文字框 */}
-              <motion.article
-                className="fw-panel"
-                initial={{ opacity: 0, y: 36 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.3 }}
-                transition={{ duration: 0.8, delay: 0.12, ease: 'easeOut' }}
-              >
-                <div className="fw-panel-scroll">
-                <span className="seal fw-tag">{c.tag}</span>
-                <h2 className="fw-title">{c.title}</h2>
-                <p className="fw-subtitle">
-                  <Quote size={14} className="fw-quote-icon" /> {c.subtitle}
-                </p>
-
-                <div className="fw-meta">
-                  <span><CalendarDays size={14} /> {c.era}</span>
-                  <span><MapPin size={14} /> {c.location}</span>
-                </div>
-
-                <div className="fw-paras">
-                  {c.paras.map((p, pi) => <p key={pi}>{p}</p>)}
-                </div>
-
-                <div className="fw-data">
-                  {c.data.map(d => (
-                    <div key={d.k} className="fw-data-item">
-                      <span className="fw-data-v">{d.v}</span>
-                      <span className="fw-data-k">{d.k}</span>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="fw-related">
-                  <span className="fw-related-label">相关：</span>
-                  {c.related.map(r => <span key={r} className="fw-related-tag">{r}</span>)}
-                </div>
-
-                <Link to={c.to} className="fw-link">
-                  进入详细档案 <ChevronRight size={15} />
-                </Link>
-                </div>
-              </motion.article>
-            </div>
-          </section>
-        )
-      })}
-
-      {/* 查看更多：三章之外的景点 */}
-      <section className="fw-more">
-        <div className="container">
-          <motion.div className="fw-more-head"
+          <motion.article
+            className="pv-panel fw-panel"
             initial={{ opacity: 0, y: 30 }}
             whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
+            viewport={{ once: true, amount: 0.25 }}
+            transition={{ duration: 0.7, delay: 0.1, ease: 'easeOut' }}
           >
-            <h2>三章之外，更有满城文脉</h2>
-            <p>文物古迹、非遗民俗、千年通史，点击卡片进入详细档案。</p>
-          </motion.div>
+            <span className="fw-tag">{c.tag}</span>
+            <h3 className="fw-title">{c.title}</h3>
+            <p className="fw-subtitle">
+              <Quote size={13} /> {c.subtitle}
+            </p>
 
-          <div className="fw-more-grid">
-            {moreSpots.map((s, i) => (
-              <motion.div key={s.id}
-                initial={{ opacity: 0, y: 30 }}
-                whileInView={{ opacity: 1, y: 0 }}
-                viewport={{ once: true, amount: 0.15 }}
-                transition={{ duration: 0.5, delay: (i % 4) * 0.07 }}
-              >
-                <Link to={`/detail/${s.type}/${s.id}`} className="fw-more-card">
-                  <div className="fw-more-img">
-                    <img src={s.image} alt={s.name} loading="lazy" />
-                  </div>
-                  <div className="fw-more-body">
-                    <span className="fw-more-tag">{s.tag}</span>
-                    <h3>{s.name}</h3>
-                    <p>{s.desc}</p>
-                  </div>
-                </Link>
-              </motion.div>
-            ))}
-          </div>
+            <div className="fw-meta">
+              <span><CalendarDays size={13} /> {c.era}</span>
+              <span><MapPin size={13} /> {c.location}</span>
+            </div>
 
-          <motion.div className="fw-more-foot"
-            initial={{ opacity: 0 }}
-            whileInView={{ opacity: 1 }}
-            viewport={{ once: true }}
-            transition={{ duration: 0.6 }}
-          >
-            <Link to="/map" className="fw-more-btn">
-              进入乐山文化地图 <ChevronRight size={17} />
+            <div className="fw-paras">
+              {c.paras.map((p, pi) => <p key={pi}>{p}</p>)}
+            </div>
+
+            <div className="fw-data">
+              {c.data.map((d) => (
+                <div key={d.k} className="fw-data-item">
+                  <span className="fw-data-v">{d.v}</span>
+                  <span className="fw-data-k">{d.k}</span>
+                </div>
+              ))}
+            </div>
+
+            <div className="fw-related">
+              <span className="fw-related-label">相关</span>
+              {c.related.map((r) => <span key={r} className="fw-related-tag">{r}</span>)}
+            </div>
+
+            <Link to={c.to} className="pv-btn p fw-link">
+              进入详细档案 <ChevronRight size={14} />
             </Link>
-          </motion.div>
+          </motion.article>
+        </section>
+      ))}
+
+      {/* 三章之外的景点 */}
+      <section className="fw-more">
+        <motion.div
+          className="fw-more-head"
+          initial={{ opacity: 0, y: 24 }}
+          whileInView={{ opacity: 1, y: 0 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <h2 className="pv-sec pv-sec-sm">三章之外 · 满城文脉</h2>
+          <p className="pv-sub pv-sub-tight">
+            文物古迹、非遗民俗、千年通史，点卡片进入详细档案。
+          </p>
+        </motion.div>
+
+        <div className="pv-cards fw-more-grid">
+          {moreSpots.map((s, i) => (
+            <motion.div
+              key={s.id}
+              initial={{ opacity: 0, y: 24 }}
+              whileInView={{ opacity: 1, y: 0 }}
+              viewport={{ once: true, amount: 0.12 }}
+              transition={{ duration: 0.45, delay: (i % 4) * 0.06 }}
+            >
+              <Link to={`/detail/${s.type}/${s.id}`} className="pv-card fw-more-card">
+                <img className="pv-card-img" src={s.image} alt={s.name} loading="lazy" />
+                <div className="pv-card-body">
+                  <span className="pv-card-label">{s.tag}</span>
+                  <h4>{s.name}</h4>
+                  <p>{s.desc}</p>
+                </div>
+              </Link>
+            </motion.div>
+          ))}
         </div>
+
+        <motion.div
+          className="fw-more-foot"
+          initial={{ opacity: 0 }}
+          whileInView={{ opacity: 1 }}
+          viewport={{ once: true }}
+          transition={{ duration: 0.6 }}
+        >
+          <Link to="/map" className="pv-btn g">
+            进入乐山文化地图 <ChevronRight size={15} />
+          </Link>
+        </motion.div>
       </section>
     </div>
   )

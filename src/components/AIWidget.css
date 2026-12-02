@@ -134,6 +134,7 @@
 .aiw-msg { display: flex; flex-direction: column; gap: 5px; }
 .aiw-msg.me { align-items: flex-end; }
 
+.aiw-bubble strong { color: var(--primary); font-weight: 600; }
 .aiw-bubble {
   max-width: 84%;
   padding: 9px 13px;

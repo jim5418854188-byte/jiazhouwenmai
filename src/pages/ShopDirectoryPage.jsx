@@ -294,14 +294,14 @@ export default function ShopDirectoryPage() {
   }
 
   return (
-    <div className="sd-page">
+    <div className="sd-page pv">
       <header className="sd-head">
         <div className="container">
           <div className="sd-head-inner">
             <Store size={30} className="sd-head-icon" />
             <div>
-              <h1>嘉州好店 · 本地味</h1>
-              <p>看得见店、看得见招牌、联系得到人。这里收录乐山本地真实小吃、老店与手作：一部分来自文旅部门与媒体公开资料，一部分由本地人提交、编辑部核对后收录。</p>
+              <h2 className="pv-sec">嘉州好店 · 真实店铺联系</h2>
+              <p className="pv-sub">看得见店、看得见招牌、联系得到人。这里收录乐山本地真实小吃、老店与手作：一部分来自文旅部门与媒体公开资料，一部分由本地人提交、编辑部核对后收录。</p>
             </div>
           </div>
           <div className="sd-head-ops">

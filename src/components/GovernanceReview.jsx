@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react'
 import { motion } from 'framer-motion'
 import { Flag, MessageCircle, Inbox, CheckCircle2, XCircle, EyeOff, Eye } from 'lucide-react'
 import { governance } from '../api/client'
+import './GovernanceReview.css'
 
 const fmtDate = (iso) => {
   if (!iso) return ''
@@ -68,14 +69,14 @@ export default function GovernanceReview() {
 
   return (
     <div className="gr">
-      <div className="container gr-body">
+      <div className="gr-body">
         {msg && <div className="gr-flash">{msg}</div>}
         <p className="gr-tip">
           社区治理：处理用户举报（核实成立会下架动态 / 隐藏评论），并可直接隐藏或恢复评论。
           待处理举报 <b>{pendingCount}</b> 条，全部评论 <b>{comments.length}</b> 条。
         </p>
 
-        <div className="gr-tabs">
+        <div className="pv-tabs gr-tabs">
           <button className={'gr-tab' + (tab === 'reports' ? ' on' : '')} onClick={() => setTab('reports')}>
             <Flag size={14} /> 举报处理
           </button>

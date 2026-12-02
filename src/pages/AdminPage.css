@@ -1,429 +1,287 @@
-/* ============================================================
-   管理后台 · /admin（数据总览看板）
-   ============================================================ */
+/* 管理后台 /admin —— 对齐比赛预览版：玻璃统计条 / 面板 / 条形分布 / 账号表 */
 
-.am { padding-bottom: 60px; }
+.am { padding-bottom: 72px; }
+.am-loading { font-size: 12.5px; color: var(--text-faint); padding: 30px 0; text-align: center; }
 
-/* ---------- 头部 ---------- */
-.am-hero {
-  padding: 62px 0 42px;
-  border-bottom: 1px solid var(--border);
-  background:
-    radial-gradient(circle at 20% 0%, rgba(201, 169, 97, 0.10), transparent 58%),
-    radial-gradient(circle at 80% 100%, rgba(111, 160, 166, 0.08), transparent 58%);
-}
-.am-kicker {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  font-size: 12.5px;
-  letter-spacing: 2px;
-  color: var(--primary);
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 999px;
-  padding: 5px 14px;
-}
-.am-hero h1 {
-  font-family: var(--serif);
-  font-size: 38px;
-  letter-spacing: 6px;
-  margin: 16px 0 12px;
-}
-.am-hero p {
-  max-width: 760px;
-  font-size: 14px;
-  line-height: 1.9;
-  color: var(--text-dim);
-}
+/* ---------- 标签页已套 pv-tabs，这里只补图标间距 ---------- */
+.am-tabs button { display: inline-flex; align-items: center; gap: 6px; }
 
-/* ---------- 概览卡 ---------- */
-.am-body { padding-top: 30px; }
-.am-cards {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-  gap: 12px;
-  margin-bottom: 26px;
-}
-.am-card {
-  padding: 18px 20px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 11px;
-  color: var(--primary);
-}
-.am-card b {
-  display: block;
-  margin: 10px 0 3px;
-  font-size: 27px;
-  line-height: 1.1;
-  color: var(--text);
-  font-weight: 600;
-}
-.am-card b i {
+/* ---------- 统计条 ---------- */
+.am-cards { margin-bottom: 22px; }
+.am .am-card { position: relative; }
+.am .am-card .n { font-size: 30px; }
+.am .am-card .n i {
+  font-size: 12px;
   font-style: normal;
-  font-size: 13px;
   color: var(--text-faint);
   margin-left: 3px;
+  font-weight: 400;
 }
-.am-card span { font-size: 13px; letter-spacing: 1px; color: var(--text-dim); }
+.am .am-card .l { font-size: 12px; letter-spacing: 1.5px; margin-top: 7px; }
 .am-card em {
   display: block;
-  margin-top: 7px;
   font-style: normal;
-  font-size: 11.5px;
+  font-size: 10px;
   color: var(--text-faint);
+  margin-top: 5px;
+}
+.am-card-icon {
+  position: absolute;
+  right: 13px;
+  top: 13px;
+  color: var(--primary);
+  opacity: 0.28;
 }
 
 /* ---------- 面板 ---------- */
-.am-cols {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 16px;
-}
-.am-panel {
-  padding: 20px 22px 22px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  margin-bottom: 16px;
-}
-.am-panel h2 {
-  display: flex;
+.am .am-panel { margin-bottom: 18px; }
+.am .am-panel h3 {
+  display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 7px;
   font-family: var(--serif);
   font-size: 17px;
-  letter-spacing: 1px;
+  letter-spacing: 1.5px;
+  color: var(--primary);
   margin: 0 0 16px;
-  color: var(--text);
+  font-weight: 600;
 }
-.am-panel h2 svg { color: var(--primary); }
+.am-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+.am-err-line { font-size: 12px; color: var(--cinnabar); margin: 0 0 10px; line-height: 1.8; }
+.am-hint {
+  font-size: 11px;
+  color: var(--text-faint);
+  line-height: 1.85;
+  margin: 14px 0 0;
+  padding-top: 12px;
+  border-top: 1px dashed var(--border);
+}
+.am-note {
+  font-size: 11.5px;
+  color: var(--text-dim);
+  line-height: 1.8;
+  margin: 0 0 14px;
+  padding: 9px 12px;
+  border-left: 2px solid color-mix(in srgb, var(--primary) 40%, transparent);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
+  border-radius: 0 8px 8px 0;
+}
 
 /* ---------- 条形分布 ---------- */
-.am-bars { display: flex; flex-direction: column; gap: 9px; }
-.am-bar-row {
-  display: grid;
-  grid-template-columns: 92px 1fr 34px;
-  align-items: center;
-  gap: 10px;
-}
+.am-bars { display: grid; gap: 9px; }
+.am-bar-row { display: flex; align-items: center; gap: 10px; }
 .am-bar-label {
-  font-size: 12.5px;
+  flex: none;
+  width: 78px;
+  font-size: 11.5px;
   color: var(--text-dim);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 .am-bar-track {
-  height: 7px;
-  background: rgba(128, 128, 128, 0.16);
+  flex: 1;
+  height: 8px;
   border-radius: 4px;
+  background: color-mix(in srgb, var(--text-dim) 12%, transparent);
   overflow: hidden;
 }
 .am-bar-track i {
   display: block;
   height: 100%;
   border-radius: 4px;
-  transition: width 0.4s ease;
+  background: linear-gradient(90deg, var(--btn-bg), var(--cinnabar));
+  min-width: 3px;
 }
 .am-bar-row b {
-  font-size: 12.5px;
-  color: var(--text-faint);
+  flex: none;
+  min-width: 26px;
   text-align: right;
-  font-weight: 500;
+  font-family: var(--sans);
+  font-size: 11.5px;
+  color: var(--primary);
+  font-weight: 600;
 }
 
 /* ---------- 线索状态 ---------- */
-.am-clues {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
-  gap: 10px;
-  margin-bottom: 14px;
-}
+.am-clues { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
 .am-clue {
-  padding: 13px 15px;
-  background: var(--bg-deep);
+  flex: 1 1 110px;
   border: 1px solid var(--border);
-  border-radius: 9px;
+  border-radius: 12px;
+  padding: 14px 12px;
+  text-align: center;
+  background: color-mix(in srgb, var(--primary) 3%, transparent);
 }
 .am-clue b {
   display: block;
-  font-size: 22px;
-  line-height: 1.2;
-  color: var(--text);
+  font-family: var(--sans);
+  font-size: 24px;
+  color: var(--primary);
+  font-weight: 600;
+  line-height: 1.1;
 }
-.am-clue span { font-size: 12px; color: var(--text-faint); }
-.am-clue.pending b { color: #c9a961; }
-.am-clue.checking b { color: #6fa0a6; }
-.am-clue.passed b { color: #6b8f71; }
-.am-clue.rejected b { color: var(--cinnabar); }
-
-.am-panel-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 16px;
-  font-size: 13px;
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-  border-radius: 7px;
-  text-decoration: none;
-  transition: background 0.2s;
-}
-.am-panel-btn:hover { background: var(--water); color: #fff; }
+.am-clue span { display: block; font-size: 11px; color: var(--text-dim); margin-top: 5px; }
+.am-clue.pending b { color: var(--text-dim); }
+.am-clue.checking b { color: var(--primary); }
+.am-clue.passed b { color: var(--cinnabar); }
+.am-clue.rejected b { color: var(--cinnabar); opacity: 0.7; }
+.am-panel-btn { font-size: 12.5px; }
 
 /* ---------- 快捷入口 ---------- */
-.am-links {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 11px;
-}
+.am-links { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
 .am-link {
   display: flex;
   align-items: flex-start;
   gap: 11px;
-  padding: 14px 16px;
-  background: var(--bg-deep);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  color: var(--primary);
+  border-radius: 12px;
+  padding: 14px;
   text-decoration: none;
-  transition: all 0.2s;
+  transition: 0.2s;
 }
-.am-link:hover { border-color: var(--primary); background: var(--primary-soft); }
-.am-link b {
-  display: block;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: var(--text);
-  margin-bottom: 3px;
+.am-link:hover {
+  border-color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 5%, transparent);
 }
-.am-link span { font-size: 11.5px; color: var(--text-faint); }
+.am-link svg { color: var(--primary); flex: none; margin-top: 2px; }
+.am-link b { display: block; font-size: 13px; color: var(--text); font-weight: 600; margin-bottom: 4px; }
+.am-link span { font-size: 11px; color: var(--text-faint); line-height: 1.7; }
 
-/* ---------- 标签页 ---------- */
-.am-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 22px;
-  flex-wrap: wrap;
-}
-.am-tab {
-  display: inline-flex;
-  align-items: center;
-  gap: 7px;
-  padding: 9px 18px;
-  font-size: 14px;
-  letter-spacing: 1px;
-  color: var(--text-dim);
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 9px;
-  cursor: pointer;
-  transition: all 0.2s;
-}
-.am-tab:hover { border-color: var(--primary); color: var(--text); }
-.am-tab.active {
-  color: var(--btn-fg);
-  background: var(--btn-bg);
-  border-color: var(--btn-bg);
-}
-
-/* ---------- 账号管理 ---------- */
-.am-note {
-  margin: -2px 0 14px;
-  padding: 9px 13px;
-  font-size: 12.5px;
-  color: var(--text-dim);
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-}
-.am-err-line { color: #c04a3e; font-size: 13px; margin: 4px 0 12px; }
-.am-users {
-  display: flex;
-  flex-direction: column;
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  overflow: hidden;
-}
+/* ---------- 账号表 ---------- */
+.am-users { display: grid; gap: 8px; overflow-x: auto; }
 .am-user-head,
 .am-user-row {
   display: grid;
-  grid-template-columns: 1.3fr 1.2fr 0.9fr 0.8fr 1fr 2.4fr;
-  align-items: center;
+  grid-template-columns: 1.1fr 1fr 0.8fr 0.7fr 1fr 1.9fr;
   gap: 10px;
-  padding: 11px 14px;
-  font-size: 13px;
+  align-items: center;
+  min-width: 760px;
 }
 .am-user-head {
-  background: var(--bg-deep);
-  color: var(--text-faint);
-  font-size: 12px;
+  font-size: 10.5px;
   letter-spacing: 1px;
+  color: var(--text-faint);
+  padding: 0 14px 10px;
   border-bottom: 1px solid var(--border);
 }
-.am-user-row { border-bottom: 1px solid var(--border); }
-.am-user-row:last-child { border-bottom: none; }
-.am-user-row.banned { background: rgba(192, 74, 62, 0.06); }
-.am-user-name { font-weight: 600; color: var(--text); display: flex; align-items: center; gap: 7px; }
+.am-user-row {
+  border: 1px solid var(--border);
+  border-radius: 11px;
+  padding: 11px 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  background: color-mix(in srgb, var(--primary) 2%, transparent);
+}
+.am-user-row.banned { opacity: 0.62; }
+.am-user-name { color: var(--text); font-weight: 600; overflow-wrap: anywhere; }
 .am-super-tag {
+  display: inline-block;
+  margin-left: 6px;
+  font-style: normal;
+  font-size: 9.5px;
+  color: var(--btn-fg);
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  border-radius: 20px;
+  padding: 1px 7px;
+  vertical-align: middle;
+}
+.am-role,
+.am-status {
+  display: inline-block;
   font-style: normal;
   font-size: 10.5px;
-  padding: 1px 7px;
-  border-radius: 999px;
-  background: var(--cinnabar);
-  color: #fff;
+  border-radius: 20px;
+  padding: 3px 10px;
 }
-.am-super-only { color: var(--text-faint); font-size: 12px; }
-.am-role, .am-status {
-  font-style: normal;
-  font-size: 11.5px;
-  padding: 2px 9px;
-  border-radius: 999px;
+.am-role { color: var(--text-dim); background: color-mix(in srgb, var(--text-dim) 11%, transparent); }
+.am-role.role-admin { color: var(--btn-fg); background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep)); }
+.am-role.role-editor { color: var(--primary); background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.am-status.st-active { color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.am-status.st-banned { color: var(--cinnabar); background: color-mix(in srgb, var(--cinnabar) 12%, transparent); }
+.am-user-date { font-size: 11px; color: var(--text-faint); font-family: var(--sans); }
+.am-user-act { display: flex; gap: 7px; flex-wrap: wrap; }
+.am-super-only { font-size: 10.5px; color: var(--text-faint); }
+.am-btn {
+  background: transparent;
   border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 5px 11px;
+  font-size: 10.5px;
+  color: var(--text-dim);
+  cursor: pointer;
+  font-family: var(--sans);
+  transition: 0.2s;
   white-space: nowrap;
 }
-.role-admin { color: var(--primary); border-color: var(--primary); }
-.role-editor { color: #6fa0a6; border-color: #6fa0a6; }
-.role-user { color: var(--text-dim); }
-.role-visitor { color: var(--text-faint); }
-.st-active { color: #6b8f71; border-color: #6b8f71; }
-.st-banned { color: #c04a3e; border-color: #c04a3e; }
-.am-user-date { color: var(--text-faint); font-size: 12px; }
-.am-user-act { display: flex; gap: 7px; flex-wrap: wrap; }
-.am-btn {
-  padding: 5px 11px;
-  font-size: 12px;
-  color: var(--text);
-  background: var(--bg-deep);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-  cursor: pointer;
-  transition: all 0.18s;
-}
 .am-btn:hover:not(:disabled) { border-color: var(--primary); color: var(--primary); }
+.am-btn.ok { color: var(--primary); border-color: color-mix(in srgb, var(--primary) 45%, transparent); }
 .am-btn.danger:hover:not(:disabled) { border-color: var(--cinnabar); color: var(--cinnabar); }
-.am-btn.ok:hover:not(:disabled) { border-color: #6b8f71; color: #6b8f71; }
-.am-btn:disabled { opacity: 0.4; cursor: not-allowed; }
-.am-hint { margin-top: 14px; font-size: 12px; color: var(--text-faint); line-height: 1.7; }
+.am-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+/* ---------- 临时口令弹窗 ---------- */
+.am-reset-mask {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(18, 12, 10, 0.55);
+  backdrop-filter: blur(3px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+.am-reset-box {
+  width: min(460px, 100%);
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: 26px 26px 22px;
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.28);
+}
+.am-reset-box h3 {
+  font-family: var(--serif);
+  font-size: 19px;
+  letter-spacing: 1.5px;
+  color: var(--primary);
+  margin: 0 0 12px;
+  font-weight: 600;
+}
+.am-reset-box p { font-size: 12px; color: var(--text-dim); line-height: 1.9; margin: 0 0 12px; }
+.am-reset-code {
+  display: block;
+  text-align: center;
+  font-family: var(--sans);
+  font-size: 20px;
+  letter-spacing: 3px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, transparent);
+  border-radius: 12px;
+  padding: 14px 10px;
+  margin-bottom: 14px;
+  overflow-wrap: anywhere;
+}
+.am-reset-warn { font-size: 11px !important; color: var(--cinnabar) !important; }
+.am-reset-actions { display: flex; justify-content: flex-end; }
 
 /* ---------- 响应式 ---------- */
-@media (max-width: 860px) {
+@media (max-width: 1100px) {
+  .am-links { grid-template-columns: repeat(2, 1fr); }
+}
+@media (max-width: 900px) {
   .am-cols { grid-template-columns: 1fr; }
 }
-@media (max-width: 760px) {
-  .am-hero { padding: 40px 0 30px; }
-  .am-hero h1 { font-size: 27px; letter-spacing: 4px; }
-  .am-body { padding-top: 22px; }
-  .am-cards { grid-template-columns: repeat(2, 1fr); }
-  .am-card b { font-size: 23px; }
-  .am-panel { padding: 16px 17px 18px; }
-  .am-bar-row { grid-template-columns: 76px 1fr 30px; }
-  .am-clues { grid-template-columns: repeat(2, 1fr); }
-}
-
-/* ---------- 窄屏：账号管理由六列表格改为卡片 ----------
-   原来的 .am-users 是 overflow:hidden 的容器，六列 grid 在 375px 下
-   会撑出约 100px 横向溢出：右边的「设为管理号 / 拉黑 / 重置 / 删除」
-   既看不到也划不到；真机 WebView 还会把这个「带隐藏溢出」的盒子当成
-   滚动容器，把落在列表上的竖向手势吞掉，表现为整页划不动。
-   这里改成一账号一卡、字段竖排、操作按钮整行排布，并把 overflow 放开。 */
-@media (max-width: 860px) {
-  .am-tabs {
-    flex-wrap: nowrap;
-    overflow-x: auto;
-    /* 不要用 overscroll-behavior-x: contain：部分真机 WebView 会把它当成
-       两轴都 contain，手指从标签栏起手时纵向手势一并被吞。 */
-    overscroll-behavior: auto;
-    touch-action: pan-x pan-y;
-    -webkit-overflow-scrolling: touch;
-    scrollbar-width: none;
-    padding-bottom: 2px;
+@media (max-width: 700px) {
+  .am { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .am-links { grid-template-columns: 1fr; }
+  .am-clue { flex: 1 1 45%; }
+  .am-bar-label { width: 62px; font-size: 11px; }
+  .am-card .n { font-size: 24px !important; }
+  .am-reset-mask { align-items: flex-end; padding: 0; }
+  .am-reset-box {
+    width: 100%;
+    border-radius: 18px 18px 0 0;
+    padding: 22px 18px calc(22px + env(safe-area-inset-bottom));
   }
-  .am-tabs::-webkit-scrollbar { display: none; }
-  .am-tab { flex: 0 0 auto; touch-action: pan-x pan-y; }
-
-  .am-users {
-    gap: 10px;
-    border: 0;
-    border-radius: 0;
-    /* 卡片化后已无横向溢出，这里给列表一个明确、可滚的纵向容器：
-       即使整页因为真机 WebView 的 overflow 兼容问题滚不动，
-       手指落在账号列表里也一定能把列表滚完（iOS 惯性滚动 + 不穿透背景）。 */
-    overflow-x: clip;
-    overflow-y: auto;
-    /* 账号少时（线上目前 2 个）整张列表完整铺开、不出现内部滚动条；
-       账号多到超出 78% 屏高才启用列表内滚动，避免卡片被生硬裁切。 */
-    max-height: 700px;                 /* 旧 WebView 不认 dvh 时的兜底 */
-    max-height: min(78dvh, 700px);
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior: contain;
-    touch-action: pan-y;
-    scrollbar-width: thin;
-    padding: 0 2px 6px 0;
-  }
-  .am-users::-webkit-scrollbar { width: 4px; }
-  .am-users::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
-  /* 手势起点落在按钮上时，部分 WebView 会误判成点击/长按而不滚动；
-     显式放行纵向平移，不改变点击行为。 */
-  .am-user-row, .am-user-act, .am-btn, .am-hint { touch-action: pan-y; }
-  .am-user-head { display: none; }
-  .am-user-row {
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 9px 10px;
-    padding: 13px 14px;
-    background: var(--bg-card);
-    border: 1px solid var(--border);
-    border-radius: 10px;
-    border-bottom: 1px solid var(--border);
-  }
-  .am-user-row:last-child { border-bottom: 1px solid var(--border); }
-  .am-user-row.banned { background: rgba(192, 74, 62, 0.06); }
-
-  /* 账号、昵称、注册时间、操作各占整行；角色与状态并排 */
-  .am-user-row > span:nth-child(1),
-  .am-user-row > span:nth-child(2),
-  .am-user-row > span:nth-child(5),
-  .am-user-row > span:nth-child(6) { grid-column: 1 / -1; }
-
-  .am-user-name {
-    flex-wrap: wrap;
-    font-size: 14px;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-  }
-  .am-user-row > span:nth-child(2),
-  .am-user-row > span:nth-child(5) {
-    color: var(--text-dim);
-    font-size: 12.5px;
-    overflow-wrap: anywhere;
-    word-break: break-all;
-  }
-  .am-user-row > span:nth-child(2)::before,
-  .am-user-row > span:nth-child(5)::before {
-    color: var(--text-faint);
-    font-size: 12px;
-  }
-  .am-user-row > span:nth-child(2)::before { content: "昵称 · "; }
-  .am-user-row > span:nth-child(5)::before { content: "注册 · "; }
-  .am-user-row > span:nth-child(3),
-  .am-user-row > span:nth-child(4) { display: flex; }
-
-  .am-user-act { gap: 8px; }
-  .am-user-act .am-btn {
-    flex: 1 1 calc(50% - 8px);
-    padding: 9px 8px;
-    font-size: 12.5px;
-    text-align: center;
-  }
-  .am-super-only { display: block; padding: 4px 0; }
-  .am-hint { line-height: 1.8; }
-}
-
-/* 极窄屏（≤340px）按钮改单列，避免文字被挤换行 */
-@media (max-width: 340px) {
-  .am-user-act .am-btn { flex-basis: 100%; }
 }

@@ -180,22 +180,20 @@ export default function PlanPage() {
   }
 
   return (
-    <main className="pl-page" data-trip-version={tripVersion}>
+    <main className="pv pl-page" data-trip-version={tripVersion}>
       <div className="pl-wrap">
         <GoBack to="/study" className="pl-back"><ArrowLeft size={15} /> 返回上一步</GoBack>
 
         <header className="pl-hero">
-          <div className="pl-kicker"><Sparkles size={14} /> 嘉州文脉 · 智能行程规划</div>
-          <h1>你的乐山，<em>你来定</em></h1>
-          <p className="pl-lead">
-            不用按模板填空。想吃什么、想拍什么、几点要走、和谁一起、不想排多久的队——
-            写成一句话就行。下面的选择栏<strong>一个都可以不点</strong>，我们不替你设边界。
+          <h2 className="pv-sec">活化方案 · 一句话生成</h2>
+          <p className="pv-sub">
+            不用按模板填空。想吃什么、想拍什么、几点要走、和谁一起、不想排多久的队——写成一句话就行。
+            下面的选择栏<strong>一个都可以不点</strong>，我们不替你设边界。
           </p>
-          <div className="pl-ethos">非遗活化 <i>＋</i> 潮流表达 <i>＋</i> 沉浸体验</div>
         </header>
 
         {/* ① 自由输入为主 */}
-        <section className="pl-input">
+        <section className="pv-plan-hero pl-input">
           <div className="pl-step-head">
             <span className="pl-step-no">01</span>
             <div>
@@ -206,7 +204,7 @@ export default function PlanPage() {
           </div>
           <textarea
             ref={inputRef}
-            className="pl-textarea"
+            className="pv-plan-input pl-textarea"
             value={text}
             onChange={(e) => setText(e.target.value)}
             placeholder="例如：下午三点半要去高铁站，两个人，想吃甜的、不想排太久的队……"
@@ -222,7 +220,7 @@ export default function PlanPage() {
             <span className="pl-prompts-label">没思路？点一句改改也行</span>
             <div className="pl-prompt-row">
               {PROMPTS.map((p, i) => (
-                <button key={i} type="button" className="pl-prompt" onClick={() => applyPrompt(p)}>{p}</button>
+                <button key={i} type="button" className="pv-mini-chip pl-prompt" onClick={() => applyPrompt(p)}>{p}</button>
               ))}
             </div>
           </div>
@@ -244,14 +242,14 @@ export default function PlanPage() {
               <span>探店模式</span>
               <small>纳入世豪等网友线索，会标注「待核实」</small>
             </label>
-            <button type="button" className="pl-generate" onClick={() => runGenerate()}>
+            <button type="button" className="pv-btn p pl-generate" onClick={() => runGenerate()}>
               <WandSparkles size={18} /> 生成专属于我的活化方案 <ArrowRight size={17} />
             </button>
           </div>
         </section>
 
         {/* ② 宽维度辅助，默认收起、可全跳过 */}
-        <section className="pl-options">
+        <section className="pv-panel pl-options">
           <button type="button" className="pl-options-head" onClick={() => setOptionsOpen((v) => !v)}>
             <span className="pl-step-no">02</span>
             <span className="pl-options-title">
@@ -278,7 +276,7 @@ export default function PlanPage() {
                         <button
                           key={o.id}
                           type="button"
-                          className={'pl-chip' + (on ? ' on' : '')}
+                          className={'pv-chip pl-chip' + (on ? ' on' : '')}
                           onClick={() => toggleOption(g.id, o.id, g.multi)}
                           aria-pressed={on}
                         >
@@ -290,10 +288,10 @@ export default function PlanPage() {
                 </div>
               ))}
               <div className="pl-options-foot">
-                <button type="button" className="pl-ghost" onClick={() => { setSelections({}); setDismissed([]) }}>
+                <button type="button" className="pv-btn g sm" onClick={() => { setSelections({}); setDismissed([]) }}>
                   <RotateCcw size={14} /> 清空所有选择
                 </button>
-                <button type="button" className="pl-solid" onClick={() => runGenerate()}>
+                <button type="button" className="pv-btn p" onClick={() => runGenerate()}>
                   <WandSparkles size={15} /> 按当前选择生成
                 </button>
               </div>
@@ -304,7 +302,7 @@ export default function PlanPage() {
         {/* ③ 活化方案卡 */}
         {plan && (
           <section className="pl-result" ref={resultRef}>
-            <motion.div className="pl-result-card" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
+            <motion.div className="pv-panel pl-result-card" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
               <div className="pl-result-head">
                 <div className="pl-kicker"><ShieldCheck size={14} /> 专属于你的活化方案 · 已核对出处</div>
                 <h2>{plan.title}{plan.aiPolished && <span className="pl-ai-badge">AI 润色</span>}</h2>
@@ -412,14 +410,14 @@ export default function PlanPage() {
               {aiNote && <div className="pl-ai-note"><Bot size={15} /> {aiNote}</div>}
 
               <div className="pl-ops">
-                <button type="button" className="pl-solid" onClick={addAll}><CalendarPlus size={16} /> 整单加入我的行程</button>
+                <button type="button" className="pv-btn p" onClick={addAll}><CalendarPlus size={16} /> 整单加入我的行程</button>
                 <Link to="/profile" className="pl-ghost pl-ops-link"><Bell size={16} /> 去我的主页看行程</Link>
-                <button type="button" className="pl-ghost" onClick={doAI} disabled={aiLoading}>
+                <button type="button" className="pv-btn g sm" onClick={doAI} disabled={aiLoading}>
                   <Bot size={16} /> {aiLoading ? '正在润色…' : aiReady ? '让 AI 改一版说法' : '让 AI 改一版（无 key 自动降级）'}
                 </button>
-                <button type="button" className="pl-ghost" onClick={doPrint}><Printer size={16} /> 打印 / 存 PDF</button>
-                <button type="button" className="pl-ghost" onClick={() => downloadShare(plan)}><Share2 size={16} /> 生成分享卡</button>
-                <button type="button" className="pl-ghost" onClick={() => runGenerate()}><RotateCcw size={16} /> 换一版</button>
+                <button type="button" className="pv-btn g sm" onClick={doPrint}><Printer size={16} /> 打印 / 存 PDF</button>
+                <button type="button" className="pv-btn g sm" onClick={() => downloadShare(plan)}><Share2 size={16} /> 生成分享卡</button>
+                <button type="button" className="pv-btn g sm" onClick={() => runGenerate()}><RotateCcw size={16} /> 换一版</button>
               </div>
               <p className="pl-footnote">
                 方案由本地已溯源数据生成，不联网抓取、不编造店名与坐标；用时与花费均为规划估算，非实测。

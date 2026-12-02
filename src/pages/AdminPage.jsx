@@ -104,10 +104,10 @@ export default function AdminPage() {
 
   if (loading) {
     return (
-      <div className="am">
-        <div className="container am-body">
-          <p style={{ padding: '40px', textAlign: 'center', opacity: 0.6 }}>加载中…</p>
-        </div>
+      <div className="am pv">
+        <h2 className="pv-sec">管理后台 · 数据总览</h2>
+        <p className="pv-sub">数据由后端数据库实时统计，正在读取…</p>
+        <p className="am-loading">加载中…</p>
       </div>
     )
   }
@@ -129,34 +129,30 @@ export default function AdminPage() {
   ]
 
   return (
-    <div className="am">
-      <header className="am-hero">
-        <motion.div
-          className="container"
-          initial={{ opacity: 0, y: 20 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.55, ease: 'easeOut' }}
-        >
-          <span className="am-kicker"><LayoutDashboard size={15} /> 文脉数据总览</span>
-          <h1>管理后台</h1>
-          <p>
-            数据由后端数据库实时统计，覆盖乐山 11 区县七类乡土文化资源；
-            可在此进行线索审核、账号管理与角色权限配置。
-          </p>
-        </motion.div>
-      </header>
+    <div className="am pv">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+      >
+        <h2 className="pv-sec">管理后台 · 数据总览</h2>
+        <p className="pv-sub">
+          数据由后端数据库实时统计，覆盖乐山 11 区县七类乡土文化资源；可在此进行线索审核、
+          账号管理与角色权限配置。仅 <b>role=admin</b> 账号可进入。
+        </p>
+      </motion.div>
 
-      <div className="container am-body">
+      <div className="am-body">
         {/* 标签页切换 */}
-        <div className="am-tabs">
+        <div className="pv-tabs am-tabs">
           <button
-            className={'am-tab' + (view === 'overview' ? ' active' : '')}
+            className={view === 'overview' ? 'on' : ''}
             onClick={() => setView('overview')}
           >
             <LayoutDashboard size={15} /> 数据总览
           </button>
           <button
-            className={'am-tab' + (view === 'users' ? ' active' : '')}
+            className={view === 'users' ? 'on' : ''}
             onClick={() => setView('users')}
           >
             <UserCog size={15} /> 账号管理
@@ -164,37 +160,38 @@ export default function AdminPage() {
         </div>
 
         {error ? (
-          <div className="am-panel">
-            <p style={{ color: '#c04a3e' }}>{error}</p>
-            <span>请确认后端服务已启动（默认 :8787）且已登录管理员。</span>
+          <div className="pv-panel am-panel">
+            <h3>读取失败</h3>
+            <p className="am-err-line">{error}</p>
+            <p className="am-hint">请确认后端服务已启动（默认 :8787）且已登录管理员。</p>
           </div>
         ) : (
           <>
             {view === 'overview' && (
               <>
-                <section className="am-cards">
+                <section className="pv-stats am-cards">
                   {cards.map((c) => {
                     const Icon = c.icon
                     return (
-                      <div key={c.label} className="am-card">
-                        <Icon size={18} />
-                        <b>{c.value}<i>{c.unit}</i></b>
-                        <span>{c.label}</span>
+                      <div key={c.label} className="pv-stat am-card">
+                        <div className="n">{c.value}<i>{c.unit}</i></div>
+                        <div className="l">{c.label}</div>
                         <em>{c.note}</em>
+                        <Icon size={15} className="am-card-icon" />
                       </div>
                     )
                   })}
                 </section>
 
                 <div className="am-cols">
-                  <section className="am-panel">
-                    <h2><MapPin size={16} /> 11 区县条目分布</h2>
+                  <section className="pv-panel am-panel">
+                    <h3><MapPin size={16} /> 11 区县条目分布</h3>
                     <div className="am-bars">
                       {byCounty.map((c) => (
                         <div key={c.id} className="am-bar-row">
                           <span className="am-bar-label">{c.name}</span>
                           <span className="am-bar-track">
-                            <i style={{ width: `${(c.n / maxCounty) * 100}%`, background: '#c9a961' }} />
+                            <i style={{ width: `${(c.n / maxCounty) * 100}%` }} />
                           </span>
                           <b>{c.n}</b>
                         </div>
@@ -202,14 +199,14 @@ export default function AdminPage() {
                     </div>
                   </section>
 
-                  <section className="am-panel">
-                    <h2><Layers size={16} /> 七类数据分布</h2>
+                  <section className="pv-panel am-panel">
+                    <h3><Layers size={16} /> 七类数据分布</h3>
                     <div className="am-bars">
                       {byType.map((t) => (
                         <div key={t.key} className="am-bar-row">
                           <span className="am-bar-label">{t.label}</span>
                           <span className="am-bar-track">
-                            <i style={{ width: `${(t.n / maxType) * 100}%`, background: '#c9a961' }} />
+                            <i style={{ width: `${(t.n / maxType) * 100}%` }} />
                           </span>
                           <b>{t.n}</b>
                         </div>
@@ -218,8 +215,8 @@ export default function AdminPage() {
                   </section>
                 </div>
 
-                <section className="am-panel">
-                  <h2><ShieldCheck size={16} /> 共建线索状态</h2>
+                <section className="pv-panel am-panel">
+                  <h3><ShieldCheck size={16} /> 共建线索状态</h3>
                   <div className="am-clues">
                     {[
                       { label: '全部', n: subs.all, cls: '' },
@@ -234,13 +231,13 @@ export default function AdminPage() {
                       </div>
                     ))}
                   </div>
-                  <Link to="/admin/review" className="am-panel-btn">
+                  <Link to="/admin/review" className="pv-btn p am-panel-btn">
                     进入线索审核 <ShieldCheck size={14} />
                   </Link>
                 </section>
 
-                <section className="am-panel">
-                  <h2><Sparkles size={16} /> 快捷入口</h2>
+                <section className="pv-panel am-panel">
+                  <h3><Sparkles size={16} /> 快捷入口</h3>
                   <div className="am-links">
                     {LINKS.map((l) => {
                       const Icon = l.icon
@@ -260,8 +257,8 @@ export default function AdminPage() {
             )}
 
             {view === 'users' && (
-              <section className="am-panel">
-                <h2><UserCog size={16} /> 账号管理</h2>
+              <section className="pv-panel am-panel">
+                <h3><UserCog size={16} /> 账号管理</h3>
                 {!isSuper && (
                   <p className="am-note">
                     账号列表可见；设为管理号 / 拉黑 / 删除等敏感操作仅超级管理员可执行。
@@ -269,7 +266,7 @@ export default function AdminPage() {
                 )}
                 {usersErr && <p className="am-err-line">{usersErr}</p>}
                 {usersLoading ? (
-                  <p style={{ opacity: 0.6, padding: '12px 0' }}>加载中…</p>
+                  <p className="am-loading">加载中…</p>
                 ) : (
                   <div className="am-users">
                     <div className="am-user-head">
@@ -375,7 +372,7 @@ export default function AdminPage() {
             <code className="am-reset-code">{resetInfo.tempPassword}</code>
             <p className="am-reset-warn">该口令只显示这一次，关闭后无法再次查看；如遗失请重新重置。</p>
             <div className="am-reset-actions">
-              <button className="primary" onClick={() => setResetInfo(null)}>我已记录</button>
+              <button className="pv-btn p" onClick={() => setResetInfo(null)}>我已记录</button>
             </div>
           </div>
         </div>

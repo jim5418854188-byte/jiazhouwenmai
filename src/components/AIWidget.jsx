@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react'
+import RichText from './RichText'
 import { useLocation, Link } from 'react-router-dom'
 import { AnimatePresence, motion } from 'framer-motion'
 import { Send, X, Sparkles, AlertTriangle } from 'lucide-react'
@@ -154,7 +155,7 @@ export default function AIWidget() {
             <div className="aiw-body" ref={scrollRef}>
               {messages.map((m, i) => (
                 <div key={i} className={'aiw-msg ' + (m.role === 'user' ? 'me' : 'ai')}>
-                  <div className="aiw-bubble">{m.text}</div>
+                  <div className="aiw-bubble"><RichText text={m.text} /></div>
                   {m.refs && m.refs.length > 0 && (
                     <div className="aiw-refs">
                       <span className="aiw-refs-t">参考：</span>

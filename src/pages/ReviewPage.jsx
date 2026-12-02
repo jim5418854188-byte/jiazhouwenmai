@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import GoBack from '../components/GoBack'
 import {
-  ShieldCheck, ArrowLeft, Download, Inbox, CheckCircle2, XCircle,
+  ArrowLeft, Download, Inbox, CheckCircle2, XCircle,
   Hourglass, Archive, RotateCcw, AlertTriangle,
 } from 'lucide-react'
 import counties from '../data/counties.json'
@@ -233,52 +233,43 @@ export default function ReviewPage() {
   ]
 
   return (
-    <div className="rv">
-      <header className="rv-hero">
-        <motion.div
-          className="container rv-hero-inner"
-          initial={{ opacity: 0, y: 22 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 0.6, ease: 'easeOut' }}
-        >
-          <span className="rv-kicker"><ShieldCheck size={15} /> 编辑部审核台</span>
-          <h1>线索审核</h1>
-          <p>
-            「提交 → 核对 → 入库」的最后一关。每条线索都要对照县志、文物普查名录与政府公开资料核实，
-            通过则录入平台并署名，驳回则写明理由退回。
-          </p>
-          <p className="rv-note-tip">
-            二期已对接后端数据库与编辑账号权限：线索提交即入库，审核结果经管理员 JWT 校验后持久化。
-          </p>
-          <div className="rv-hero-actions">
-            <GoBack to="/admin" className="rv-btn">
-              <ArrowLeft size={15} /> 返回上一步
-            </GoBack>
-            <Link to="/contribute" className="rv-btn ghost">
-              文脉共建
-            </Link>
-            <button type="button" className="rv-btn ghost" onClick={exportJson}>
-              <Download size={15} /> 导出线索 JSON
-            </button>
-          </div>
-        </motion.div>
-      </header>
+    <div className="rv pv">
+      <motion.div
+        initial={{ opacity: 0, y: 16 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: 'easeOut' }}
+      >
+        <GoBack to="/admin" className="pv-back rv-back">
+          <ArrowLeft size={15} /> 返回上一步
+        </GoBack>
+        <h2 className="pv-sec">编辑部审核台</h2>
+        <p className="pv-sub">
+          「提交 → 核对 → 入库」的最后一关。每条线索都要对照县志、文物普查名录与政府公开资料核实，
+          通过则录入平台并署名，驳回则写明理由退回。审核结果经管理员 JWT 校验后持久化。
+        </p>
+        <div className="rv-hero-actions">
+          <Link to="/contribute" className="pv-btn g">文脉共建</Link>
+          <button type="button" className="pv-btn g" onClick={exportJson}>
+            <Download size={15} /> 导出线索 JSON
+          </button>
+        </div>
+      </motion.div>
 
-      <div className="rv-modebar container">
+      <div className="pv-tabs rv-modebar">
         <button
-          className={'rv-mode-btn' + (mode === '线索' ? ' on' : '')}
+          className={mode === '线索' ? 'on' : ''}
           onClick={() => setMode('线索')}
         >
           线索审核
         </button>
         <button
-          className={'rv-mode-btn' + (mode === '动态' ? ' on' : '')}
+          className={mode === '动态' ? 'on' : ''}
           onClick={() => setMode('动态')}
         >
           研学动态
         </button>
         <button
-          className={'rv-mode-btn' + (mode === '治理' ? ' on' : '')}
+          className={mode === '治理' ? 'on' : ''}
           onClick={() => setMode('治理')}
         >
           评论与举报
@@ -289,7 +280,7 @@ export default function ReviewPage() {
       ) : mode === '治理' ? (
         <GovernanceReview />
       ) : (
-        <div className="container rv-body">
+        <div className="rv-body">
         {flash && <div className="rv-flash">{flash}</div>}
         {/* 统计 */}
         <section className="rv-stats">
@@ -355,7 +346,7 @@ export default function ReviewPage() {
                   ? '还没有收到任何线索，去共建页提交第一条试试。'
                   : '换个状态或筛选条件看看。'}
               </span>
-              <Link to="/contribute" className="rv-btn small">去文脉共建</Link>
+              <Link to="/contribute" className="pv-btn p">去文脉共建</Link>
             </div>
           ) : (
             filtered.map((c) => {

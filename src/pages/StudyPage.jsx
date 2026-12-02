@@ -287,44 +287,37 @@ export default function StudyPage() {
   }
 
   return (
-    <div className="study-page">
+    <div className="pv study-page">
       {/* 页头 */}
       <header className="sp-head">
-        <div className="container">
-          <div className="sp-head-inner">
-            <GraduationCap size={30} className="sp-head-icon" />
-            <div>
-              <h1>乡土研学</h1>
-              <p>
-                面向乐山本地中小学的乡土历史研学路线。每条路线串联真实点位，
-                配可打印任务卡与知识小测验，答案均出自已收录的地方志与非遗资料。
-              </p>
-            </div>
-          </div>
-          <div className="sp-head-meta">
-            <span><RouteIcon size={14} /> {routes.length} 条研学路线</span>
-            <span><MapPin size={14} /> {routes.reduce((a, r) => a + r.stops.length, 0)} 个研学点位</span>
-            <span><BookOpen size={14} /> {quiz.length} 道知识测验</span>
-          </div>
-          {/* 研学深化工具入口 */}
-          <div className="sp-tools">
-            <button className="sp-tool-btn passport" onClick={() => setShowPassport(true)}>
-              <Award size={16} /> 研学护照 <small>勋章 · 积分</small>
-            </button>
-            <button className="sp-tool-btn" onClick={() => setShowPlanner(true)}>
-              <RouteIcon size={16} /> 行程规划 <small>按时间拼路线</small>
-            </button>
-            <button className="sp-tool-btn" onClick={() => navigate('/plan')}>
-              <Sparkles size={16} /> 活化方案 <small>一句话生成专属路线</small>
-            </button>
-            <button className="sp-tool-btn" onClick={() => setShowCourseKit(true)}>
-              <ClipboardList size={16} /> 课程包 <small>教案 · 任务单</small>
-            </button>
-          </div>
+        <h2 className="pv-sec">乡土研学 · {routes.length} 条路线</h2>
+        <p className="pv-sub">
+          面向乐山本地中小学的乡土历史研学路线，覆盖全部 11 区县。每条路线串联真实点位，
+          配可打印任务卡与知识小测验，答案均出自已收录的地方志与非遗资料。
+        </p>
+        <div className="sp-head-meta">
+          <span><RouteIcon size={14} /> {routes.length} 条研学路线</span>
+          <span><MapPin size={14} /> {routes.reduce((a, r) => a + r.stops.length, 0)} 个研学点位</span>
+          <span><BookOpen size={14} /> {quiz.length} 道知识测验</span>
+        </div>
+        {/* 研学深化工具入口 */}
+        <div className="sp-tools">
+          <button className="pv-btn g xs" onClick={() => setShowPassport(true)}>
+            <Award size={15} /> 研学护照
+          </button>
+          <button className="pv-btn g xs" onClick={() => setShowPlanner(true)}>
+            <RouteIcon size={15} /> 行程规划
+          </button>
+          <button className="pv-btn p xs" onClick={() => navigate('/plan')}>
+            <Sparkles size={15} /> 活化方案
+          </button>
+          <button className="pv-btn g xs" onClick={() => setShowCourseKit(true)}>
+            <ClipboardList size={15} /> 课程包
+          </button>
         </div>
       </header>
 
-      <div className="container">
+      <div>
         {/* 主题探索：按兴趣聚合路线（切换后滚动到详情区，让用户看到变化） */}
         <StudyThemes onPickRoute={(id) => {
           selectRoute(id)
@@ -336,71 +329,72 @@ export default function StudyPage() {
         <div className="sp-layout">
           {/* 左栏：路线列表 */}
           <aside className="sp-side">
-            <h2 className="sp-side-title">研学路线</h2>
-            {/* 筛选控件包一层，手机端独占一行、不参与路线卡片横滑 */}
-            <div className="sp-side-filter">
-              <p className="sp-side-hint">从市中心出发的直线距离，帮你先按远近挑一条（估算值，非实际路程）</p>
-              {/* 区县筛选：横滑单行 */}
-              <div className="sp-county-chips">
-                <button
-                  className={'sp-chip' + (countyFilter === '' ? ' on' : '')}
-                  onClick={() => setCountyFilter('')}
-                >全部 {routes.length}</button>
-                {routeCounties.map((c) => (
-                  <button
-                    key={c.id}
-                    className={'sp-chip' + (countyFilter === c.id ? ' on' : '')}
-                    onClick={() => setCountyFilter(c.id)}
-                  >{c.name}</button>
-                ))}
-              </div>
-              {/* 距离排序开关 */}
+            <h3 className="sp-side-title">研学路线</h3>
+            <p className="sp-side-hint">从市中心出发的直线距离，帮你先按远近挑一条（估算值，非实际路程）</p>
+            <div className="pv-tabs scroll sp-county-chips">
               <button
-                className={'sp-distance-toggle' + (sortByDistance ? ' on' : '')}
-                onClick={() => setSortByDistance((v) => !v)}
-              >
-                <RouteIcon size={13} /> {sortByDistance ? '已按距离：近 → 远' : '按距市中心远近排序'}
-              </button>
-            </div>
-            {visibleRoutes.length === 0 && (
-              <p className="sp-side-empty">该区县暂无收录路线，点「全部」查看其余 {routes.length} 条。</p>
-            )}
-            {visibleRoutes.map((r) => {
-              const cn = counties.find((c) => c.id === r.county)?.name || r.countyName
-              const km = distanceById[r.id]
-              return (
+                className={countyFilter === '' ? 'on' : ''}
+                onClick={() => setCountyFilter('')}
+              >全部 {routes.length}</button>
+              {routeCounties.map((c) => (
                 <button
-                  key={r.id}
-                  className={'sp-route' + (r.id === routeId ? ' on' : '')}
-                  onClick={() => selectRoute(r.id)}
-                >
-                  <img src={r.cover} alt={r.name} />
-                  <div className="sp-route-body">
-                    <span className="sp-route-county">{cn}</span>
-                    <h3>{r.name}</h3>
-                    <p className="sp-route-theme">{r.theme}</p>
-                    <div className="sp-route-tags">
-                      <span><Clock size={12} /> {r.duration}</span>
-                      <span><Users size={12} /> {r.grade}</span>
-                      <span><MapPin size={12} /> {r.stops.length} 站</span>
-                      {km != null && <span title="距市中心直线距离（估算，非实测）">≈{km} km</span>}
+                  key={c.id}
+                  className={countyFilter === c.id ? 'on' : ''}
+                  onClick={() => setCountyFilter(c.id)}
+                >{c.name}</button>
+              ))}
+            </div>
+            <button
+              className={'sp-distance-toggle' + (sortByDistance ? ' on' : '')}
+              onClick={() => setSortByDistance((v) => !v)}
+            >
+              <RouteIcon size={13} /> {sortByDistance ? '已按距离：近 → 远' : '按距市中心远近排序'}
+            </button>
+            {visibleRoutes.length === 0 && (
+              <p className="pv-empty" style={{ padding: '24px 14px', marginTop: 12 }}>
+                该区县暂无收录路线，点「全部」查看其余 {routes.length} 条。
+              </p>
+            )}
+            <div className="sp-route-list">
+              {visibleRoutes.map((r) => {
+                const cn = counties.find((c) => c.id === r.county)?.name || r.countyName
+                const km = distanceById[r.id]
+                return (
+                  <button
+                    key={r.id}
+                    className={'sp-route' + (r.id === routeId ? ' on' : '')}
+                    onClick={() => selectRoute(r.id)}
+                  >
+                    <div className="sp-route-thumb">
+                      <img src={r.cover} alt={r.name} />
+                      <span className="sp-route-county">{cn}</span>
                     </div>
-                  </div>
-                </button>
-              )
-            })}
+                    <div className="sp-route-body">
+                      <h3>{r.name}</h3>
+                      <p className="sp-route-theme">{r.theme}</p>
+                      <div className="sp-route-tags">
+                        <span><Clock size={12} /> {r.duration}</span>
+                        <span><MapPin size={12} /> {r.stops.length} 站</span>
+                        {km != null && <span title="距市中心直线距离（估算，非实测）">≈{km} km</span>}
+                      </div>
+                    </div>
+                  </button>
+                )
+              })}
+            </div>
           </aside>
 
           {/* 右栏：详情 */}
           <div className="sp-main">
             {/* 路线概览 */}
-            <section className="sp-hero">
-              <img src={route.cover} alt={route.name} className="sp-hero-img" />
-              <div className="sp-hero-mask" />
-              <div className="sp-hero-text">
+            <section className="pv-panel sp-hero">
+              <div className="sp-hero-imgwrap">
+                <img src={route.cover} alt={route.name} />
                 <span className="sp-hero-county">{countyName}</span>
-                <h2>{route.name}</h2>
-                <p>{route.desc}</p>
+              </div>
+              <div className="sp-hero-text">
+                <h2 className="pv-sec pv-sec-sm">{route.name}</h2>
+                <p className="pv-sub pv-sub-tight">{route.desc}</p>
                 <div className="sp-hero-tags">
                   <span><Clock size={13} /> {route.duration} · 约 {totalMin} 分钟</span>
                   <span><Users size={13} /> {route.grade}</span>
@@ -408,14 +402,17 @@ export default function StudyPage() {
                   <span><Layers size={13} /> {route.theme}</span>
                 </div>
                 <p className="sp-hero-source">
-                  <BookOpen size={13} /> 路线依据：<a href={route.source} target="_blank" rel="noreferrer">{route.sourceName}<ExternalLink size={11} /></a>
+                  <BookOpen size={13} /> 路线依据：
+                  <a href={route.source} target="_blank" rel="noreferrer">
+                    {route.sourceName}<ExternalLink size={11} />
+                  </a>
                   · 由本站按权威资料编写
                 </p>
               </div>
             </section>
 
             {/* 研学目标 */}
-            <section className="sp-goals">
+            <section className="pv-panel sp-goals">
               <h3 className="sp-sec-title"><Target size={17} /> 研学目标</h3>
               <ul>
                 {route.goals.map((g, i) => (
@@ -425,7 +422,7 @@ export default function StudyPage() {
             </section>
 
             {/* 路线地图 */}
-            <section className="sp-map-sec">
+            <section className="pv-panel sp-map-sec">
               <h3 className="sp-sec-title"><RouteIcon size={17} /> 路线走向</h3>
               <div className="sp-map">
                 <MapContainer
@@ -469,7 +466,7 @@ export default function StudyPage() {
             </section>
 
             {/* 任务卡（可打印） */}
-            <section className="sp-print-area">
+            <section className="pv-panel sp-print-area">
               {/* 研学进度 */}
               <div className="sp-progress">
                 <div className="sp-progress-head">
@@ -608,7 +605,7 @@ export default function StudyPage() {
             </section>
 
             {/* 知识测验 */}
-            <section className="sp-quiz">
+            <section className="pv-panel sp-quiz">
               <div className="sp-sec-head">
                 <h3 className="sp-sec-title"><BookOpen size={17} /> 知识小测验</h3>
                 <span className="sp-quiz-count">
@@ -617,15 +614,15 @@ export default function StudyPage() {
               </div>
 
               {/* 测验模式切换：本条路线 / 综合闯关 */}
-              <div className="sp-quiz-tabs">
+              <div className="pv-tabs sp-quiz-tabs">
                 <button
-                  className={'sp-tab' + (quizMode === 'route' ? ' on' : '')}
+                  className={quizMode === 'route' ? 'on' : ''}
                   onClick={() => changeQuizMode('route')}
                 >
                   本条路线
                 </button>
                 <button
-                  className={'sp-tab' + (quizMode === 'all' ? ' on' : '')}
+                  className={quizMode === 'all' ? 'on' : ''}
                   onClick={() => changeQuizMode('all')}
                 >
                   综合闯关
@@ -760,7 +757,7 @@ export default function StudyPage() {
             </section>
 
             {/* 出处 */}
-            <section className="sp-source">
+            <section className="pv-panel sp-source">
               <h3 className="sp-sec-title"><BookOpen size={16} /> 本路线资料出处</h3>
               <a href={route.source} target="_blank" rel="noreferrer">
                 {route.sourceName} <ExternalLink size={12} />

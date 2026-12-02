@@ -1,244 +1,190 @@
-/* ============================================================
-   条目详情页 · 文物 / 非遗
-   ============================================================ */
+/* 条目详情（文物 / 非遗）—— 对齐比赛预览版：左图右档 + 正文面板 + 相关卡片 */
 
-.detail { width: 100%; padding-bottom: 80px; }
+.detail { padding-bottom: 72px; }
 
-/* ---------- 顶部大图 ---------- */
+/* 返回：实心胶囊（GoBack 全局只抹平默认样式，这里必须自己上色） */
+.detail .dt-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: linear-gradient(135deg, var(--btn-bg), var(--btn-bg-deep));
+  color: var(--btn-fg);
+  border: 0;
+  border-radius: 22px;
+  padding: 9px 18px;
+  font-size: 12.5px;
+  font-family: var(--sans);
+  cursor: pointer;
+  margin-bottom: 20px;
+  transition: 0.2s;
+}
+.detail .dt-back:hover { filter: brightness(1.07); }
+
+/* ---------- 左图右档 ---------- */
 .dt-hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+  gap: 20px;
+  align-items: stretch;
+  margin-bottom: 20px;
+}
+.dt-hero-fig {
   position: relative;
-  height: 440px;
+  border-radius: 18px;
   overflow: hidden;
-  display: flex;
-  align-items: flex-end;
+  border: 1px solid var(--border);
+  background: var(--bg-deep);
+  min-height: 340px;
 }
 .dt-hero-img {
-  position: absolute;
-  inset: 0;
   width: 100%;
   height: 100%;
+  min-height: 340px;
+  max-height: 460px;
   object-fit: cover;
+  display: block;
 }
-.dt-hero-mask {
+.detail .dt-hero-fig .dt-level {
   position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(to top, var(--bg-deep) 0%, var(--bg-deep) 16%, rgba(26, 36, 40, 0.5) 52%, rgba(26, 36, 40, 0.3) 100%),
-    linear-gradient(to right, rgba(26, 36, 40, 0.55), transparent 55%);
+  left: 14px;
+  top: 14px;
+  background: var(--cinnabar);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.28);
+  color: #fff;
+  font-size: 10.5px;
+  letter-spacing: 1px;
+  padding: 4px 11px;
+  border-radius: 20px;
+  backdrop-filter: blur(4px);
 }
-.dt-hero-inner { position: relative; z-index: 2; padding-bottom: 42px; }
-.dt-crumb {
+
+.detail .dt-card { display: flex; flex-direction: column; }
+.detail .dt-card h3 {
   display: inline-flex;
   align-items: center;
   gap: 7px;
-  font-size: 13.5px;
-  color: rgba(255, 255, 255, 0.85);
-  margin-bottom: 18px;
-  letter-spacing: 1px;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
-}
-.dt-crumb:hover { color: #fff; }
-.dt-level {
-  display: inline-block;
-  font-size: 12px;
-  letter-spacing: 2px;
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 1.5px;
   color: var(--primary);
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 4px;
-  padding: 4px 12px;
-  margin-bottom: 16px;
+  margin: 0 0 16px;
+  font-weight: 600;
 }
-.dt-name {
-  font-size: clamp(34px, 5vw, 54px);
-  letter-spacing: 5px;
-  line-height: 1.15;
-  margin-bottom: 12px;
-  color: #fff;
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.7);
-}
-.dt-loc {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: rgba(255, 255, 255, 0.9);
-  font-size: 15px;
-  letter-spacing: 1px;
-  text-shadow: 0 1px 10px rgba(0, 0, 0, 0.6);
-}
-.dt-loc svg { color: var(--primary); }
-
-/* ---------- 主体 ---------- */
-.dt-body {
-  display: grid;
-  grid-template-columns: 1fr 320px;
-  gap: 44px;
-  margin-top: 56px;
-  align-items: start;
-}
-.dt-h2 {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  font-size: 22px;
-  letter-spacing: 2px;
-  margin: 38px 0 16px;
-  padding-bottom: 10px;
-  border-bottom: 1px solid var(--border);
-}
-.dt-h2:first-child { margin-top: 0; }
-.dt-h2 svg { color: var(--primary); }
-.dt-para {
-  font-size: 15.5px;
-  line-height: 2;
-  color: var(--text);
-  text-align: justify;
-}
-.dt-inheritor {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-top: 22px;
-  padding: 16px 20px;
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 8px;
-  font-size: 14.5px;
-  color: var(--text);
-}
-.dt-inheritor svg { color: var(--primary); flex-shrink: 0; }
-
-/* AI 入口 */
-.dt-ai {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  margin-top: 38px;
-  padding: 18px 22px;
-  background: var(--bg-card);
-  border: 1px solid var(--border-strong);
-  border-radius: 10px;
-  font-size: 15.5px;
-  letter-spacing: 1px;
-  transition: all 0.25s ease;
-}
-.dt-ai svg { color: var(--primary); }
-.dt-ai-arrow { margin-left: auto; color: var(--text-faint); transition: all 0.25s; }
-.dt-ai:hover {
-  background: var(--primary-soft);
-  transform: translateY(-2px);
-  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.3);
-}
-.dt-ai:hover .dt-ai-arrow { color: var(--primary); transform: translateX(4px); }
-
-/* 次要 AI 入口：史料勘误 */
-.dt-ai-ghost {
-  margin-top: 12px;
-  font-size: 14.5px;
-  border-style: dashed;
-  border-color: var(--border);
-}
-.dt-ai-ghost svg { color: var(--text-dim); }
-.dt-ai-ghost:hover svg { color: var(--primary); }
-
-/* ---------- 信息栏 ---------- */
-.dt-card {
-  position: sticky;
-  top: 88px;
-  background: var(--bg-card);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 24px 22px;
-}
-.dt-card h3 {
-  font-size: 17px;
-  letter-spacing: 3px;
-  margin-bottom: 18px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid var(--border);
-}
-.dt-card ul { list-style: none; }
+.dt-card ul { list-style: none; margin: 0 0 16px; padding: 0; display: grid; gap: 11px; }
 .dt-card li {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 12px 0;
-  border-bottom: 1px solid rgba(201, 169, 97, 0.1);
-  font-size: 14px;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--text-dim);
+  padding-bottom: 9px;
+  border-bottom: 1px dashed var(--border);
 }
-.dt-card li svg { color: var(--primary); flex-shrink: 0; }
+.dt-card li:last-child { border-bottom: 0; padding-bottom: 0; }
+.dt-card li svg { color: var(--primary); opacity: 0.75; flex: none; }
 .dt-card li span { color: var(--text-faint); }
 .dt-card li b {
   margin-left: auto;
   color: var(--text);
-  font-weight: 500;
+  font-weight: 600;
   text-align: right;
+  overflow-wrap: anywhere;
 }
-.dt-card-level { font-size: 12.5px !important; }
+.dt-card-level { color: var(--cinnabar) !important; }
+
 .dt-source {
-  display: flex;
+  display: inline-flex;
   align-items: center;
-  gap: 9px;
-  margin-top: 18px;
-  padding: 12px 14px;
-  font-size: 13.5px;
+  gap: 6px;
+  font-size: 11.5px;
   color: var(--primary);
-  background: var(--primary-soft);
-  border: 1px solid var(--border);
-  border-radius: 7px;
-}
-.dt-source:hover { background: var(--btn-bg); color: var(--btn-fg); }
-
-/* ---------- 相关推荐 ---------- */
-.dt-related { margin-top: 64px; }
-.dt-related-grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 18px;
-}
-.dt-related-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border);
+  text-decoration: none;
+  border: 1px dashed color-mix(in srgb, var(--primary) 40%, transparent);
   border-radius: 10px;
-  overflow: hidden;
-  transition: all 0.25s ease;
+  padding: 9px 12px;
+  margin-bottom: 14px;
+  transition: 0.2s;
+  overflow-wrap: anywhere;
 }
-.dt-related-card:hover {
-  border-color: var(--border-strong);
-  transform: translateY(-4px);
+.dt-source:hover { background: color-mix(in srgb, var(--primary) 8%, transparent); }
+
+.detail .dt-ai {
+  width: 100%;
+  justify-content: center;
+  margin-bottom: 10px;
+  font-size: 12.5px;
 }
-.dt-related-img {
-  aspect-ratio: 4/3;
-  overflow: hidden;
+.detail .dt-ai:last-child { margin-bottom: 0; }
+
+/* ---------- 正文 ---------- */
+.detail .dt-main { margin-bottom: 22px; }
+.detail .dt-main h3 {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 1.5px;
+  color: var(--primary);
+  margin: 0 0 12px;
+  font-weight: 600;
 }
-.dt-related-img img {
-  width: 100%; height: 100%; object-fit: cover;
-  transition: transform 0.45s ease;
+.detail .dt-main .dt-h2-sp { margin-top: 22px; }
+.dt-para {
+  font-size: 13.5px;
+  color: var(--text-dim);
+  line-height: 2.1;
+  margin: 0;
+  text-align: left;
+  overflow-wrap: anywhere;
 }
-.dt-related-card:hover .dt-related-img img { transform: scale(1.07); }
-.dt-related-name {
-  display: block;
-  padding: 12px 14px;
-  font-size: 14px;
+.dt-inheritor {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  font-size: 12px;
+  color: var(--primary);
+  background: color-mix(in srgb, var(--primary) 9%, transparent);
+  border-radius: 20px;
+  padding: 7px 15px;
 }
 
-/* ---------- 未找到 / 响应式 ---------- */
-.dt-missing { padding: 120px 0; text-align: center; }
-.dt-missing h1 { margin-bottom: 24px; }
-.dt-back-home {
+/* ---------- 相关 ---------- */
+.dt-related { margin-top: 26px; }
+.dt-related-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 18px;
+  letter-spacing: 1.5px;
   color: var(--primary);
-  border: 1px solid var(--border-strong);
-  border-radius: 6px;
-  padding: 12px 28px;
+  margin: 0 0 16px;
+  font-weight: 600;
+}
+.dt-related-card { text-decoration: none; }
+.dt-related-grid.pv-cards { grid-template-columns: repeat(4, 1fr); }
+
+/* ---------- 未找到 ---------- */
+.dt-missing { text-align: center; padding: 60px 0 80px; }
+.dt-missing .pv-sub { margin-bottom: 20px; }
+
+/* ---------- 响应式 ---------- */
+@media (max-width: 1000px) {
+  .dt-hero { grid-template-columns: 1fr; }
+  .dt-hero-fig,
+  .dt-hero-img { min-height: 260px; max-height: 340px; }
 }
 @media (max-width: 900px) {
-  .dt-body { grid-template-columns: 1fr; gap: 32px; }
-  .dt-card { position: static; }
-  .dt-related-grid { grid-template-columns: repeat(2, 1fr); }
+  .dt-related-grid.pv-cards { grid-template-columns: repeat(2, 1fr); gap: 14px; }
 }
-@media (max-width: 520px) {
-  .dt-hero { height: 360px; }
-  .dt-related-grid { grid-template-columns: 1fr; }
-  /* 中文两端对齐在窄屏会把非整行的字距拉得很开 */
-  .dt-para { text-align: left; font-size: 15px; line-height: 1.9; }
+@media (max-width: 700px) {
+  .detail { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
+  .dt-hero-fig,
+  .dt-hero-img { min-height: 210px; max-height: 260px; border-radius: 14px; }
+  .dt-para { font-size: 13px; line-height: 2; }
+  .dt-related-grid.pv-cards { grid-template-columns: 1fr; gap: 12px; }
+  .dt-related-card .pv-card-img { height: 140px; }
+  .detail .dt-back { font-size: 12px; padding: 8px 16px; }
 }

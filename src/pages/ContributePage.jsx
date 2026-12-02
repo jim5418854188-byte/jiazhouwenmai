@@ -145,7 +145,7 @@ export default function ContributePage() {
   const passed = list.filter((x) => x.status === 'passed')
 
   return (
-    <div className="ct">
+    <div className="ct pv">
       <header className="ct-hero">
         <motion.div
           className="container ct-hero-inner"
@@ -153,18 +153,17 @@ export default function ContributePage() {
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.6, ease: 'easeOut' }}
         >
-          <span className="ct-kicker"><PenLine size={15} /> 人人都是地方志的编者</span>
-          <h1>文脉共建</h1>
-          <p>
-            乐山的乡土记忆不全在书里——你爷爷讲过的老地名、村口那座没人登记的老桥、
-            外婆还会做的那道菜，都是文脉的一部分。把线索交给我们，由编辑部核对出处后入库并署名。
+          <h2 className="pv-sec">社区共建 · 投稿与审核闭环</h2>
+          <p className="pv-sub">
+            乐山的乡土记忆不全在书里——你爷爷讲过的老地名、村口那座没人登记的老桥、外婆还会做的那道菜，
+            都是文脉的一部分。提交线索后由编辑部核对出处，通过才入库并署名。
           </p>
           <div className="ct-hero-btns">
-            <button className="ct-hero-btn" onClick={() => setOpen(true)}>
+            <button className="pv-btn p" onClick={() => setOpen(true)}>
               <Send size={15} /> 提交一条文化线索
             </button>
             {isAdmin && (
-              <Link to="/admin/review" className="ct-hero-btn ghost">
+              <Link to="/admin/review" className="pv-btn g">
                 <ShieldCheck size={15} /> 编辑部审核台
               </Link>
             )}
@@ -172,9 +171,9 @@ export default function ContributePage() {
         </motion.div>
       </header>
 
-      <div className="container ct-body">
+      <div className="ct-body">
         {/* 流程说明 */}
-        <section className="ct-flow">
+        <section className="pv-flow ct-flow">
           {[
             { n: '一', t: '你提交', d: '填清名称、地点与出处，越具体越好。' },
             { n: '二', t: '我们核对', d: '编辑部对照县志、文物普查名录与政府公开资料逐条核实。' },
@@ -190,7 +189,7 @@ export default function ContributePage() {
 
         {/* 类型说明 + 我的提交 */}
         <div className="ct-cols">
-          <section className="ct-types">
+          <section className="pv-panel ct-types">
             <h2 className="ct-sec-title"><BookOpen size={17} /> 我们收什么</h2>
             <div className="ct-type-list">
               {TYPES.map((t) => {
@@ -217,7 +216,7 @@ export default function ContributePage() {
             </div>
           </section>
 
-          <section className="ct-mine">
+          <section className="pv-panel ct-mine">
             <h2 className="ct-sec-title">
               <Users size={17} /> 我的提交
               <span className="ct-mine-count">{list.length} 条</span>
@@ -343,7 +342,7 @@ export default function ContributePage() {
 
               <div className="ct-field">
                 <label>线索类型</label>
-                <div className="ct-type-pick">
+                <div className="pv-tabs ct-type-pick">
                   {TYPES.map((t) => (
                     <button
                       type="button"
