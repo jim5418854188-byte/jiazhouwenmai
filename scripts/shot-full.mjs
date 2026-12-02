@@ -3,7 +3,7 @@ import { spawn } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { setTimeout as sleep } from 'node:timers/promises'
 
-const BASE = 'http://localhost:5199'
+const BASE = process.env.BASE || 'http://localhost:5199'
 const OUT = 'docs/shots-v8'
 const PORT = 9334
 const EDGE = 'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe'

@@ -1,0 +1,82 @@
+/* ============================================================
+   落樱层（首页装饰）
+   - 固定全屏、纯装饰：pointer-events: none，绝不拦截点击
+   - z-index 5：在页面内容之上，但低于导航(1000)/手机底栏(70)/AI 悬浮球(900)
+   - 只用 transform + opacity 动画，走合成层，不触发重排
+   ============================================================ */
+.petal-fall {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.pf-petal {
+  position: absolute;
+  top: 0;
+  display: block;
+  /* 两角圆两角尖 = 花瓣形 */
+  border-radius: 100% 0 100% 0;
+  /* 斜向高光，让花瓣有薄薄的透光感 */
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%);
+  will-change: transform, opacity;
+  animation-name: pf-fall, pf-fade;
+  animation-duration: var(--pf-dur, 18s), var(--pf-dur, 18s);
+  animation-timing-function: linear, ease-in-out;
+  animation-iteration-count: infinite, infinite;
+  /* 负数起点：一进首页整屏已经在飘，不用干等几秒 */
+  animation-delay: var(--pf-start, 0s), var(--pf-start, 0s);
+}
+
+/* 远景花瓣：虚一点、小一点，制造纵深 */
+.pf-far {
+  filter: blur(1.2px);
+}
+
+/* 下落 + 左右摆 + 自转。sway/rot 由行内变量给，每片轨迹不同 */
+@keyframes pf-fall {
+  0% {
+    transform: translate3d(0, -14vh, 0) rotate(0deg);
+  }
+  18% {
+    transform: translate3d(var(--pf-sway, 24px), 16vh, 0) rotate(calc(var(--pf-rot, 520deg) * 0.16));
+  }
+  38% {
+    transform: translate3d(calc(var(--pf-sway, 24px) * -0.55), 40vh, 0) rotate(calc(var(--pf-rot, 520deg) * 0.37));
+  }
+  58% {
+    transform: translate3d(calc(var(--pf-sway, 24px) * 0.85), 62vh, 0) rotate(calc(var(--pf-rot, 520deg) * 0.56));
+  }
+  78% {
+    transform: translate3d(calc(var(--pf-sway, 24px) * -0.35), 84vh, 0) rotate(calc(var(--pf-rot, 520deg) * 0.79));
+  }
+  100% {
+    transform: translate3d(calc(var(--pf-sway, 24px) * 0.45), 112vh, 0) rotate(var(--pf-rot, 520deg));
+  }
+}
+
+/* 进出画面时淡入淡出，避免顶部突然冒出来、底部硬切 */
+@keyframes pf-fade {
+  0% {
+    opacity: 0;
+  }
+  6% {
+    opacity: 1;
+  }
+  88% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+/* 尊重系统「减少动效」：直接不渲染视觉，也不占渲染开销 */
+@media (prefers-reduced-motion: reduce) {
+  .pf-petal {
+    animation: none;
+    opacity: 0;
+  }
+}

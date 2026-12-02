@@ -53,25 +53,6 @@
   padding: var(--sp-8) max(24px, calc((100vw - 1248px) / 2)) var(--sp-7);
   overflow: hidden;
 }
-/* 海棠花瓣飘落层 */
-.pv-petals { position: absolute; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
-.pv-petal {
-  position: absolute;
-  top: -24px;
-  width: 12px;
-  height: 12px;
-  background: var(--cinnabar);
-  opacity: 0.22;
-  border-radius: 14px 1px 14px 1px;
-  animation: pv-petal-fall linear infinite;
-}
-@keyframes pv-petal-fall {
-  0% { transform: translateY(-8vh) rotate(0deg); opacity: 0; }
-  12% { opacity: 0.22; }
-  88% { opacity: 0.14; }
-  100% { transform: translateY(104vh) rotate(620deg); opacity: 0; }
-}
-
 .pv-hero-copy { position: relative; z-index: 1; max-width: 680px; }
 .pv-kicker {
   display: inline-flex;
@@ -460,6 +441,6 @@
 }
 
 /* 尊重减少动效偏好 */
+/* 落樱已迁到 src/components/PetalFall.css，自带减少动效处理 */
 @media (prefers-reduced-motion: reduce) {
-  .pv-petal { animation: none; opacity: 0; }
 }

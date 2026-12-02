@@ -5,6 +5,7 @@ import { ChevronRight, Search, Sparkles } from 'lucide-react'
 import counties from '../data/counties.json'
 import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
+import PetalFall from '../components/PetalFall'
 import './HomeMobile.css'
 
 const exampleQuestions = [
@@ -62,6 +63,8 @@ export default function HomeMobile() {
 
   return (
     <div className="hm">
+      <PetalFall count={20} />
+
       {/* 大图 hero：预览版 mobile.html 的沉浸式首屏 */}
       <section className="hm-hero">
         <img src="/images/buddha_raw.jpg" alt="乐山大佛" />

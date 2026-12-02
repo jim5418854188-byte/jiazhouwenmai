@@ -8,6 +8,7 @@ import counties from '../data/counties.json'
 import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
+import PetalFall from '../components/PetalFall'
 import './Home.css'
 
 const exampleQuestions = [
@@ -68,15 +69,6 @@ const carouselItems = [
   { src: '/images/jinkou.jpg', alt: '金口大峡谷', title: '金口大峡谷', subtitle: '国家地质公园' },
 ]
 
-// 海棠花瓣：固定位置数组，保证每次渲染一致（不引入随机数导致抖动）
-const petals = [
-  { left: '6%', size: 11, dur: 13, delay: 0 }, { left: '18%', size: 8, dur: 17, delay: 3 },
-  { left: '29%', size: 13, dur: 15, delay: 7 }, { left: '41%', size: 9, dur: 19, delay: 1 },
-  { left: '52%', size: 12, dur: 14, delay: 5 }, { left: '63%', size: 8, dur: 18, delay: 9 },
-  { left: '74%', size: 11, dur: 16, delay: 2 }, { left: '85%', size: 10, dur: 20, delay: 6 },
-  { left: '93%', size: 9, dur: 15, delay: 11 }, { left: '12%', size: 10, dur: 21, delay: 8 },
-]
-
 const fadeUp = {
   hidden: { opacity: 0, y: 22 },
   show: (i = 0) => ({
@@ -105,23 +97,9 @@ export default function Home() {
 
   return (
     <div className="home">
-      <section className="pv-hero">
-        <div className="pv-petals" aria-hidden="true">
-          {petals.map((p, i) => (
-            <span
-              key={i}
-              className="pv-petal"
-              style={{
-                left: p.left,
-                width: p.size,
-                height: p.size,
-                animationDuration: p.dur + 's',
-                animationDelay: p.delay + 's',
-              }}
-            />
-          ))}
-        </div>
+      <PetalFall count={32} />
 
+      <section className="pv-hero">
         <div className="container pv-hero-inner">
           {/* 左：文案 + 搜索 + 按钮 */}
           <motion.div className="pv-hero-copy" variants={fadeUp} initial="hidden" animate="show" custom={0}>
