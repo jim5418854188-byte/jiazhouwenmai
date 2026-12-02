@@ -1,6 +1,10 @@
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Stamp, ShieldCheck, ChevronDown, Home as HomeIcon, Map as MapIcon, GraduationCap, Bot, User } from 'lucide-react'
+import {
+  Stamp, ShieldCheck, Menu, X, Compass, Sparkles, Users, Library, Search,
+  ScrollText, Store, PenLine, LogOut,
+  Home as HomeIcon, Map as MapIcon, GraduationCap, Bot, User,
+} from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -8,26 +12,7 @@ import { assetUrl } from '../api/client'
 import { readTrip } from '../utils/trip'
 import './MobileShell.css'
 
-// 手机顶部横滑标签条：覆盖全部功能，当前项自动滚入视野
-const navItems = [
-  { to: '/', label: '首页', end: true },
-  { to: '/fengwu', label: '风物志' },
-  { to: '/map', label: '文化地图' },
-  { to: '/study', label: '乡土研学' },
-  { to: '/plan', label: '活化方案' },
-  { to: '/circle', label: '研学圈' },
-  { to: '/library', label: '资源库' },
-  { to: '/search', label: '全域检索' },
-  { to: '/timeline', label: '嘉州通史' },
-  { to: '/shops', label: '嘉州好店' },
-  { to: '/ai', label: '智能体' },
-]
-const userNavItems = [{ to: '/profile', label: '我的' }]
-const adminNavItems = [
-  { to: '/admin', label: '管理后台', icon: ShieldCheck },
-  { to: '/admin/review', label: '线索审核', icon: Stamp },
-]
-// 手机底部固定 Tab：预览版 mobile.html 的 5 入口
+// 手机底部固定 5 Tab：预览版 mobile.html 的 5 入口
 const bottomTabs = [
   { to: '/', label: '首页', ic: '◈', icon: HomeIcon, end: true },
   { to: '/map', label: '地图', ic: '◎', icon: MapIcon },
@@ -35,16 +20,37 @@ const bottomTabs = [
   { to: '/ai', label: '智能体', ic: '✦', icon: Bot },
   { to: '/profile', label: '我的', ic: '◇', icon: User },
 ]
+const tabPaths = new Set(bottomTabs.map((t) => t.to))
+
+// 底部 Tab 以外的全部入口，收进顶栏右上角的「三横线」菜单
+const menuItems = [
+  { to: '/fengwu', label: '风物志', icon: Compass },
+  { to: '/plan', label: '活化方案', icon: Sparkles },
+  { to: '/circle', label: '研学圈', icon: Users },
+  { to: '/library', label: '资源库', icon: Library },
+  { to: '/search', label: '全域检索', icon: Search },
+  { to: '/timeline', label: '嘉州通史', icon: ScrollText },
+  { to: '/shops', label: '嘉州好店', icon: Store },
+  { to: '/contribute', label: '文脉共建', icon: PenLine },
+].filter((m) => !tabPaths.has(m.to))
+
+const adminItems = [
+  { to: '/admin', label: '管理后台', icon: ShieldCheck },
+  { to: '/admin/review', label: '线索审核', icon: Stamp },
+]
 
 export default function MobileShell({ children }) {
-  const [adminOpen, setAdminOpen] = useState(false)
+  // 记住"菜单是在哪个路径下打开的"：换页后自动收起，不额外跑 effect
+  const [menuPath, setMenuPath] = useState(null)
   const [tripCount, setTripCount] = useState(() => readTrip().length)
   const navigate = useNavigate()
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
 
   const isAdmin = session?.role === 'admin'
-  const navList = session ? [...navItems, ...userNavItems] : navItems
+  const menuOpen = menuPath === location.pathname
+  const closeMenu = () => setMenuPath(null)
+  const toggleMenu = () => setMenuPath(menuOpen ? null : location.pathname)
 
   useEffect(() => {
     const sync = () => setTripCount(readTrip().length)
@@ -57,15 +63,13 @@ export default function MobileShell({ children }) {
       window.removeEventListener('focus', sync)
     }
   }, [])
-  useEffect(() => { setAdminOpen(false) }, [location.pathname])
-  // 横滑标签当前项自动滚入视野
+  // 菜单打开时锁背景滚动
   useEffect(() => {
-    const strip = document.querySelector('.m-strip')
-    const active = strip?.querySelector('.active')
-    if (!strip || !active) return
-    const target = active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2
-    strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
-  }, [location.pathname])
+    if (!menuOpen) return
+    const prev = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+    return () => { document.body.style.overflow = prev }
+  }, [menuOpen])
 
   const onSealClick = () => {
     if (session || localStorage.getItem('jz-visit-name')) navigate('/profile')
@@ -74,38 +78,16 @@ export default function MobileShell({ children }) {
 
   return (
     <>
-      {/* 手机顶栏：品牌 + 印章 + 主题 + 管理 */}
+      {/* 菜单遮罩放在顶栏外，避免遮住顶栏按钮（顶栏保持可点） */}
+      {menuOpen && <div className="m-menu-backdrop" onClick={closeMenu} />}
+
+      {/* 手机顶栏：品牌 + 主题 + 头像 + 更多功能（三横线） */}
       <header className="m-appbar">
         <Link to="/" className="m-brand" aria-label="嘉州文脉首页">
           <img src="/images/brand-logo.jpg" alt="嘉州文脉" />
           <b>嘉州文脉</b>
         </Link>
         <div className="m-appbar-tools">
-          {session && (
-            <button type="button" className="m-icon-btn m-logout" onClick={logout} title="退出登录" aria-label="退出登录">退出</button>
-          )}
-          {isAdmin && (
-            <div className="m-admin">
-              <button type="button" className={'m-icon-btn' + (adminOpen ? ' open' : '')}
-                onClick={() => setAdminOpen((v) => !v)} aria-label="管理入口" aria-expanded={adminOpen}>
-                <ShieldCheck size={17} />
-              </button>
-              {adminOpen && (
-                <>
-                  <div className="m-admin-backdrop" onClick={() => setAdminOpen(false)} />
-                  <div className="m-admin-pop">
-                    {adminNavItems.map(({ to, label, icon: Icon }) => (
-                      <NavLink key={to} to={to}
-                        className={({ isActive }) => 'm-admin-item' + (isActive ? ' active' : '')}
-                        onClick={() => setAdminOpen(false)}>
-                        <Icon size={15} /> {label}
-                      </NavLink>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
-          )}
           <ThemeToggle compact />
           <button type="button" className="m-icon-btn m-seal" onClick={onSealClick}
             title={session ? '我的主页' : '登录'} aria-label={session ? '我的主页' : '登录'}>
@@ -116,27 +98,68 @@ export default function MobileShell({ children }) {
               <span className="m-seal-dot" title={`我的行程 ${tripCount} 站`} />
             )}
           </button>
+
+          <div className="m-menu">
+            <button
+              type="button"
+              className={'m-icon-btn m-menu-btn' + (menuOpen ? ' open' : '')}
+              onClick={toggleMenu}
+              aria-label={menuOpen ? '收起功能菜单' : '展开全部功能'}
+              aria-expanded={menuOpen}
+            >
+              {menuOpen ? <X size={18} strokeWidth={1.9} /> : <Menu size={18} strokeWidth={1.9} />}
+            </button>
+
+            {menuOpen && (
+              <div className="m-menu-pop" role="menu">
+                  <div className="m-menu-head">全部功能</div>
+                  <div className="m-menu-grid">
+                    {menuItems.map(({ to, label, icon: Icon }) => (
+                      <NavLink key={to} to={to}
+                        className={({ isActive }) => 'm-menu-item' + (isActive ? ' active' : '')}
+                        onClick={closeMenu}>
+                        <Icon size={15} strokeWidth={1.8} /> {label}
+                      </NavLink>
+                    ))}
+                  </div>
+
+                  {isAdmin && (
+                    <>
+                      <div className="m-menu-head">编辑部</div>
+                      <div className="m-menu-grid">
+                        {adminItems.map(({ to, label, icon: Icon }) => (
+                          <NavLink key={to} to={to} end
+                            className={({ isActive }) => 'm-menu-item' + (isActive ? ' active' : '')}
+                            onClick={closeMenu}>
+                            <Icon size={15} strokeWidth={1.8} /> {label}
+                          </NavLink>
+                        ))}
+                      </div>
+                    </>
+                  )}
+
+                  <div className="m-menu-foot">
+                    {session ? (
+                      <button type="button" onClick={() => { closeMenu(); logout() }}>
+                        <LogOut size={14} /> 退出登录
+                      </button>
+                    ) : (
+                      <button type="button" onClick={() => { closeMenu(); openEntrance() }}>
+                        登录 / 注册
+                      </button>
+                    )}
+                  </div>
+              </div>
+            )}
+          </div>
         </div>
       </header>
-
-      {/* 手机全功能横滑标签条 */}
-      <nav className="m-strip" aria-label="功能导航">
-        {[...navList, ...(isAdmin ? adminNavItems : [])].map(({ to, label, end }) => (
-          <NavLink key={to} to={to} end={end}
-            className={({ isActive }) => 'm-strip-tab' + (isActive ? ' active' : '')}>
-            {label}
-            {to === '/profile' && tripCount > 0 && (
-              <span className="m-strip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
-            )}
-          </NavLink>
-        ))}
-      </nav>
 
       <main className="main m-main">{children}</main>
 
       {/* 手机底部固定 5 Tab */}
       <nav className="m-tabbar" aria-label="底部导航">
-        {bottomTabs.map(({ to, label, ic, icon: Icon, end }) => (
+        {bottomTabs.map(({ to, label, ic, end }) => (
           <NavLink key={to} to={to} end={end}
             className={({ isActive }) => 'm-tab' + (isActive ? ' active' : '')}>
             <span className="m-tab-ic" aria-hidden="true">{ic}</span>
