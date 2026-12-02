@@ -17,16 +17,28 @@ const exampleQuestions = [
   '用三句话把乐山讲给外国朋友',
 ]
 
-const entries = [
-  { icon: Map, no: '01', title: '乐山文化地图', desc: '11 区县山水文脉，一图纵览', to: '/map' },
-  { icon: Clock, no: '02', title: '嘉州通史', desc: '从秦汉南安到今日嘉州', to: '/timeline' },
-  { icon: Bot, no: '03', title: '文脉智能体', desc: '史官 / 传承人 / 向导 / 勘误', to: '/ai' },
-  { icon: Landmark, no: '04', title: '区县档案', desc: '犍为 · 沐川 · 夹江重点深挖', to: '/county/qianwei' },
-  { icon: ScrollText, no: '05', title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
-  { icon: BookMarked, no: '06', title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
-  { icon: GraduationCap, no: '07', title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
-  { icon: PenLine, no: '08', title: '本地人带路', desc: '真实推荐 · 你也能补充家乡线索', to: '/contribute' },
-  { icon: Store, no: '09', title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
+// 入口按功能域分组：同类的收在一起，不再九宫格平铺占地方
+const groups = [
+  {
+    title: '读懂嘉州',
+    hint: '查得到、说得清',
+    items: [
+      { icon: Map, title: '文化地图', desc: '11 区县山水文脉，一图纵览', to: '/map' },
+      { icon: BookMarked, title: '分类资源库', desc: '八类目 · 11 区县 · 逐条溯源', to: '/library' },
+      { icon: Clock, title: '嘉州通史', desc: '从秦汉南安到今日嘉州', to: '/timeline' },
+      { icon: Landmark, title: '区县档案', desc: '犍为 · 沐川 · 夹江重点深挖', to: '/county/qianwei' },
+      { icon: ScrollText, title: '非遗宝库', desc: '4 项国家级非遗全收录', to: '/detail/heritage/jiajiang-zhuzhi' },
+    ],
+  },
+  {
+    title: '走进嘉州',
+    hint: '走得动、玩得明白',
+    items: [
+      { icon: GraduationCap, title: '乡土研学', desc: '研学路线 · 任务卡 · 知识测验', to: '/study' },
+      { icon: Bot, title: '文脉智能体', desc: '多角色 RAG · 只答乐山 · 答必带出处', to: '/ai' },
+      { icon: Store, title: '嘉州好店', desc: '本地真实小吃 · 看招牌 · 联系店家', to: '/shops' },
+    ],
+  },
 ]
 
 const carouselItems = [
@@ -62,7 +74,6 @@ export default function Home() {
     { num: heritage.length, label: '非遗项目' },
     { num: heritage.filter(h => h.level.includes('国家级')).length, label: '国家级非遗' },
   ]
-  // 搜索框 = 全域检索；下方示例问题 = 交给文脉智能体作答
   const ask = (q) => navigate('/ai', { state: { question: q } })
   const find = (v) => {
     const s = (v ?? kw).trim()
@@ -71,7 +82,6 @@ export default function Home() {
 
   return (
     <div className="home">
-      {/* Hero */}
       <section className="hero">
         <div className="container hero-inner">
           <motion.p className="hero-kicker" variants={fadeUp} initial="hidden" animate="show" custom={0}>
@@ -102,9 +112,7 @@ export default function Home() {
             <button onClick={() => find()}>检索 <ChevronRight size={16} /></button>
           </motion.div>
 
-          <motion.p className="hero-search-hint"
-            variants={fadeUp} initial="hidden" animate="show" custom={5}
-          >
+          <motion.p className="hero-search-hint" variants={fadeUp} initial="hidden" animate="show" custom={5}>
             回车检索文化条目 · 想直接提问，点下方示例交给文脉智能体
           </motion.p>
 
@@ -120,7 +128,6 @@ export default function Home() {
             ))}
           </motion.div>
 
-          {/* 环形旋转木马：紧跟搜索框 */}
           <motion.div className="hero-carousel"
             initial={{ opacity: 0, y: 30 }} animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.5, duration: 0.8, ease: 'easeOut' }}
@@ -151,39 +158,48 @@ export default function Home() {
             ))}
           </motion.div>
 
-          <motion.div className="scroll-hint"
-            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
-            transition={{ delay: 1.2 }}
-          >
+          <motion.div className="scroll-hint" initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2 }}>
             <ArrowDown size={18} />
             <span>向下滑动</span>
           </motion.div>
         </div>
       </section>
 
-      {/* 功能入口 */}
-      <section className="container entries">
-        <div className="section-head">
-          <h2>开始探索</h2>
-          <p className="section-dim">九个入口，走进嘉州</p>
-        </div>
-        <div className="entry-grid">
-          {entries.map(({ icon: Icon, no, title, desc, to }, i) => (
-            <motion.div key={title}
-              variants={fadeUp} initial="hidden" whileInView="show"
-              viewport={{ once: true, amount: 0.3 }} custom={i}
-            >
-              <Link to={to} className="card entry-card">
-                <span className="entry-no">{no}</span>
-                <Icon size={26} className="entry-icon" />
-                <h3 className="entry-title">{title}</h3>
-                <p className="entry-desc">{desc}</p>
-                <span className="entry-go">查看 <ChevronRight size={14} /></span>
-              </Link>
-            </motion.div>
-          ))}
-        </div>
-      </section>
+      <div className="container home-entries">
+        {groups.map((group, gi) => (
+          <section className="entry-section" key={group.title}>
+            <div className="entry-section-head">
+              <h2>{group.title}</h2>
+              <span>{group.hint}</span>
+            </div>
+            <div className="entry-grid">
+              {group.items.map(({ icon: Icon, title, desc, to }, i) => (
+                <motion.div key={title} variants={fadeUp} initial="hidden" animate="show" custom={i + gi * 2}>
+                  <Link to={to} className="card entry-card">
+                    <Icon size={24} className="entry-icon" />
+                    <h3 className="entry-title">{title}</h3>
+                    <p className="entry-desc">{desc}</p>
+                    <span className="entry-go">查看 <ChevronRight size={14} /></span>
+                  </Link>
+                </motion.div>
+              ))}
+            </div>
+          </section>
+        ))}
+
+        {/* 文脉共建：从九宫格里拎出来做成首页入口卡片，但仍保留直达路由 */}
+        <section className="contribute-cta">
+          <div className="contribute-cta-icon"><PenLine size={26} /></div>
+          <div className="contribute-cta-text">
+            <span className="ds-kicker">社区共建 · 人人都是编辑部</span>
+            <h2>你知道的嘉州，也该被看见</h2>
+            <p>一条老街、一门手艺、一家值得推荐的小店——匿名提交即可，审核通过后真入库，出处全程可查。</p>
+          </div>
+          <Link to="/contribute" className="ds-btn contribute-cta-btn">
+            贡献一条线索 <ChevronRight size={16} />
+          </Link>
+        </section>
+      </div>
     </div>
   )
 }

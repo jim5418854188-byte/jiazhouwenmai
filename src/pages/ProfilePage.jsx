@@ -4,9 +4,11 @@ import { motion } from 'framer-motion'
 import {
   Camera, User as UserIcon, Send, LogOut, LockKeyhole,
   Bell, CalendarPlus, MapPin, BookOpen, X, ArrowRight, Clock3,
+  Download, FileText, Package, Image as ImageIcon,
 } from 'lucide-react'
 import { useAuth } from '../context/AuthContext'
-import { assetUrl, profile, social, uploadFiles } from '../api/client'
+import { assetUrl, profile, social, uploadFiles, exportsApi } from '../api/client'
+import { routes } from '../api/catalog'
 import { BOARD_LABEL } from '../data/boards'
 import counties from '../data/counties.json'
 import {
@@ -174,6 +176,41 @@ function TripSection({ trip, reminder }) {
   )
 }
 
+/** 我的导出：把原先分散在研学页的三种导出入口收进个人中心，链接仍指向真实服务端接口 */
+function ExportSection() {
+  const list = Array.isArray(routes) ? routes : []
+  return (
+    <section className="pf-card pf-export">
+      <div className="pf-export-head">
+        <h3><Download size={17} /> 我的导出</h3>
+        <span>研学手册 · 离线包 · 分享卡</span>
+      </div>
+      <p className="pf-export-tip">
+        按研学路线导出，内容全部带出处；用时与花费为规划估算、非实测。下载走服务端真实接口，无需登录。
+      </p>
+      {list.length === 0 ? (
+        <p className="pf-export-empty">暂无可导出的研学路线。</p>
+      ) : (
+        <div className="pf-export-list">
+          {list.map((r) => (
+            <div className="pf-export-row" key={r.id}>
+              <div className="pf-export-name">
+                <strong>{r.name}</strong>
+                <small>{r.countyName || ''} · {r.duration || ''}</small>
+              </div>
+              <div className="pf-export-links">
+                <a href={exportsApi.handbook(r.id)} download><FileText size={14} /> 研学手册</a>
+                <a href={exportsApi.offline(r.id)} download><Package size={14} /> 离线包</a>
+                <a href={exportsApi.share(r.id)} download><ImageIcon size={14} /> 分享卡</a>
+              </div>
+            </div>
+          ))}
+        </div>
+      )}
+    </section>
+  )
+}
+
 export default function ProfilePage() {
   const { session, openEntrance, updateProfile, logout } = useAuth()
   const [displayName, setDisplayName] = useState('')
@@ -241,6 +278,7 @@ export default function ProfilePage() {
             <p className="pf-gate-tip">忘记密码？请联系编辑部重置临时口令。</p>
           </div>
           <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
+          <ExportSection />
         </div>
       </div>
     )
@@ -351,6 +389,8 @@ export default function ProfilePage() {
         </motion.div>
 
         <TripSection key={reminder.date || 'unset'} trip={trip} reminder={reminder} />
+
+        <ExportSection />
 
         <motion.div className="pf-card pf-security" initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}>
           <h3><LockKeyhole size={16} /> 账号安全</h3>

@@ -420,7 +420,34 @@
 .pf-trip-foot button { border: 0; background: transparent; color: var(--text-faint); font: inherit; font-size: var(--fs-xs); cursor: pointer; padding: 4px 0; }
 .pf-trip-foot button.is-confirm { color: var(--cinnabar); font-weight: 600; }
 
+/* ---------- 我的导出：并入个人中心，链接走真实服务端接口 ---------- */
+.pf-export-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+.pf-export-head h3 { display: flex; align-items: center; gap: 8px; font-size: var(--fs-h3); color: var(--primary); margin: 0; }
+.pf-export-head h3 svg { color: var(--primary); }
+.pf-export-head span { font-size: var(--fs-xs); color: var(--text-faint); }
+.pf-export-tip { margin: 10px 0 16px; font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.8; }
+.pf-export-empty { font-size: var(--fs-sm); color: var(--text-faint); }
+.pf-export-list { display: grid; gap: 10px; }
+.pf-export-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  padding: 12px 14px; border: 1px solid var(--border); border-radius: var(--r-md); background: var(--bg-deep);
+}
+.pf-export-name { min-width: 0; flex: 1 1 220px; }
+.pf-export-name strong { display: block; font-family: var(--serif); font-size: var(--fs-body); font-weight: var(--fw-medium); color: var(--text); }
+.pf-export-name small { display: block; margin-top: 4px; font-size: var(--fs-xs); color: var(--text-faint); }
+.pf-export-links { display: flex; gap: 8px; flex-wrap: wrap; }
+.pf-export-links a {
+  display: inline-flex; align-items: center; gap: 5px;
+  padding: 7px 12px; font-size: var(--fs-xs);
+  color: var(--primary); background: var(--bg-card);
+  border: 1px solid var(--border-strong); border-radius: var(--r-pill);
+  text-decoration: none; white-space: nowrap; transition: all 0.2s ease;
+}
+.pf-export-links a:hover { color: var(--btn-fg); background: var(--btn-bg); border-color: var(--btn-bg); text-decoration: none; }
+
 @media (max-width: 560px) {
+  .pf-export-row { align-items: flex-start; }
+  .pf-export-links a { flex: 1 1 auto; justify-content: center; }
   .pf-trip-alert { padding: 12px; gap: 9px; }
   .pf-trip-alert > button { align-self: flex-start; }
   .pf .pf-card.pf-trip { padding: 16px 14px; }

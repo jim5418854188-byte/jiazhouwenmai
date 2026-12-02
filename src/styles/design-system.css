@@ -1,0 +1,215 @@
+/* ============================================================
+   嘉州文脉 · 统一设计系统（v4）
+   只定义「结构、间距、字体、圆角、层级」，不定义任何颜色。
+   所有颜色一律引用 index.css 里现有的冷暖主题变量，确保两版配色零改动。
+   加载顺序：页面 CSS 之后、mobile-tidy.css 之前（见 main.jsx）。
+   ============================================================ */
+
+:root {
+  /* 8px 间距栅格 */
+  --sp-1: 4px;
+  --sp-2: 8px;
+  --sp-3: 12px;
+  --sp-4: 16px;
+  --sp-5: 24px;
+  --sp-6: 32px;
+  --sp-7: 48px;
+  --sp-8: 64px;
+
+  /* 圆角阶梯：小控件 / 卡片 / 大面板 / 胶囊 */
+  --r-sm: 6px;
+  --r-md: 10px;
+  --r-lg: 16px;
+  --r-xl: 22px;
+  --r-pill: 999px;
+
+  /* 容器与分隔 */
+  --content-max: 1200px;
+  --hairline: 1px solid var(--border);
+}
+
+/* ---------- 字体协调：宋体标题 + 黑体正文 ----------
+   页面级样式若给标题/正文写死了字体，这里统一拉回同一套阶梯。 */
+body h1, body h2, body h3, body h4, body h5, body h6 {
+  font-family: var(--serif);
+  font-weight: var(--fw-bold);
+  line-height: 1.35;
+  letter-spacing: 0.02em;
+}
+body p, body li, body td, body th, body label, body input, body textarea, body select {
+  font-family: var(--sans);
+}
+body button { font-family: var(--sans); }
+
+/* 字号层级：页面内小标题不再各自为政 */
+.ds-kicker {
+  font-family: var(--sans);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.18em;
+  color: var(--text-dim);
+}
+.ds-title {
+  font-family: var(--serif);
+  font-size: var(--fs-h1);
+  font-weight: var(--fw-bold);
+  line-height: 1.3;
+  color: var(--primary);
+  margin: 0;
+}
+.ds-subtitle {
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  line-height: 1.8;
+  color: var(--text-dim);
+  margin: 0;
+}
+
+/* ---------- 页面骨架 ---------- */
+.ds-page { padding: var(--sp-6) 0 var(--sp-8); }
+.ds-section { margin-top: var(--sp-7); }
+.ds-section:first-child { margin-top: 0; }
+.ds-section-head {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  flex-wrap: wrap;
+  margin-bottom: var(--sp-4);
+}
+.ds-section-head h2 { font-size: var(--fs-h2); margin: 0; }
+.ds-section-head p { font-size: var(--fs-sm); color: var(--text-dim); margin: 0; }
+.ds-section-head::after {
+  content: '';
+  flex: 1 1 40px;
+  height: 1px;
+  background: var(--border);
+}
+
+/* ---------- 卡片 ---------- */
+.ds-card {
+  background: var(--bg-card);
+  border: var(--hairline);
+  border-radius: var(--r-lg);
+  padding: var(--sp-5);
+  transition: transform 0.24s ease, border-color 0.24s ease, box-shadow 0.24s ease;
+}
+.ds-card-hover:hover {
+  transform: translateY(-4px);
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow);
+}
+.ds-card-title {
+  font-family: var(--serif);
+  font-size: var(--fs-h3);
+  margin: 0 0 var(--sp-2);
+}
+.ds-muted { font-size: var(--fs-sm); color: var(--text-dim); line-height: 1.8; }
+.ds-tiny { font-size: var(--fs-xs); color: var(--text-faint); }
+
+/* ---------- 按钮：胶囊统一 ---------- */
+.ds-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  padding: 10px 22px;
+  border-radius: var(--r-pill);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  letter-spacing: 0.04em;
+  background: var(--btn-bg);
+  color: var(--btn-fg);
+  border: 1px solid transparent;
+  transition: filter 0.2s ease, transform 0.2s ease, background 0.2s ease;
+}
+.ds-btn:hover { filter: brightness(1.06); transform: translateY(-2px); text-decoration: none; }
+.ds-btn-ghost {
+  background: transparent;
+  color: var(--primary);
+  border-color: var(--border-strong);
+}
+.ds-btn-ghost:hover { background: var(--primary-soft); }
+
+/* ---------- 标签 / 徽标 ---------- */
+.ds-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  border: var(--hairline);
+  background: var(--bg-card);
+  color: var(--text-dim);
+  font-family: var(--sans);
+  font-size: var(--fs-sm);
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+.ds-chip:hover, .ds-chip.on {
+  color: var(--btn-fg);
+  background: var(--btn-bg);
+  border-color: var(--btn-bg);
+}
+.ds-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: var(--r-pill);
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-size: var(--fs-xs);
+}
+
+/* ---------- 栅格：自动适配桌面与手机 ---------- */
+.ds-grid { display: grid; gap: var(--sp-4); }
+.ds-grid-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.ds-grid-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+.ds-grid-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ds-auto-grid { grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); }
+.ds-row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.ds-spacer { flex: 1 1 auto; }
+
+/* ---------- 统计数字 ---------- */
+.ds-stat { text-align: center; padding: var(--sp-4); }
+.ds-stat-num {
+  display: block;
+  font-family: var(--sans);
+  font-size: clamp(22px, 4vw, 34px);
+  font-weight: var(--fw-bold);
+  color: var(--primary);
+  line-height: 1.1;
+}
+.ds-stat-label {
+  display: block;
+  margin-top: var(--sp-1);
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  letter-spacing: 0.06em;
+}
+
+/* ---------- 返回条 ---------- */
+.ds-back {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: var(--sp-4);
+  padding: 7px 16px;
+  border-radius: var(--r-pill);
+  border: var(--hairline);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: var(--fs-sm);
+}
+.ds-back:hover { border-color: var(--border-strong); background: var(--primary-soft); }
+
+/* ---------- 响应式：栅格逐级收拢 ---------- */
+@media (max-width: 1024px) {
+  .ds-grid-4 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ds-grid-3 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .ds-page { padding: var(--sp-4) 0 var(--sp-7); }
+  .ds-section { margin-top: var(--sp-5); }
+  .ds-grid-2, .ds-grid-3, .ds-grid-4 { grid-template-columns: minmax(0, 1fr); }
+  .ds-card { padding: var(--sp-4); border-radius: var(--r-md); }
+  .ds-btn { padding: 10px 18px; }
+}

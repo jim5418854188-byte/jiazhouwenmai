@@ -17,6 +17,9 @@
   justify-content: space-between;
   height: 68px;
   gap: 12px;
+  /* 顶栏单独放宽：11 项导航 + 主题开关 + 身份区要在常见桌面宽度下全部可见，
+     不受正文 1200px 容器限制；横滑仅作为窄屏兜底 */
+  max-width: 1600px;
 }
 
 /* 冷色模式：导航栏改回青白磨砂底 */
@@ -59,22 +62,27 @@
 .nav-links {
   display: flex;
   align-items: center;
-  justify-content: center;
+  justify-content: flex-start;
   flex-wrap: nowrap;
   gap: 4px;
   flex: 1 1 auto;
   min-width: 0;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  padding: 2px 2px 4px;
 }
+.nav-links::-webkit-scrollbar { display: none; }
 .nav-link {
   flex: none;
-  padding: 6px 8px;
+  padding: 7px 12px;
   white-space: nowrap;
   color: var(--text-dim);
   font-family: var(--serif);
   font-size: 13px;
-  letter-spacing: 0;
+  letter-spacing: 0.02em;
   border: 1px solid var(--border);
-  border-radius: 6px;
+  border-radius: var(--r-pill);
   background: transparent;
   transition: all 0.22s ease;
 }
@@ -559,6 +567,58 @@ body.jz-menu-open .aiw-fab { display: none; }
     transition: all 0.2s ease;
   }
   .mobile-menu-auth:hover { background: var(--primary-soft); }
+}
+
+/* ============================================================
+   v4 手机端常驻横滑标签条
+   替代原汉堡弹出菜单：所有功能入口一眼可见、单指横滑；桌面端完全隐藏。
+   ============================================================ */
+.mobile-tabstrip { display: none; }
+.mobile-logout {
+  padding: 5px 10px;
+  font-size: var(--fs-xs);
+  color: var(--text-dim);
+  background: transparent;
+  border: 1px solid var(--border);
+  border-radius: var(--r-pill);
+  white-space: nowrap;
+}
+.mobile-logout:hover { color: var(--primary); border-color: var(--border-strong); }
+
+@media (max-width: 1024px) {
+  .mobile-tabstrip {
+    display: flex;
+    gap: var(--sp-2);
+    align-items: center;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    padding: 0 16px var(--sp-2);
+    border-top: 1px solid var(--border);
+  }
+  .mobile-tabstrip::-webkit-scrollbar { display: none; }
+  .mobile-tab {
+    flex: 0 0 auto;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 8px 15px;
+    font-family: var(--serif);
+    font-size: 13px;
+    white-space: nowrap;
+    color: var(--text-dim);
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--r-pill);
+    transition: all 0.2s ease;
+  }
+  .mobile-tab:hover { border-color: var(--border-strong); color: var(--primary); }
+  .mobile-tab.active {
+    color: var(--btn-fg);
+    background: var(--btn-bg);
+    border-color: var(--btn-bg);
+  }
+  .mobile-tab.active .nav-trip-badge { background: #fff; color: var(--btn-bg); }
 }
 
 /* 「我的」入口的行程角标：只在有本机行程时出现，避免导航平时变吵 */

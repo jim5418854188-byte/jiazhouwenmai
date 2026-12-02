@@ -1,6 +1,6 @@
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
-import { Stamp, Menu, X, ShieldCheck, ChevronDown } from 'lucide-react'
+import { Stamp, ShieldCheck, ChevronDown } from 'lucide-react'
 import AIWidget from './AIWidget'
 import ThemeToggle from './ThemeToggle'
 import { useAuth } from '../context/AuthContext'
@@ -36,7 +36,6 @@ const adminNavItems = [
 export default function Layout({ children }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
-  const [menuOpen, setMenuOpen] = useState(false)
   const [adminOpen, setAdminOpen] = useState(false)
   const [tripCount, setTripCount] = useState(() => readTrip().length)
   const navigate = useNavigate()
@@ -60,19 +59,21 @@ export default function Layout({ children }) {
     }
   }, [])
 
-  // 路由变化 / Esc 关闭手机功能菜单与管理下拉
-  useEffect(() => { setMenuOpen(false); setAdminOpen(false) }, [location.pathname])
+  // 手机端改为常驻横滑标签条，不再有弹出菜单；路由变化时只收起管理下拉
+  useEffect(() => { setAdminOpen(false) }, [location.pathname])
   useEffect(() => {
-    if (!menuOpen) return
-    const onKey = (e) => { if (e.key === 'Escape') setMenuOpen(false) }
+    const onKey = (e) => { if (e.key === 'Escape') setAdminOpen(false) }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [menuOpen])
-  // 菜单展开时收起 AI 悬浮球，避免它压在功能项上
+  }, [])
+  // 手机标签条当前项自动滚入视野，避免入口藏在横滑深处
   useEffect(() => {
-    document.body.classList.toggle('jz-menu-open', menuOpen)
-    return () => document.body.classList.remove('jz-menu-open')
-  }, [menuOpen])
+    const strip = document.querySelector('.mobile-tabstrip')
+    const active = strip?.querySelector('.active')
+    if (!strip || !active) return
+    const target = active.offsetLeft - strip.clientWidth / 2 + active.clientWidth / 2
+    strip.scrollTo({ left: Math.max(0, target), behavior: 'smooth' })
+  }, [location.pathname])
 
   const submitName = (e) => {
     e.preventDefault()
@@ -86,7 +87,6 @@ export default function Layout({ children }) {
 
   // 印章图标：未登录进登录门，已登录进个人中心
   const onSealClick = () => {
-    setMenuOpen(false)
     if (session) navigate('/profile')
     else if (name) navigate('/profile')  // 访客题过名也不强推登录门
     else openEntrance()
@@ -94,12 +94,9 @@ export default function Layout({ children }) {
 
   return (
     <>
-      {/* 手机菜单的遮罩：放在 navbar 外，避免 navbar 的 backdrop-filter 影响 fixed 定位 */}
-      {menuOpen && <div className="menu-backdrop" onClick={() => setMenuOpen(false)} />}
-
       <header className="navbar">
         <div className="container navbar-inner">
-          <Link to="/" className="brand" onClick={() => setMenuOpen(false)}>
+          <Link to="/" className="brand">
             {/* 品牌标识：嘉州文脉标志（圆形徽标 + 乐山 + 嘉州文脉），原件 public/images/brand-logo.jpg */}
             <img className="brand-logo" src="/images/brand-logo.jpg" alt="嘉州文脉 · 乐山" />
           </Link>
@@ -200,8 +197,13 @@ export default function Layout({ children }) {
             )}
           </div>
 
-          {/* 手机端图标栏：印章（登录/我的）+ 主题太阳 + 汉堡菜单，仅窄屏显示 */}
+          {/* 手机端图标区：印章（登录/我的）+ 主题切换；功能导航由下方常驻横滑标签条承载 */}
           <div className="mobile-actions">
+            {session && (
+              <button type="button" className="mobile-logout" onClick={logout} title="退出登录">
+                退出
+              </button>
+            )}
             <button
               type="button"
               className="icon-circle seal-circle"
@@ -217,52 +219,25 @@ export default function Layout({ children }) {
               )}
             </button>
             <ThemeToggle compact />
-            <button
-              type="button"
-              className={'icon-circle menu-circle' + (menuOpen ? ' open' : '')}
-              onClick={() => setMenuOpen((v) => !v)}
-              title={menuOpen ? '关闭功能菜单' : '展开功能菜单'}
-              aria-label={menuOpen ? '关闭功能菜单' : '展开功能菜单'}
-              aria-expanded={menuOpen}
-            >
-              {menuOpen ? <X size={19} strokeWidth={1.8} /> : <Menu size={19} strokeWidth={1.8} />}
-            </button>
           </div>
         </div>
 
-        {/* 手机端弹出的功能菜单：全部导航项 + 身份操作 */}
-        {menuOpen && (
-          <nav className="mobile-menu">
-            <div className="mobile-menu-head">功能导航</div>
-            <div className="mobile-menu-grid">
-              {[...navList, ...(isAdmin ? adminNavItems : [])].map(({ to, label, end }) => (
-                <NavLink
-                  key={to}
-                  to={to}
-                  end={end}
-                  className={({ isActive }) => 'mobile-menu-item' + (isActive ? ' active' : '')}
-                  onClick={() => setMenuOpen(false)}
-                >
-                  {label}
-                  {to === '/profile' && tripCount > 0 && (
-                    <span className="nav-trip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
-                  )}
-                </NavLink>
-              ))}
-            </div>
-            <div className="mobile-menu-foot">
-              {session ? (
-                <button type="button" className="mobile-menu-auth" onClick={() => { logout(); setMenuOpen(false) }}>
-                  退出登录 · {session.name}
-                </button>
-              ) : (
-                <button type="button" className="mobile-menu-auth" onClick={() => { setMenuOpen(false); openEntrance() }}>
-                  登录 / 注册
-                </button>
+        {/* 手机端常驻横滑标签条：全部功能一眼可见，不用点开汉堡再找 */}
+        <nav className="mobile-tabstrip" aria-label="功能导航">
+          {[...navList, ...(isAdmin ? adminNavItems : [])].map(({ to, label, end }) => (
+            <NavLink
+              key={to}
+              to={to}
+              end={end}
+              className={({ isActive }) => 'mobile-tab' + (isActive ? ' active' : '')}
+            >
+              {label}
+              {to === '/profile' && tripCount > 0 && (
+                <span className="nav-trip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
               )}
-            </div>
-          </nav>
-        )}
+            </NavLink>
+          ))}
+        </nav>
       </header>
 
       <main className="main">{children}</main>
