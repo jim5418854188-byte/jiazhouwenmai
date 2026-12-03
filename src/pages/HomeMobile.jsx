@@ -59,7 +59,7 @@ export default function HomeMobile() {
 
   return (
     <div className="hm">
-      <SeasonFall count={20} />
+      <SeasonFall count={26} />
 
       {/* 顶部检索：放在大图之前，进页面第一眼就能搜；下面只留一条示例 */}
       <section className="hm-topsearch">

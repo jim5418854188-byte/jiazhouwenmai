@@ -75,7 +75,12 @@ const KINDS = {
   },
   winter: {
     cls: 'sf-snow',
-    size: 1.02, dur: 1.85, sway: 0.75, rot: 0.45,
+    size: 1, dur: 1.85, sway: 0.75, rot: 0.45,
+    solid: false,   // 雪不铺纯色块：靠背景渐变（雪点）与内联 SVG（结晶）
+    // 四分之一是能看清六角的结晶（给大一点），其余是失焦的小雪点
+    variant: (i) => (i % 4 === 0
+      ? { cls: ' sf-crystal', scale: 1.55, min: 13 }
+      : { cls: ' sf-dot', scale: 0.72 }),
     tones: [
       'rgba(255, 255, 255, 0.96)',
       'rgba(240, 246, 252, 0.92)',
@@ -100,18 +105,20 @@ export default function SeasonFall({ count = 32 }) {
   return (
     <div className="season-fall" aria-hidden="true">
       {list.map((p, i) => {
-        const size = Math.max(4, Math.round(p.size * kind.size))
+        const v = kind.variant ? kind.variant(i) : null
+        const size = Math.max(v?.min || 4, Math.round(p.size * kind.size * (v ? v.scale : 1)))
         const tone = kind.tones[p.tone % kind.tones.length]
         return (
           <span
             key={i}
-            className={kind.cls + (i % 7 === 3 ? ' sf-far' : '')}
+            className={kind.cls + (v ? v.cls : '') + (i % 7 === 3 ? ' sf-far' : '')}
             style={{
               left: p.left,
               width: size,
               height: size,
               color: tone,
-              backgroundColor: tone,
+              // 花瓣/落叶/萤火是实心色块；雪花改由背景图形自己带色
+              backgroundColor: kind.solid === false ? undefined : tone,
               '--sf-dur': (p.dur * kind.dur).toFixed(2) + 's',
               // 负的起始偏移＝动画直接从半途开始，一进首页整屏已经在飘
               '--sf-start': (p.delay - p.dur * kind.dur).toFixed(2) + 's',
