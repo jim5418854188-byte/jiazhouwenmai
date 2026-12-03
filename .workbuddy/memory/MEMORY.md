@@ -14,7 +14,7 @@
 - 7 研学圈/个人中心 ✅ /profile + /circle，9 图上限、审核后公开、评论/点赞/举报、改密与超管重置
 - 8 智能行程「我的嘉州活化方案」✅ `/plan`：大自由输入框为主（用户明确反对局限式选择栏），67 个带出处点位，规则引擎生成 + AI 只润色措辞；意图族配额防「全排成吃的」
 - 9 嘉州好店 ✅ `/shops` 合并「商家入驻 + 非遗文创构想」，36 家编辑部收录 + 共建商家，仅 `contactPublic===true` 展示联系方式
-- 10 数据与推荐（一期，2026-12-03 本地完成未部署）✅：营业时间/闭馆日 `spot-hours.json` + 花季 `spot-season.json`（`scripts/gen-spot-meta.mjs` 生成，`src/utils/hours.js` 消费）；首页每日三选 `src/utils/dailyPicks.js`（种子=日期、确定性、自检+明日预告，`DailyRecommend` 组件）；路线点评 RouteReview 表 + `/api/routes/:id/reviews`（贝叶斯平均排名、一人一条可改删、JWT 用 **req.user.uid**）；`/plan` 出行日期选择 → 闭馆日跳过/非花季避让。**改 planEngine 必跑 `node scripts/check-plan.mjs`**（10 用例 15 断言）。二期再做服务端定时任务与双端数据同步（方案文档 docs/大工程-数据与推荐系统改版方案-2026-12-03.md）
+- 10 数据与推荐（一期，2026-12-03 本地完成未部署）✅：营业时间/闭馆日 `spot-hours.json` + 花季 `spot-season.json`（`scripts/gen-spot-meta.mjs` 生成，`src/utils/hours.js` 消费）；首页每日三选 `src/utils/dailyPicks.js`（种子=日期、确定性、自检+明日预告，`DailyRecommend` 组件）；路线点评 RouteReview 表 + `/api/routes/:id/reviews`（贝叶斯平均排名、一人一条可改删、JWT 用 **req.user.uid**）；`/plan` 出行日期选择 → 闭馆日跳过/非花季避让。**改 planEngine 必跑 `node scripts/check-plan.mjs`**（10 用例 15 断言）。二期（2026-12-03 本地完成未部署，提交 96de5db）✅：服务端每日管线 server/src/jobs/daily.mjs——每天 06:30 抓官方白名单源（emsfj.com/leshan.gov.cn，只存标题+链接+来源，平台内容不抓）入 DailyNews + 同源算法生成 DailyPickRecord；算法双端同源靠 esbuild bundle（scripts/sync-server-daily.mjs，gen-spot-meta 末尾自动同步）；接口 /api/daily-picks（今天优先缺则现场算、判日期用本地时区勿用 toISOString）与 /api/daily-news、/api/admin/daily/status|refresh；前端 DailyRecommend 云优先本地兜底 + DailyNews 动态条。方案文档 docs/大工程-数据与推荐系统改版方案-2026-12-03.md
 - 一期 React+静态 JSON；二期 Node+Express+Prisma6+SQLite+JWT（49 接口/16 模型），浏览页 `src/api/catalog.js` API 优先 + 静态 JSON 回退
 - 前端 v8（提交 0eaf3ea）按比赛预览版 desktop.html 推翻重做 19 个路由页；视觉基础层 `src/styles/preview-ui.css`（`pv-*`，作用域 `.pv`，零硬编码色值）
 
