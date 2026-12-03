@@ -73,6 +73,8 @@
   transition: 0.2s;
 }
 .sp-distance-toggle:hover { border-color: var(--primary); color: var(--primary); }
+/* 两个排序按钮上下排，别让各自的 12px 下边距叠成一大块 */
+.sp-distance-toggle + .sp-distance-toggle { margin-top: -6px; }
 .sp-distance-toggle.on {
   border-style: solid;
   border-color: var(--primary);
@@ -136,6 +138,7 @@
 }
 .sp-route-tags { display: flex; gap: 8px; flex-wrap: wrap; font-size: 10.5px; color: var(--text-faint); font-family: var(--sans); }
 .sp-route-tags span { display: inline-flex; align-items: center; gap: 3px; }
+.sp-route-tags .sp-route-rating { color: var(--primary); font-weight: 600; }
 
 /* ---------- 右侧详情 ---------- */
 .sp-main { display: flex; flex-direction: column; gap: 18px; min-width: 0; }

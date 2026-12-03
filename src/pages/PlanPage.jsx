@@ -4,7 +4,7 @@ import { motion } from 'framer-motion'
 import {
   Sparkles, WandSparkles, ChevronDown, ChevronUp, ArrowRight, ArrowLeft, RotateCcw,
   Printer, Share2, CalendarPlus, Check, MapPin, ExternalLink, Clock3,
-  Wallet, ShieldCheck, Store, Bot, X, SlidersHorizontal, Bell,
+  Wallet, ShieldCheck, Store, Bot, X, SlidersHorizontal, Bell, CalendarDays,
 } from 'lucide-react'
 import GoBack from '../components/GoBack'
 import {
@@ -15,6 +15,14 @@ import { detailPath } from '../utils/spotDetail'
 import { polishPlan, planAIStatus } from '../utils/planAI'
 import { fetchApprovedShops } from '../api/planShops'
 import './PlanPage.css'
+
+// 本地日期字符串（不用 toISOString，避免东八区凌晨被算成前一天）
+const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const dayFromNow = (n) => {
+  const d = new Date()
+  d.setDate(d.getDate() + n)
+  return ymd(d)
+}
 
 const TIER = {
   official: { label: '官方出处', cls: 'official' },
@@ -61,6 +69,9 @@ function downloadShare(plan) {
 
 export default function PlanPage() {
   const [text, setText] = useState('')
+  // 出行日期：营业时间、闭馆日、花季都按这一天判断，默认今天
+  const [planDate, setPlanDate] = useState(() => ymd(new Date()))
+  const dateTouched = useRef(false)
   const [selections, setSelections] = useState({})
   const [includeUgc, setIncludeUgc] = useState(false)
   const [optionsOpen, setOptionsOpen] = useState(false)
@@ -108,7 +119,7 @@ export default function PlanPage() {
   }
 
   const runGenerate = (exclude = dismissed, scroll = true) => {
-    const b = parseBrief(text, selections, { includeUgc, exclude })
+    const b = parseBrief(text, selections, { includeUgc, exclude, date: planDate })
     const p = buildPlan(b, { shops })
     setBrief(b)
     setPlan(p)
@@ -116,10 +127,17 @@ export default function PlanPage() {
     if (scroll) setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 90)
   }
 
+  // 换日期就按新的开馆/花季重排，不用再点一次生成
+  useEffect(() => {
+    if (!dateTouched.current || !plan) return
+    runGenerate(dismissed, false)
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [planDate])
+
   const dismissUnderstanding = (label) => {
     const next = dismissed.includes(label) ? dismissed : [...dismissed, label]
     setDismissed(next)
-    const b = parseBrief(text, selections, { includeUgc, exclude: next })
+    const b = parseBrief(text, selections, { includeUgc, exclude: next, date: planDate })
     setBrief(b)
     setPlan(buildPlan(b, { shops }))
     setAiNote('')
@@ -214,6 +232,26 @@ export default function PlanPage() {
           <div className="pl-input-foot">
             <span className="pl-count">{text.length} / 500</span>
             <span className="pl-tip">会把你的话拆成可核对的约束，再排动线</span>
+          </div>
+
+          <div className="pl-date">
+            <span className="pl-date-lbl"><CalendarDays size={14} /> 哪天去</span>
+            <input
+              type="date"
+              value={planDate}
+              onChange={(e) => { dateTouched.current = true; setPlanDate(e.target.value) }}
+            />
+            <div className="pl-date-quick">
+              {[['今天', 0], ['明天', 1], ['下周', 7]].map(([t, n]) => (
+                <button
+                  key={t}
+                  type="button"
+                  className={planDate === dayFromNow(n) ? 'on' : ''}
+                  onClick={() => { dateTouched.current = true; setPlanDate(dayFromNow(n)) }}
+                >{t}</button>
+              ))}
+            </div>
+            <small>营业时间、闭馆日、花季都按这天算；换日期会自动重排</small>
           </div>
 
           <div className="pl-prompts">

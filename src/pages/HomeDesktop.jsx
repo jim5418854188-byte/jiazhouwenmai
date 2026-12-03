@@ -9,6 +9,7 @@ import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
 import SeasonFall from '../components/SeasonFall'
+import DailyRecommend from '../components/DailyRecommend'
 import './Home.css'
 
 const exampleQuestions = [
@@ -153,26 +154,8 @@ export default function Home() {
           </div>
         </section>
 
-        {/* 今日推荐：杂志式大图卡 */}
-        <section className="pv-recommend">
-          <div className="pv-section-head">
-            <h2>今日推荐</h2>
-            <span>真实出处 · 本地带路</span>
-          </div>
-          <div className="pv-mag">
-            {[
-              { src: '/images/buddha_raw.jpg', title: '乐山大佛', sub: '世界双遗产', to: '/detail/scenic/leshan-buddha' },
-              { src: '/images/zhuzhi.jpg', title: '夹江竹纸', sub: '国家级非遗', to: '/detail/heritage/jiajiang-zhuzhi' },
-              { src: '/images/train.jpg', title: '嘉阳小火车', sub: '工业活化石', to: '/detail/scenic/jiayang-train' },
-              { src: '/images/caolong.jpg', title: '沐川草龙', sub: '国家级非遗', to: '/detail/heritage/muchuan-caolong' },
-            ].map(it => (
-              <Link key={it.title} to={it.to} className="pv-mag-card">
-                <img src={it.src} alt={it.title} />
-                <div className="pv-mag-txt"><b>{it.title}</b><span>{it.sub}</span></div>
-              </Link>
-            ))}
-          </div>
-        </section>
+        {/* 今日推荐：按日期种子选，景点/风味/路线各一，每天自动更换 */}
+        <DailyRecommend />
 
         {/* 文脉共建：首页入口卡片，路由保留 */}
         <section className="contribute-cta">

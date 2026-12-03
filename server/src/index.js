@@ -308,6 +308,128 @@ app.get('/api/foods', listRoute('foods'))
 app.get('/api/timeline', listRoute('timeline'))
 app.get('/api/routes', listRoute('routes'))
 
+// ---------- 路线点评（用户反馈影响推荐排名）----------
+// 排名用贝叶斯平均：样本少时向 4.2 分收敛，避免「1 条五星就登顶」。
+const REVIEW_C = 5
+const REVIEW_M = 4.2
+const REVIEW_TAGS = ['省时', '适合带娃', '讲解好', '交通方便', '性价比', '有点累', '人多']
+
+function reviewScore(avg, count) {
+  if (!count) return 0
+  return (REVIEW_C * REVIEW_M + avg * count) / (REVIEW_C + count)
+}
+
+async function reviewStats(routeId) {
+  const agg = await prisma.routeReview.aggregate({
+    where: { routeId, status: 'passed' },
+    _avg: { rating: true },
+    _count: { _all: true },
+  })
+  const avg = agg._avg.rating || 0
+  const count = agg._count._all || 0
+  return { avg: Number(avg.toFixed(2)), count, score: Number(reviewScore(avg, count).toFixed(3)) }
+}
+
+// 全站排名：研学页与首页推荐共用
+app.get('/api/routes/ranking', async (req, res) => {
+  try {
+    const rows = await prisma.routeReview.groupBy({
+      by: ['routeId'],
+      where: { status: 'passed' },
+      _avg: { rating: true },
+      _count: { _all: true },
+    })
+    const data = rows.map((r) => {
+      const avg = r._avg.rating || 0
+      const count = r._count._all || 0
+      return { routeId: r.routeId, avg: Number(avg.toFixed(2)), count, score: Number(reviewScore(avg, count).toFixed(3)) }
+    }).sort((a, b) => b.score - a.score || b.count - a.count)
+    res.json({ ok: true, data })
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e?.message || e) })
+  }
+})
+
+app.get('/api/routes/:id/reviews', optionalAuth, async (req, res) => {
+  try {
+    const routeId = String(req.params.id || '')
+    if (!routeId) return res.status(400).json({ ok: false, error: '缺少路线 ID' })
+    const [stats, rows, mine] = await Promise.all([
+      reviewStats(routeId),
+      prisma.routeReview.findMany({
+        where: { routeId, status: 'passed' },
+        orderBy: { updatedAt: 'desc' },
+        take: 30,
+      }),
+      req.user
+        ? prisma.routeReview.findUnique({ where: { routeId_userId: { routeId, userId: req.user.uid } } })
+        : Promise.resolve(null),
+    ])
+    const withAuthor = await Promise.all(rows.map(async (r) => {
+      const u = await prisma.user.findUnique({ where: { id: r.userId }, select: { displayName: true, avatarUrl: true } })
+      return {
+        id: r.id,
+        rating: r.rating,
+        body: r.body,
+        tags: JSON.parse(r.tags || '[]'),
+        author: u ? { displayName: u.displayName, avatarUrl: u.avatarUrl } : null,
+        mine: !!req.user && req.user.uid === r.userId,
+        updatedAt: r.updatedAt,
+      }
+    }))
+    res.json({
+      ok: true,
+      data: {
+        ...stats,
+        mine: mine ? { rating: mine.rating, body: mine.body, tags: JSON.parse(mine.tags || '[]') } : null,
+        list: withAuthor,
+      },
+    })
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e?.message || e) })
+  }
+})
+
+app.post('/api/routes/:id/reviews', authMiddleware, async (req, res) => {
+  try {
+    const routeId = String(req.params.id || '')
+    const rating = Number(req.body?.rating)
+    if (!Number.isInteger(rating) || rating < 1 || rating > 5) {
+      return res.status(400).json({ ok: false, error: '评分需为 1–5 的整数' })
+    }
+    const body = String(req.body?.body || '').trim().slice(0, 400)
+    if (findSensitive(body)) return res.status(400).json({ ok: false, error: '内容包含不适合发布的词句' })
+    const rawTags = Array.isArray(req.body?.tags) ? req.body.tags : []
+    const tags = [...new Set(rawTags.filter((t) => REVIEW_TAGS.includes(t)))].slice(0, 3)
+
+    const route = await prisma.route.findUnique({ where: { id: routeId } })
+    if (!route) return res.status(404).json({ ok: false, error: '路线不存在' })
+
+    const saved = await prisma.routeReview.upsert({
+      where: { routeId_userId: { routeId, userId: req.user.uid } },
+      create: { routeId, userId: req.user.uid, rating, body, tags: JSON.stringify(tags) },
+      update: { rating, body, tags: JSON.stringify(tags), status: 'passed' },
+    })
+    const stats = await reviewStats(routeId)
+    res.json({ ok: true, data: { id: saved.id, ...stats } })
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e?.message || e) })
+  }
+})
+
+app.delete('/api/routes/:id/reviews', authMiddleware, async (req, res) => {
+  try {
+    const routeId = String(req.params.id || '')
+    const mine = await prisma.routeReview.findUnique({ where: { routeId_userId: { routeId, userId: req.user.uid } } })
+    if (!mine) return res.status(404).json({ ok: false, error: '还没有点评过这条路线' })
+    await prisma.routeReview.delete({ where: { id: mine.id } })
+    const stats = await reviewStats(routeId)
+    res.json({ ok: true, data: stats })
+  } catch (e) {
+    res.status(500).json({ ok: false, error: String(e?.message || e) })
+  }
+})
+
 // 测验（可按路线过滤）
 app.get('/api/quiz', async (req, res) => {
   try {

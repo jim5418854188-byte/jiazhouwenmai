@@ -160,6 +160,65 @@
   padding-top: 10px;
   border-top: 1px dashed var(--border);
 }
+/* 开放时间：列表右栏文字可能较长，给它一个上限，别把标签挤没 */
+.spd .spd-card li b { max-width: 64%; line-height: 1.6; }
+.spd .spd-card li.spd-season-off b { color: var(--cinnabar); }
+.spd-hours-note {
+  font-size: 11px;
+  line-height: 1.75;
+  color: var(--text-faint);
+  margin: 0 0 10px;
+  padding: 8px 10px;
+  border-radius: 8px;
+  background: color-mix(in srgb, var(--primary) 7%, transparent);
+  border: 1px solid color-mix(in srgb, var(--primary) 20%, transparent);
+  overflow-wrap: anywhere;
+}
+.spd-hours-note.unverified {
+  background: color-mix(in srgb, var(--cinnabar) 6%, transparent);
+  border-color: color-mix(in srgb, var(--cinnabar) 22%, transparent);
+}
+.spd-season-box {
+  margin: 18px 0 4px;
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--cinnabar) 5%, transparent);
+}
+.spd-season-box.on {
+  background: color-mix(in srgb, var(--primary) 8%, transparent);
+  border-color: color-mix(in srgb, var(--primary) 26%, transparent);
+}
+.spd-season-box.off {
+  background: color-mix(in srgb, var(--cinnabar) 7%, transparent);
+  border-color: color-mix(in srgb, var(--cinnabar) 24%, transparent);
+}
+.spd-season-box.on > b { color: var(--primary); }
+.spd-season-box.off > b { color: var(--cinnabar); }
+.spd-season-box > b {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--serif);
+  font-size: 14px;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+  margin-bottom: 8px;
+}
+.spd-season-box p {
+  margin: 0 0 6px;
+  font-size: 12px;
+  line-height: 1.8;
+  color: var(--text-dim);
+}
+.spd-season-box p.spd-season-avoid { color: var(--cinnabar); }
+.spd-season-box small {
+  display: block;
+  margin-top: 6px;
+  font-size: 10.5px;
+  line-height: 1.7;
+  color: var(--text-faint);
+}
 .spd .spd-trip,
 .spd .spd-map {
   width: 100%;

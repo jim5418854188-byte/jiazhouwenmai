@@ -50,6 +50,13 @@ if (MODE) {
     source: `try{localStorage.setItem('jz-mode','${MODE}')}catch(e){}`,
   })
 }
+// TOKEN=xxx：注入登录态，用于截「登录后」才出现的界面（点评表单、我的页等）
+const TOKEN = process.env.TOKEN || ''
+if (TOKEN) {
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try{localStorage.setItem('jz-token',${JSON.stringify(TOKEN)})}catch(e){}`,
+  })
+}
 await send('Page.navigate', { url: BASE + route })
 await sleep(2600)
 for (let k = 0; k < 3; k++) {

@@ -109,6 +109,13 @@ export const social = {
   unlike: (id) => api.del(`/api/moments/${id}/like`, true),
   report: (body) => api.post('/api/reports', body, true),
 }
+// 路线点评：公开可读，登录可写；一人一条，可改可删
+export const reviews = {
+  list: (routeId) => api.get(`/api/routes/${routeId}/reviews`, true),
+  submit: (routeId, body) => api.post(`/api/routes/${routeId}/reviews`, body, true),
+  remove: (routeId) => api.del(`/api/routes/${routeId}/reviews`, true),
+  ranking: () => api.get('/api/routes/ranking'),
+}
 // 社区治理（管理员）：评论隐藏 / 举报处理
 export const governance = {
   comments: () => api.get('/api/comments', true),

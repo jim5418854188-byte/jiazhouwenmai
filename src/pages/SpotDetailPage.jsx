@@ -3,11 +3,12 @@ import { motion } from 'framer-motion'
 import GoBack from '../components/GoBack'
 import {
   ArrowLeft, MapPin, Navigation, ExternalLink, Sparkles,
-  Plus, Check, BookOpen, FileSearch,
+  Plus, Check, BookOpen, FileSearch, Clock, Leaf,
 } from 'lucide-react'
 import counties from '../data/counties.json'
 import themes from '../data/study-themes.json'
 import { findSpot, relatedSpots } from '../utils/spotDetail'
+import { hoursText, seasonFitOf } from '../utils/hours'
 import { addToTrip, inTrip, removeFromTrip } from '../utils/trip'
 import { figureImageStyle, figureImageBadge } from '../utils/figureImage'
 import './SpotDetailPage.css'
@@ -42,6 +43,8 @@ export default function SpotDetailPage() {
   const related = relatedSpots(spot, 4)
   const themeNames = themes.filter((t) => (spot.themes || []).includes(t.id))
   const inTripNow = inTrip({ type: spot.type, id: spot.id })
+  const hours = hoursText(spot.type, spot.id)
+  const seasonFit = seasonFitOf(spot.type, spot.id)
   const toggleTrip = () => {
     const ref = { type: spot.type, id: spot.id, name: spot.name, county: spot.county }
     if (inTripNow) removeFromTrip(ref)
@@ -97,7 +100,27 @@ export default function SpotDetailPage() {
             {themeNames.length > 0 && (
               <li><Sparkles size={15} /><span>相关主题</span><b>{themeNames.map((t) => t.name).join(' · ')}</b></li>
             )}
+            {hours && (
+              <li>
+                <Clock size={15} /><span>开放时间</span>
+                <b>{hours.head}{hours.closed ? ` · ${hours.closed}闭馆` : ''}</b>
+              </li>
+            )}
+            {seasonFit.known && seasonFit.fit === 'off' && (
+              <li className="spd-season-off">
+                <Leaf size={15} /><span>当季提示</span>
+                <b>{seasonFit.detail}</b>
+              </li>
+            )}
           </ul>
+          {hours && (
+            <p className={'spd-hours-note' + (hours.verified ? '' : ' unverified')}>
+              {hours.note || '时段以现场公示为准'}
+              {hours.verified
+                ? '　时段据公开来源整理。'
+                : '　该时段为常规参考，未经官方核实。'}
+            </p>
+          )}
           {spot.source && (
             <a className="spd-source" href={spot.source} target="_blank" rel="noreferrer">
               <ExternalLink size={15} /> 查看原始资料来源
@@ -131,6 +154,21 @@ export default function SpotDetailPage() {
         <h3><BookOpen size={17} /> 详细介绍</h3>
         <p className="spd-para">{spot.desc || '暂无详细介绍，可点击右栏出处查看原始资料。'}</p>
         {spot.note && <p className="spd-img-note">配图说明：{spot.note}</p>}
+
+        {seasonFit.known && (seasonFit.blooming?.length > 0 || seasonFit.avoidNote) && (
+          <div className={'spd-season-box' + (seasonFit.fit === 'good' ? ' on' : seasonFit.fit === 'off' ? ' off' : '')}>
+            <b>
+              <Leaf size={15} />
+              {seasonFit.fit === 'good' ? `当季看点 · ${seasonFit.blooming.map((b) => b.flower).join('、')}` : seasonFit.fit === 'off' ? '时令提醒' : '时令说明'}
+            </b>
+            {seasonFit.blooming.map((b) => (
+              <p key={b.flower}>{b.flower}：{b.note}{b.months?.length ? `（约 ${b.months.join('、')} 月）` : ''}</p>
+            ))}
+            {seasonFit.fit === 'off' && <p className="spd-season-avoid">{seasonFit.detail}</p>}
+            {seasonFit.avoidNote && <p>{seasonFit.avoidNote}</p>}
+            <small>花期与最佳季节为通行物候，受当年气温影响，不精确到日；出行前请再确认。</small>
+          </div>
+        )}
 
         <div className="spd-ai-row">
           <Link

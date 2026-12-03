@@ -6,10 +6,18 @@
 import planSpots from '../data/plan-spots.json'
 import optionsData from '../data/plan-options.json'
 import counties from '../data/counties.json'
+import scenicList from '../data/scenic.json'
+import { seasonFitOf, getHours, windowOf } from './hours'
 
 export const OPTION_GROUPS = optionsData.groups || []
 export const PROMPTS = optionsData.prompts || []
 export const BASE_SPOTS = Array.isArray(planSpots) ? planSpots : []
+
+// 方案点位里有一部分是景区（名称与 scenic.json 一致），
+// 用来接营业时间与花季约束；对不上就按普通点位处理。
+const SCENIC_BY_NAME = new Map(
+  (Array.isArray(scenicList) ? scenicList : []).map((s) => [s.name, s.id]),
+)
 
 const CN = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 百: 100 }
 
@@ -169,6 +177,9 @@ export function parseBrief(freeText, selections = {}, flags = {}) {
     deadline: null,
     company: null,
     includeUgc: !!flags.includeUgc,
+    // 出行日期：默认今天。营业时间、闭馆日、花季都按这一天判断，
+    // 否则会出现「冬天给你排海棠」「周一给你排闭馆的文庙」。
+    date: flags.date ? new Date(flags.date) : new Date(),
   }
   const primaryTags = []
   const intents = []
@@ -503,8 +514,52 @@ function slotReason(spot, hits, brief, prev, intentId, index) {
  * 生成活化方案。结果里所有点位都来自候选池，AI 后续只改文案不改候选。
  */
 export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
-  const pool = [...BASE_SPOTS, ...shopsAsSpots(shops), ...(Array.isArray(extraSpots) ? extraSpots : [])]
   const c = brief.constraints
+  const planDate = c.date instanceof Date && !Number.isNaN(c.date.getTime()) ? c.date : new Date()
+  const rawPool = [...BASE_SPOTS, ...shopsAsSpots(shops), ...(Array.isArray(extraSpots) ? extraSpots : [])]
+
+  // 时令硬约束：花海型点位在非花期直接不排。
+  // 例：嘉州绿心公园的海棠在 2–4 月，嘉阳的油菜花在 1–3 月——
+  // 12 月来乐山却给你排「看海棠」，就是让人白跑一趟。
+  const seasonBlocked = []
+  const pool = rawPool.filter((s) => {
+    const sid = SCENIC_BY_NAME.get(s.name)
+    if (!sid) return true
+    const fit = seasonFitOf('scenic', sid, planDate)
+    if (fit.fit !== 'off') return true
+    seasonBlocked.push({ name: s.name, detail: fit.detail })
+    return false
+  })
+
+  // 已核实开放的时段才做硬约束（未核实的估算时段只展示、不拦人）
+  const openWindow = (spot) => {
+    const sid = SCENIC_BY_NAME.get(spot.name)
+    const h = getHours('planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
+    if (!h || !h.verified) return null
+    return windowOf(h, planDate)
+  }
+  const clockToMin = (t) => {
+    const m = String(t || '').match(/^(\d{1,2}):(\d{2})$/)
+    return m ? Number(m[1]) * 60 + Number(m[2]) : null
+  }
+  // 当天是否闭馆 / 这个时段来不来得及
+  const closedToday = (spot) => {
+    const sid = SCENIC_BY_NAME.get(spot.name)
+    const h = getHours('planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
+    if (!h || !h.verified) return false
+    const wd = planDate.getDay() === 0 ? 7 : planDate.getDay()
+    return Array.isArray(h.closedDays) && h.closedDays.includes(wd)
+  }
+  const windowFits = (spot, start, minutes) => {
+    const w = openWindow(spot)
+    if (!w) return true
+    const open = clockToMin(w.open)
+    const close = w.close === '24:00' ? 24 * 60 : clockToMin(w.close)
+    if (open == null || close == null) return true
+    if (open <= 0 && close >= 24 * 60) return true
+    return start >= open && start + minutes <= close
+  }
+
 
   // 时间与时段：说了「下午三点半赶车」就从收尾时间往前倒推；说了「晚上」就从晚饭点起排
   const preferFirst = (c.preferSlots || [])[0]
@@ -573,12 +628,17 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
   let prev = null
   let cursor = dayStart
 
-  const filterCandidates = (def, catLimit) => scored.filter((x) =>
-    !used.has(x.spot.id)
-    && (x.spot.slots || []).includes(def.id)
-    && (catCount[x.spot.category] || 0) < catLimit
-    && (def.start + Number(x.spot.minutes || 45)) <= hardEnd
-  )
+  const filterCandidates = (def, catLimit) => scored.filter((x) => {
+    const mins = Number(x.spot.minutes || 45)
+    const arrive = Math.max(def.start, cursor)
+    return !used.has(x.spot.id)
+      && (x.spot.slots || []).includes(def.id)
+      && (catCount[x.spot.category] || 0) < catLimit
+      && (def.start + mins) <= hardEnd
+      // 当天闭馆、或到站时还没开门 / 已经关门，就别排（仅对已核实时段生效）
+      && !closedToday(x.spot)
+      && windowFits(x.spot, arrive, mins)
+  })
 
   for (const def of slots) {
     if (stops.length >= capacity) break
@@ -704,6 +764,10 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
       }
     })
     : []
+  if (seasonBlocked.length) {
+    const m = planDate.getMonth() + 1
+    warnings.unshift(`${m} 月不在花期，已避开「${seasonBlocked.slice(0, 3).map((x) => x.name).join('、')}」。${seasonBlocked[0]?.detail || ''}；专程看花的话，换个季节来更值。`)
+  }
   if (!hasDeadline) {
     warnings.unshift('站点按上午到夜里分散安排，中间留了吃饭、休息和自由活动的空档；「半日 / 一日」指有效游玩时长，不是必须几点收工。')
   }

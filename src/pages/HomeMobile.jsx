@@ -6,6 +6,7 @@ import counties from '../data/counties.json'
 import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import SeasonFall from '../components/SeasonFall'
+import DailyRecommend from '../components/DailyRecommend'
 import './HomeMobile.css'
 
 // 手机端只留一条示例问题（放在检索框下面，够用又不占屏）
@@ -25,13 +26,6 @@ const quickEntries = [
   { ic: '☷', title: '研学圈', to: '/circle' },
   { ic: '✉', title: '文脉共建', to: '/contribute' },
   { ic: '❖', title: '我的行程', to: '/profile' },
-]
-
-const recommend = [
-  { src: '/images/buddha_raw.jpg', title: '乐山大佛', sub: '世界文化与自然双遗产', to: '/detail/scenic/leshan-buddha' },
-  { src: '/images/zhuzhi.jpg', title: '夹江竹纸', sub: '国家级非遗 · 古法抄纸', to: '/detail/heritage/jiajiang-zhuzhi' },
-  { src: '/images/train.jpg', title: '嘉阳小火车', sub: '工业活化石 · 蒸汽机车', to: '/detail/scenic/jiayang-train' },
-  { src: '/images/caolong.jpg', title: '沐川草龙', sub: '国家级非遗 · 舞草龙', to: '/detail/heritage/muchuan-caolong' },
 ]
 
 const fadeUp = {
@@ -123,17 +117,9 @@ export default function HomeMobile() {
         </div>
       </section>
 
-      {/* 杂志式大图推荐卡流 */}
+      {/* 今日推荐：按日期种子选，景点/风味/路线各一，每天自动更换 */}
       <section className="hm-section">
-        <div className="hm-sec-head"><b>今日推荐</b><span>真实出处 · 本地带路</span></div>
-        <div className="hm-mag">
-          {recommend.map(it => (
-            <Link key={it.title} to={it.to} className="hm-mag-card">
-              <img src={it.src} alt={it.title} />
-              <div className="hm-mag-txt"><b>{it.title}</b><span>{it.sub}</span></div>
-            </Link>
-          ))}
-        </div>
+        <DailyRecommend />
       </section>
 
       {/* 共建入口：首页即可达，不单列导航 */}

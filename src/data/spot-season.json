@@ -1,0 +1,310 @@
+{
+  "note": "时令与花期元数据，用于「什么季节该推什么」。花期为通行物候常识，受当年气温影响，不精确到日、不称实测；未收录的点位默认全年适宜。",
+  "generatedAt": "2026-12-03",
+  "items": {
+    "scenic:suoluo": {
+      "name": "嘉阳·桫椤湖景区",
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "油菜花",
+          "months": [
+            1,
+            2,
+            3
+          ],
+          "note": "段家湾一带，1 月底起陆续开放，2–3 月最盛"
+        },
+        {
+          "flower": "红叶",
+          "months": [
+            10,
+            11
+          ],
+          "note": "秋季沿线山林变色"
+        }
+      ],
+      "avoidNote": "夏季花海谢后主打矿井与古镇；想看花海别选夏天。",
+      "source": "http://jyslhjq.com/jingqudongtai_show/136.html",
+      "sourceName": "嘉阳·桫椤湖旅游景区官网《花期预告》"
+    },
+    "scenic:emeishan": {
+      "name": "峨眉山风景名胜区",
+      "bestSeasons": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "高山杜鹃",
+          "months": [
+            4,
+            5
+          ],
+          "note": "雷洞坪—金顶一带，随海拔次第开放"
+        },
+        {
+          "flower": "红叶",
+          "months": [
+            10,
+            11
+          ],
+          "note": "低山区先红，高山区更早"
+        },
+        {
+          "flower": "雪景",
+          "months": [
+            12,
+            1,
+            2
+          ],
+          "note": "金顶冬季常见积雪与雾凇"
+        }
+      ],
+      "avoidNote": "四季各有看点；冬季上山注意冰雪与索道停运公告。",
+      "source": "http://m.leshan.bendibao.com/news/jingdianyuyue",
+      "sourceName": "乐山本地宝《乐山景点预约》（整理景区公告）"
+    },
+    "scenic:lvxin": {
+      "name": "嘉州绿心公园",
+      "bestSeasons": [
+        "spring"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "海棠",
+          "months": [
+            2,
+            3,
+            4
+          ],
+          "note": "乐山以海棠为市花，嘉州绿心公园为市区主要观赏点之一"
+        }
+      ],
+      "avoidNote": "海棠花期在春季（2–4 月），夏天来只剩绿荫，别按「看海棠」安排。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:taoyuan": {
+      "name": "桃源山居",
+      "bestSeasons": [
+        "spring"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "桃花",
+          "months": [
+            3,
+            4
+          ],
+          "note": "山居桃林，盛花受当年气温影响"
+        }
+      ],
+      "avoidNote": "非花季以山居休闲为主，专程赏花请避开夏秋。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:shawan-meinvfeng": {
+      "name": "美女峰国家森林公园",
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "高山杜鹃",
+          "months": [
+            4,
+            5
+          ],
+          "note": "山顶杜鹃灌丛"
+        }
+      ],
+      "avoidNote": "冬季山路湿滑，夏季多雨，赏花以 4–5 月为主。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:zhuhai": {
+      "name": "沐川竹海",
+      "bestSeasons": [
+        "summer"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "主打夏季避暑与竹林徒步；深秋后体感偏凉，竹色仍可看。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:heizhugou": {
+      "name": "黑竹沟景区",
+      "bestSeasons": [
+        "summer",
+        "autumn"
+      ],
+      "offSeasons": [
+        "winter"
+      ],
+      "bloom": [],
+      "avoidNote": "冬季高海拔路段可能结冰封路，出行前务必看景区公告。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:mabian-dafengding": {
+      "name": "马边大风顶国家级自然保护区",
+      "bestSeasons": [
+        "summer"
+      ],
+      "offSeasons": [
+        "winter"
+      ],
+      "bloom": [],
+      "avoidNote": "高山草甸以夏季最佳；冬季封山、无补给，不适合普通游客。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:wutongqiao": {
+      "name": "五通桥小西湖",
+      "bestSeasons": [
+        "summer"
+      ],
+      "offSeasons": [],
+      "bloom": [
+        {
+          "flower": "荷花",
+          "months": [
+            6,
+            7,
+            8
+          ],
+          "note": "小西湖水域荷花"
+        }
+      ],
+      "avoidNote": "榕树与水域景观夏季最舒服；冬季偏冷清。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:jingyan-yanxi": {
+      "name": "研溪湿地公园",
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "湿地春秋最宜散步；盛夏正午暴晒。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:jinkou": {
+      "name": "大渡河金口大峡谷",
+      "bestSeasons": [
+        "spring",
+        "autumn"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "峡谷公路雨季有落石风险，出发前查路况。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:jkh-dawashan": {
+      "name": "大瓦山",
+      "bestSeasons": [
+        "spring",
+        "summer"
+      ],
+      "offSeasons": [
+        "winter"
+      ],
+      "bloom": [],
+      "avoidNote": "大瓦山冬季结冰、雾大，非专业徒步不建议。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:suji": {
+      "name": "苏稽古镇",
+      "bestSeasons": [
+        "spring",
+        "summer",
+        "autumn",
+        "winter"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "古镇全年可逛，雨天石板路湿滑。",
+      "source": null,
+      "sourceName": null
+    },
+    "scenic:muchuan-wumaping": {
+      "name": "五马坪",
+      "bestSeasons": [
+        "spring",
+        "summer",
+        "autumn"
+      ],
+      "offSeasons": [
+        "winter"
+      ],
+      "bloom": [],
+      "avoidNote": "冬季山路多雾结冰、山顶风大，非专业徒步不建议；云海以春秋清晨概率高。",
+      "source": null,
+      "sourceName": null
+    },
+    "food:muchuan-kusun": {
+      "name": "沐川苦笋",
+      "bestSeasons": [
+        "spring",
+        "summer"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "苦笋当季在春夏，秋冬多为干制或腌制品。",
+      "source": null,
+      "sourceName": null
+    },
+    "food:muchuan-mihoutao": {
+      "name": "沐川猕猴桃（红心果）",
+      "bestSeasons": [
+        "autumn"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "红心猕猴桃采收期集中在秋季，其他季节以冷藏果或加工品为主。",
+      "source": null,
+      "sourceName": null
+    },
+    "food:jingyan-ganju": {
+      "name": "井研柑橘",
+      "bestSeasons": [
+        "autumn",
+        "winter"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "柑橘类晚秋至冬季采收，春夏不是当季。",
+      "source": null,
+      "sourceName": null
+    },
+    "food:emei-zhuyeqing": {
+      "name": "峨眉竹叶青",
+      "bestSeasons": [
+        "spring"
+      ],
+      "offSeasons": [],
+      "bloom": [],
+      "avoidNote": "明前、雨前春茶为一年主季，夏秋茶品质与价格不同。",
+      "source": null,
+      "sourceName": null
+    }
+  }
+}

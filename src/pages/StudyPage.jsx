@@ -7,10 +7,10 @@ import {
   GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
   Route as RouteIcon, BookOpen, ExternalLink, Layers,
-  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList, Sparkles,
+  Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList, Sparkles, Star,
 } from 'lucide-react'
 import QRCode from 'qrcode'
-import { exportsApi } from '../api/client'
+import { exportsApi, reviews as reviewApi } from '../api/client'
 import { detailPath } from '../utils/spotDetail'
 import routes from '../data/routes.json'
 import quiz from '../data/quiz.json'
@@ -21,6 +21,7 @@ import StudyPassport from '../components/StudyPassport'
 import StudyThemes from '../components/StudyThemes'
 import StudyPlanner from '../components/StudyPlanner'
 import StudyCourseKit from '../components/StudyCourseKit'
+import RouteReviewSection from '../components/RouteReviewSection'
 import { markRouteDone, saveBestScore } from '../utils/studyProgress'
 import 'leaflet/dist/leaflet.css'
 import './StudyPage.css'
@@ -109,6 +110,8 @@ export default function StudyPage() {
   const [routeId, setRouteId] = useState(initialRoute)
   const [countyFilter, setCountyFilter] = useState('')       // 区县筛选：''=全部
   const [sortByDistance, setSortByDistance] = useState(false) // 按距市中心由近到远
+  const [sortByRating, setSortByRating] = useState(false)     // 按用户点评口碑
+  const [ratingById, setRatingById] = useState({})            // routeId → {avg,count,score}
   const [answers, setAnswers] = useState({})
   const [submitted, setSubmitted] = useState(false)
   const [activeStop, setActiveStop] = useState(null)
@@ -138,14 +141,31 @@ export default function StudyPage() {
     routes.forEach((r) => { m[r.id] = straightKm(routeStart(r), cityCenter) })
     return m
   }, [cityCenter])
-  // 侧栏可见路线：先按区县过滤，再按距离排序
+  // 路线口碑：点评接口异常时静默为空，不影响列表
+  useEffect(() => {
+    let alive = true
+    reviewApi.ranking()
+      .then((res) => {
+        if (!alive) return
+        const rows = Array.isArray(res?.data) ? res.data : []
+        const m = {}
+        rows.forEach((x) => { if (x?.routeId) m[x.routeId] = x })
+        setRatingById(m)
+      })
+      .catch(() => { if (alive) setRatingById({}) })
+    return () => { alive = false }
+  }, [])
+
+  // 侧栏可见路线：先按区县过滤，再按距离或口碑排序
   const visibleRoutes = useMemo(() => {
     const list = countyFilter ? routes.filter((r) => r.county === countyFilter) : [...routes]
-    if (sortByDistance) {
+    if (sortByRating) {
+      list.sort((a, b) => (ratingById[b.id]?.score ?? 0) - (ratingById[a.id]?.score ?? 0))
+    } else if (sortByDistance) {
       list.sort((a, b) => (distanceById[a.id] ?? 9999) - (distanceById[b.id] ?? 9999))
     }
     return list
-  }, [countyFilter, sortByDistance, distanceById])
+  }, [countyFilter, sortByDistance, sortByRating, distanceById, ratingById])
   // 侧栏出现的可选区县（去重，按路线数）
   const routeCounties = useMemo(() => {
     const m = {}
@@ -346,9 +366,15 @@ export default function StudyPage() {
             </div>
             <button
               className={'sp-distance-toggle' + (sortByDistance ? ' on' : '')}
-              onClick={() => setSortByDistance((v) => !v)}
+              onClick={() => { setSortByDistance((v) => !v); setSortByRating(false) }}
             >
               <RouteIcon size={13} /> {sortByDistance ? '已按距离：近 → 远' : '按距市中心远近排序'}
+            </button>
+            <button
+              className={'sp-distance-toggle' + (sortByRating ? ' on' : '')}
+              onClick={() => { setSortByRating((v) => !v); setSortByDistance(false) }}
+            >
+              <Star size={13} /> {sortByRating ? '已按口碑：好评优先' : '按点评口碑排序'}
             </button>
             {visibleRoutes.length === 0 && (
               <p className="pv-empty" style={{ padding: '24px 14px', marginTop: 12 }}>
@@ -376,6 +402,11 @@ export default function StudyPage() {
                         <span><Clock size={12} /> {r.duration}</span>
                         <span><MapPin size={12} /> {r.stops.length} 站</span>
                         {km != null && <span title="距市中心直线距离（估算，非实测）">≈{km} km</span>}
+                        {ratingById[r.id]?.count > 0 && (
+                          <span className="sp-route-rating" title="来自真实用户点评，按贝叶斯平均计算">
+                            ★ {ratingById[r.id].avg.toFixed(1)}（{ratingById[r.id].count}）
+                          </span>
+                        )}
                       </div>
                     </div>
                   </button>
@@ -755,6 +786,9 @@ export default function StudyPage() {
                 </button>
               )}
             </section>
+
+            {/* 用户点评：影响路线排名与首页推荐顺序 */}
+            <RouteReviewSection routeId={route.id} />
 
             {/* 出处 */}
             <section className="pv-panel sp-source">

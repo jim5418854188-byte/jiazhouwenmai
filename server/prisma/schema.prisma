@@ -268,3 +268,21 @@ model Report {
   @@index([status])
   @@map("reports")
 }
+
+// 路线点评：一人一条，可修改；rating 1–5，tags 存 JSON 数组文本。
+// 排名用贝叶斯平均（见 server/src/index.js 的 routeRankScore），防「1 条五星登顶」。
+model RouteReview {
+  id        String   @id @default(uuid())
+  routeId   String
+  userId    String
+  rating    Int
+  body      String   @default("")
+  tags      String   @default("[]")
+  status    String   @default("passed") // passed | hidden
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@unique([routeId, userId])
+  @@index([routeId])
+  @@map("route_reviews")
+}
