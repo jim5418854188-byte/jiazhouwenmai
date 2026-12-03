@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  Sun, Moon, Sunrise, Clock3, Flower2, Leaf, Snowflake, ChevronDown, Check,
+  Sun, Moon, Sunrise, Clock3, Sprout, Waves, Leaf, Snowflake, ChevronDown, Check,
 } from 'lucide-react'
 import './AppearanceSwitch.css'
 import {
@@ -10,7 +10,8 @@ import {
 } from '../utils/season'
 
 const MODE_ICONS = { sun: Sun, moon: Moon, auto: Sunrise }
-const SEASON_ICONS = { flower: Flower2, sun: Sun, leaf: Leaf, snow: Snowflake }
+// 四季图标取左右对称的一组，圆形按钮里不会显得歪
+const SEASON_ICONS = { sprout: Sprout, waves: Waves, leaf: Leaf, snow: Snowflake }
 
 /**
  * 外观开关：明暗 + 四季，合在一个面板里。
@@ -98,7 +99,7 @@ export default function AppearanceSwitch({ compact = false }) {
                     onClick={() => applyMode(m.id)}
                     title={`${m.name} · ${m.hint}`}
                   >
-                    <Icon size={15} strokeWidth={1.7} />
+                    <Icon size={16} strokeWidth={1.7} />
                     <b>{m.name}</b>
                   </button>
                 )
@@ -122,7 +123,7 @@ export default function AppearanceSwitch({ compact = false }) {
               className={'ap-row' + (seasonPref === 'auto' ? ' on' : '')}
               onClick={() => applySeason('auto')}
             >
-              <span className="ap-ic"><Clock3 size={15} strokeWidth={1.8} /></span>
+              <span className="ap-ic"><Clock3 size={16} strokeWidth={1.8} /></span>
               <span className="ap-txt">
                 <b>跟随时间</b>
                 <i>按月份自动换季</i>
@@ -131,7 +132,7 @@ export default function AppearanceSwitch({ compact = false }) {
             </button>
 
             {SEASONS.map((s) => {
-              const Icon = SEASON_ICONS[s.icon] || Flower2
+              const Icon = SEASON_ICONS[s.icon] || Leaf
               const on = seasonPref === s.id
               return (
                 <button
@@ -142,7 +143,7 @@ export default function AppearanceSwitch({ compact = false }) {
                   className={'ap-row' + (on ? ' on' : '')}
                   onClick={() => applySeason(s.id)}
                 >
-                  <span className="ap-ic"><Icon size={15} strokeWidth={1.8} /></span>
+                  <span className="ap-ic"><Icon size={16} strokeWidth={1.8} /></span>
                   <span className="ap-txt">
                     <b>{s.name} · {s.title}</b>
                     <i>{s.hint}</i>

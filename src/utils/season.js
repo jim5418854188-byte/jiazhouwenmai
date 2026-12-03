@@ -21,7 +21,9 @@ export const SEASONS = [
     title: '海棠初绽',
     hint: '落樱缓缓',
     theme: 'warm',
-    icon: 'flower',
+    // 图标一律选**左右对称**的描边图形：花朵类（Flower/Flower2）花瓣排布天然偏斜，
+    // 放进圆形按钮里会显得歪，改用新芽/水波/落叶/雪花这组。
+    icon: 'sprout',
   },
   {
     id: 'summer',
@@ -29,7 +31,7 @@ export const SEASONS = [
     title: '荷风萤火',
     hint: '萤光点点',
     theme: 'cool',
-    icon: 'sun',
+    icon: 'waves',
   },
   {
     id: 'autumn',

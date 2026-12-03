@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Flower2, Sun, Leaf, Snowflake, ChevronDown, Check } from 'lucide-react'
+import { Sprout, Waves, Leaf, Snowflake, ChevronDown, Check } from 'lucide-react'
 import './SeasonSwitch.css'
 import { SEASONS, applySeason, readSeason, seasonMeta } from '../utils/season'
 
-const ICONS = { flower: Flower2, sun: Sun, leaf: Leaf, snow: Snowflake }
+const ICONS = { sprout: Sprout, waves: Waves, leaf: Leaf, snow: Snowflake }
 
 /**
  * 四季切换：春樱 / 夏萤 / 秋叶 / 冬雪，颜色与飘落物一起换。
@@ -17,7 +17,7 @@ export default function SeasonSwitch({ compact = false }) {
   const [open, setOpen] = useState(false)
   const boxRef = useRef(null)
   const meta = seasonMeta(season)
-  const MetaIcon = ICONS[meta.icon] || Flower2
+  const MetaIcon = ICONS[meta.icon] || Leaf
 
   // 同页另一个实例（或外部脚本）改了季节时保持同步
   useEffect(() => {
@@ -66,7 +66,7 @@ export default function SeasonSwitch({ compact = false }) {
         <div className="ss-pop" role="menu" aria-label="选择季节">
           <div className="ss-head">四季嘉州 · 换色也换景</div>
           {SEASONS.map((s) => {
-            const Icon = ICONS[s.icon]
+            const Icon = ICONS[s.icon] || Leaf
             const on = s.id === season
             return (
               <button

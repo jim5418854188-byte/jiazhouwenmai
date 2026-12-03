@@ -9,6 +9,7 @@
 .ap-btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;   /* 图标钮里单个图标必须正中，不加会被 flex-start 顶到左边 */
   gap: 6px;
   height: 34px;
   padding: 0 11px 0 12px;
@@ -18,9 +19,14 @@
   color: var(--primary);
   font-size: var(--fs-xs);
   letter-spacing: 0.16em;
+  line-height: 1;            /* 行盒不留基线空隙，图标上下不吃偏 */
   cursor: pointer;
   transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
 }
+/* svg 默认是 inline 级：放在文字基线上会低 1~2px，改成块级彻底对齐 */
+.ap-btn svg,
+.ap-segbtn svg,
+.ap-row svg { display: block; flex: none; }
 .ap-btn:hover,
 .ap-btn.open { background: var(--primary-soft); border-color: var(--primary); }
 .ap-btn-txt { line-height: 1; }
@@ -35,6 +41,7 @@
   gap: 0;
   border-radius: 50%;
   border-color: var(--border);
+  letter-spacing: 0;   /* 字距会在图标右侧留出余量，圆钮里要清零才真正居中 */
 }
 
 /* ---- 面板 ---- */
