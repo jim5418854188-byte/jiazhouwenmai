@@ -4,9 +4,16 @@
    ⚠️ 零颜色常量：全部引用 index.css 现有冷暖主题变量。
    ============================================================ */
 
+/* ⚠️ 必须用 fixed 而非 sticky：
+   body 的 `overflow-x: hidden/clip` 会让 body 变成滚动容器，
+   在 iOS 16 以下 / 微信 WKWebView（不支持 clip，回退 hidden）里
+   sticky 会随页面一起滚走，顶栏和三横线菜单就"消失"了。
+   fixed 不依赖滚动容器，任何环境都吸顶。 */
 .m-appbar {
-  position: sticky;
+  position: fixed;
   top: 0;
+  left: 0;
+  right: 0;
   z-index: 60;
   display: flex;
   align-items: center;
@@ -163,7 +170,8 @@
 }
 
 /* 主区留出底部 Tab 高度 */
-.m-main { padding-bottom: 78px; }
+/* 顶栏已脱离文档流（fixed），main 补回 56px 高度占位 + 底栏 78px 避让 */
+.m-main { margin-top: 56px; padding-bottom: 78px; }
 
 /* 底部固定 5 Tab */
 .m-tabbar {
