@@ -22,11 +22,7 @@ const navItems = [
   { to: '/contribute', label: '共建' },
   { to: '/circle', label: '研学圈' },
 ]
-// 个人中心内的两个锚点：同页时直接滚动，跨页时交给 ProfilePage 的 hash 处理
-const profileAnchors = [
-  { hash: 'pf-export', label: '导出' },
-  { hash: 'pf-trip', label: '行程' },
-]
+// 个人中心内的锚点已收进「我的」页，不再占用顶栏
 const adminNavItems = [
   { to: '/admin', label: '管理后台', icon: ShieldCheck },
   { to: '/admin/review', label: '线索审核', icon: Stamp },
@@ -73,13 +69,6 @@ export default function DesktopShell({ children }) {
     }
   }
 
-  // 锚点：已在个人中心就地滚动（不刷新路由），否则正常跳转由 ProfilePage 兜底滚动
-  const jumpAnchor = (hash) => (e) => {
-    if (location.pathname !== '/profile') return
-    e.preventDefault()
-    document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }
-
   return (
     <>
       <header className="navbar">
@@ -98,11 +87,6 @@ export default function DesktopShell({ children }) {
                 className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
                 {label}
               </NavLink>
-            ))}
-            {profileAnchors.map(({ hash, label }) => (
-              <Link key={hash} to={`/profile#${hash}`} className="nav-link" onClick={jumpAnchor(hash)}>
-                {label}
-              </Link>
             ))}
             <NavLink to="/profile"
               className={({ isActive }) => 'nav-link' + (isActive ? ' active' : '')}>
