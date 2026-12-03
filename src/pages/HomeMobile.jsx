@@ -8,12 +8,8 @@ import { useCatalog } from '../api/catalog'
 import SeasonFall from '../components/SeasonFall'
 import './HomeMobile.css'
 
-const exampleQuestions = [
-  '犍为文庙和其他文庙有什么不一样？',
-  '夹江竹纸为什么在古代叫贡纸？',
-  '沐川草龙是怎么编出来的？',
-  '用三句话把乐山讲给外国朋友',
-]
+// 手机端只留一条示例问题（放在检索框下面，够用又不占屏）
+const exampleQuestion = '犍为文庙和其他文庙有什么不一样？'
 
 // 手机 12 宫格：预览版 mobile.html 的全功能入口
 const quickEntries = [
@@ -65,6 +61,20 @@ export default function HomeMobile() {
     <div className="hm">
       <SeasonFall count={20} />
 
+      {/* 顶部检索：放在大图之前，进页面第一眼就能搜；下面只留一条示例 */}
+      <section className="hm-topsearch">
+        <div className="hm-search">
+          <Search size={17} className="hm-search-icon" />
+          <input value={kw} onChange={(e) => setKw(e.target.value)}
+            placeholder="检索乐山的历史、非遗、古迹……"
+            onKeyDown={(e) => e.key === 'Enter' && find()} />
+          <button onClick={() => find()}>检索</button>
+        </div>
+        <button className="hm-chip hm-chip-ex" onClick={() => ask(exampleQuestion)}>
+          <i>试问</i>{exampleQuestion}
+        </button>
+      </section>
+
       {/* 大图 hero：预览版 mobile.html 的沉浸式首屏 */}
       <section className="hm-hero">
         <img src="/images/buddha_raw.jpg" alt="乐山大佛" />
@@ -96,18 +106,6 @@ export default function HomeMobile() {
           <div className="hm-actions">
             <Link to="/map" className="hm-btn hm-btn-primary">开始逛地图 <ChevronRight size={15} /></Link>
             <Link to="/plan" className="hm-btn hm-btn-ghost"><Sparkles size={15} /> 一句话生成方案</Link>
-          </div>
-          <div className="hm-search">
-            <Search size={17} className="hm-search-icon" />
-            <input value={kw} onChange={(e) => setKw(e.target.value)}
-              placeholder="检索乐山的历史、非遗、古迹……"
-              onKeyDown={(e) => e.key === 'Enter' && find()} />
-            <button onClick={() => find()}>检索</button>
-          </div>
-          <div className="hm-examples">
-            {exampleQuestions.map(q => (
-              <button key={q} className="hm-chip" onClick={() => ask(q)}>{q}</button>
-            ))}
           </div>
         </motion.div>
       </section>

@@ -153,7 +153,29 @@
   color: var(--btn-fg);
   background: var(--btn-bg);
 }
-.hm-examples { display: flex; flex-wrap: wrap; gap: 6px; margin-top: var(--sp-3); }
+
+/* 顶部检索：放在大图之前，进页面第一眼就能搜 */
+.hm-topsearch { margin: 12px 0 0; }
+.hm-topsearch .hm-search { box-shadow: var(--shadow); }
+/* 检索框下面只留一条示例，前面加个「试问」小标 */
+.hm-chip-ex {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  max-width: 100%;
+  margin-top: 8px;
+  text-align: left;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.hm-chip-ex i {
+  flex: none;
+  font-style: normal;
+  font-family: var(--sans);
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--primary);
+}
 .hm-chip {
   padding: 6px 12px;
   font-family: var(--serif);
