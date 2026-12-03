@@ -4,125 +4,207 @@
    用法：<html data-mode="light|dark" data-season="spring|…|winter">，
    由 src/utils/season.js 写入，index.html 首帧脚本提前定好防闪色。
 
-   规则：
-   1. 只在这里覆盖 index.css 的**颜色变量**，字体/字号/间距一律不动；
-   2. 浅色四季每季必须把整套颜色变量写全（含 --btn-*、--bg-shade、--glow-2、--shadow），
-      否则 `:root[data-theme="cool"]`（夏/冬会被同步成 cool）的青蓝会漏出来；
-   3. 明亮 = 四季轮换；暗色 = 一套固定的「夜阑墨金」，与季节无关
-      （季节只负责暗色下飘落物的形状）；
-   4. 全部规则与 `:root[data-theme]` 同特异性（0,2,0），靠**导入顺序**取胜：
-      本文件在 main.jsx 里最后导入；暗色块放在文件末尾 → 压过四季块。
+   一、四季按「60-30-10」配比：背景与中性色 60%、主色 30%、强调色 10%。
+       骨架色四季固定不变（正文 #1F2328 / 次要 #5C6672 / 边框 #E5E8EB /
+       卡片白 #FFFFFF / 圆角与阴影统一），换季只换主色、背景色调与强调色。
 
-   配图沿用同一张「海棠嘉州水墨山水」，只调 --bg-shade 遮罩的浓度与色温，
-   让同一张底图在不同季节/明暗下呈现不同的天色，不换图、不新增图片资源。
+   二、主色的用法约定：设计稿给的主色（如春 #7BC47F）是**色彩锚点**，
+       直接拿来当小字色会偏淡（对比度不足 4.5:1）。所以：
+         · --primary / --btn-bg  取同色相压深一档 → 标题、导航、按钮可读；
+         · --primary-soft / --glow-2  用原始主色的低透明取样 → 大面积淡染；
+         · --cinnabar  取该季「强调色」压深一档 → 只用于点缀（10% 面积）；
+         · --bg-shade  用该季背景色覆盖水墨底图，保持同一张图、只换天色。
+
+   三、明亮 = 四季轮换；暗色 = 一套固定的「夜阑墨金」，与季节无关
+       （季节只负责暗色下飘落物的形状）。
+
+   四、全部规则与 `:root[data-theme]` 同特异性（0,2,0），靠**导入顺序**取胜：
+       本文件在 main.jsx 里最后导入；暗色块放在文件末尾 → 压过四季块。
    ============================================================ */
 
-/* ---------------- 春 · 海棠初绽 ---------------- */
+/* ---------------- 春 · 海棠初绽 ----------------
+   主色 新绿 #7BC47F（樱粉 #F2A0B5 作次要点缀）· 背景 米白 #FDFBF7 · 强调 嫩黄绿 #CDE8A8
+   整体低饱和、明亮，不用纯绿那种刺激颜色。 */
 :root[data-season="spring"] {
-  --bg: #fdf4f1;            /* 樱白 */
-  --bg-deep: #f8e7e2;
-  --bg-card: #fffbf8;
-  --primary: #ac5f6a;       /* 海棠粉 */
-  --primary-soft: rgba(172, 95, 106, 0.10);
-  --water: #c98b90;
-  --cinnabar: #b23a26;
-  --cinnabar-deep: #962f1e;
-  --btn-bg: #c0757c;
-  --btn-bg-hover: #cb878d;
-  --btn-bg-deep: #a35f66;
-  --btn-fg: #fff7f4;
-  --text: #563a3d;
-  --text-dim: #77565a;
-  --text-faint: #a2868a;
-  --border: rgba(172, 95, 106, 0.22);
-  --border-strong: rgba(172, 95, 106, 0.42);
-  --shadow: rgba(120, 70, 75, 0.16) 0 12px 30px -12px;
-  --glow-2: rgba(226, 150, 160, 0.10);
+  --bg: #fdfbf7;
+  --bg-deep: #f3f7f1;
+  --bg-card: #ffffff;
+  --primary: #3f7c4a;            /* #7BC47F 压深：标题/导航可读 */
+  --primary-soft: rgba(123, 196, 127, 0.16);
+  --water: #4f8b55;              /* 次绿：hover / 次要强调 */
+  --cinnabar: #ae5568;           /* 强调：海棠粉压深，点缀用 */
+  --cinnabar-deep: #97465a;
+  --btn-bg: #468350;
+  --btn-bg-hover: #529160;
+  --btn-bg-deep: #396e42;
+  --btn-fg: #ffffff;
+  --text: #1f2328;
+  --text-dim: #5c6672;
+  --text-faint: #8a929c;
+  --border: #e5e8eb;
+  --border-strong: #d6dbe1;
+  --shadow: rgba(31, 35, 40, 0.10) 0 12px 30px -12px;
+  --glow-2: rgba(123, 196, 127, 0.10);
+  --nav-bg: rgba(253, 251, 247, 0.90);
   --bg-shade: linear-gradient(90deg,
-    rgba(253, 244, 241, 0.86) 0%,
-    rgba(253, 244, 241, 0.62) 55%,
-    rgba(253, 244, 241, 0.38) 100%);
+    rgba(253, 251, 247, 0.92) 0%,
+    rgba(253, 251, 247, 0.72) 55%,
+    rgba(253, 251, 247, 0.46) 100%);
+
+  /* 旧模块（p1.css / 发帖弹窗 / 研学工具）用的语义色 */
+  --surface-1: #f6faf4;
+  --surface-2: #ffffff;
+  --surface-3: #eff7ea;          /* 嫩黄绿 #CDE8A8 的淡染 */
+  --line-soft: #e5e8eb;
+  --line-gold: #86b86a;
+  --ink-strong: #1f2328;
+  --ink-body: #33393f;
+  --ink-dim: #5c6672;
+  --ink-mute: #6e7780;
+  --ink-faint: #8a929c;
+  --seal: #2f6639;
+  --seal-fg: #ffffff;
+  --bg-inset: #ffffff;
 }
 
-/* ---------------- 夏 · 荷风萤火 ---------------- */
+/* ---------------- 夏 · 荷风萤火 ----------------
+   主色 海水蓝 #2A9DF4（青绿 #00B3A4 作次要点缀）· 背景 冷白 #F7FBFB · 强调 亮黄 #FFD166
+   四季里唯一允许稍高饱和的一季，但仍然只用于按钮和关键数据。 */
 :root[data-season="summer"] {
-  --bg: #eef5f0;            /* 荷白 */
-  --bg-deep: #dfeee5;
-  --bg-card: #fbfdfa;
-  --primary: #2f6b5c;       /* 荷叶青 */
-  --primary-soft: rgba(47, 107, 92, 0.10);
-  --water: #4f8f79;
-  --cinnabar: #c0552c;      /* 石榴红 */
-  --cinnabar-deep: #a84520;
-  --btn-bg: #3a7d6b;
-  --btn-bg-hover: #478b78;
-  --btn-bg-deep: #2c6355;
-  --btn-fg: #f4fbf8;
-  --text: #223a34;
-  --text-dim: #4a655d;
-  --text-faint: #7b948b;
-  --border: rgba(47, 107, 92, 0.18);
-  --border-strong: rgba(47, 107, 92, 0.36);
-  --shadow: rgba(30, 70, 60, 0.14) 0 12px 30px -12px;
-  --glow-2: rgba(120, 180, 150, 0.10);
+  --bg: #f7fbfb;
+  --bg-deep: #eaf3f7;
+  --bg-card: #ffffff;
+  --primary: #1779be;            /* #2A9DF4 压深：标题/导航可读 */
+  --primary-soft: rgba(42, 157, 244, 0.14);
+  --water: #2f8ccb;
+  --cinnabar: #96660a;           /* 强调：亮黄压深成金铜，点缀用 */
+  --cinnabar-deep: #82590a;
+  --btn-bg: #1877bb;
+  --btn-bg-hover: #2a8fd2;
+  --btn-bg-deep: #12649e;
+  --btn-fg: #ffffff;
+  --text: #1f2328;
+  --text-dim: #5c6672;
+  --text-faint: #8a929c;
+  --border: #e5e8eb;
+  --border-strong: #d6dbe1;
+  --shadow: rgba(31, 35, 40, 0.10) 0 12px 30px -12px;
+  --glow-2: rgba(42, 157, 244, 0.10);
+  --nav-bg: rgba(247, 251, 251, 0.90);
   --bg-shade: linear-gradient(90deg,
-    rgba(238, 245, 240, 0.90) 0%,
-    rgba(238, 245, 240, 0.70) 55%,
-    rgba(238, 245, 240, 0.46) 100%);
+    rgba(247, 251, 251, 0.90) 0%,
+    rgba(247, 251, 251, 0.68) 55%,
+    rgba(247, 251, 251, 0.42) 100%);
+
+  --surface-1: #f2f9fd;
+  --surface-2: #ffffff;
+  --surface-3: #e6f2fb;          /* 亮黄 #FFD166 换成淡蓝底，避免与白卡贴色 */
+  --line-soft: #e5e8eb;
+  --line-gold: #5aa3d8;
+  --ink-strong: #1f2328;
+  --ink-body: #33393f;
+  --ink-dim: #5c6672;
+  --ink-mute: #6e7780;
+  --ink-faint: #8a929c;
+  --seal: #0e5c90;
+  --seal-fg: #ffffff;
+  --bg-inset: #ffffff;
 }
 
-/* ---------------- 秋 · 金桂满城 ---------------- */
+/* ---------------- 秋 · 金桂满城 ----------------
+   主色 焦糖橙 #C25E2E · 辅助 金黄 #E8B04B · 背景 暖米 #FDF6EC
+   暖中性色作底，橙色只用于点缀，最容易做出高级感。 */
 :root[data-season="autumn"] {
-  --bg: #fbf2e2;            /* 稻黄 */
-  --bg-deep: #f4e5c9;
-  --bg-card: #fffaf0;
-  --primary: #a2643a;       /* 赭橙 */
-  --primary-soft: rgba(162, 100, 58, 0.10);
-  --water: #c1854f;
-  --cinnabar: #b0492a;
-  --cinnabar-deep: #983c21;
-  --btn-bg: #b06a3c;
-  --btn-bg-hover: #bd7848;
-  --btn-bg-deep: #93552f;
-  --btn-fg: #fff8ef;
-  --text: #4c382a;
-  --text-dim: #6f5643;
-  --text-faint: #9c8570;
-  --border: rgba(162, 100, 58, 0.20);
-  --border-strong: rgba(162, 100, 58, 0.38);
-  --shadow: rgba(110, 70, 40, 0.16) 0 12px 30px -12px;
-  --glow-2: rgba(214, 160, 90, 0.10);
+  --bg: #fdf6ec;
+  --bg-deep: #f8ebd8;
+  --bg-card: #ffffff;
+  --primary: #b55427;            /* #C25E2E 压深一档：小字仍可读 */
+  --primary-soft: rgba(194, 94, 46, 0.12);
+  --water: #94701a;              /* 金黄 #E8B04B 压深：次要强调 */
+  --cinnabar: #a8401e;
+  --cinnabar-deep: #8f3417;
+  --btn-bg: #b55427;
+  --btn-bg-hover: #c4612f;
+  --btn-bg-deep: #9c4520;
+  --btn-fg: #ffffff;
+  --text: #1f2328;
+  --text-dim: #5c6672;
+  --text-faint: #8a929c;
+  --border: #e5e8eb;
+  --border-strong: #d6dbe1;
+  --shadow: rgba(31, 35, 40, 0.10) 0 12px 30px -12px;
+  --glow-2: rgba(232, 176, 75, 0.12);
+  --nav-bg: rgba(253, 246, 236, 0.90);
   --bg-shade: linear-gradient(90deg,
-    rgba(251, 242, 226, 0.88) 0%,
-    rgba(251, 242, 226, 0.66) 55%,
-    rgba(251, 242, 226, 0.42) 100%);
+    rgba(253, 246, 236, 0.90) 0%,
+    rgba(253, 246, 236, 0.66) 55%,
+    rgba(253, 246, 236, 0.40) 100%);
+
+  --surface-1: #fbf3e6;
+  --surface-2: #ffffff;
+  --surface-3: #f7e9d2;
+  --line-soft: #e5e8eb;
+  --line-gold: #d8a94e;
+  --ink-strong: #1f2328;
+  --ink-body: #33393f;
+  --ink-dim: #5c6672;
+  --ink-mute: #6e7780;
+  --ink-faint: #8a929c;
+  --seal: #8c3a18;
+  --seal-fg: #ffffff;
+  --bg-inset: #ffffff;
 }
 
-/* ---------------- 冬 · 雪落嘉州 ---------------- */
+/* ---------------- 冬 · 雪落嘉州 ----------------
+   主色 冰蓝灰 #6B8CAE · 背景 纯白→#F8FAFC · 强调 酒红 #9E3B3B（面积要小）
+   冬要「冷不脏」：所有灰一律偏蓝，不偏黄。 */
 :root[data-season="winter"] {
-  --bg: #edf3f7;            /* 雪青白 */
-  --bg-deep: #dde9f0;
-  --bg-card: #fbfdff;
-  --primary: #44607a;       /* 雪青蓝 */
-  --primary-soft: rgba(68, 96, 122, 0.10);
-  --water: #6d879e;
-  --cinnabar: #a8402f;
-  --cinnabar-deep: #8f3425;
-  --btn-bg: #4d6b86;
-  --btn-bg-hover: #5b7a95;
-  --btn-bg-deep: #3d576e;
-  --btn-fg: #f6fbff;
-  --text: #253540;
-  --text-dim: #4c616e;
-  --text-faint: #7d919d;
-  --border: rgba(68, 96, 122, 0.18);
-  --border-strong: rgba(68, 96, 122, 0.36);
-  --shadow: rgba(40, 65, 85, 0.14) 0 12px 30px -12px;
-  --glow-2: rgba(150, 185, 210, 0.12);
+  --bg: #f8fafc;
+  --bg-deep: #edf2f7;
+  --bg-card: #ffffff;
+  --primary: #46688c;            /* #6B8CAE 压深：标题/导航可读 */
+  --primary-soft: rgba(107, 140, 174, 0.14);
+  --water: #5c7fa3;
+  --cinnabar: #9e3b3b;           /* 酒红：只点重点 */
+  --cinnabar-deep: #873030;
+  --btn-bg: #4e7396;
+  --btn-bg-hover: #5c82a6;
+  --btn-bg-deep: #3f5f7e;
+  --btn-fg: #ffffff;
+  --text: #1f2328;
+  --text-dim: #5c6672;
+  --text-faint: #8a929c;
+  --border: #e5e8eb;
+  --border-strong: #d6dbe1;
+  --shadow: rgba(31, 35, 40, 0.10) 0 12px 30px -12px;
+  --glow-2: rgba(107, 140, 174, 0.10);
+  --nav-bg: rgba(248, 250, 252, 0.92);
+  /* 遮罩带一点冰蓝，压住底图里的暖粉海棠枝——冬天要「冷不脏」，灰不能偏黄 */
   --bg-shade: linear-gradient(90deg,
-    rgba(237, 243, 247, 0.90) 0%,
-    rgba(237, 243, 247, 0.72) 55%,
-    rgba(237, 243, 247, 0.50) 100%);
+    rgba(240, 246, 252, 0.91) 0%,
+    rgba(240, 246, 252, 0.74) 55%,
+    rgba(240, 246, 252, 0.52) 100%);
+
+  --surface-1: #f1f5fa;
+  --surface-2: #ffffff;
+  --surface-3: #e7eef6;
+  --line-soft: #e5e8eb;
+  --line-gold: #9bb2c8;
+  --ink-strong: #1f2328;
+  --ink-body: #33393f;
+  --ink-dim: #5c6672;
+  --ink-mute: #6e7780;
+  --ink-faint: #8a929c;
+  --seal: #334f6b;
+  --seal-fg: #ffffff;
+  --bg-inset: #ffffff;
+}
+
+/* 四季共用的语义色：成功/通过。不随季节变，只跟明暗走。 */
+:root[data-season] {
+  --ok: #2f7a46;
+  --ok-soft: #e9f5ec;
+  --ok-line: #b7dbc3;
 }
 
 /* ============================================================
@@ -154,6 +236,7 @@
   --border-strong: rgba(217, 168, 106, 0.42);
   --shadow: rgba(0, 0, 0, 0.55) 0 14px 34px -14px;
   --glow-2: rgba(217, 168, 106, 0.05);
+  --nav-bg: rgba(26, 19, 13, 0.88);
   /* 墨色渐变压住原水墨图：左侧几乎入墨保文字，右侧只留淡淡山形与海棠。
      四周暗角另由 modes.css 的 body::after 叠加（不塞进这个变量，
      免得增减层数打乱 body 的 background-size 顺序，把底图缩成原尺寸）。 */

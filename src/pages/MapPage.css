@@ -56,9 +56,9 @@
 .map-legend-tip { color: var(--text-faint); margin-left: auto; }
 
 /* ---------- 地图画布 ---------- */
-/* 舆图底色：暖=墨褐，冷=青白（与 JS 里的 MAP_COLORS 填色配套） */
+/* 舆图底色：四季统一取卡片白（与 JS 里的 MAP_COLORS 季节填色配套），暗色另由 modes.css 压成墨底 */
 .map-stage {
-  --map-bg: #fffdf6;
+  --map-bg: var(--bg-card);
   position: relative;
   height: 600px;
   border-radius: 14px;
@@ -66,7 +66,6 @@
   background: var(--map-bg);
   box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--primary) 12%, transparent);
 }
-:root[data-theme="cool"] .map-stage { --map-bg: #f7fbfb; }
 
 .map-container {
   width: 100%;
@@ -131,7 +130,7 @@
   font-size: 13px;
   font-weight: 500;
   letter-spacing: 2px;
-  color: #3b2f26;
+  color: var(--text);
   text-shadow: 0 1px 2px rgba(255, 255, 255, 0.75);
   white-space: nowrap;
 }
@@ -142,8 +141,6 @@
   letter-spacing: 2.5px;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
 }
-:root[data-theme="cool"] .leaflet-tooltip.map-label { color: #26464b; text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7); }
-:root[data-theme="cool"] .leaflet-tooltip.map-label.on { color: #f4fbfb; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.3); }
 
 /* popup 卡片（保留自绘结构，不劫持内部定位） */
 .leaflet-popup-content-wrapper {

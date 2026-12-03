@@ -2,7 +2,7 @@
   position: sticky;
   top: 0;
   z-index: 1000;
-  background: rgba(246, 239, 221, 0.9);  /* 暖色：宣纸米白磨砂底 */
+  background: var(--nav-bg, rgba(253, 251, 247, 0.9));  /* 跟随季节的磨砂底（--nav-bg 在 seasons.css 定义） */
   backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--border-strong);
   box-shadow: var(--shadow);
@@ -21,21 +21,6 @@
      不受正文 1200px 容器限制；横滑仅作为窄屏兜底 */
   max-width: 1600px;
 }
-
-/* 冷色模式：导航栏改回青白磨砂底 */
-:root[data-theme="cool"] .navbar {
-  background: rgba(244, 249, 250, 0.9);
-  border-bottom: 1px solid var(--border-strong);
-  box-shadow: var(--shadow);
-}
-:root[data-theme="cool"] .nav-link {
-  color: var(--text-dim);
-}
-:root[data-theme="cool"] .nav-link:hover {
-  color: var(--primary);
-  background: transparent;
-}
-:root[data-theme="cool"] .nav-link.active { color: var(--primary); }
 
 /* 顶栏品牌字：门户版中文名更大、英文副题拉开字距 */
 .navbar .brand-word b { font-size: 18px; letter-spacing: 0.14em; }

@@ -35,15 +35,17 @@
 - 品牌：`public/images/brand-logo.jpg` 白底圆徽，`<img class="brand-logo">`，旁不重复文字；官方城市 LOGO 不可擅用。审美改动先给候选再实施。
 
 ## 外观：明暗 × 四季（2026-12-03 定稿）
-- 颜色唯一来源 `src/styles/seasons.css`：`:root[data-season]` 四套浅色（春 #fdf4f1/#ac5f6a、夏 #eef5f0/#2f6b5c、秋 #fbf2e2/#a2643a、冬 #edf3f7/#44607a）＋ 文件末尾 `:root[data-mode="dark"]`「夜阑墨金」（底 #241c15 / 卡 #2e241b / 金 #d9a86a / 字 #f0e3ce）。**暗色与季节无关，季节只决定飘落物**。
+- 颜色唯一来源 `src/styles/seasons.css`：`:root[data-season]` 四套浅色（2026-12-03 按用户给的 60-30-10 色板定稿：春 主 #7BC47F／底 #FDFBF7／强调 #CDE8A8，夏 主 #2A9DF4／底 #F7FBFB／强调 #FFD166，秋 主 #C25E2E／辅助 #E8B04B／底 #FDF6EC，冬 主 #6B8CAE／底 #F8FAFC／强调酒红 #9E3B3B）＋ 文件末尾 `:root[data-mode="dark"]`「夜阑墨金」（底 #241c15 / 卡 #2e241b / 金 #d9a86a / 字 #f0e3ce）。**暗色与季节无关，季节只决定飘落物**。
+- 骨架四季固定：正文 #1F2328、次要 #5C6672、边框 #E5E8EB、卡片白 #FFFFFF、阴影统一、圆角用 `--r-*`。设计稿主色是**色彩锚点**——小字直接用它对比度不足，`--primary`/`--btn-bg` 一律同色相压深一档（如春 #3F7C4A、夏 #1779BE、秋 #B55427、冬 #46688C），原始色只进 `--primary-soft`/`--glow-2`；`--cinnabar` 放该季强调色压深版，只做 10% 点缀。
 - `<html>` 三个标记：`data-mode`（实际 light|dark）、`data-mode-pref`（偏好 light|dark|auto）、`data-season`（实际季节）；`data-theme` 仅同步 warm(春·秋)/cool(夏·冬) 兼容历史选择器与地图填色，**不要当用户开关**。
 - 逻辑在 `src/utils/season.js`：`applyMode/applySeason` 写标记 + localStorage（`jz-mode`/`jz-season`，值可为 `auto`）+ 派发 `jz-mode-sync`/`jz-season-sync`；`startAppearanceClock()` 每分钟 + visibilitychange 核对钟点（6:30 明亮 / 18:30 暗色）与月份（3-5 春…12-2 冬），在 main.jsx 调用一次。
 - `index.html` 首帧脚本同口径预算好三个标记防闪色，改逻辑必须同步改它。
 - 开关 `src/components/AppearanceSwitch.jsx`（桌面胶囊＝模式图标+季节字，手机 34px 圆钮），一个面板两组：明暗三选一 + 季节「跟随时间/春夏秋冬」，选完不收起。旧 `SeasonSwitch`/`ThemeToggle`/`PetalFall` 已停用未删。
 - `src/styles/modes.css` 只放暗色结构补丁（顶栏磨砂底、舆图 `--map-bg`、区县名、治理台状态胶囊、研学主题色提亮、发帖按钮、二维码留白）。新组件一律用变量，别往这里堆个案。
 - p1.css / MomentComposer.css 的写死浅色已换成语义变量：`--surface-1/2/3`、`--line-soft/-gold`、`--ink-strong/body/dim/mute/faint`、`--seal/-fg`、`--ok/-soft/-line`、`--bg-inset`（浅色值＝原色，暗色在 seasons.css 覆盖）。
-- 背景共用 `bg-haitang-landscape.jpg`，定位 `60% bottom`（桌面 body + 手机 body::before 两处一致）；暗色靠 `--bg-shade` 横向墨色渐变 + `body::after` 固定暗角（暗角别塞进 `--bg-shade`，会打乱 background-size 顺序把底图缩成原尺寸）。
-- 地图：`MAP_COLORS` 三套 warm/cool/night，`mapKey` 参与 GeoJSON key 重建，`zoomSnap={0.1}`。
+- 背景共用 `bg-haitang-landscape.jpg`，定位 `60% bottom`（桌面 body + 手机 body::before 两处一致）；`--bg-shade` 用当季背景色压图（冬用冰蓝白 rgba(240,246,252,...) 压掉海棠暖粉，做到"冷不脏"）；暗色靠横向墨色渐变 + `body::after` 固定暗角（暗角别塞进 `--bg-shade`，会打乱 background-size 顺序把底图缩成原尺寸）。
+- 顶栏磨砂底走 `--nav-bg`（每季一个 rgba），别再写死 `rgba(246,239,221,.9)`。
+- 地图：`MAP_COLORS` 五套 spring/summer/autumn/winter/night，`mapKey = mode==='dark' ? 'night' : season`，参与 GeoJSON key 重建，`zoomSnap={0.1}`；舆图底色 `--map-bg: var(--bg-card)`。
 
 ## ⚠️ 操作禁忌
 - **活化方案 AI 红线**：`planAI.js` 只能改 title/subtitle/reason 措辞；点位、店名、时间、价格、出处由 `planEngine.js` 锁死。新增点位类型必须同步 `trip.js` 的 BOOKABLE 与 `spotDetail.js` 的 findSpot 分支。

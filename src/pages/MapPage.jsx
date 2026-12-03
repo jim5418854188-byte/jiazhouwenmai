@@ -47,8 +47,10 @@ const DOT_COLOR = { relics: '#c9a961', heritage: '#c04a3e', scenic: '#6fa0a6', f
 
 // 区县填色：明暗 × 冷暖各一组（明亮=宣纸米/青白，暗色=墨底赭金）
 const MAP_COLORS = {
-  warm: { fill: '#dcc7a6', fillOn: '#b06a70', line: '#b3926b', lineOn: '#8f4b55' },
-  cool: { fill: '#bfd3d5', fillOn: '#2f5f66', line: '#7fa2a6', lineOn: '#1f4449' },
+  spring: { fill: '#e6f3e4', fillOn: '#3f7c4a', line: '#a9d3ab', lineOn: '#2f6639' },
+  summer: { fill: '#e2f1fb', fillOn: '#1779be', line: '#9ccbea', lineOn: '#0f5f96' },
+  autumn: { fill: '#fbeadb', fillOn: '#b55427', line: '#e0b78f', lineOn: '#97451c' },
+  winter: { fill: '#e8eef6', fillOn: '#46688c', line: '#b3c4d6', lineOn: '#334f6b' },
   night: { fill: '#3b2d21', fillOn: '#7a5230', line: '#8a6a44', lineOn: '#e0b479' },
 }
 
@@ -165,21 +167,24 @@ export default function MapPage() {
   const [foods] = useCatalog('foods')
   const [figures] = useCatalog('figures')
 
-  // 冷暖主题：切换时重算区县填色（GeoJSON 靠 key 重建）
-  const [theme, setTheme] = useState(() => (document.documentElement.dataset.theme === 'cool' ? 'cool' : 'warm'))
+  // 季节：切换后重算区县填色（GeoJSON 靠 key 重建）
+  const [season, setSeason] = useState(() => {
+    const s = document.documentElement.dataset.season
+    return MAP_COLORS[s] ? s : 'spring'
+  })
   useEffect(() => {
-    const onSync = (e) => setTheme(e.detail === 'cool' ? 'cool' : 'warm')
-    window.addEventListener('jz-theme-sync', onSync)
-    return () => window.removeEventListener('jz-theme-sync', onSync)
+    const onSync = (e) => setSeason(MAP_COLORS[e.detail] ? e.detail : 'spring')
+    window.addEventListener('jz-season-sync', onSync)
+    return () => window.removeEventListener('jz-season-sync', onSync)
   }, [])
-  // 明暗：暗色下舆图换墨底色板（与 data-theme 无关，单独取一次）
+  // 明暗：暗色下舆图换墨底色板（与季节无关，单独取一次）
   const [mode, setMode] = useState(() => (document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'))
   useEffect(() => {
     const onMode = () => setMode(document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light')
     window.addEventListener('jz-mode-sync', onMode)
     return () => window.removeEventListener('jz-mode-sync', onMode)
   }, [])
-  const mapKey = mode === 'dark' ? 'night' : theme
+  const mapKey = mode === 'dark' ? 'night' : season
   const mapColors = MAP_COLORS[mapKey]
 
   const pools = useMemo(
