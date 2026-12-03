@@ -45,11 +45,11 @@ const TYPES = [
 ]
 const DOT_COLOR = { relics: '#c9a961', heritage: '#c04a3e', scenic: '#6fa0a6', foods: '#b07d4a', figures: '#7a6b8f' }
 
-// 区县填色：两套冷暖主题各一组（深色=墨底赭金，浅色=青白水墨）
-// 区县填色：跟随本站冷暖两套配色（暖=宣纸米+赭粉，冷=青白+墨青）
+// 区县填色：明暗 × 冷暖各一组（明亮=宣纸米/青白，暗色=墨底赭金）
 const MAP_COLORS = {
   warm: { fill: '#dcc7a6', fillOn: '#b06a70', line: '#b3926b', lineOn: '#8f4b55' },
   cool: { fill: '#bfd3d5', fillOn: '#2f5f66', line: '#7fa2a6', lineOn: '#1f4449' },
+  night: { fill: '#3b2d21', fillOn: '#7a5230', line: '#8a6a44', lineOn: '#e0b479' },
 }
 
 // 右栏统计的固定顺序与标签（对齐预览版：文保/非遗/人物/民俗/美食/景区/大事）
@@ -172,7 +172,15 @@ export default function MapPage() {
     window.addEventListener('jz-theme-sync', onSync)
     return () => window.removeEventListener('jz-theme-sync', onSync)
   }, [])
-  const mapColors = MAP_COLORS[theme]
+  // 明暗：暗色下舆图换墨底色板（与 data-theme 无关，单独取一次）
+  const [mode, setMode] = useState(() => (document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light'))
+  useEffect(() => {
+    const onMode = () => setMode(document.documentElement.dataset.mode === 'dark' ? 'dark' : 'light')
+    window.addEventListener('jz-mode-sync', onMode)
+    return () => window.removeEventListener('jz-mode-sync', onMode)
+  }, [])
+  const mapKey = mode === 'dark' ? 'night' : theme
+  const mapColors = MAP_COLORS[mapKey]
 
   const pools = useMemo(
     () => ({ relics, heritage, scenic, foods, figures, customs, timeline }),
@@ -357,7 +365,7 @@ export default function MapPage() {
             >
               <GeoJSON
                 ref={geoLayerRef}
-                key={`${selectedCounty || 'none'}-${theme}`}
+                key={`${selectedCounty || 'none'}-${mapKey}`}
                 data={geojson}
                 style={geoStyle}
                 onEachFeature={onEachFeature}

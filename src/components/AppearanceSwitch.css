@@ -1,0 +1,170 @@
+/* ============================================================
+   外观开关（明暗 + 四季）
+   零颜色常量：全部引用 index.css / seasons.css 的外观变量，
+   所以面板本身也会跟着明暗一起变。
+   ============================================================ */
+.ap { position: relative; display: inline-flex; }
+
+/* ---- 按钮 ---- */
+.ap-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ap-btn:hover,
+.ap-btn.open { background: var(--primary-soft); border-color: var(--primary); }
+.ap-btn-txt { line-height: 1; }
+.ap-caret { color: var(--text-faint); transition: transform 0.2s ease; }
+.ap-btn.open .ap-caret { transform: rotate(180deg); }
+
+/* 手机：圆形图标钮，和印章/三横线同尺寸同观感 */
+.ap-btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  border-color: var(--border);
+}
+
+/* ---- 面板 ---- */
+.ap-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 320;
+  width: 272px;
+  max-height: min(74vh, 560px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 10px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  box-shadow: var(--shadow), 0 18px 40px -18px rgba(0, 0, 0, 0.28);
+  animation: ap-in 0.18s ease-out;
+}
+@keyframes ap-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ap-sec + .ap-sec {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--border);
+}
+
+.ap-head {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 2px 8px 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+.ap-head i {
+  font-style: normal;
+  font-size: 10.5px;
+  letter-spacing: 0.04em;
+  color: var(--primary);
+}
+
+/* ---- 明暗三选一 ---- */
+.ap-seg {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 0 4px;
+}
+.ap-segbtn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 9px 4px 8px;
+  border-radius: 11px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-dim);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: background 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+.ap-segbtn b { font-weight: var(--fw-medium); letter-spacing: 0.08em; }
+.ap-segbtn:hover { background: var(--primary-soft); }
+.ap-segbtn.on {
+  border-color: var(--primary);
+  background: var(--primary-soft);
+  color: var(--primary);
+}
+
+.ap-note {
+  margin: 8px 8px 2px;
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: 0.04em;
+  color: var(--text-faint);
+}
+
+/* ---- 季节行 ---- */
+.ap-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 7px 9px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  text-align: left;
+  font-family: inherit;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.ap-row:hover,
+.ap-row.on { background: var(--primary-soft); }
+
+.ap-ic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+}
+.ap-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ap-txt b {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+.ap-txt i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+}
+.ap-check { margin-left: auto; color: var(--primary); flex: none; }
+
+/* 手机端面板：与屏边保持 12px，避免贴边 */
+@media (max-width: 900px) {
+  .ap-pop { width: min(268px, calc(100vw - 24px)); }
+}

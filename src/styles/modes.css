@@ -1,0 +1,85 @@
+/* ============================================================
+   暗色模式 · 结构补丁（:root[data-mode="dark"]）
+   ------------------------------------------------------------
+   色板本身在 seasons.css（--bg / --primary / --text / --border …），
+   这个文件只收拾那些「结构里写死了浅色」的老部件：
+   桌面顶栏磨砂底、舆图底与区县名、研学圈/治理的状态胶囊、发帖弹窗按钮。
+   新写的组件请一律用变量，别往这里加个案。
+   ============================================================ */
+
+/* 桌面顶栏：宣纸米白磨砂 → 墨褐磨砂 */
+:root[data-mode="dark"] .navbar {
+  background: rgba(26, 19, 13, 0.88);
+}
+
+/* 暗角：压在底图之上、内容之下（负 z-index 与移动端 body::before 同法）。
+   内容少的页面（404、空态）不会露出大片发灰的山体。 */
+:root[data-mode="dark"] body::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: radial-gradient(ellipse 105% 82% at 50% 42%,
+    rgba(15, 10, 7, 0) 34%,
+    rgba(15, 10, 7, 0.34) 74%,
+    rgba(15, 10, 7, 0.54) 100%);
+}
+
+/* 舆图：宣纸白底 → 墨底（区县填色由 MapPage.jsx 的 night 色板提供） */
+:root[data-mode="dark"] .map-stage { --map-bg: #221a13; }
+:root[data-mode="dark"] .leaflet-tooltip.map-label {
+  color: #f1e5d2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+}
+:root[data-mode="dark"] .leaflet-tooltip.map-label.on {
+  color: #ffeac6;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+/* 治理台的状态胶囊：浅底深字在暗底上刺眼，改低透明底 + 亮字 */
+:root[data-mode="dark"] .gr-status.s-pending {
+  background: rgba(224, 160, 64, 0.16);
+  border-color: rgba(224, 160, 64, 0.42);
+  color: #f0c07a;
+}
+:root[data-mode="dark"] .gr-status.s-dismissed {
+  background: rgba(200, 190, 170, 0.12);
+  border-color: rgba(200, 190, 170, 0.32);
+  color: #c8bda9;
+}
+:root[data-mode="dark"] .gr-status.s-hidden {
+  background: rgba(214, 96, 84, 0.16);
+  border-color: rgba(214, 96, 84, 0.42);
+  color: #f0a79c;
+}
+
+/* 发帖弹窗主按钮：金底深字（亮色下深赭按钮在暗底上糊成一团） */
+:root[data-mode="dark"] .mc-submit {
+  background: linear-gradient(135deg, #d9a86a, #b8874a);
+  color: #241c15;
+}
+
+/* 治理台的绿/红操作按钮：底色压深、文字提亮，避免暗底上刺眼 */
+:root[data-mode="dark"] .gr-actions button.primary {
+  background: #4d7a2a;
+  border-color: #4d7a2a;
+  color: #f1f8e6;
+}
+:root[data-mode="dark"] .gr-actions button.danger {
+  background: #9c4530;
+  border-color: #9c4530;
+  color: #fdeadf;
+}
+
+/* 研学主题卡：六个主题色是给浅底做的（赭、橄榄、墨绿都很深），
+   暗底上把同一色相提亮再与宣纸米白混一档，既保留主题区分又不糊成黑字 */
+:root[data-mode="dark"] .stheme-name,
+:root[data-mode="dark"] .stheme-icon {
+  color: color-mix(in srgb, var(--theme-color, var(--primary)) 42%, #f6e9d2);
+}
+:root[data-mode="dark"] .stheme-kicker { color: var(--text-dim); }
+:root[data-mode="dark"] .stheme:hover { border-color: var(--border-strong); }
+
+/* 二维码必须留白，否则识别不出来（暗色不反转） */
+:root[data-mode="dark"] .qr-canvas { background: #fff; }

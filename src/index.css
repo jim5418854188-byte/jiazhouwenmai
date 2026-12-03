@@ -28,6 +28,25 @@
   --glow-2: rgba(194, 123, 126, 0.06);
   --bg-shade: linear-gradient(90deg, rgba(246, 239, 221, 0.84) 0%, rgba(246, 239, 221, 0.64) 55%, rgba(246, 239, 221, 0.40) 100%);   /* 暖色：宣纸米白遮罩，左侧文字清晰、右侧海棠与山体隐约可见 */
 
+  /* 语义色：给仍写死宣纸米白的旧模块（p1.css 研学圈/治理、发帖弹窗、研学工具）用，
+     浅色下与改动前的实际色值一致；暗色由 seasons.css 的 :root[data-mode="dark"] 覆盖 */
+  --surface-1: #fbf7ee;     /* 次级面：评论框、标签底 */
+  --surface-2: #fffdf7;     /* 主输入面：输入框、弹窗内面板 */
+  --surface-3: #f3ead4;     /* 提示条 / 选中标签底 */
+  --line-soft: #e0d4b6;     /* 细边框 */
+  --line-gold: #c9a961;     /* 金色描边（hover / focus） */
+  --ink-strong: #2b2b2b;
+  --ink-body: #4a4130;
+  --ink-dim: #6b5e44;
+  --ink-mute: #7a705c;
+  --ink-faint: #9a8f78;
+  --seal: #8c2f24;          /* 深赭：旧模块的标题/主按钮 */
+  --seal-fg: #ffffff;       /* 落在 --seal 上的字 */
+  --bg-inset: #fffdf7;      /* 表单/研学工具内嵌面 */
+  --ok: #3b6d11;            /* 通过/成功 */
+  --ok-soft: #eaf3de;
+  --ok-line: #c0dd97;
+
   /* 字体：标题宋体质感、正文黑体；中文候选按跨平台优先级排列，避免各设备字形不一致 */
   --serif: "Noto Serif SC", "Source Han Serif SC", "Songti SC", "STSong", "SimSun", serif;
   --sans: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, "Segoe UI", Roboto, sans-serif;

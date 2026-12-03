@@ -2,7 +2,7 @@ import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Stamp, ShieldCheck, ChevronDown, Search } from 'lucide-react'
 import AIWidget from './AIWidget'
-import SeasonSwitch from './SeasonSwitch'
+import AppearanceSwitch from './AppearanceSwitch'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl } from '../api/client'
 import { readTrip } from '../utils/trip'
@@ -119,7 +119,7 @@ export default function DesktopShell({ children }) {
             <Link to="/search" className="nav-icon" title="全域检索" aria-label="全域检索">
               <Search size={16} />
             </Link>
-            <SeasonSwitch />
+            <AppearanceSwitch />
           </div>
 
           {isAdmin && (

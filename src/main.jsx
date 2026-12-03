@@ -2,6 +2,7 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
+import { startAppearanceClock } from './utils/season'
 // v4 统一设计系统：放在页面 CSS 之后，统一字体/间距/卡片/按钮；
 // 不定义任何颜色，全部引用 index.css 的冷暖主题变量。
 import './styles/design-system.css'
@@ -21,6 +22,11 @@ import './styles/preview-ui.css'
 // 四季主题色（春樱 / 夏荷 / 秋赭 / 冬雪）：只覆盖颜色变量，必须最后导入——
 // 与 index.css 的 :root[data-theme] 同特异性，靠导入顺序取胜。
 import './styles/seasons.css'
+// 暗色结构补丁：只收拾顶栏/舆图/旧模块里写死浅色的部件，必须跟在外观色板之后。
+import './styles/modes.css'
+
+// 自动模式心跳：每分钟核对钟点/月份，该换明暗就换、该换季就换（只装一次）。
+startAppearanceClock()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

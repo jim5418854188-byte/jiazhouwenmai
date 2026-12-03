@@ -11,7 +11,7 @@
 .mc {
   width: 100%;
   max-width: 520px;
-  background: #fbf7ee;
+  background: var(--surface-1);
   border-radius: 16px;
   padding: 20px;
   box-shadow: 0 18px 60px rgba(0, 0, 0, 0.35);
@@ -27,25 +27,25 @@
   margin: 0;
   font-family: 'Noto Serif SC', serif;
   font-size: 18px;
-  color: #2b2b2b;
+  color: var(--ink-strong);
 }
 .mc-x {
   border: none;
   background: transparent;
   cursor: pointer;
-  color: #8a7c5e;
+  color: var(--ink-mute);
   display: flex;
 }
 .mc-text {
   width: 100%;
   box-sizing: border-box;
-  border: 1px solid #e3d8bf;
+  border: 1px solid var(--line-soft);
   border-radius: 10px;
   padding: 10px 12px;
   font-size: 14px;
   resize: vertical;
-  background: #fff;
-  color: #2b2b2b;
+  background: var(--surface-2);
+  color: var(--ink-strong);
   font-family: inherit;
 }
 .mc-imgs {
@@ -60,7 +60,7 @@
   height: 78px;
   border-radius: 8px;
   overflow: hidden;
-  border: 1px solid #e3d8bf;
+  border: 1px solid var(--line-soft);
 }
 .mc-img img {
   width: 100%;
@@ -86,10 +86,10 @@
 .mc-add {
   width: 78px;
   height: 78px;
-  border: 1px dashed #c9a961;
+  border: 1px dashed var(--line-gold);
   border-radius: 8px;
-  background: #fff;
-  color: #8a7c5e;
+  background: var(--surface-2);
+  color: var(--ink-mute);
   cursor: pointer;
   display: flex;
   flex-direction: column;
@@ -107,21 +107,21 @@
 .mc-row input {
   flex: 1;
   min-width: 120px;
-  border: 1px solid #e3d8bf;
+  border: 1px solid var(--line-soft);
   border-radius: 8px;
   padding: 8px 10px;
   font-size: 13px;
-  background: #fff;
-  color: #2b2b2b;
+  background: var(--surface-2);
+  color: var(--ink-strong);
   font-family: inherit;
 }
 .mc-err {
-  color: #c0392b;
+  color: var(--cinnabar);
   font-size: 13px;
   margin: 8px 0 0;
 }
 .mc-hint {
-  color: #9b8e72;
+  color: var(--ink-faint);
   font-size: 12px;
   margin: 10px 0 0;
 }
@@ -132,9 +132,9 @@
   margin-top: 14px;
 }
 .mc-cancel {
-  border: 1px solid #d8cba9;
-  background: #fff;
-  color: #6b5e44;
+  border: 1px solid var(--line-soft);
+  background: var(--surface-2);
+  color: var(--ink-dim);
   border-radius: 8px;
   padding: 8px 16px;
   cursor: pointer;

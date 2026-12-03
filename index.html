@@ -14,17 +14,30 @@
     <meta name="copyright" content="Copyright (c) 2026 嘉州文脉项目组. All rights reserved." />
     <title>嘉州文脉 · 乐山乡土文化智能数字地图</title>
     <script>
-      /* 首帧前定好季节与冷暖标记，避免闪色。
-         季节：本地选择优先，否则按真实月份（3-5 春 / 6-8 夏 / 9-11 秋 / 12-2 冬）；
+      /* 首帧前定好明暗与季节，避免刷新时闪色。
+         明暗偏好 jz-mode：light / dark / auto；auto 按 6:30–18:30 判日夜。
+         季节偏好 jz-season：auto / spring / summer / autumn / winter；auto 按真实月份
+         （3-5 春 / 6-8 夏 / 9-11 秋 / 12-2 冬）。
          data-theme 是给历史选择器留的粗粒度标记：春·秋 = warm，夏·冬 = cool。 */
       try {
+        var now = new Date();
+        var mins = now.getHours() * 60 + now.getMinutes();
+        var modePref = localStorage.getItem('jz-mode');
+        if (modePref !== 'light' && modePref !== 'dark' && modePref !== 'auto') modePref = 'auto';
+        var mode = modePref;
+        if (modePref === 'auto') mode = (mins >= 390 && mins < 1110) ? 'light' : 'dark';
+
         var s = localStorage.getItem('jz-season');
         if (s !== 'spring' && s !== 'summer' && s !== 'autumn' && s !== 'winter') {
-          var m = new Date().getMonth() + 1;
+          var m = now.getMonth() + 1;
           s = (m >= 3 && m <= 5) ? 'spring' : (m >= 6 && m <= 8) ? 'summer' : (m >= 9 && m <= 11) ? 'autumn' : 'winter';
         }
-        document.documentElement.dataset.season = s;
-        document.documentElement.dataset.theme = (s === 'spring' || s === 'autumn') ? 'warm' : 'cool';
+
+        var root = document.documentElement;
+        root.dataset.mode = mode;
+        root.dataset.modePref = modePref;
+        root.dataset.season = s;
+        root.dataset.theme = (s === 'spring' || s === 'autumn') ? 'warm' : 'cool';
       } catch (e) {}
     </script>
   </head>

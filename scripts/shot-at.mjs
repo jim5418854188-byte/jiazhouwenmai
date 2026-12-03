@@ -43,6 +43,13 @@ if (SEASON) {
     source: `try{localStorage.setItem('jz-season','${SEASON}')}catch(e){}`,
   })
 }
+// MODE=light|dark|auto：截图前把明暗写进 localStorage，验证明暗两套配色
+const MODE = process.env.MODE || ''
+if (MODE) {
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try{localStorage.setItem('jz-mode','${MODE}')}catch(e){}`,
+  })
+}
 await send('Page.navigate', { url: BASE + route })
 await sleep(2600)
 for (let k = 0; k < 3; k++) {
@@ -58,7 +65,7 @@ if (clickSel) {
 }
 await sleep(900)
 const shot = await send('Page.captureScreenshot', { format: 'png' })
-const name = `${W}-${route.replace(/[\/?=&#.]/g, '_')}-y${y}${clickSel ? '-click' : ''}${SEASON ? '-' + SEASON : ''}.png`
+const name = `${W}-${route.replace(/[\/?=&#.]/g, '_')}-y${y}${clickSel ? '-click' : ''}${SEASON ? '-' + SEASON : ''}${MODE ? '-' + MODE : ''}.png`
 writeFileSync(`${OUT}/${name}`, Buffer.from(shot.result.data, 'base64'))
 console.log('saved', `${OUT}/${name}`)
 ws.close(); p.kill(); process.exit(0)
