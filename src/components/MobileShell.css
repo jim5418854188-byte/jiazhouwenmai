@@ -14,7 +14,7 @@
   top: 0;
   left: 0;
   right: 0;
-  z-index: 60;
+  z-index: 80;   /* 高于底部 tabbar(70)，低于页内抽屉(900) */
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -76,7 +76,7 @@
 .m-menu-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 59;
+  z-index: 79;
   background: color-mix(in srgb, var(--bg-deep) 34%, transparent);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
@@ -89,7 +89,7 @@
   position: absolute;
   right: 0;
   top: 46px;
-  z-index: 62;
+  z-index: 81;
   width: min(272px, calc(100vw - 24px));
   max-height: calc(100dvh - 96px);
   overflow-y: auto;
