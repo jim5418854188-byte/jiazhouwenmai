@@ -1,0 +1,125 @@
+/* ============================================================
+   嘉州文脉 · 四季主题色
+   ------------------------------------------------------------
+   用法：<html data-season="spring|summer|autumn|winter">，由
+   src/utils/season.js 写入，index.html 首帧脚本提前定好防闪色。
+
+   规则：
+   1. 只在这里覆盖 index.css 的**颜色变量**，字体/字号/间距一律不动；
+   2. 每季必须把整套颜色变量写全（含 --btn-*、--bg-shade、--glow-2、--shadow），
+      否则 `:root[data-theme="cool"]`（夏/冬会被同步成 cool）的青蓝会漏出来；
+   3. 四季都是浅色（本站无深色版），文字一律深色，保证米白/青白底可读；
+   4. 全部规则与 `:root[data-theme]` 同特异性（0,2,0），靠**导入顺序**取胜：
+      本文件在 main.jsx 里最后导入。
+
+   配图沿用同一张「海棠嘉州水墨山水」，只调 --bg-shade 遮罩的浓度与色温，
+   让同一张底图在不同季节呈现不同的天色，不换图、不新增图片资源。
+   ============================================================ */
+
+/* ---------------- 春 · 海棠初绽 ---------------- */
+:root[data-season="spring"] {
+  --bg: #fdf4f1;            /* 樱白 */
+  --bg-deep: #f8e7e2;
+  --bg-card: #fffbf8;
+  --primary: #ac5f6a;       /* 海棠粉 */
+  --primary-soft: rgba(172, 95, 106, 0.10);
+  --water: #c98b90;
+  --cinnabar: #b23a26;
+  --cinnabar-deep: #962f1e;
+  --btn-bg: #c0757c;
+  --btn-bg-hover: #cb878d;
+  --btn-bg-deep: #a35f66;
+  --btn-fg: #fff7f4;
+  --text: #563a3d;
+  --text-dim: #77565a;
+  --text-faint: #a2868a;
+  --border: rgba(172, 95, 106, 0.22);
+  --border-strong: rgba(172, 95, 106, 0.42);
+  --shadow: rgba(120, 70, 75, 0.16) 0 12px 30px -12px;
+  --glow-2: rgba(226, 150, 160, 0.10);
+  --bg-shade: linear-gradient(90deg,
+    rgba(253, 244, 241, 0.86) 0%,
+    rgba(253, 244, 241, 0.62) 55%,
+    rgba(253, 244, 241, 0.38) 100%);
+}
+
+/* ---------------- 夏 · 荷风萤火 ---------------- */
+:root[data-season="summer"] {
+  --bg: #eef5f0;            /* 荷白 */
+  --bg-deep: #dfeee5;
+  --bg-card: #fbfdfa;
+  --primary: #2f6b5c;       /* 荷叶青 */
+  --primary-soft: rgba(47, 107, 92, 0.10);
+  --water: #4f8f79;
+  --cinnabar: #c0552c;      /* 石榴红 */
+  --cinnabar-deep: #a84520;
+  --btn-bg: #3a7d6b;
+  --btn-bg-hover: #478b78;
+  --btn-bg-deep: #2c6355;
+  --btn-fg: #f4fbf8;
+  --text: #223a34;
+  --text-dim: #4a655d;
+  --text-faint: #7b948b;
+  --border: rgba(47, 107, 92, 0.18);
+  --border-strong: rgba(47, 107, 92, 0.36);
+  --shadow: rgba(30, 70, 60, 0.14) 0 12px 30px -12px;
+  --glow-2: rgba(120, 180, 150, 0.10);
+  --bg-shade: linear-gradient(90deg,
+    rgba(238, 245, 240, 0.90) 0%,
+    rgba(238, 245, 240, 0.70) 55%,
+    rgba(238, 245, 240, 0.46) 100%);
+}
+
+/* ---------------- 秋 · 金桂满城 ---------------- */
+:root[data-season="autumn"] {
+  --bg: #fbf2e2;            /* 稻黄 */
+  --bg-deep: #f4e5c9;
+  --bg-card: #fffaf0;
+  --primary: #a2643a;       /* 赭橙 */
+  --primary-soft: rgba(162, 100, 58, 0.10);
+  --water: #c1854f;
+  --cinnabar: #b0492a;
+  --cinnabar-deep: #983c21;
+  --btn-bg: #b06a3c;
+  --btn-bg-hover: #bd7848;
+  --btn-bg-deep: #93552f;
+  --btn-fg: #fff8ef;
+  --text: #4c382a;
+  --text-dim: #6f5643;
+  --text-faint: #9c8570;
+  --border: rgba(162, 100, 58, 0.20);
+  --border-strong: rgba(162, 100, 58, 0.38);
+  --shadow: rgba(110, 70, 40, 0.16) 0 12px 30px -12px;
+  --glow-2: rgba(214, 160, 90, 0.10);
+  --bg-shade: linear-gradient(90deg,
+    rgba(251, 242, 226, 0.88) 0%,
+    rgba(251, 242, 226, 0.66) 55%,
+    rgba(251, 242, 226, 0.42) 100%);
+}
+
+/* ---------------- 冬 · 雪落嘉州 ---------------- */
+:root[data-season="winter"] {
+  --bg: #edf3f7;            /* 雪青白 */
+  --bg-deep: #dde9f0;
+  --bg-card: #fbfdff;
+  --primary: #44607a;       /* 雪青蓝 */
+  --primary-soft: rgba(68, 96, 122, 0.10);
+  --water: #6d879e;
+  --cinnabar: #a8402f;
+  --cinnabar-deep: #8f3425;
+  --btn-bg: #4d6b86;
+  --btn-bg-hover: #5b7a95;
+  --btn-bg-deep: #3d576e;
+  --btn-fg: #f6fbff;
+  --text: #253540;
+  --text-dim: #4c616e;
+  --text-faint: #7d919d;
+  --border: rgba(68, 96, 122, 0.18);
+  --border-strong: rgba(68, 96, 122, 0.36);
+  --shadow: rgba(40, 65, 85, 0.14) 0 12px 30px -12px;
+  --glow-2: rgba(150, 185, 210, 0.12);
+  --bg-shade: linear-gradient(90deg,
+    rgba(237, 243, 247, 0.90) 0%,
+    rgba(237, 243, 247, 0.72) 55%,
+    rgba(237, 243, 247, 0.50) 100%);
+}

@@ -14,10 +14,17 @@
     <meta name="copyright" content="Copyright (c) 2026 嘉州文脉项目组. All rights reserved." />
     <title>嘉州文脉 · 乐山乡土文化智能数字地图</title>
     <script>
-      /* 首帧前定好冷暖主题，避免闪色；默认宣纸暖赭（warm），老访客存的 dark/light 一律归暖色 */
+      /* 首帧前定好季节与冷暖标记，避免闪色。
+         季节：本地选择优先，否则按真实月份（3-5 春 / 6-8 夏 / 9-11 秋 / 12-2 冬）；
+         data-theme 是给历史选择器留的粗粒度标记：春·秋 = warm，夏·冬 = cool。 */
       try {
-        document.documentElement.dataset.theme =
-          localStorage.getItem('jz-theme') === 'cool' ? 'cool' : 'warm'
+        var s = localStorage.getItem('jz-season');
+        if (s !== 'spring' && s !== 'summer' && s !== 'autumn' && s !== 'winter') {
+          var m = new Date().getMonth() + 1;
+          s = (m >= 3 && m <= 5) ? 'spring' : (m >= 6 && m <= 8) ? 'summer' : (m >= 9 && m <= 11) ? 'autumn' : 'winter';
+        }
+        document.documentElement.dataset.season = s;
+        document.documentElement.dataset.theme = (s === 'spring' || s === 'autumn') ? 'warm' : 'cool';
       } catch (e) {}
     </script>
   </head>

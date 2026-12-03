@@ -1,0 +1,166 @@
+/* ============================================================
+   四季飘落层（首页装饰）
+   - 固定全屏、纯装饰：pointer-events: none，绝不拦截点击
+   - z-index 5：在页面内容之上，但低于导航(1000)/手机底栏(70)/AI 悬浮球(900)
+   - 只用 transform + opacity 动画，走合成层，不触发重排
+   - 形状全部 CSS 画（零图片资源）：樱瓣 / 萤火 / 落叶 / 雪花
+   ============================================================ */
+.season-fall {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+  user-select: none;
+}
+
+.sf-petal,
+.sf-leaf,
+.sf-snow,
+.sf-ember {
+  position: absolute;
+  top: 0;
+  display: block;
+  will-change: transform, opacity;
+}
+
+/* 远景：虚一点，制造纵深 */
+.sf-far { filter: blur(1.1px); }
+
+/* ---------------- 春 · 樱瓣 ---------------- */
+.sf-petal {
+  /* 两角圆两角尖 = 花瓣形 */
+  border-radius: 100% 0 100% 0;
+  /* 斜向高光，让花瓣有薄薄的透光感 */
+  background-image: linear-gradient(135deg, rgba(255, 255, 255, 0.55), rgba(255, 255, 255, 0) 62%);
+  animation: sf-fall var(--sf-dur, 18s) linear infinite,
+             sf-fade var(--sf-dur, 18s) ease-in-out infinite;
+  animation-delay: var(--sf-start, 0s), var(--sf-start, 0s);
+}
+
+/* ---------------- 秋 · 落叶 ---------------- */
+.sf-leaf {
+  /* 一头尖一头圆 + 中脉，小尺寸下也能认出是叶片 */
+  border-radius: 0 100% 0 100%;
+  background-image: linear-gradient(100deg, rgba(255, 255, 255, 0.34), rgba(0, 0, 0, 0) 58%);
+  animation: sf-leaf-fall var(--sf-dur, 18s) linear infinite,
+             sf-fade var(--sf-dur, 18s) ease-in-out infinite;
+  animation-delay: var(--sf-start, 0s), var(--sf-start, 0s);
+}
+.sf-leaf::after {
+  content: '';
+  position: absolute;
+  left: 46%;
+  top: 8%;
+  width: 1px;
+  height: 84%;
+  background: rgba(92, 48, 24, 0.34);
+  transform: rotate(45deg);
+  transform-origin: 50% 50%;
+}
+
+/* ---------------- 冬 · 雪花 ---------------- */
+.sf-snow {
+  border-radius: 50%;
+  /* 中心白 + 外圈淡雪青描边：浅色背景上也能看出轮廓，深色照片上仍是白的 */
+  background-image: radial-gradient(circle at 50% 50%, #fff 0 52%, rgba(226, 239, 251, 0.92) 100%);
+  box-shadow:
+    0 0 0 0.5px rgba(122, 158, 190, 0.5),
+    0 0 7px rgba(255, 255, 255, 0.95),
+    0 0 14px rgba(163, 196, 224, 0.55);
+  animation: sf-snow-fall var(--sf-dur, 22s) linear infinite,
+             sf-fade var(--sf-dur, 22s) ease-in-out infinite;
+  animation-delay: var(--sf-start, 0s), var(--sf-start, 0s);
+}
+/* 中心圆 + 十字细芒，8px 尺寸下读作雪花 */
+.sf-snow::before,
+.sf-snow::after {
+  content: '';
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  background: rgba(255, 255, 255, 0.85);
+}
+.sf-snow::before {
+  width: 150%;
+  height: 1px;
+  transform: translate(-50%, -50%);
+}
+.sf-snow::after {
+  width: 1px;
+  height: 150%;
+  transform: translate(-50%, -50%);
+}
+
+/* ---------------- 夏 · 萤火 ---------------- */
+.sf-ember {
+  border-radius: 50%;
+  box-shadow: 0 0 9px currentColor, 0 0 18px currentColor;
+  animation: sf-ember-fall var(--sf-dur, 26s) ease-in-out infinite,
+             sf-ember-glow calc(var(--sf-dur, 26s) / 3.2) ease-in-out infinite;
+  animation-delay: var(--sf-start, 0s), var(--sf-start, 0s);
+}
+
+/* ---------------- 动画 ---------------- */
+
+/* 樱瓣：下落 + 左右摆 + 自转 */
+@keyframes sf-fall {
+  0%   { transform: translate3d(0, -14vh, 0) rotate(0deg); }
+  18%  { transform: translate3d(var(--sf-sway, 24px), 16vh, 0) rotate(calc(var(--sf-rot, 520deg) * 0.16)); }
+  38%  { transform: translate3d(calc(var(--sf-sway, 24px) * -0.55), 40vh, 0) rotate(calc(var(--sf-rot, 520deg) * 0.37)); }
+  58%  { transform: translate3d(calc(var(--sf-sway, 24px) * 0.85), 62vh, 0) rotate(calc(var(--sf-rot, 520deg) * 0.56)); }
+  78%  { transform: translate3d(calc(var(--sf-sway, 24px) * -0.35), 84vh, 0) rotate(calc(var(--sf-rot, 520deg) * 0.79)); }
+  100% { transform: translate3d(calc(var(--sf-sway, 24px) * 0.45), 112vh, 0) rotate(var(--sf-rot, 520deg)); }
+}
+
+/* 落叶：加 3D 翻滚，像被风吹着翻面 */
+@keyframes sf-leaf-fall {
+  0%   { transform: translate3d(0, -14vh, 0) rotate3d(1, 0.55, 0.2, 0deg); }
+  22%  { transform: translate3d(var(--sf-sway, 40px), 20vh, 0) rotate3d(1, 0.55, 0.2, 150deg); }
+  44%  { transform: translate3d(calc(var(--sf-sway, 40px) * -0.6), 44vh, 0) rotate3d(1, 0.55, 0.2, 300deg); }
+  66%  { transform: translate3d(calc(var(--sf-sway, 40px) * 0.75), 68vh, 0) rotate3d(1, 0.55, 0.2, 470deg); }
+  88%  { transform: translate3d(calc(var(--sf-sway, 40px) * -0.3), 92vh, 0) rotate3d(1, 0.55, 0.2, 610deg); }
+  100% { transform: translate3d(calc(var(--sf-sway, 40px) * 0.25), 112vh, 0) rotate3d(1, 0.55, 0.2, 700deg); }
+}
+
+/* 雪花：慢、轻，摆幅小，只做微旋 */
+@keyframes sf-snow-fall {
+  0%   { transform: translate3d(0, -12vh, 0) rotate(0deg); }
+  25%  { transform: translate3d(var(--sf-sway, 16px), 22vh, 0) rotate(calc(var(--sf-rot, 160deg) * 0.3)); }
+  50%  { transform: translate3d(calc(var(--sf-sway, 16px) * -0.7), 48vh, 0) rotate(calc(var(--sf-rot, 160deg) * 0.55)); }
+  75%  { transform: translate3d(calc(var(--sf-sway, 16px) * 0.6), 76vh, 0) rotate(calc(var(--sf-rot, 160deg) * 0.8)); }
+  100% { transform: translate3d(calc(var(--sf-sway, 16px) * -0.3), 112vh, 0) rotate(var(--sf-rot, 160deg)); }
+}
+
+/* 萤火：飘得很慢，像被气流托着走 */
+@keyframes sf-ember-fall {
+  0%   { transform: translate3d(0, -8vh, 0); }
+  30%  { transform: translate3d(var(--sf-sway, 30px), 30vh, 0); }
+  55%  { transform: translate3d(calc(var(--sf-sway, 30px) * -0.8), 58vh, 0); }
+  80%  { transform: translate3d(calc(var(--sf-sway, 30px) * 0.9), 86vh, 0); }
+  100% { transform: translate3d(calc(var(--sf-sway, 30px) * -0.2), 112vh, 0); }
+}
+/* 萤火忽明忽暗 */
+@keyframes sf-ember-glow {
+  0%, 100% { opacity: 0.25; }
+  45%      { opacity: 1; }
+}
+
+/* 进出画面时淡入淡出，避免顶部突然冒出来、底部硬切 */
+@keyframes sf-fade {
+  0%   { opacity: 0; }
+  6%   { opacity: 1; }
+  88%  { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+/* 尊重系统「减少动效」：直接不渲染视觉，也不占渲染开销 */
+@media (prefers-reduced-motion: reduce) {
+  .sf-petal,
+  .sf-leaf,
+  .sf-snow,
+  .sf-ember {
+    animation: none;
+    opacity: 0;
+  }
+}

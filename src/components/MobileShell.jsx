@@ -6,7 +6,7 @@ import {
   Home as HomeIcon, Map as MapIcon, GraduationCap, Bot, User,
 } from 'lucide-react'
 import AIWidget from './AIWidget'
-import ThemeToggle from './ThemeToggle'
+import SeasonSwitch from './SeasonSwitch'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl } from '../api/client'
 import { readTrip } from '../utils/trip'
@@ -88,7 +88,7 @@ export default function MobileShell({ children }) {
           <b>嘉州文脉</b>
         </Link>
         <div className="m-appbar-tools">
-          <ThemeToggle compact />
+          <SeasonSwitch compact />
           <button type="button" className="m-icon-btn m-seal" onClick={onSealClick}
             title={session ? '我的主页' : '登录'} aria-label={session ? '我的主页' : '登录'}>
             {session?.avatarUrl

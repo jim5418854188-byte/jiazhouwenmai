@@ -36,6 +36,13 @@ const send = (method, params = {}) => new Promise((res) => { const mid = ++id; p
 await send('Page.enable')
 await send('Runtime.enable')
 await send('Emulation.setDeviceMetricsOverride', { width: W, height: H, deviceScaleFactor: 1, mobile: W < 600 })
+// SEASON=spring|summer|autumn|winter：截图前把季节写进 localStorage，验证四季配色
+const SEASON = process.env.SEASON || ''
+if (SEASON) {
+  await send('Page.addScriptToEvaluateOnNewDocument', {
+    source: `try{localStorage.setItem('jz-season','${SEASON}')}catch(e){}`,
+  })
+}
 await send('Page.navigate', { url: BASE + route })
 await sleep(2600)
 for (let k = 0; k < 3; k++) {
@@ -51,7 +58,7 @@ if (clickSel) {
 }
 await sleep(900)
 const shot = await send('Page.captureScreenshot', { format: 'png' })
-const name = `${W}-${route.replace(/[\/?=&#.]/g, '_')}-y${y}${clickSel ? '-click' : ''}.png`
+const name = `${W}-${route.replace(/[\/?=&#.]/g, '_')}-y${y}${clickSel ? '-click' : ''}${SEASON ? '-' + SEASON : ''}.png`
 writeFileSync(`${OUT}/${name}`, Buffer.from(shot.result.data, 'base64'))
 console.log('saved', `${OUT}/${name}`)
 ws.close(); p.kill(); process.exit(0)

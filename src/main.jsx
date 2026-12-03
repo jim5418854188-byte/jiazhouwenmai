@@ -18,6 +18,9 @@ import './styles/mobile-tidy.css'
 // 页面视觉层：逐页对齐比赛预览版 desktop.html 的设计语言（pv-* 类名，作用域 .pv）。
 // 必须最后导入，确保这一版版式优先于历史页面样式。
 import './styles/preview-ui.css'
+// 四季主题色（春樱 / 夏荷 / 秋赭 / 冬雪）：只覆盖颜色变量，必须最后导入——
+// 与 index.css 的 :root[data-theme] 同特异性，靠导入顺序取胜。
+import './styles/seasons.css'
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

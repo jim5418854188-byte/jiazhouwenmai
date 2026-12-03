@@ -1,0 +1,110 @@
+/* ============================================================
+   四季切换器（桌面胶囊 / 手机圆形图标 + 四选一下拉）
+   零颜色常量，全部引用 index.css + seasons.css 的季节变量。
+   ============================================================ */
+.ss { position: relative; display: inline-flex; }
+
+/* ---- 按钮 ---- */
+.ss-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 34px;
+  padding: 0 11px 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--primary);
+  font-size: var(--fs-xs);
+  letter-spacing: 0.16em;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+}
+.ss-btn:hover,
+.ss-btn.open { background: var(--primary-soft); border-color: var(--primary); }
+.ss-btn-txt { line-height: 1; }
+.ss-caret { color: var(--text-faint); transition: transform 0.2s ease; }
+.ss-btn.open .ss-caret { transform: rotate(180deg); }
+
+/* 手机：圆形图标钮，和主题/印章/三横线同尺寸同观感 */
+.ss-btn-icon {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  gap: 0;
+  border-radius: 50%;
+  border-color: var(--border);
+}
+
+/* ---- 下拉 ---- */
+.ss-pop {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 10px);
+  z-index: 320;
+  width: 244px;
+  padding: 8px;
+  border-radius: 16px;
+  border: 1px solid var(--border-strong);
+  background: var(--bg-card);
+  box-shadow: var(--shadow), 0 18px 40px -18px rgba(0, 0, 0, 0.28);
+  animation: ss-in 0.18s ease-out;
+}
+@keyframes ss-in {
+  from { opacity: 0; transform: translateY(-6px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+.ss-head {
+  padding: 4px 8px 8px;
+  font-size: 10px;
+  letter-spacing: 0.18em;
+  color: var(--text-faint);
+}
+
+.ss-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px 9px;
+  border: 0;
+  border-radius: 11px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.16s ease;
+}
+.ss-item:hover { background: var(--primary-soft); }
+.ss-item.on { background: var(--primary-soft); }
+
+.ss-ic {
+  flex: none;
+  width: 28px;
+  height: 28px;
+  display: grid;
+  place-items: center;
+  border-radius: 9px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border: 1px solid var(--border);
+}
+.ss-txt { display: flex; flex-direction: column; gap: 1px; min-width: 0; }
+.ss-txt b {
+  font-size: var(--fs-sm);
+  font-weight: var(--fw-medium);
+  color: var(--text);
+  letter-spacing: 0.06em;
+}
+.ss-txt i {
+  font-style: normal;
+  font-size: 10.5px;
+  color: var(--text-faint);
+  letter-spacing: 0.08em;
+}
+.ss-check { margin-left: auto; color: var(--primary); flex: none; }
+
+/* 手机端下拉：与屏边保持 12px，避免贴边 */
+@media (max-width: 900px) {
+  .ss-pop { width: min(240px, calc(100vw - 24px)); }
+}

@@ -8,7 +8,7 @@ import counties from '../data/counties.json'
 import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
-import PetalFall from '../components/PetalFall'
+import SeasonFall from '../components/SeasonFall'
 import './Home.css'
 
 const exampleQuestions = [
@@ -59,7 +59,7 @@ export default function Home() {
 
   return (
     <div className="home">
-      <PetalFall count={32} />
+      <SeasonFall count={32} />
 
       <section className="pv-hero">
         <div className="container pv-hero-inner">
