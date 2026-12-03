@@ -10,6 +10,7 @@ import { useCatalog } from '../api/catalog'
 import CircularCarousel from '../components/CircularCarousel'
 import SeasonFall from '../components/SeasonFall'
 import DailyRecommend from '../components/DailyRecommend'
+import DailyNews from '../components/DailyNews'
 import './Home.css'
 
 const exampleQuestions = [
@@ -156,6 +157,7 @@ export default function Home() {
 
         {/* 今日推荐：按日期种子选，景点/风味/路线各一，每天自动更换 */}
         <DailyRecommend />
+        <DailyNews limit={3} />
 
         {/* 文脉共建：首页入口卡片，路由保留 */}
         <section className="contribute-cta">

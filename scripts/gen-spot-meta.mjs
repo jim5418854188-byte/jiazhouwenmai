@@ -14,6 +14,7 @@
 import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { execFileSync } from 'node:child_process'
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
 const ROOT = path.join(__dirname, '..')
@@ -327,3 +328,10 @@ fs.writeFileSync(OUT_SEASON, JSON.stringify({ note: noteSeason, generatedAt: '20
 const verifiedCount = Object.values(hours).filter((x) => x.verified).length
 console.log(`spot-hours: ${Object.keys(hours).length} 条（已核实 ${verifiedCount}，待核实 ${Object.keys(hours).length - verifiedCount}）`)
 console.log(`spot-season: ${Object.keys(season).length} 条`)
+
+// 营业/花季数据变了，同步给 server 的每日推荐 bundle（保持双端算法同源）
+try {
+  execFileSync('node', [path.join(ROOT, 'scripts/sync-server-daily.mjs')], { stdio: 'inherit' })
+} catch (e) {
+  console.warn('sync-server-daily 失败（不影响数据文件生成）:', e.message)
+}

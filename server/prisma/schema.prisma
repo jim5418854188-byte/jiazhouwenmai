@@ -286,3 +286,44 @@ model RouteReview {
   @@index([routeId])
   @@map("route_reviews")
 }
+
+// 每日更新任务产物
+// DailyNews：从官方白名单站点抓到的公告/动态，只存标题+链接+来源（不镜像正文，外链跳转）
+model DailyNews {
+  id           String   @id @default(uuid())
+  date         String   // 抓取批次日 YYYY-MM-DD
+  title        String
+  url          String   @unique
+  sourceName   String
+  sourceDomain String
+  publishedAt  String   @default("") // 页面标注的日期，解析不到留空
+  createdAt    DateTime @default(now())
+
+  @@index([date])
+  @@map("daily_news")
+}
+
+// DailyPickRecord：服务端生成的每日三选（云端权威版，前端回退本地算法）
+model DailyPickRecord {
+  date      String   @id // YYYY-MM-DD
+  payload   String   // JSON：与前端 dailyPicks() 输出同构
+  checks    String   @default("[]")
+  generatedBy String @default("job") // job | admin | boot
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  @@map("daily_pick_records")
+}
+
+// JobRun：定时/手动任务运行记录（管理端状态面板用）
+model JobRun {
+  id         String   @id @default(uuid())
+  name       String
+  ok         Boolean
+  detail     String   @default("")
+  startedAt  DateTime @default(now())
+  finishedAt DateTime?
+
+  @@index([name])
+  @@map("job_runs")
+}

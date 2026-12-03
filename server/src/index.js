@@ -11,6 +11,9 @@ import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { signToken, authMiddleware, optionalAuth } from './middleware/auth.js'
 import multer from 'multer'
+import {
+  runDailyJob, ensureToday, startDailyClock, dailyStatus, buildPickPayload,
+} from './jobs/daily.mjs'
 
 const prisma = new PrismaClient()
 const app = express()
@@ -187,6 +190,63 @@ function listRoute(type) {
 
 // 健康检查
 app.get('/api/health', (req, res) => res.json({ ok: true, ts: Date.now() }))
+
+// ---------- 每日更新：每日三选（云端权威版） + 官方动态 ----------
+// 前端 API 优先、本地同源算法回退；DB 无记录时现场算一份，永不 404。
+app.get('/api/daily-picks', async (req, res) => {
+  try {
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : null
+    // 无 date 参数时优先查今天（本地时区，不能用 toISOString 的 UTC 日期）；
+    // 没有（服务停摆/首次启动）现场算一份，绝不返回旧日期
+    const nowD = new Date()
+    const todayKey = date || `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
+    const rec = await prisma.dailyPickRecord.findUnique({ where: { date: todayKey } })
+    if (rec) {
+      return res.json({
+        source: 'cloud',
+        generatedBy: rec.generatedBy,
+        updatedAt: rec.updatedAt,
+        payload: JSON.parse(rec.payload),
+      })
+    }
+    const payload = buildPickPayload(date ? `${date}T12:00:00` : new Date())
+    return res.json({ source: 'server-live', payload })
+  } catch (e) {
+    console.error('[daily-picks]', e)
+    res.status(500).json({ error: '每日推荐生成失败' })
+  }
+})
+
+// 官方动态：只返回标题+链接+来源，前端外链跳原文
+app.get('/api/daily-news', async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 6, 1), 20)
+    const rows = await prisma.dailyNews.findMany({ orderBy: [{ createdAt: 'desc' }], take: limit })
+    res.json({ ok: true, data: rows })
+  } catch (e) {
+    console.error('[daily-news]', e)
+    res.json({ ok: true, data: [] }) // 动态抓取失败不阻塞首页
+  }
+})
+
+app.get('/api/admin/daily/status', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    res.json({ ok: true, ...(await dailyStatus()) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+app.post('/api/admin/daily/refresh', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const result = await runDailyJob({ trigger: 'admin' })
+    res.json({ ok: result.ok, result })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
 
 // ---------- 文脉智能体：服务端代理大模型 ----------
 // Key 只存在 server/.env 的 DEEPSEEK_API_KEY，绝不进前端包；访客开箱即用。
@@ -1531,6 +1591,13 @@ async function start() {
     console.log('[db] SQLite 连接就绪')
   } catch (e) {
     console.error('[db] 连接失败（个别查询会在出错时返回 500，不影响其他接口）:', e.message)
+  }
+  // 每日更新任务：启动补跑当日推荐 + 每天 06:30 定时抓官方动态并重生成推荐
+  try {
+    await ensureToday()
+    startDailyClock()
+  } catch (e) {
+    console.error('[daily] 启动任务失败（不影响其他功能）:', e.message)
   }
   // 生产环境在 Nginx 反向代理之后时，设 HOST=127.0.0.1 只监听本机，安全组无需暴露 8787；
   // 本地直接访问或不用 Nginx 时留空，Node 默认监听所有接口。
