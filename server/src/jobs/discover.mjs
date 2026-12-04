@@ -83,6 +83,82 @@ export function extractArticleLinks(html, base) {
   return [...out.values()]
 }
 
+/**
+ * 从原文 HTML 抽取配图候选。
+ * 合规前提：图片直链托管在官方媒体域名（mobile.leshan.cn 等），不镜像文件、只存 URL。
+ * 但 alt 里带「来自小红书/抖音」的是平台转载图 → 标 platform-repost，默认不采纳，
+ * 由管理员在审核台看图决定；官方自拍图标 official。
+ */
+const PLATFORM_REPOST = /小红书|抖音|来自.{0,6}网页版|@[\w\u4e00-\u9fa5]{2,20}(?!\.)/i
+export function extractArticleImages(html, base) {
+  const out = []
+  const re = /<img\b([^>]*)>/gi
+  let m
+  while ((m = re.exec(html))) {
+    const attrs = m[1]
+    const src = attrs.match(/\bsrc=["']([^"']+)["']/i)?.[1]
+    if (!src || !/^https?:\/\//i.test(src)) continue
+    let url
+    try { url = new URL(decode(src), base).href } catch { continue }
+    // 只收官方媒体域名托管的图片（不引外站图床，避免盗链与失效）
+    const host = new URL(url).hostname.toLowerCase()
+    if (!DISCOVERY_DOMAINS.some((d) => host === d || host.endsWith(`.${d}`))) continue
+    // 排除站点装饰图：gif 动图、CSS 小图标、二维码、45x45 缩略图
+    if (/\.(gif|svg|ico)$/i.test(url)) continue
+    if (/\d+x\d+\.(png|jpg|jpeg)/i.test(url) || /logo|icon|qrcode|ewm|view_bottom|service\.leshan\.cn\/css/i.test(url)) continue
+    const alt = decode(attrs.match(/\balt=["']([^"']*)["']/i)?.[1] || '').trim()
+    const isRepost = PLATFORM_REPOST.test(alt)
+    out.push({
+      url,
+      alt: alt.slice(0, 120),
+      from: isRepost ? 'platform-repost' : 'official',
+      note: isRepost
+        ? '原文为平台用户转载图（非本平台拍摄），是否采纳由管理员看图决定'
+        : '官方媒体原文配图，是否采纳由管理员看图决定',
+    })
+  }
+  // 去重保序
+  const seen = new Set()
+  return out.filter((x) => !seen.has(x.url) && seen.add(x.url))
+}
+
+/** 供模型判断「这张图是否拍的是这家店」：把图 alt 与店名一起送模型，输出匹配到的店名 */
+async function matchImagesToShops(images, candidates) {
+  if (!images.length || !candidates.length) return {}
+  const key = process.env.DEEPSEEK_API_KEY || ''
+  if (!key) return {}
+  const base = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, '')
+  const listing = images.slice(0, 12).map((x, i) => `${i}. alt="${x.alt || '无说明'}" ${x.from === 'platform-repost' ? '（平台转载图）' : '（官方配图）'}`).join('\n')
+  const names = candidates.map((x, i) => `${i}. ${x.name}（${x.area}）`).join('\n')
+  const prompt = [
+    '你是图片审核助理。下面是一篇乐山美食报道里的图片说明（alt）和从原文抽出的店铺清单。',
+    '请判断每张图是否在讲某一家具体店铺的照片。只在能明确对应时给出店铺序号，否则给 -1。',
+    '注意：平台转载图的 alt 若是标题党、未点名具体店，一律给 -1。不得猜测。',
+    '只输出 JSON 对象，键为图片序号字符串，值为店铺序号整数，如 {"0":-1,"1":3}。',
+    '', '图片：', listing, '', '店铺：', names,
+  ].join('\n')
+  try {
+    const res = await fetch(base + '/chat/completions', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
+      body: JSON.stringify({
+        model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
+        messages: [{ role: 'user', content: prompt }],
+        temperature: 0.1, stream: false,
+      }),
+      signal: AbortSignal.timeout(60_000),
+    })
+    if (!res.ok) return {}
+    const data = await res.json()
+    let s = String(data?.choices?.[0]?.message?.content || '').trim()
+    s = s.replace(/^```(?:json)?\s*/i, '').replace(/```\s*$/, '')
+    const a = s.indexOf('{'); const b = s.lastIndexOf('}')
+    if (a < 0 || b <= a) return {}
+    const map = JSON.parse(s.slice(a, b + 1))
+    return (map && typeof map === 'object' && !Array.isArray(map)) ? map : {}
+  } catch { return {} }
+}
+
 /** HTML → 纯文本（去掉脚本样式与标签），供模型只读、不入库存档 */
 export function htmlToText(html) {
   return decode(html
@@ -254,15 +330,32 @@ export async function runDiscoverJob({ trigger = 'weekly' } = {}) {
     const exists = await prisma.discovery.findFirst({ where: { source: article.url } })
     if (exists) continue
     try {
-      const text = htmlToText(await fetchText(article.url))
+      const html = await fetchText(article.url)
+      const text = htmlToText(html)
       if (text.length < 200) continue
       const raw = await extractWithModel(text, article)
       const candidates = validate(raw, text, article)
       stats.candidates += candidates.length
-      for (const c of candidates) {
+      // 同批抓原文配图候选，并让模型判断图片对应哪家店（找不到就留空）
+      const images = extractArticleImages(html, article.url)
+      const match = await matchImagesToShops(images, candidates)
+      stats.images = (stats.images || 0) + images.length
+      for (let i = 0; i < candidates.length; i++) {
+        const c = candidates[i]
         const dup = await prisma.discovery.findUnique({ where: { fingerprint: c.fingerprint } })
         if (dup) continue
-        await prisma.discovery.create({ data: c })
+        // 找序号指向本店的第一张图；找不到就留空，前台用品类示意兜底
+        const imgIdx = Object.keys(match).find((k) => Number(match[k]) === i)
+        const img = imgIdx != null ? images[Number(imgIdx)] : null
+        await prisma.discovery.create({
+          data: {
+            ...c,
+            imageUrl: img?.url || '',
+            imageAlt: img?.alt || '',
+            imageFrom: img?.from || 'none',
+            imageNote: img?.note || '',
+          },
+        })
         stats.added++
       }
       // 这篇没有落地任何一条也留个痕迹，避免下周重复抓
@@ -335,6 +428,10 @@ export async function boardWithDiscoveries(dateInput) {
     kind: r.kind, county: r.county, area: r.area, category: r.category,
     desc: r.desc, source: r.source, sourceName: r.sourceName,
     discoveredAt: r.discoveredAt.toISOString(), publishedAt: r.publishedAt,
+    // 只有已审核通过(status=passed)且有 imageNote 说明的配图才算采纳
+    imageUrl: r.imageNote ? r.imageUrl : '',
+    imageNote: r.imageNote,
+    imageApproved: !!r.imageNote,
   }))
   return dailyBoard(dateInput, { discovered })
 }

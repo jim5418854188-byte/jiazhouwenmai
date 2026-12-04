@@ -2,7 +2,7 @@
 import { useEffect, useState } from 'react'
 import {
   Sparkles, ShieldCheck, CheckCircle2, XCircle, RefreshCw,
-  ExternalLink, Clock, MapPin, AlertTriangle,
+  ExternalLink, Clock, MapPin, AlertTriangle, Image as ImageIcon, X,
 } from 'lucide-react'
 import { api } from '../api/client'
 import counties from '../data/counties.json'
@@ -43,6 +43,46 @@ export default function DiscoveryReviewPage() {
       .finally(() => setLoading(false))
   }
   useEffect(load, [tab])
+
+  const [imagePicker, setImagePicker] = useState(null) // { id, images, loading }
+
+  const openImages = async (row) => {
+    setImagePicker({ id: row.id, images: [], loading: true, name: row.name })
+    try {
+      const d = await api.get(`/api/admin/discoveries/${row.id}/images`, true)
+      setImagePicker({ id: row.id, images: Array.isArray(d.data) ? d.data : [], loading: false, name: row.name })
+    } catch (e) {
+      setImagePicker({ id: row.id, images: [], loading: false, name: row.name, err: e.message })
+    }
+  }
+
+  const adoptImage = async (img) => {
+    setBusy('img-' + imagePicker.id)
+    try {
+      await api.patch(`/api/admin/discoveries/${imagePicker.id}/image`, {
+        imageUrl: img.url,
+        imageAlt: img.alt,
+        imageFrom: img.from,
+        imageNote: img.from === 'platform-repost'
+          ? '原文为平台用户转载图，管理员已看图核对采纳；非本平台拍摄'
+          : '官方媒体原文配图，管理员已看图核对采纳',
+      }, true)
+      setImagePicker(null)
+      load()
+    } catch (e) {
+      setErr(e.message || '配图操作失败')
+    } finally {
+      setBusy('')
+    }
+  }
+
+  const clearImage = async () => {
+    try {
+      await api.patch(`/api/admin/discoveries/${imagePicker.id}/image`, { imageUrl: '', imageNote: '' }, true)
+      setImagePicker(null)
+      load()
+    } catch (e) { setErr(e.message || '清除失败') }
+  }
 
   const review = async (id, status) => {
     setBusy(id + status)
@@ -126,6 +166,19 @@ export default function DiscoveryReviewPage() {
                 <span><Clock size={12} /> 原文 {r.publishedAt || '未标注'} · 发现 {fmt(r.discoveredAt)}</span>
               </div>
               {r.desc && <p className="dvr-desc">{r.desc}</p>}
+              <div className="dvr-img-status">
+                {r.imageNote ? (
+                  <span className="dvr-img-on">
+                    <ImageIcon size={12} /> 已采纳原文配图（{r.imageFrom === 'platform-repost' ? '平台转载图' : '官方配图'}）
+                    <button onClick={() => openImages(r)}>更换</button>
+                  </span>
+                ) : (
+                  <span className="dvr-img-off">
+                    <ImageIcon size={12} /> 暂无实拍 · 前台用品类示意图
+                    <button onClick={() => openImages(r)}>从原文选图</button>
+                  </span>
+                )}
+              </div>
               <a className="dvr-source" href={r.source} target="_blank" rel="noreferrer">
                 查看原文出处 <ExternalLink size={11} />
               </a>
@@ -144,7 +197,43 @@ export default function DiscoveryReviewPage() {
         ))}
       </div>
 
-      <p className="dvr-foot"><ShieldCheck size={12} /> 合规：只存事实字段与原文链接，不镜像正文；配图为品类示意并在前台标明，绝不冒充店铺实拍。</p>
+      {imagePicker && (
+        <div className="dvr-modal" onClick={() => setImagePicker(null)}>
+          <div className="dvr-modal-box" onClick={(e) => e.stopPropagation()}>
+            <div className="dvr-modal-head">
+              <b>为「{imagePicker.name}」选配图</b>
+              <button onClick={() => setImagePicker(null)}><X size={16} /></button>
+            </div>
+            <p className="dvr-modal-tip">
+              这些是原文里的图片直链。请点开大图确认拍的是不是这家店——只有你点「采纳」的图才会进前台；
+              平台用户转载图需自行判断授权风险，拿不准就留空用示意图。
+            </p>
+            {imagePicker.loading ? <div className="dvr-loading">正在读取原文图片…</div> : null}
+            {imagePicker.err && <div className="dvr-err"><AlertTriangle size={14} /> {imagePicker.err}</div>}
+            {!imagePicker.loading && !imagePicker.images.length && (
+              <p className="dvr-modal-empty">这篇原文没有可用的正文配图，保存后将使用品类示意图并明确标注。</p>
+            )}
+            <div className="dvr-img-grid">
+              {imagePicker.images.map((img) => (
+                <div key={img.url} className="dvr-img-cell">
+                  <a href={img.url} target="_blank" rel="noreferrer" title="点开看大图">
+                    <img src={img.url} alt={img.alt || '原文配图'} loading="lazy" />
+                  </a>
+                  <span className={img.from === 'platform-repost' ? 'repost' : 'official'}>
+                    {img.from === 'platform-repost' ? '平台转载' : '官方配图'}
+                  </span>
+                  <button disabled={!!busy} onClick={() => adoptImage(img)}>采纳这张</button>
+                </div>
+              ))}
+            </div>
+            <div className="dvr-modal-foot">
+              <button className="dvr-clear" onClick={clearImage}>清空配图（用示意图）</button>
+            </div>
+          </div>
+        </div>
+      )}
+
+      <p className="dvr-foot"><ShieldCheck size={12} /> 合规：只存事实字段、原文链接与管理员采纳的图片直链，不镜像正文或图片文件；未采纳配图一律用品类示意图标明「非该店实拍」。</p>
     </div>
   )
 }

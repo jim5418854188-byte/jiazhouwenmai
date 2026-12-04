@@ -332,6 +332,11 @@ model Discovery {
   sourceName   String   @default("")
   sourceDomain String   @default("")
   publishedAt  String   @default("") // 原文发布日期 YYYY-MM-DD
+  // 原文配图候选（只存 URL 与来源标注，不镜像图片文件；管理员看图决定采纳）
+  imageUrl     String   @default("") // 原文里抽出的图片直链
+  imageAlt     String   @default("") // 原文 alt（含「来自小红书」等来源线索）
+  imageFrom    String   @default("") // official | platform-repost | none
+  imageNote    String   @default("") // 前台标注文案
   discoveredAt DateTime @default(now()) // 智能体发现时间
   status       String   @default("pending") // pending | passed | rejected
   reviewNote   String   @default("")

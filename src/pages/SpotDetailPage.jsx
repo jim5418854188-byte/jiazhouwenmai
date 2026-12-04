@@ -11,6 +11,7 @@ import { findSpot, relatedSpots } from '../utils/spotDetail'
 import { hoursText, seasonFitOf } from '../utils/hours'
 import { addToTrip, inTrip, removeFromTrip } from '../utils/trip'
 import { figureImageStyle, figureImageBadge } from '../utils/figureImage'
+import { categoryImage, CATEGORY_IMAGE_NOTE } from '../utils/categoryImage'
 import './SpotDetailPage.css'
 
 const fadeUp = {
@@ -82,9 +83,18 @@ export default function SpotDetailPage() {
               className={'spd-hero-img' + (spot.type === 'figures' ? ' portrait' : '')}
               style={spot.type === 'figures' ? { objectFit: 'contain', objectPosition: 'center' } : imgStyle}
             />
-          ) : (
-            <div className="spd-hero-noimg">{spot.kind || '点位'} · 暂无实拍</div>
-          )}
+          ) : (() => {
+            // 没有实拍：用品类示意图兜底并明确标注，绝不留白、绝不冒充实拍
+            const fallback = categoryImage(spot.category || spot.kind || '')
+            return fallback ? (
+              <>
+                <img src={fallback} alt={`${spot.category || spot.kind}品类示意`} className="spd-hero-img spd-hero-fallback" />
+                <span className="spd-hero-note">{CATEGORY_IMAGE_NOTE}</span>
+              </>
+            ) : (
+              <div className="spd-hero-noimg">{spot.kind || '点位'} · 暂无实拍</div>
+            )
+          })()}
           <div className="spd-tags">
             <span className="spd-kind">{spot.kind || '景点'}</span>
             {spot.category && <span className="spd-cat">{spot.category}</span>}

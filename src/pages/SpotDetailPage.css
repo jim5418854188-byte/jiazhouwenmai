@@ -59,6 +59,15 @@
   display: block;
 }
 .spd-hero-img.portrait { object-fit: contain; }
+/* 无实拍时的品类示意兜底：清晰展示 + 明确标注，绝不留白 */
+.spd-hero-fallback { object-fit: cover; opacity: .9; }
+.spd-hero-note {
+  position: absolute; right: 14px; bottom: 14px; z-index: 2;
+  max-width: calc(100% - 28px); padding: 5px 10px; border-radius: 999px;
+  font-size: 10.5px; line-height: 1.5; color: var(--text-dim);
+  background: color-mix(in srgb, var(--surface-1) 90%, transparent);
+  border: 1px solid var(--border);
+}
 .spd-hero-noimg {
   font-size: 12px;
   color: var(--text-faint);

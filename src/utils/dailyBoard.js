@@ -112,7 +112,9 @@ function shopPool() {
  */
 function discoveryPool(list) {
   return (Array.isArray(list) ? list : []).map((x) => {
-    const image = foodImage(x.category || x.meta)
+    // 管理员采纳的原文实拍优先；否则用品类示意图兜底（明确标注，绝不冒充实拍）
+    const adopted = /^https?:\/\//.test(x.imageUrl || '') && x.imageApproved !== false
+    const image = adopted ? x.imageUrl : foodImage(x.category || x.meta)
     if (!image) return null
     const county = x.county || 'shizhong'
     return {
@@ -122,7 +124,11 @@ function discoveryPool(list) {
       meta: x.category || '新收录小店', area: x.area || '',
       budget: '人均以现场为准',
       image,
-      imageNote: '品类示意图，非该店实拍；店名与地址见出处原文',
+      imageNote: adopted
+        ? (x.imageNote || '原文配图，经管理员核对采纳；店铺信息见出处原文')
+        : '品类示意图，非该店实拍；店名与地址见出处原文',
+      imageAdopted: adopted,
+      imageApproved: adopted,
       desc: x.desc || '智能体从官方媒体新发现，管理员已审核入库',
       source: x.source, sourceName: x.sourceName || '乐山新闻网',
       href: x.source, // 新发现外链原文，不进本地详情页（本地库暂无该店档案）

@@ -6762,7 +6762,8 @@ function shopPool() {
 }
 function discoveryPool(list) {
   return (Array.isArray(list) ? list : []).map((x) => {
-    const image = foodImage(x.category || x.meta);
+    const adopted = /^https?:\/\//.test(x.imageUrl || "") && x.imageApproved !== false;
+    const image = adopted ? x.imageUrl : foodImage(x.category || x.meta);
     if (!image) return null;
     const county = x.county || "shizhong";
     return {
@@ -6776,7 +6777,9 @@ function discoveryPool(list) {
       area: x.area || "",
       budget: "\u4EBA\u5747\u4EE5\u73B0\u573A\u4E3A\u51C6",
       image,
-      imageNote: "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u540D\u4E0E\u5730\u5740\u89C1\u51FA\u5904\u539F\u6587",
+      imageNote: adopted ? x.imageNote || "\u539F\u6587\u914D\u56FE\uFF0C\u7ECF\u7BA1\u7406\u5458\u6838\u5BF9\u91C7\u7EB3\uFF1B\u5E97\u94FA\u4FE1\u606F\u89C1\u51FA\u5904\u539F\u6587" : "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u540D\u4E0E\u5730\u5740\u89C1\u51FA\u5904\u539F\u6587",
+      imageAdopted: adopted,
+      imageApproved: adopted,
       desc: x.desc || "\u667A\u80FD\u4F53\u4ECE\u5B98\u65B9\u5A92\u4F53\u65B0\u53D1\u73B0\uFF0C\u7BA1\u7406\u5458\u5DF2\u5BA1\u6838\u5165\u5E93",
       source: x.source,
       sourceName: x.sourceName || "\u4E50\u5C71\u65B0\u95FB\u7F51",

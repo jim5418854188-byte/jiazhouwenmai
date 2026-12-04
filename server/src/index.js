@@ -15,7 +15,7 @@ import {
   runDailyJob, ensureToday, startDailyClock, dailyStatus, buildPickPayload,
 } from './jobs/daily.mjs'
 import {
-  runDiscoverJob, discoverStatus, boardWithDiscoveries,
+  runDiscoverJob, discoverStatus, boardWithDiscoveries, extractArticleImages,
   prisma as discoverPrisma,
 } from './jobs/discover.mjs'
 
@@ -232,9 +232,13 @@ app.get('/api/daily-board', async (req, res) => {
     const rec = await prisma.dailyPickRecord.findUnique({ where: { date } })
     if (rec?.board) {
       const cached = JSON.parse(rec.board)
-      // 审核通过后新发现数量变了 → 缓存失效，现场重算，让旅客立刻看到新收录
-      const liveCount = await discoverPrisma.discovery.count({ where: { status: 'passed' } })
-      if ((cached.freshCount || 0) === liveCount) {
+      // 审核通过 / 配图采纳后 → 缓存失效，现场重算，让旅客立刻看到变化
+      const [liveCount, liveImages] = await Promise.all([
+        discoverPrisma.discovery.count({ where: { status: 'passed' } }),
+        discoverPrisma.discovery.count({ where: { status: 'passed', imageNote: { not: '' } } }),
+      ])
+      const cachedImages = (cached.shops || []).filter((s) => s.imageAdopted).length
+      if ((cached.freshCount || 0) === liveCount && cachedImages === liveImages) {
         return res.json({ source: 'cloud', generatedBy: rec.generatedBy, updatedAt: rec.updatedAt, board: cached })
       }
     }
@@ -282,6 +286,44 @@ app.get('/api/admin/discoveries', authMiddleware, async (req, res) => {
       take: 100,
     })
     res.json({ ok: true, data: rows, ...(await discoverStatus()) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 管理端：某条发现的原文配图候选（现场解析原文，不落库存档）
+app.get('/api/admin/discoveries/:id/images', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const row = await discoverPrisma.discovery.findUnique({ where: { id: req.params.id } })
+    if (!row) return res.status(404).json({ error: '条目不存在' })
+    if (!/^https?:\/\//.test(row.source)) return res.json({ ok: true, data: [] })
+    const html = await fetch(row.source, {
+      headers: { 'User-Agent': 'Mozilla/5.0 JiazhouWenmai/1.0' },
+      signal: AbortSignal.timeout(15000),
+    }).then((r) => r.text())
+    res.json({ ok: true, data: extractArticleImages(html, row.source) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 管理端：为一条发现指定采纳的配图（可清空，回退品类示意图）
+app.patch('/api/admin/discoveries/:id/image', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const body = req.body || {}
+  if (!body.imageUrl && body.imageUrl !== '') return res.status(400).json({ error: '缺少 imageUrl' })
+  try {
+    const row = await discoverPrisma.discovery.update({
+      where: { id: req.params.id },
+      data: {
+        imageUrl: String(body.imageUrl).slice(0, 500),
+        imageAlt: String(body.imageAlt || '').slice(0, 200),
+        imageFrom: String(body.imageFrom || 'official').slice(0, 30),
+        imageNote: String(body.imageNote || '').slice(0, 200),
+      },
+    })
+    res.json({ ok: true, data: row })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
