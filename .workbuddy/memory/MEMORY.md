@@ -74,7 +74,7 @@
 - Windows Server 2025 / `C:\inetpub\wwwroot\jiazhou-wenmai`，全 PowerShell。`STATIC_DIR=.../release`、`PORT=8080`、`HOST=0.0.0.0`；计划任务 `JiazhouWenmai` + watchdog。SSH/SCP 端口 **2222**（`scp -O -P 2222`），安全组放行 8080。
 - `.env`：`DATABASE_URL`、`JWT_SECRET`（≥32 位）、`SUPER_ADMIN_*`；`.env`/`.env.local` 不上传不进 dist。验收第一件事：无痕访问 `/api/submissions` 必须 401。
 - 旧 DeepSeek key 已退役；新 key 存 `.env.local` 或 localStorage('llm_api_key')，无 key 降级本地检索。
-- 部署包放 `桌面/嘉州文脉部署包/`。**当前线上＝2026-11-23 22:50 版（源码 0b8570a）**；12-02/12-03 的 v8 改版与明暗模式**均未部署**。
+- 部署包放 `桌面/嘉州文脉部署包/`。**当前线上＝2026-12-04 17:14 升级完成（源码存档点 562c08a，功能提交 4331c93）**：已含 v8 改版、明暗四季、每日清单、智能体每周发现、配图候选与详情页兜底。线上基线原为 0b8570a（11-23），本次跨越 45 次提交一次性升级。升级包 `桌面/嘉州文脉部署包/jz-push-20261204/`，操作单 `上线操作-照着做-20261204.md`，服务器端脚本 `scripts/upgrade-server-20261204.ps1`（备份 dev.db/.env → 整目录覆盖 src → prisma generate/db push → 导入 discovery → 恢复任务）。以后纯前端改动仍只需覆盖 release/；动后端再走完整升级。
 - 纯前端改动只拷 `release/` 内容（Node 现读磁盘，不重启、不动 .env/数据库）；动 `server/src/index.js` 才需前端 scp → 后端 scp → `taskkill /F /IM node.exe` 让守护脚本重拉。SSH 未配免密，需用户本人输密码。
 
 ## 协作与待办
