@@ -11,6 +11,7 @@ import './AdminPage.css'
 
 const LINKS = [
   { to: '/admin/review', label: '线索审核', desc: '对待审线索做通过 / 驳回', icon: ShieldCheck },
+  { to: '/admin/discoveries', label: '智能体新发现', desc: '每周新店候选，审核后进首页清单', icon: Sparkles },
   { to: '/contribute', label: '文脉共建', desc: '用户端提交入口（免登录）', icon: PenLine },
   { to: '/library', label: '分类资源库', desc: '八类目 × 11 区县统一浏览', icon: BookOpen },
   { to: '/study', label: '乡土研学', desc: '研学路线与知识测验', icon: GraduationCap },

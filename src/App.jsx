@@ -17,6 +17,7 @@ import SearchPage from './pages/SearchPage'
 import LibraryPage from './pages/LibraryPage'
 import ContributePage from './pages/ContributePage'
 import ReviewPage from './pages/ReviewPage'
+import DiscoveryReviewPage from './pages/DiscoveryReviewPage'
 import AdminPage from './pages/AdminPage'
 import AdminGate from './components/AdminGate'
 import ProfilePage from './pages/ProfilePage'
@@ -59,6 +60,7 @@ export default function App() {
             <Route path="/circle" element={<CirclePage />} />
             <Route path="/admin" element={<AdminGate title="管理后台"><AdminPage /></AdminGate>} />
             <Route path="/admin/review" element={<AdminGate title="线索审核"><ReviewPage /></AdminGate>} />
+            <Route path="/admin/discoveries" element={<AdminGate title="新发现审核"><DiscoveryReviewPage /></AdminGate>} />
             {/* 旧链接 /review 统一跳到后台内的审核台（需鉴权） */}
             <Route path="/review" element={<Navigate to="/admin/review" replace />} />
             <Route path="/timeline" element={<TimelinePage />} />

@@ -1,0 +1,75 @@
+/* 智能体新发现审核台 */
+.dvr { max-width: 1080px; margin: 0 auto; padding: 26px 20px 40px; }
+.dvr-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+.dvr-kicker { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; color: var(--primary); }
+.dvr-head h1 { margin: 6px 0 6px; font-size: 25px; color: var(--text); letter-spacing: 0.04em; }
+.dvr-head p { margin: 0; max-width: 680px; font-size: 12.5px; line-height: 1.75; color: var(--text-dim); }
+.dvr-refresh {
+  display: inline-flex; align-items: center; gap: 6px; cursor: pointer;
+  padding: 9px 15px; border: 1px solid var(--primary); border-radius: 999px;
+  background: var(--primary); color: var(--primary-fg, #fff); font-size: 12px;
+}
+.dvr-refresh:disabled { opacity: 0.6; cursor: default; }
+.spin { animation: dvr-spin 0.8s linear infinite; }
+@keyframes dvr-spin { to { transform: rotate(360deg); } }
+
+.dvr-stats { display: flex; gap: 20px; flex-wrap: wrap; margin: 18px 0 14px; }
+.dvr-stats span { font-size: 12px; color: var(--text-dim); }
+.dvr-stats b { font-size: 18px; color: var(--primary); margin-right: 3px; }
+
+.dvr-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.dvr-tabs button {
+  cursor: pointer; border: 0; background: transparent; color: var(--text-dim);
+  font-size: 13px; padding: 9px 14px; border-bottom: 2px solid transparent;
+}
+.dvr-tabs button.on { color: var(--primary); border-bottom-color: var(--primary); font-weight: 600; }
+
+.dvr-err { display: flex; align-items: center; gap: 6px; padding: 10px 12px; border-radius: 8px; background: var(--danger-soft, var(--bg-inset)); color: var(--cinnabar); font-size: 12px; margin-bottom: 12px; }
+.dvr-loading { padding: 30px; text-align: center; color: var(--text-faint); font-size: 12px; }
+.dvr-empty { text-align: center; padding: 48px 12px; color: var(--text-faint); }
+.dvr-empty svg { color: var(--primary-soft); }
+.dvr-empty p { margin: 10px 0 4px; font-size: 14px; color: var(--text-dim); }
+.dvr-empty span { font-size: 11.5px; }
+
+.dvr-list { display: flex; flex-direction: column; gap: 10px; }
+.dvr-card {
+  display: flex; align-items: flex-start; justify-content: space-between; gap: 14px;
+  border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px;
+  background: var(--bg-card); box-shadow: var(--shadow);
+}
+.dvr-main { min-width: 0; flex: 1; }
+.dvr-title { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dvr-title b { font-size: 14.5px; color: var(--text); overflow-wrap: anywhere; }
+.dvr-kind, .dvr-cat {
+  font-size: 10px; padding: 2px 7px; border-radius: 999px;
+  background: var(--primary-soft); color: var(--primary);
+}
+.dvr-status { font-size: 10px; padding: 2px 7px; border-radius: 999px; }
+.dvr-status.pending { background: var(--bg-inset); color: var(--text-dim); }
+.dvr-status.passed { background: var(--ok-soft); color: var(--ok); }
+.dvr-status.rejected { background: var(--bg-inset); color: var(--text-faint); }
+.dvr-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 7px; }
+.dvr-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-dim); }
+.dvr-desc { margin: 7px 0 0; font-size: 11.5px; line-height: 1.65; color: var(--text-dim); }
+.dvr-source {
+  display: inline-flex; align-items: center; gap: 3px; margin-top: 8px;
+  font-size: 11px; color: var(--primary); text-decoration: none; overflow-wrap: anywhere;
+}
+.dvr-source:hover { text-decoration: underline; }
+.dvr-actions { display: flex; gap: 7px; flex: none; }
+.dvr-actions button {
+  display: inline-flex; align-items: center; gap: 4px; cursor: pointer;
+  padding: 7px 11px; border-radius: 8px; font-size: 11.5px;
+}
+.dvr-actions button:disabled { opacity: 0.6; cursor: default; }
+.dvr-pass { border: 1px solid var(--ok-line); background: var(--ok-soft); color: var(--ok); }
+.dvr-reject { border: 1px solid var(--border); background: var(--bg-inset); color: var(--text-dim); }
+.dvr-foot { display: flex; align-items: center; gap: 5px; margin-top: 20px; font-size: 10.5px; line-height: 1.6; color: var(--text-faint); }
+
+@media (max-width: 700px) {
+  .dvr { padding: 18px 12px 32px; }
+  .dvr-head h1 { font-size: 21px; }
+  .dvr-card { flex-direction: column; }
+  .dvr-actions { width: 100%; }
+  .dvr-actions button { flex: 1; justify-content: center; }
+}

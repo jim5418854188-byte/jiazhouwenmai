@@ -14,6 +14,10 @@ import multer from 'multer'
 import {
   runDailyJob, ensureToday, startDailyClock, dailyStatus, buildPickPayload,
 } from './jobs/daily.mjs'
+import {
+  runDiscoverJob, discoverStatus, boardWithDiscoveries,
+  prisma as discoverPrisma,
+} from './jobs/discover.mjs'
 
 const prisma = new PrismaClient()
 const app = express()
@@ -227,14 +231,94 @@ app.get('/api/daily-board', async (req, res) => {
       : `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
     const rec = await prisma.dailyPickRecord.findUnique({ where: { date } })
     if (rec?.board) {
-      return res.json({ source: 'cloud', generatedBy: rec.generatedBy, updatedAt: rec.updatedAt, board: JSON.parse(rec.board) })
+      const cached = JSON.parse(rec.board)
+      // 审核通过后新发现数量变了 → 缓存失效，现场重算，让旅客立刻看到新收录
+      const liveCount = await discoverPrisma.discovery.count({ where: { status: 'passed' } })
+      if ((cached.freshCount || 0) === liveCount) {
+        return res.json({ source: 'cloud', generatedBy: rec.generatedBy, updatedAt: rec.updatedAt, board: cached })
+      }
     }
-    // 现场算一份（与前端同源），不留空给用户
-    const payload = buildPickPayload(`${date}T12:00:00`)
-    return res.json({ source: 'server-live', board: payload.board })
+    // 现场算一份（含已审核新发现），不留空给用户
+    const board = await boardWithDiscoveries(`${date}T12:00:00`)
+    return res.json({ source: 'server-live', board })
   } catch (e) {
     console.error('[daily-board]', e)
     res.status(500).json({ error: '今日清单生成失败' })
+  }
+})
+
+// 智能体新发现：公开只读「已审核通过」的条目，前端可显示「本周新收录」角标
+app.get('/api/discoveries', async (req, res) => {
+  try {
+    const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 12, 1), 60)
+    const rows = await discoverPrisma.discovery.findMany({
+      where: { status: 'passed' },
+      orderBy: { discoveredAt: 'desc' },
+      take: limit,
+    })
+    res.json({
+      ok: true,
+      data: rows.map((r) => ({
+        id: r.id, name: r.name, kind: r.kind, county: r.county, area: r.area,
+        category: r.category, desc: r.desc, source: r.source,
+        sourceName: r.sourceName, publishedAt: r.publishedAt,
+        discoveredAt: r.discoveredAt,
+      })),
+    })
+  } catch (e) {
+    console.error('[discoveries]', e)
+    res.json({ ok: true, data: [] }) // 不阻塞首页
+  }
+})
+
+// 管理端：新发现审核队列
+app.get('/api/admin/discoveries', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const status = ['pending', 'passed', 'rejected'].includes(req.query.status) ? req.query.status : 'pending'
+    const rows = await discoverPrisma.discovery.findMany({
+      where: { status },
+      orderBy: { discoveredAt: 'desc' },
+      take: 100,
+    })
+    res.json({ ok: true, data: rows, ...(await discoverStatus()) })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 管理端：通过 / 驳回一条新发现。通过时顺手刷新今日清单缓存。
+app.patch('/api/admin/discoveries/:id', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  const status = String(req.body?.status || '')
+  if (!['passed', 'rejected'].includes(status)) return res.status(400).json({ error: '状态只能是 passed / rejected' })
+  try {
+    const row = await discoverPrisma.discovery.update({
+      where: { id: req.params.id },
+      data: {
+        status,
+        reviewNote: String(req.body?.reviewNote || '').slice(0, 200),
+        reviewerId: req.user.uid,
+        reviewedAt: new Date(),
+      },
+    })
+    if (status === 'passed') {
+      try { await genPicks({ trigger: 'discovery', dateInput: new Date() }) } catch { /* 下一次任务会重算 */ }
+    }
+    res.json({ ok: true, data: row })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
+  }
+})
+
+// 管理端：手动触发智能体发现（不必等到周一）
+app.post('/api/admin/discover/refresh', authMiddleware, async (req, res) => {
+  if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
+  try {
+    const result = await runDiscoverJob({ trigger: 'admin' })
+    res.json({ ok: result.ok, result })
+  } catch (e) {
+    res.status(500).json({ error: String(e) })
   }
 })
 

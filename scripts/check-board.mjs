@@ -55,4 +55,36 @@ const a = m.dailyBoard(new Date(2026, 11, 3, 8))
 const b = m.dailyBoard(new Date(2026, 11, 3, 21))
 assert.deepEqual(a, b, '同一天早晚结果一致')
 
-console.log(`结果：14 天 × 6 项断言全过 · 覆盖 ${seenSpot.size} 打卡地 / ${seenShop.size} 店 · 确定性 ✓`)
+// 智能体新发现注入：审核通过的条目要能进池、打 fresh 标、外链原文、且不重复
+const fakeDiscovery = [{
+  key: 'discovery:test-1', id: 'test-1', name: '测试新店（原文核实）',
+  kind: '吃', county: 'shizhong', area: '市中区测试路 1 号', category: '钵钵鸡',
+  desc: '原文事实', source: 'https://www.leshan.cn/test.html', sourceName: '乐山新闻网',
+  discoveredAt: '2026-12-04T08:00:00.000Z', publishedAt: '2026-12-03',
+}]
+let injected = 0
+for (let i = 0; i < 14; i++) {
+  const d = new Date(2026, 11, 4 + i, 12)
+  const b = m.dailyBoard(d, { discovered: fakeDiscovery })
+  const hits = b.shops.filter((s) => s.fresh)
+  if (hits.length) {
+    injected++
+    for (const s of hits) {
+      assert.equal(s.type, 'discovery', '新发现标记为 discovery')
+      assert.equal(s.href, 'https://www.leshan.cn/test.html', '新发现外链原文出处')
+      assert.match(s.imageNote, /示意|非该店实拍/, '新发现配图仍是示意')
+      assert.ok(s.publishedAt, '新发现带原文发布日期')
+    }
+    assert.equal(b.freshCount, 1, 'freshCount 反映入池数量')
+  }
+  for (const c of b.checks) assert.equal(c.ok, true, `注入后自检「${c.label}」`)
+}
+assert.ok(injected >= 1, `14 天里新发现至少露出 1 次（实际 ${injected} 次）`)
+
+// 同一家店不能既在静态池又在发现池里重复占位
+const dupBoard = m.dailyBoard(new Date(2026, 11, 4, 12), {
+  discovered: [{ ...fakeDiscovery[0], name: '叶婆婆钵钵鸡（总店）', area: '东大街 41 号' }],
+})
+assert.equal(dupBoard.shops.filter((s) => s.name === '叶婆婆钵钵鸡（总店）').length, 1, '重复店只出现一次')
+
+console.log(`结果：14 天 × 6 项断言全过 · 覆盖 ${seenSpot.size} 打卡地 / ${seenShop.size} 店 · 新发现注入 ${injected} 天 · 确定性 ✓`)

@@ -6756,8 +6756,37 @@ function shopPool() {
     openHint: x.openHint || "",
     source: x.source,
     sourceName: x.sourceName || "",
-    href: `/spot/planSpot/${x.id}`
+    href: `/spot/planSpot/${x.id}`,
+    fresh: false
   })).filter((x) => x.image);
+}
+function discoveryPool(list) {
+  return (Array.isArray(list) ? list : []).map((x) => {
+    const image = foodImage(x.category || x.meta);
+    if (!image) return null;
+    const county = x.county || "shizhong";
+    return {
+      key: x.key || `discovery:${x.id}`,
+      type: "discovery",
+      id: x.id,
+      name: x.name,
+      county,
+      countyName: countyName(county),
+      meta: x.category || "\u65B0\u6536\u5F55\u5C0F\u5E97",
+      area: x.area || "",
+      budget: "\u4EBA\u5747\u4EE5\u73B0\u573A\u4E3A\u51C6",
+      image,
+      imageNote: "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u540D\u4E0E\u5730\u5740\u89C1\u51FA\u5904\u539F\u6587",
+      desc: x.desc || "\u667A\u80FD\u4F53\u4ECE\u5B98\u65B9\u5A92\u4F53\u65B0\u53D1\u73B0\uFF0C\u7BA1\u7406\u5458\u5DF2\u5BA1\u6838\u5165\u5E93",
+      source: x.source,
+      sourceName: x.sourceName || "\u4E50\u5C71\u65B0\u95FB\u7F51",
+      href: x.source,
+      // 新发现外链原文，不进本地详情页（本地库暂无该店档案）
+      fresh: true,
+      discoveredAt: x.discoveredAt || "",
+      publishedAt: x.publishedAt || ""
+    };
+  }).filter((x) => x && x.source && x.name && x.image);
 }
 var shuffled = (list, random) => {
   const a = [...list];
@@ -6800,21 +6829,32 @@ function layeredPick(pool, corePool, n, guaranteed, random, field) {
   }
   return picked;
 }
-function dailyBoard(dateInput = /* @__PURE__ */ new Date()) {
+function dailyBoard(dateInput = /* @__PURE__ */ new Date(), extra = {}) {
   const date = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
   const seed = seedOf2(date);
   const spotAll = spotPool(date);
-  const shopAll = shopPool();
+  const freshAll = discoveryPool(extra.discovered);
+  const freshKeys = new Set(freshAll.map((x) => `${normalizeKey(x.name)}|${normalizeKey(x.area)}`));
+  const shopAll = [
+    ...freshAll,
+    ...shopPool().filter((x) => !freshKeys.has(`${normalizeKey(x.name)}|${normalizeKey(x.area)}`))
+  ];
   const spotCore = spotAll.filter((x) => CORE_SCENIC2.has(x.id));
   const shopCore = shopAll.filter((x) => CORE_CATEGORY.some((k) => x.meta.includes(k)));
   const spots = layeredPick(spotAll, spotCore, 3, 1, rng2(seed + 101), "county");
   const shops = layeredPick(shopAll, shopCore, 4, 2, rng2(seed + 211), "meta");
+  if (freshAll.length && !shops.some((x) => x.fresh)) {
+    const idx = shops.findIndex((x) => !CORE_CATEGORY.some((k) => x.meta.includes(k)));
+    const fallback = freshAll[(seed + 7) % freshAll.length];
+    if (fallback && idx >= 0) shops[idx] = fallback;
+  }
   const season = seasonByMonth(date);
   const checks = [
     { label: "\u51FA\u5904\u9F50\u5168", ok: [...spots, ...shops].every((x) => x.source) },
     { label: "\u914D\u56FE\u6807\u6CE8\u5408\u89C4", ok: shops.every((x) => /示意|非该店实拍/.test(x.imageNote)) },
     { label: "\u6253\u5361\u5730\u4E0D\u91CD\u590D", ok: new Set(spots.map((x) => x.id)).size === spots.length },
-    { label: "\u5C0F\u5E97\u4E0D\u91CD\u590D", ok: new Set(shops.map((x) => x.id)).size === shops.length }
+    { label: "\u5C0F\u5E97\u4E0D\u91CD\u590D", ok: new Set(shops.map((x) => x.id)).size === shops.length },
+    { label: "\u65B0\u53D1\u73B0\u5DF2\u5BA1\u6838", ok: shops.every((x) => !x.fresh || x.sourceName && x.publishedAt !== void 0) }
   ];
   return {
     date: dateKey2(date),
@@ -6823,9 +6863,11 @@ function dailyBoard(dateInput = /* @__PURE__ */ new Date()) {
     seasonName: seasonMeta(season)?.name || "",
     spots,
     shops,
-    checks
+    checks,
+    freshCount: freshAll.length
   };
 }
+var normalizeKey = (s) => String(s || "").replace(/[\s（）()·、，,。.：:；;"'“”‘’]/g, "").toLowerCase();
 function tomorrowBoardHint(dateInput = /* @__PURE__ */ new Date()) {
   const d = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
   d.setDate(d.getDate() + 1);

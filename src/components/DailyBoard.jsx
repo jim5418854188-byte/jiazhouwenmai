@@ -7,7 +7,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   CalendarDays, ArrowUpRight, ShieldCheck, MapPin, UtensilsCrossed,
-  Camera, CloudDownload, Laptop,
+  Camera, CloudDownload, Laptop, Sparkles,
 } from 'lucide-react'
 import { dailyBoard, tomorrowBoardHint } from '../utils/dailyBoard'
 import { daily } from '../api/client'
@@ -53,6 +53,13 @@ export default function DailyBoard({ date = new Date() }) {
         </div>
       </div>
 
+      {!!data.freshCount && (
+        <div className="db-freshbar">
+          <Sparkles size={13} />
+          智能体本周新发现 <b>{data.freshCount}</b> 家真实小店，已由管理员审核进池；今日清单优先露出。
+        </div>
+      )}
+
       {/* 去哪打卡 */}
       <div className="db-block">
         <div className="db-block-head">
@@ -86,23 +93,34 @@ export default function DailyBoard({ date = new Date() }) {
           <span>具体店名 · 人均估算 · 示意图非实拍</span>
         </div>
         <div className="db-shops">
-          {data.shops.map((s) => (
-            <Link key={s.key || s.id} to={s.href} className="db-shop">
-              <div className="db-shop-img">
-                <img src={s.image} alt="" loading="lazy" />
-                <span className="db-shop-badge">示意</span>
-              </div>
-              <div className="db-shop-body">
-                <b>{s.name}</b>
-                <span className="db-shop-meta">{s.meta} · {s.budget}</span>
-                <span className="db-place"><MapPin size={11} /> {s.area}</span>
-                <p>{s.desc}</p>
-                {s.openHint && <span className="db-hint">{s.openHint}</span>}
-                <span className="db-note">{s.imageNote}</span>
-                <span className="db-src">{s.sourceName}</span>
-              </div>
-            </Link>
-          ))}
+          {data.shops.map((s) => {
+            const inner = (
+              <>
+                <div className="db-shop-img">
+                  <img src={s.image} alt="" loading="lazy" />
+                  <span className="db-shop-badge">示意</span>
+                </div>
+                <div className="db-shop-body">
+                  <b>{s.name}</b>
+                  <span className="db-shop-meta">{s.meta} · {s.budget}</span>
+                  <span className="db-place"><MapPin size={11} /> {s.area}</span>
+                  <p>{s.desc}</p>
+                  {s.openHint && <span className="db-hint">{s.openHint}</span>}
+                  {s.fresh && (
+                    <span className="db-fresh">
+                      <Sparkles size={10} /> 本周新收录 · {s.publishedAt || '官方媒体'}
+                    </span>
+                  )}
+                  <span className="db-note">{s.imageNote}</span>
+                  <span className="db-src">{s.sourceName}</span>
+                </div>
+              </>
+            )
+            // 新发现外链原文（本地库暂无该店档案），静态池走站内详情
+            return s.fresh
+              ? <a key={s.key || s.id} href={s.href} target="_blank" rel="noreferrer" className="db-shop">{inner}</a>
+              : <Link key={s.key || s.id} to={s.href} className="db-shop">{inner}</Link>
+          })}
         </div>
       </div>
 

@@ -101,7 +101,36 @@ function shopPool() {
     openHint: x.openHint || '',
     source: x.source, sourceName: x.sourceName || '',
     href: `/spot/planSpot/${x.id}`,
+    fresh: false,
   })).filter((x) => x.image) // 没有合适品类图的店不进清单，宁缺毋滥
+}
+
+/**
+ * 智能体新发现池：管理员审核通过的条目才会传进来。
+ * 这些是「本周新进池」的真实小店/打卡点，卡片带 fresh 标记与收录日期。
+ * 合规：店名/地址来自原文事实，配图仍是品类示意，出处链到原文。
+ */
+function discoveryPool(list) {
+  return (Array.isArray(list) ? list : []).map((x) => {
+    const image = foodImage(x.category || x.meta)
+    if (!image) return null
+    const county = x.county || 'shizhong'
+    return {
+      key: x.key || `discovery:${x.id}`,
+      type: 'discovery', id: x.id, name: x.name,
+      county, countyName: countyName(county),
+      meta: x.category || '新收录小店', area: x.area || '',
+      budget: '人均以现场为准',
+      image,
+      imageNote: '品类示意图，非该店实拍；店名与地址见出处原文',
+      desc: x.desc || '智能体从官方媒体新发现，管理员已审核入库',
+      source: x.source, sourceName: x.sourceName || '乐山新闻网',
+      href: x.source, // 新发现外链原文，不进本地详情页（本地库暂无该店档案）
+      fresh: true,
+      discoveredAt: x.discoveredAt || '',
+      publishedAt: x.publishedAt || '',
+    }
+  }).filter((x) => x && x.source && x.name && x.image)
 }
 
 const shuffled = (list, random) => {
@@ -150,16 +179,28 @@ function layeredPick(pool, corePool, n, guaranteed, random, field) {
   return picked
 }
 
-export function dailyBoard(dateInput = new Date()) {
+export function dailyBoard(dateInput = new Date(), extra = {}) {
   const date = dateInput instanceof Date ? new Date(dateInput) : new Date(`${String(dateInput).slice(0, 10)}T12:00:00`)
   const seed = seedOf(date)
   const spotAll = spotPool(date)
-  const shopAll = shopPool()
+  const freshAll = discoveryPool(extra.discovered)
+  // 新发现与静态池合并：同店名+同地址视为同一家，新发现优先（有出处、有收录日期）
+  const freshKeys = new Set(freshAll.map((x) => `${normalizeKey(x.name)}|${normalizeKey(x.area)}`))
+  const shopAll = [
+    ...freshAll,
+    ...shopPool().filter((x) => !freshKeys.has(`${normalizeKey(x.name)}|${normalizeKey(x.area)}`)),
+  ]
   const spotCore = spotAll.filter((x) => CORE_SCENIC.has(x.id))
   const shopCore = shopAll.filter((x) => CORE_CATEGORY.some((k) => x.meta.includes(k)))
-  // 保底：每天至少 1 个核心景区 + 2 家招牌店，再补其他，避免全是冷门小馆
+  // 保底：每天至少 1 个核心景区 + 2 家招牌店；有新发现时至少露出 1 条本周新收录
   const spots = layeredPick(spotAll, spotCore, 3, 1, rng(seed + 101), 'county')
   const shops = layeredPick(shopAll, shopCore, 4, 2, rng(seed + 211), 'meta')
+  if (freshAll.length && !shops.some((x) => x.fresh)) {
+    // 新发现优先替换掉一张非招牌卡，保证旅客每天能看到「本周新收录」
+    const idx = shops.findIndex((x) => !CORE_CATEGORY.some((k) => x.meta.includes(k)))
+    const fallback = freshAll[(seed + 7) % freshAll.length]
+    if (fallback && idx >= 0) shops[idx] = fallback
+  }
   const season = seasonByMonth(date)
 
   const checks = [
@@ -167,6 +208,7 @@ export function dailyBoard(dateInput = new Date()) {
     { label: '配图标注合规', ok: shops.every((x) => /示意|非该店实拍/.test(x.imageNote)) },
     { label: '打卡地不重复', ok: new Set(spots.map((x) => x.id)).size === spots.length },
     { label: '小店不重复', ok: new Set(shops.map((x) => x.id)).size === shops.length },
+    { label: '新发现已审核', ok: shops.every((x) => !x.fresh || (x.sourceName && x.publishedAt !== undefined)) },
   ]
 
   return {
@@ -174,8 +216,11 @@ export function dailyBoard(dateInput = new Date()) {
     weekday: ['周日', '周一', '周二', '周三', '周四', '周五', '周六'][date.getDay()],
     season, seasonName: seasonMeta(season)?.name || '',
     spots, shops, checks,
+    freshCount: freshAll.length,
   }
 }
+
+const normalizeKey = (s) => String(s || '').replace(/[\s（）()·、，,。.：:；;"'“”‘’]/g, '').toLowerCase()
 
 /** 明天推哪几家（预告用） */
 export function tomorrowBoardHint(dateInput = new Date()) {

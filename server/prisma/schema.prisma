@@ -316,6 +316,33 @@ model DailyPickRecord {
   @@map("daily_pick_records")
 }
 
+// Discovery：智能体每周从官方媒体新发现的小店 / 打卡点候选
+// 流程：每周任务抓白名单源 → 模型只抽取「店名+地址+品类+一句原文事实」→ 硬校验 → pending
+//       管理员审核通过后 status=passed，才会进入 dailyBoard 推荐池。
+// 合规：不镜像正文，只存店名/地址等事实字段 + 原文链接；抖音/小红书原帖不抓。
+model Discovery {
+  id           String   @id @default(uuid())
+  name         String   // 具体店名 / 打卡点名，不接受「豆腐脑」这类通用品类
+  kind         String   @default("吃") // 吃 | 买 | 逛 | 拍
+  county       String   @default("")
+  area         String   @default("") // 原文给出的地址 / 位置
+  category     String   @default("") // 品类：抄手 / 豆腐脑 / 茶饮 ...
+  desc         String   @default("") // 原文事实，不编造
+  source       String   // 原文链接（白名单域名）
+  sourceName   String   @default("")
+  sourceDomain String   @default("")
+  publishedAt  String   @default("") // 原文发布日期 YYYY-MM-DD
+  discoveredAt DateTime @default(now()) // 智能体发现时间
+  status       String   @default("pending") // pending | passed | rejected
+  reviewNote   String   @default("")
+  reviewerId   String?
+  reviewedAt   DateTime?
+  fingerprint  String   @unique // 店名+地址归一化，防重复发现
+
+  @@index([status, discoveredAt])
+  @@map("discoveries")
+}
+
 // JobRun：定时/手动任务运行记录（管理端状态面板用）
 model JobRun {
   id         String   @id @default(uuid())

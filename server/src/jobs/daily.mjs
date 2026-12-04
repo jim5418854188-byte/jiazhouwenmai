@@ -20,6 +20,7 @@ import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
 import { dailyPicks, dailyBoard } from './daily-picks.bundled.mjs'
+import { boardWithDiscoveries, startDiscoverClock } from './discover.mjs'
 
 const prisma = new PrismaClient()
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -164,6 +165,12 @@ export function buildPickPayload(dateInput) {
 
 export async function genPicks({ trigger = 'job', dateInput } = {}) {
   const payload = buildPickPayload(dateInput)
+  // 清单用「已审核的新发现 + 静态池」同源算法；三选仍走原逻辑
+  try {
+    payload.board = await boardWithDiscoveries(dateInput)
+  } catch (e) {
+    console.error('[daily] 新发现注入失败，回退静态清单:', e.message)
+  }
   const date = payload.date
   // 防护：日期非法（如上游时钟异常）绝不能污染推荐表
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
@@ -229,6 +236,7 @@ let lastDay = ''
 export function startDailyClock() {
   if (clockStarted) return
   clockStarted = true
+  startDiscoverClock()
   setInterval(() => {
     const now = new Date()
     const day = ymd(now)
