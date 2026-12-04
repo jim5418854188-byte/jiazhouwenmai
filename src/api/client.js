@@ -119,6 +119,7 @@ export const reviews = {
 // 每日更新：云端每日三选 + 官方动态（列表接口异常一律回退本地，不阻塞页面）
 export const daily = {
   picks: (date) => api.get(`/api/daily-picks${date ? `?date=${date}` : ''}`),
+  board: (date) => api.get(`/api/daily-board${date ? `?date=${date}` : ''}`),
   news: (limit = 6) => api.get(`/api/daily-news?limit=${limit}`),
 }
 // 社区治理（管理员）：评论隐藏 / 举报处理

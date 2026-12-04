@@ -1,5 +1,5 @@
 // ⚠️ 自动生成（node scripts/sync-server-daily.mjs），勿手改。
-// 数据或算法更新后重跑该脚本。来源：src/utils/dailyPicks.js
+// 数据或算法更新后重跑该脚本。来源：src/utils/dailyPicks.js + dailyBoard.js
 // src/data/scenic.json
 var scenic_default = [
   {
@@ -4305,7 +4305,2536 @@ function tomorrowHint(dateInput = /* @__PURE__ */ new Date()) {
   const next = dailyPicks(d);
   return [next.picks.scenic?.name, next.picks.food?.name, next.picks.route?.name].filter(Boolean).join(" \xB7 ");
 }
+
+// src/data/plan-spots.json
+var plan_spots_default = [
+  {
+    id: "ps-yepopo",
+    name: "\u53F6\u5A46\u5A46\u94B5\u94B5\u9E21\uFF08\u603B\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 41 \u53F7",
+    kind: "\u5403",
+    category: "\u94B5\u94B5\u9E21",
+    desc: "\u56DB\u5473\u6C64\u5E95\u5F00\u521B\u8005\uFF0C\u4ECE\u56DB\u5341\u5E74\u524D\u6311\u6241\u62C5\u5356\u54CD\u76AE\u8D77\u5BB6\uFF0C\u5982\u4ECA\u5927\u5E97\u996D\u70B9\u4F9D\u65E7\u7206\u6EE1\u3002",
+    tags: [
+      "\u94B5\u94B5\u9E21",
+      "\u7EA2\u6CB9",
+      "\u85E4\u6912",
+      "\u6392\u961F",
+      "\u7F51\u7EA2",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u672C\u5730\u8001\u5473",
+      "\u8FA3"
+    ],
+    slots: [
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 45,
+    budget: 45,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @Jasmine\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u996D\u70B9\u6392\u961F\uFF0C\u5EFA\u8BAE\u9519\u5CF0\uFF1B\u7EA2\u6CB9\u4E0E\u85E4\u6912\u53EF\u5404\u6765\u4E00\u4EFD",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiliuniang",
+    name: "\u738B\u6D69\u513F\u7EAA\u516D\u5B43\u751C\u76AE\u9E2D",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 98 \u53F7",
+    kind: "\u5403",
+    category: "\u751C\u76AE\u9E2D",
+    desc: "\u56DB\u5341\u591A\u5E74\u524D\u4ECE\u738B\u6D69\u513F\u8857\u8D77\u5BB6\uFF0C\u76AE\u53EF\u62C9\u4E1D\u3001\u9187\u9999\u5E26\u56DE\u751C\uFF0C\u4E0E\u8D75\u9E2D\u5B50\u95E8\u6328\u95E8\u3002",
+    tags: [
+      "\u751C\u76AE\u9E2D",
+      "\u4F34\u624B\u793C",
+      "\u7F51\u7EA2",
+      "\u6392\u961F",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u6253\u5305"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 25,
+    budget: 35,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u6D0B\u6D0B\u6D0B\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u9002\u5408\u6253\u5305\u5E26\u8D70\uFF1B\u53EF\u771F\u7A7A\u5C01\u88C5",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhaoyazi",
+    name: "\u8D75\u9E2D\u5B50\u751C\u76AE\u9E2D",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 96 \u53F7",
+    kind: "\u5403",
+    category: "\u751C\u76AE\u9E2D",
+    desc: "1939 \u5E74\u8D77\u5BB6\u4E8E\u4E94\u901A\u6865\u76D0\u5E2E\u7801\u5934\uFF0C\u9999\u3001\u9165\u3001\u8106\u662F\u62DB\u724C\u7279\u70B9\u3002",
+    tags: [
+      "\u751C\u76AE\u9E2D",
+      "\u4F34\u624B\u793C",
+      "\u8001\u5B57\u53F7",
+      "\u6253\u5305",
+      "\u7B2C\u4E00\u6B21\u6765"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 25,
+    budget: 35,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\xB7\u8001\u5B57\u53F7\u6253\u5361",
+    openHint: "\u4E0E\u7EAA\u516D\u5B43\u95E8\u6328\u95E8\uFF0C\u53EF\u4E8C\u9009\u4E00\u4E0D\u5FC5\u90FD\u6392",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-leisiniang",
+    name: "\u96F7\u56DB\u5B43\u86CB\u70D8\u7CD5",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 47 \u53F7",
+    kind: "\u5403",
+    category: "\u86CB\u70D8\u7CD5",
+    desc: "\u62DB\u724C\u4E09\u725B\u86CB\u70D8\u7CD5\uFF0C\u9762\u76AE\u677E\u8F6F\u52B2\u9053\uFF0C\u914D\u4E09\u79CD\u725B\u8089\uFF0C\u4E00\u53E3\u4E0B\u53BB\u6EE1\u6EE1\u7684\u6599\u3002",
+    tags: [
+      "\u86CB\u70D8\u7CD5",
+      "\u5C0F\u5403",
+      "\u751C\u54B8",
+      "\u7F51\u7EA2",
+      "\u51FA\u7247",
+      "\u4FBF\u5B9C",
+      "\u5E26\u8D70\u5403"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon"
+    ],
+    minutes: 15,
+    budget: 12,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u5C0F\u7199\u7199\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u73B0\u505A\u9700\u7B49\uFF0C\u9002\u5408\u8FB9\u8D70\u8FB9\u5403",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhao-bingfen",
+    name: "\u8D75\u8BB0\u539F\u521B\u4E09\u9C9C\u51B0\u7C89",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 151 \u53F7",
+    kind: "\u5403",
+    category: "\u51B0\u7C89",
+    desc: "\u4E09\u9C9C\u51B0\u7C89\u4EE5\u5C0F\u6C64\u5706\u3001\u91AA\u7CDF\u3001\u94F6\u8033\u642D\u914D\uFF0C\u5E97\u5185\u8FD8\u6709\u897F\u7C73\u9732\u3001\u602A\u5473\u571F\u8C46\u3002",
+    tags: [
+      "\u51B0\u7C89",
+      "\u751C\u54C1",
+      "\u89E3\u8FA3",
+      "\u4FBF\u5B9C",
+      "\u590F\u5929",
+      "\u51FA\u7247"
+    ],
+    slots: [
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 20,
+    budget: 15,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u5E26\u5C3E\u5DF4\u7684\u6052\u661F\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u5403\u5B8C\u8FA3\u53E3\u6765\u4E00\u7897\u6700\u8212\u670D",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-baohuayuan",
+    name: "\u5B9D\u534E\u56ED\u767E\u5E74\u8001\u5B57\u53F7\u70E7\u9EA6",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 140 \u53F7",
+    kind: "\u5403",
+    category: "\u70E7\u9EA6",
+    desc: "\u624B\u5DE5\u73B0\u5305\u70E7\u9EA6\uFF0C\u914D\u9E21\u8089\u6D77\u5E26\u6C64\uFF1B\u53E6\u6709\u94F6\u4E1D\u7EC6\u9762\u3001\u73CD\u73E0\u5706\u7B49\u5C0F\u5403\u3002",
+    tags: [
+      "\u70E7\u9EA6",
+      "\u65E9\u9910",
+      "\u8001\u5B57\u53F7",
+      "\u672C\u5730\u4EBA",
+      "\u6C64",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "morning",
+      "noon"
+    ],
+    minutes: 30,
+    budget: 20,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u65E0\u5FE7\u65E0\u86511978\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u8D81\u70ED\u5403\u6700\u597D",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-haihuiyuan",
+    name: "\u5609\u5DDE\u6D77\u6C47\u6E90\u8001\u70E7\u9EA6\u5E97",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 120 \u53F7",
+    kind: "\u5403",
+    category: "\u70E7\u9EA6",
+    desc: "\u7EB8\u76AE\u7EAF\u8089\u70E7\u9EA6\uFF0C\u590D\u53E4\u8001\u53E3\u5473\uFF0C\u521A\u51FA\u7089\u65F6\u6700\u9999\u3002",
+    tags: [
+      "\u70E7\u9EA6",
+      "\u65E9\u9910",
+      "\u8001\u5B57\u53F7",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "morning",
+      "noon"
+    ],
+    minutes: 30,
+    budget: 20,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u4E4B\u7136\u4E0D\u662F\u5B5C\u7136\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u73B0\u84B8\u9700\u7B49\u4E00\u7B3C",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhushi-doufunao",
+    name: "\u725B\u534E\u795D\u6C0F\u8C46\u8150\u8111\uFF08\u4E1C\u5927\u8857\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 93 \u53F7",
+    kind: "\u5403",
+    category: "\u8C46\u8150\u8111",
+    desc: "\u725B\u8089\u4E0E\u80A5\u80A0\u8C46\u8150\u8111\u914D\u6599\u4E30\u5BCC\u3001\u5206\u91CF\u8DB3\uFF0C\u662F\u725B\u534E\u6D3E\u8C46\u8150\u8111\u4EE3\u8868\u3002",
+    tags: [
+      "\u8C46\u8150\u8111",
+      "\u65E9\u9910",
+      "\u8FA3",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u8001\u5B57\u53F7"
+    ],
+    slots: [
+      "morning",
+      "noon"
+    ],
+    minutes: 25,
+    budget: 15,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u5A49\u5A49\u54AF\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u9ED8\u8BA4\u5E26\u8FA3\uFF0C\u4E0D\u5403\u8FA3\u8981\u63D0\u524D\u8BF4",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-dangdang",
+    name: "\u94DB\u94DB\u9762\u9986",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 155 \u53F7\u20141",
+    kind: "\u5403",
+    category: "\u9762\u9986",
+    desc: "\u6CE1\u6912\u8E44\u82B1\u9762\u88AB\u7F51\u53CB\u79F0\u4E3A\u300C\u9519\u8FC7\u8981\u62CD\u5927\u817F\u300D\uFF0C\u53CC\u6253\u9762\u4E5F\u662F\u7279\u8272\u3002",
+    tags: [
+      "\u9762",
+      "\u9178\u8FA3",
+      "\u5E02\u4E95",
+      "\u4FBF\u5B9C",
+      "\u672C\u5730\u4EBA"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "evening"
+    ],
+    minutes: 30,
+    budget: 18,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u5927\u5927\u5927\u5927\u8C61\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u53E3\u5473\u504F\u9178\u8FA3",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-pangdaniang",
+    name: "\u80D6\u5927\u5A18\u9762\u9986",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 45 \u53F7",
+    kind: "\u5403",
+    category: "\u9762\u9986",
+    desc: "\u4E1C\u5927\u8857\u7F51\u7EA2\u5E97\u91CC\u6700\u6734\u7D20\u7684\u4E00\u95F4\uFF0C\u6241\u7C97\u624B\u5DE5\u9762\u6709\u56BC\u52B2\uFF0C\u7EA2\u6C64\u9762\u3001\u7EA2\u6CB9\u6284\u624B\u90FD\u503C\u5F97\u70B9\u3002",
+    tags: [
+      "\u9762",
+      "\u6284\u624B",
+      "\u5E02\u4E95",
+      "\u4FBF\u5B9C",
+      "\u71AC\u591C\u515A"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "evening"
+    ],
+    minutes: 30,
+    budget: 18,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u65B0\u4E50\u5C71\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u8425\u4E1A\u5230\u8F83\u665A\uFF0C\u9002\u5408\u591C\u5BB5",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhoujirou",
+    name: "\u5468\u9E21\u8089\xB7\u94B5\u94B5\u9E21\uFF08\u4E1C\u5927\u8857\u603B\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 66 \u53F7",
+    kind: "\u5403",
+    category: "\u94B5\u94B5\u9E21",
+    desc: "\u96D5\u82B1\u6728\u7A97\u8001\u5B85\u91CC\u7684\u94B5\u94B5\u9E21\uFF0C\u4E94\u9999\u6C64\u5E95\u914D\u4E00\u7897\u7EF5\u7EF5\u51B0\uFF0C\u590D\u53E4\u6587\u827A\u8303\u3002",
+    tags: [
+      "\u94B5\u94B5\u9E21",
+      "\u53E4\u5EFA\u7B51",
+      "\u51FA\u7247",
+      "\u62CD\u7167",
+      "\u7F51\u7EA2",
+      "\u6587\u827A"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 45,
+    budget: 40,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5468\u9E21\u8089\u798F\u5229\u541B\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u8001\u5B85\u7A7A\u95F4\u9002\u5408\u62CD\u7167\uFF0C\u996D\u70B9\u4EBA\u591A",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-wangerniang",
+    name: "\u738B\u4E8C\u5B43\u8001\u5B57\u53F7\u94B5\u94B5\u9E21",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857 73 \u53F7",
+    kind: "\u5403",
+    category: "\u94B5\u94B5\u9E21",
+    desc: "\u4E09\u5341\u591A\u5E74\u8001\u5E97\uFF0C\u85E4\u6912\u5165\u5473\u3001\u7EA2\u6CB9\u56DE\u53E3\u8FA3\u4E2D\u5E26\u751C\uFF0C\u5364\u5473\u548C\u9E21\u6C64\u9762\u4E5F\u53D7\u6B22\u8FCE\u3002",
+    tags: [
+      "\u94B5\u94B5\u9E21",
+      "\u8001\u5B57\u53F7",
+      "\u672C\u5730\u4EBA",
+      "\u8FA3",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 40,
+    budget: 35,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u971C\u7CD6\u8349\u8393\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u53E3\u5473\u504F\u8FA3",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-youji",
+    name: "\u6E38\u8BB0\u80A5\u80A0\u5E02\u4E95\u5DDD\u83DC",
+    county: "shizhong",
+    area: "\u7BB1\u7BB1\u8857 161 \u53F7",
+    kind: "\u5403",
+    category: "\u5DDD\u83DC",
+    desc: "\u59CB\u4E8E 1855 \u5E74\u7684\u767E\u5E74\u8001\u5E97\uFF0C\u8106\u81CA\u8840\u65FA\u914D\u7C73\u996D\u662F\u4E00\u7EDD\u3002",
+    tags: [
+      "\u80A5\u80A0",
+      "\u5DDD\u83DC",
+      "\u767E\u5E74\u8001\u5E97",
+      "\u672C\u5730\u4EBA",
+      "\u6B63\u9910",
+      "\u8FA3"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 60,
+    budget: 55,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @Sherry\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u6B63\u9910\u91CF\u8F83\u5927\uFF0C\u9002\u5408\u4E24\u4E09\u4EBA\u5206",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-guiding",
+    name: "\u6842\u4E0B\u7684\u51B0",
+    county: "shizhong",
+    area: "\u7BB1\u7BB1\u8857 95 \u53F7",
+    kind: "\u5403",
+    category: "\u751C\u54C1",
+    desc: "\u5DF7\u5B50\u91CC\u7684\u683C\u8C03\u5C0F\u5E97\uFF0C\u6842\u4E0B\u96EA\u82B1\u51B0\u4E0A\u5C42\u6DCB\u5976\u971C\uFF0C\u5E95\u4E0B\u85CF\u6842\u82B1\u51BB\u4E0E\u51B0\u6DC7\u6DCB\u3002",
+    tags: [
+      "\u751C\u54C1",
+      "\u96EA\u82B1\u51B0",
+      "\u51FA\u7247",
+      "\u62CD\u7167",
+      "\u7F51\u7EA2",
+      "\u6587\u827A",
+      "\u5496\u5561\u611F"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 40,
+    budget: 35,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u5FEB\u4E50\u5012\u5356\u673A\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u5728\u5C0F\u5DF7\u91CC\uFF0C\u7559\u610F\u95E8\u724C",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-dongjia",
+    name: "\u8463\u5BB6\u4FCF\u82B1\u751F",
+    county: "shizhong",
+    area: "\u7BB1\u7BB1\u8857 145 \u53F7",
+    kind: "\u4E70",
+    category: "\u571F\u7279\u4EA7",
+    desc: "\u9A7B\u624E\u7BB1\u7BB1\u8857\u7684\u8001\u5F0F\u5E72\u8D27\u94FA\uFF0C\u9C7C\u76AE\u82B1\u751F\u3001\u8106\u76AE\u82B1\u751F\u3001\u9EBB\u8FA3\u82B1\u751F\u662F\u62DB\u724C\u3002",
+    tags: [
+      "\u4F34\u624B\u793C",
+      "\u571F\u7279\u4EA7",
+      "\u4FBF\u5B9C",
+      "\u6253\u5305",
+      "\u5E02\u4E95"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 15,
+    budget: 25,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u65B0\u59B9\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u9002\u5408\u5E26\u56DE\u5BB6",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-mingyan",
+    name: "\u660E\u7131\u9ED1\u8C46\u82B1\u4E2D\u9910\u9986",
+    county: "shizhong",
+    area: "\u7BB1\u7BB1\u8857 115 \u53F7",
+    kind: "\u5403",
+    category: "\u5DDD\u83DC",
+    desc: "\u540E\u53A8\u4E34\u8857\u53EF\u89C1\u3001\u73B0\u70B9\u73B0\u7092\uFF0C\u9ED1\u8C46\u82B1\u5FC5\u70B9\uFF0C\u8E44\u82B1\u6C64\u6570\u91CF\u6709\u9650\u3002",
+    tags: [
+      "\u8C46\u82B1",
+      "\u5BB6\u5E38\u83DC",
+      "\u6B63\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u5E02\u4E95"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 55,
+    budget: 45,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u65B0\u59B9\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u8E44\u82B1\u6C64\u53BB\u8FDF\u4E86\u5C31\u6CA1\u6709",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhenglong",
+    name: "\u84B8\u7B3C\u9999\u8F6F\u70E7\u9C7C",
+    county: "shizhong",
+    area: "\u7BB1\u7BB1\u8857 109 \u53F7",
+    kind: "\u5403",
+    category: "\u5DDD\u83DC",
+    desc: "\u672C\u5730\u4EBA\u5E38\u53BB\u7684\u8857\u8FB9\u5C0F\u5E97\uFF0C\u85FF\u9999\u5473\u8F6F\u70E7\u9C7C\u662F\u62DB\u724C\uFF0C\u4EF7\u683C\u5B9E\u60E0\u3002",
+    tags: [
+      "\u9C7C",
+      "\u5BB6\u5E38\u83DC",
+      "\u6B63\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 55,
+    budget: 45,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u65B0\u59B9\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u4E0A\u83DC\u5FEB",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-yilaoba",
+    name: "\u6613\u8001\u516B\u8DF7\u811A\u725B\u8089",
+    county: "shizhong",
+    area: "\u8F83\u573A\u575D 100 \u53F7",
+    kind: "\u5403",
+    category: "\u8DF7\u811A\u725B\u8089",
+    desc: "\u767D\u83DC\u6253\u5E95\u3001\u9AA8\u6C64\u6D53\u90C1\uFF0C\u725B\u8089\u914D\u7279\u5236\u5E72\u789F\uFF0C\u8840\u65FA\u5927\u5768\u5AE9\u6ED1\u3002",
+    tags: [
+      "\u8DF7\u811A\u725B\u8089",
+      "\u6C64\u9505",
+      "\u6B63\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u8FA3",
+      "\u975E\u9057\u7F8E\u98DF"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 55,
+    budget: 50,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u96FE\u90FD\u5148\u68EE\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u5E72\u789F\u504F\u8FA3\uFF0C\u53EF\u8981\u6E05\u6DE1\u8638\u789F",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-kangquanjing",
+    name: "\u5EB7\u6CC9\u4E95",
+    county: "shizhong",
+    area: "\u8F83\u573A\u575D 175 \u53F7",
+    kind: "\u5403",
+    category: "\u751C\u54C1",
+    desc: "\u53EA\u5356\u51C9\u7CD5\u3001\u51B0\u7C89\u548C\u7EF5\u7EF5\u51B0\uFF0C\u624B\u5DE5\u7C97\u7CAE\u51C9\u7CD5\u989C\u503C\u4E0E\u5473\u9053\u90FD\u5728\u7EBF\u3002",
+    tags: [
+      "\u51C9\u7CD5",
+      "\u51B0\u7C89",
+      "\u751C\u54C1",
+      "\u51FA\u7247",
+      "\u62CD\u7167",
+      "\u89E3\u8FA3",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 25,
+    budget: 15,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u60C5\u7EEA\u5416\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u54C1\u7C7B\u5C11\u4F46\u4E13",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhulaoba",
+    name: "\u795D\u8001\u516B\u539F\u6C64\u6284\u624B",
+    county: "shizhong",
+    area: "\u8F83\u573A\u575D\u8857 62 \u53F7",
+    kind: "\u5403",
+    category: "\u6284\u624B",
+    desc: "\u5F00\u5728\u8F83\u573A\u575D\u4E8C\u5341\u591A\u5E74\uFF0C\u662F\u8BB8\u591A\u8001\u57CE\u533A\u4EBA\u7684\u5171\u540C\u8BB0\u5FC6\uFF0C\u9762\u6761\u4E5F\u4E0D\u9519\u3002",
+    tags: [
+      "\u6284\u624B",
+      "\u9762",
+      "\u65E9\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u5E02\u4E95"
+    ],
+    slots: [
+      "morning",
+      "noon"
+    ],
+    minutes: 30,
+    budget: 18,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5927\u4F17\u70B9\u8BC4\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u65E9\u9910\u65F6\u6BB5\u6700\u8212\u670D",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-huangsihai",
+    name: "\u9EC4\u6CD7\u6D77\xB7\u9EC4\u9E21\u8089\u94B5\u94B5\u9E21",
+    county: "shizhong",
+    area: "\u6EE8\u6C5F\u8DEF\u5357\u6BB5 208 \u53F7",
+    kind: "\u5403",
+    category: "\u94B5\u94B5\u9E21",
+    desc: "\u7EA2\u6CB9\u51C9\u62CC\u9E21\u8089\u52A0\u8D21\u83DC\uFF0C\u94B5\u94B5\u9E21\u6709\u85E4\u6912\u4E0E\u7EA2\u6CB9\u4E24\u79CD\u53E3\u5473\u3002",
+    tags: [
+      "\u94B5\u94B5\u9E21",
+      "\u51C9\u62CC\u9E21",
+      "\u8FA3",
+      "\u6B63\u9910",
+      "\u4E34\u6C5F"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 50,
+    budget: 45,
+    tier: "official",
+    heat: "\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u9065\u963F\u9065\uFF08\u4E50\u5C71\u6587\u65C5\u5C40\u6574\u7406\uFF09",
+    openHint: "\u7EA2\u6CB9\u504F\u9999\u8FA3",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-diba",
+    name: "\u68E3\u7238\u6CB9\u70B8",
+    county: "shizhong",
+    area: "\u5F20\u516C\u6865\u597D\u5403\u8857",
+    kind: "\u5403",
+    category: "\u6CB9\u70B8\u4E32\u4E32",
+    desc: "\u5F20\u516C\u6865\u591C\u5BB5\u5730\u6807\uFF0C\u56E0\u660E\u661F\u6548\u5E94\u6210\u4E3A\u4E0D\u5C11\u5E74\u8F7B\u4EBA\u7B2C\u4E00\u7AD9\u3002",
+    tags: [
+      "\u6CB9\u70B8",
+      "\u591C\u5BB5",
+      "\u7F51\u7EA2",
+      "\u6253\u5361",
+      "\u8FA3",
+      "\u70ED\u95F9",
+      "\u670B\u53CB\u805A\u4F1A"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 50,
+    budget: 40,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u7F8E\u98DF\u8857\u63A8\u8350\xB7\u6E38\u5BA2\u6253\u5361\u70ED",
+    openHint: "\u665A\u4E0A\u4EBA\u6700\u591A\uFF0C\u6CE8\u610F\u6392\u961F",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-xiaodou",
+    name: "\u5C0F\u8C46\u6D77\u68E0",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF / \u53EE\u549A\u8857",
+    kind: "\u5403",
+    category: "\u5C0F\u5403",
+    desc: "\u7FFB\u7802\u7EA2\u7CD6\u51C9\u7CD5\u3001\u86CB\u51B2\u8C46\u8150\u8111\u7B49\u672C\u5730\u5C0F\u5403\uFF0C\u4E50\u5C71\u65B0\u95FB\u7F51\u5217\u4E3A\u5609\u5174\u8DEF\u4E0E\u53EE\u549A\u8857\u63A8\u8350\u597D\u5E97\u3002",
+    tags: [
+      "\u51C9\u7CD5",
+      "\u8C46\u8150\u8111",
+      "\u751C\u54C1",
+      "\u5C0F\u5403",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u51FA\u7247"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 30,
+    budget: 20,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u7F8E\u98DF\u8857\u63A8\u8350",
+    openHint: "\u591A\u5BB6\u95E8\u5E97\uFF0C\u6309\u5F53\u5929\u52A8\u7EBF\u9009\u8FD1\u7684",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-fengsiniang",
+    name: "\u51AF\u56DB\u5B43\u8DF7\u811A\u725B\u8089",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF",
+    kind: "\u5403",
+    category: "\u8DF7\u811A\u725B\u8089",
+    desc: "\u5609\u5174\u8DEF\u4EE3\u8868\u5E97\u94FA\uFF0C\u672C\u5730\u4EBA\u9752\u7750\uFF0C\u6027\u4EF7\u6BD4\u9AD8\u3002",
+    tags: [
+      "\u8DF7\u811A\u725B\u8089",
+      "\u6C64\u9505",
+      "\u6B63\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u975E\u9057\u7F8E\u98DF",
+      "\u9AD8\u94C1\u7AD9\u8FD1"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 55,
+    budget: 50,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u7F8E\u98DF\u8857\u63A8\u8350",
+    openHint: "\u79BB\u9AD8\u94C1\u7AD9\u8FD1\uFF0C\u9002\u5408\u4E0B\u8F66\u7B2C\u4E00\u987F",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-ermei",
+    name: "\u4E8C\u59B9\u6CB9\u70B8",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF",
+    kind: "\u5403",
+    category: "\u6CB9\u70B8\u4E32\u4E32",
+    desc: "\u5609\u5174\u8DEF\u4EBA\u6C14\u6CB9\u70B8\u5E97\uFF0C\u4E0E\u4E00\u4F17\u5C0F\u5403\u5E97\u8FDE\u6210\u4E00\u7247\u3002",
+    tags: [
+      "\u6CB9\u70B8",
+      "\u591C\u5BB5",
+      "\u8FA3",
+      "\u70ED\u95F9",
+      "\u670B\u53CB\u805A\u4F1A",
+      "\u672C\u5730\u4EBA"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 50,
+    budget: 40,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u7F8E\u98DF\u8857\u63A8\u8350",
+    openHint: "\u9002\u5408\u591A\u4EBA\u5206\u7740\u70B9",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-chuanxiangmei",
+    name: "\u4E32\u9999\u59B9\u82B1\u5F0F\u51B0\u7C89\xB7\u94B5\u94B5\u9E21",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF",
+    kind: "\u5403",
+    category: "\u751C\u54C1",
+    desc: "\u82B1\u5F0F\u51B0\u7C89\u914D\u94B5\u94B5\u9E21\uFF0C\u751C\u8FA3\u4EA4\u66FF\u662F\u5609\u5174\u8DEF\u5E38\u89C1\u5403\u6CD5\u3002",
+    tags: [
+      "\u51B0\u7C89",
+      "\u94B5\u94B5\u9E21",
+      "\u751C\u54C1",
+      "\u51FA\u7247",
+      "\u89E3\u8FA3",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 35,
+    budget: 25,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u7F8E\u98DF\u8857\u63A8\u8350",
+    openHint: "\u5403\u5B8C\u8FA3\u53E3\u70B9\u51B0\u7C89",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-yipopo",
+    name: "\u6613\u5A46\u5A46\u94B5\u94B5\u9E21",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF 433 \u53F7",
+    kind: "\u5403",
+    category: "\u94B5\u94B5\u9E21",
+    desc: "\u9E21\u6C64\u6253\u5E95\u7EA2\u6CB9\uFF0C\u51CC\u6668\u4F9D\u65E7\u98D8\u9999\uFF0C\u88AB\u79F0\u4F5C\u9AD8\u94C1\u515A\u7684\u6DF1\u591C\u98DF\u5802\u3002",
+    tags: [
+      "\u94B5\u94B5\u9E21",
+      "\u591C\u5BB5",
+      "\u8FA3",
+      "\u9AD8\u94C1\u7AD9\u8FD1",
+      "\u6DF1\u591C",
+      "\u672C\u5730\u4EBA"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 45,
+    budget: 40,
+    tier: "media",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u5609\u5174\u8DEF\u6DF1\u591C\u98DF\u5802",
+    openHint: "\u5F00\u5230\u5F88\u665A\uFF0C\u8D76\u665A\u8F66\u53EF\u5B89\u6392",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7675393761244987955",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u53E4\u57CE\u7F8E\u98DF\u4F53\u9A8C\u6E38\uFF1A\u94BB\u8FDB\u8857\u5DF7\uFF0C\u5403\u900F\u4E50\u5C71\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-chenlaosan",
+    name: "\u9648\u8001\u4E09\u8DF7\u811A\u725B\u8089",
+    county: "shizhong",
+    area: "\u4E0A\u4E2D\u987A / \u987A\u57CE\u8857",
+    kind: "\u5403",
+    category: "\u8DF7\u811A\u725B\u8089",
+    desc: "\u4E0A\u4E2D\u987A\u4E0E\u987A\u57CE\u8857\u6E05\u5355\u91CC\u7684\u5E38\u5BA2\uFF0C\u9002\u5408\u901B\u53E4\u8857\u65F6\u5750\u4E0B\u5403\u4E00\u9505\u3002",
+    tags: [
+      "\u8DF7\u811A\u725B\u8089",
+      "\u6C64\u9505",
+      "\u6B63\u9910",
+      "\u53E4\u8857",
+      "\u975E\u9057\u7F8E\u98DF",
+      "\u7B2C\u4E00\u6B21\u6765"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 55,
+    budget: 50,
+    tier: "media",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u8857\u5DF7\u5BFB\u5473\u300D\u73A9\u6CD5\u63A8\u8350",
+    openHint: "\u987A\u57CE\u8857\u6BD4\u4E0A\u4E2D\u987A\u5B89\u9759",
+    effort: "\u8F7B\u677E",
+    source: "https://finance.sina.com.cn/wm/2026-11-07/doc-inixxqmw4755567.shtml",
+    sourceName: "\u65B0\u6D6A\u8D22\u7ECF\u300A\u4E50\u5C71\u6F14\u5531\u4F1A\u4E13\u5C5E\u798F\u5229 \xB7 \u8857\u5DF7\u5BFB\u5473\u73A9\u6CD5\u300B\uFF08\u8F6C\u8F7D\u5E02\u4E2D\u533A\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-lushi",
+    name: "\u9C81\u6C0F\u4F20\u7EDF\u7EA2\u7CD6\u997C",
+    county: "shizhong",
+    area: "\u4E0A\u4E2D\u987A / \u987A\u57CE\u8857",
+    kind: "\u5403",
+    category: "\u7CD5\u70B9",
+    desc: "\u7EA2\u7CD6\u6D41\u5FC3\uFF0C\u4E00\u53E3\u4E0B\u53BB\u5E78\u798F\u611F\u7206\u68DA\uFF0C\u901B\u53E4\u8857\u987A\u624B\u5E26\u4E00\u4E2A\u3002",
+    tags: [
+      "\u7EA2\u7CD6\u997C",
+      "\u5C0F\u5403",
+      "\u751C",
+      "\u5E26\u8D70\u5403",
+      "\u4FBF\u5B9C",
+      "\u53E4\u8857"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 15,
+    budget: 10,
+    tier: "media",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u4E0A\u4E2D\u987A\u63A8\u8350\u5E97\u94FA",
+    openHint: "\u73B0\u70E4\u8D81\u70ED\u5403",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7675393761244987955",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u53E4\u57CE\u7F8E\u98DF\u4F53\u9A8C\u6E38\uFF1A\u94BB\u8FDB\u8857\u5DF7\uFF0C\u5403\u900F\u4E50\u5C71\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-sifang",
+    name: "\u56DB\u65B9\u8C46\u8150\u5E72",
+    county: "shizhong",
+    area: "\u53EE\u549A\u8857 / \u9F13\u697C\u8857",
+    kind: "\u5403",
+    category: "\u5C0F\u5403",
+    desc: "\u5F00\u4E86\u4E09\u5341\u5E74\u7684\u5C0F\u95E8\u5E02\uFF0C\u65B9\u65B9\u6B63\u6B63\u7684\u8C46\u8150\u5E72\u662F\u4E50\u5C71\u4EBA\u4ECE\u5C0F\u5403\u5230\u5927\u7684\u5473\u9053\u3002",
+    tags: [
+      "\u8C46\u8150\u5E72",
+      "\u5C0F\u5403",
+      "\u5E02\u4E95",
+      "\u4FBF\u5B9C",
+      "\u672C\u5730\u4EBA",
+      "\u5E26\u8D70\u5403"
+    ],
+    slots: [
+      "noon",
+      "afternoon"
+    ],
+    minutes: 15,
+    budget: 10,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\u53EE\u549A\u8857\u63A8\u8350\u597D\u5E97",
+    openHint: "\u6309\u4EFD\u4E70\uFF0C\u9002\u5408\u8FB9\u901B\u8FB9\u5403",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-queji",
+    name: "\u9619\u8BB0\u6CE1\u7C91",
+    county: "shizhong",
+    area: "\u5A7A\u5AE3\u8857",
+    kind: "\u5403",
+    category: "\u7CD5\u70B9",
+    desc: "\u88AB\u7F51\u53CB\u79F0\u4E3A\u300C\u4E50\u5C71\u540D\u5B57\u8D85\u597D\u542C\u8D85\u6D6A\u6F2B\u7684\u4E00\u6761\u8857\u300D\u91CC\u7684\u672C\u5730\u65E9\u70B9\u3002",
+    tags: [
+      "\u6CE1\u7C91",
+      "\u65E9\u9910",
+      "\u7CD5\u70B9",
+      "\u5E02\u4E95",
+      "\u4FBF\u5B9C",
+      "\u6D6A\u6F2B\u8857\u5DF7",
+      "\u62CD\u7167"
+    ],
+    slots: [
+      "morning"
+    ],
+    minutes: 20,
+    budget: 10,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\xB7\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u662F\u4F69\u4F69\u9E2D",
+    openHint: "\u65E9\u4E0A\u53BB\u6700\u6709\u5473\u9053",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-gushixiang",
+    name: "\u53E4\u5E02\u9999\u8DF7\u811A\u725B\u8089",
+    county: "shizhong",
+    area: "\u82CF\u7A3D\u53E4\u9547",
+    kind: "\u5403",
+    category: "\u8DF7\u811A\u725B\u8089",
+    desc: "\u82CF\u7A3D\u662F\u8DF7\u811A\u725B\u8089\u53D1\u6E90\u5730\uFF0C\u5148\u770B\u975E\u9057\u9986\u4E86\u89E3\u6765\u5386\uFF0C\u518D\u627E\u8001\u5E97\u559D\u6C64\u5403\u8089\u3002",
+    tags: [
+      "\u8DF7\u811A\u725B\u8089",
+      "\u53E4\u9547",
+      "\u975E\u9057\u7F8E\u98DF",
+      "\u8001\u5B57\u53F7",
+      "\u6B63\u9910",
+      "\u7B2C\u4E00\u6B21\u6765"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 60,
+    budget: 55,
+    tier: "media",
+    heat: "\u5DDD\u89C2\u65B0\u95FB\u63A8\u8350\xB7\u82CF\u7A3D\u8001\u5E97\u4E4B\u4E00",
+    openHint: "\u516C\u5F00\u62A5\u9053\u5217\u51FA\u591A\u5BB6\uFF0C\u6309\u5F53\u5929\u6392\u961F\u60C5\u51B5\u9009",
+    effort: "\u8F7B\u677E",
+    source: "https://cbgc.scol.com.cn/news/7060568",
+    sourceName: "\u5DDD\u89C2\u65B0\u95FB\u300A\u62B1\u5B8C\u300C\u4F5B\u811A\u300D\u5403\u8DF7\u811A\uFF1A\u4E00\u5C01\u6765\u81EA\u4E50\u5C71\u7684\u901B\u5403\u9080\u8BF7\u51FD\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-shangzhongshun",
+    name: "\u4E0A\u4E2D\u987A\u7279\u8272\u8857\u533A",
+    county: "shizhong",
+    area: "\u4E0A\u4E2D\u987A \xB7 \u540E\u6CB3\u8857",
+    kind: "\u901B",
+    category: "\u53E4\u8857",
+    desc: "\u767E\u5E74\u8001\u8857\uFF0C\u53E4\u5F0F\u5EFA\u7B51\u642D\u914D\u65B0\u6F6E\u4E1A\u6001\uFF0C\u591C\u5E55\u964D\u4E34\u540E\u53EF\u8FDC\u773A\u7761\u4F5B\u3001\u770B\u4E09\u6C5F\u591C\u666F\u3002",
+    tags: [
+      "\u53E4\u8857",
+      "\u591C\u666F",
+      "\u62CD\u7167",
+      "\u6C49\u670D",
+      "\u65D7\u888D",
+      "\u6587\u521B",
+      "\u5496\u5561",
+      "\u5E02\u4E95",
+      "\u514D\u8D39",
+      "Citywalk",
+      "\u7B2C\u4E00\u6B21\u6765"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u56DB\u5DDD\u53D1\u5E03\xB7\u56FE\u6E90\u4E50\u5C71\u6587\u65C5\u300C\u9002\u5408\u6C11\u56FD\u98CE\uFF0F\u65D7\u888D\u300D",
+    openHint: "\u5E02\u4E95\u5DF7\u3001\u4E5D\u9F99\u5DF7\u66F4\u51FA\u7247\uFF1B\u96E8\u5929\u77F3\u677F\u8DEF\u9632\u6ED1",
+    effort: "\u9002\u4E2D",
+    source: "https://appweb.scpublic.cn/news/wx/detail?newsid=857873",
+    sourceName: "\u56DB\u5DDD\u53D1\u5E03\u300A\u4E24\u5929\u4E00\u591C\u7684\u4E50\u5C71\u4E4B\u65C5\u600E\u4E48\u5B89\u6392\uFF1F\u300B\uFF08\u56FE\u6E90\uFF1A\u4E50\u5C71\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zhanggongqiao",
+    name: "\u5F20\u516C\u6865\u597D\u5403\u8857",
+    county: "shizhong",
+    area: "\u5F20\u516C\u6865",
+    kind: "\u901B",
+    category: "\u591C\u5E02",
+    desc: "\u957F\u4E0D\u8FC7\u767E\u4E08\uFF0C\u904D\u5E03\u4E0A\u767E\u5BB6\u5C0F\u5403\uFF0C\u591C\u5E55\u964D\u4E34\u540E\u4E00\u8857\u70DF\u706B\u3002",
+    tags: [
+      "\u591C\u5E02",
+      "\u591C\u5BB5",
+      "\u6CB9\u70B8",
+      "\u70ED\u95F9",
+      "\u62CD\u7167",
+      "\u514D\u8D39",
+      "\u670B\u53CB\u805A\u4F1A",
+      "\u70DF\u706B\u6C14"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 75,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u53E4\u57CE\u6F2B\u6B65\u4F53\u9A8C\u6E38\u300D\u7AD9\u70B9",
+    openHint: "\u4EBA\u591A\uFF0C\u4FDD\u7BA1\u597D\u968F\u8EAB\u7269\u54C1",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MzI1MzU3MjY0NA==&mid=2247583826&idx=1&sn=9f9902571c2f70d0cb4bd529bdc9a674&chksm=e81921b9fe35618ea77505098bf52750702d36ec28da68c8c51ce1dbd738d6a0e8710cb44cfc#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u5316\u4F53\u80B2\u548C\u65C5\u6E38\u5C40\u300A\u5E02\u4E2D\u533A 3 \u6761\u5468\u672B\u7CBE\u54C1\u7EBF\u8DEF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiaxinglu",
+    name: "\u5609\u5174\u8DEF\u7F8E\u98DF\u8857",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF",
+    kind: "\u901B",
+    category: "\u7F8E\u98DF\u8857",
+    desc: "\u672C\u5730\u4EBA\u9752\u7750\u7684\u4EBA\u6C14\u7F8E\u98DF\u8857\uFF0C\u9760\u8FD1\u9AD8\u94C1\u7AD9\uFF0C\u9002\u5408\u62B5\u8FBE\u7B2C\u4E00\u987F\u6216\u8FD4\u7A0B\u6700\u540E\u4E00\u987F\u3002",
+    tags: [
+      "\u7F8E\u98DF\u8857",
+      "\u672C\u5730\u4EBA",
+      "\u9AD8\u94C1\u7AD9\u8FD1",
+      "\u4FBF\u5B9C",
+      "\u591C\u5BB5",
+      "\u514D\u8D39"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 75,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5 3 \u6761\u7CBE\u54C1\u7EBF\u8DEF\u7AD9\u70B9",
+    openHint: "\u79BB\u9AD8\u94C1\u7AD9\u8FD1\uFF0C\u8D76\u8F66\u524D\u53EF\u5B89\u6392",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MzI1MzU3MjY0NA==&mid=2247583826&idx=1&sn=9f9902571c2f70d0cb4bd529bdc9a674&chksm=e81921b9fe35618ea77505098bf52750702d36ec28da68c8c51ce1dbd738d6a0e8710cb44cfc#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u5316\u4F53\u80B2\u548C\u65C5\u6E38\u5C40\u300A\u5E02\u4E2D\u533A 3 \u6761\u5468\u672B\u7CBE\u54C1\u7EBF\u8DEF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-wuyan",
+    name: "\u5A7A\u5AE3\u8857",
+    county: "shizhong",
+    area: "\u5A7A\u5AE3\u8857",
+    kind: "\u901B",
+    category: "\u8001\u8857",
+    desc: "\u88AB\u7F51\u53CB\u79F0\u4F5C\u4E50\u5C71\u540D\u5B57\u6700\u6D6A\u6F2B\u7684\u4E00\u6761\u8857\uFF0C\u5E02\u4E95\u6DF1\u5DF7\u91CC\u85CF\u7740\u672C\u5730\u4EBA\u5E38\u53BB\u7684\u5C0F\u5E97\u3002",
+    tags: [
+      "\u8001\u8857",
+      "\u62CD\u7167",
+      "\u5B89\u9759",
+      "\u5E02\u4E95",
+      "\u514D\u8D39",
+      "Citywalk",
+      "\u6D6A\u6F2B"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 45,
+    budget: 0,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\xB7\u56FE\u6E90\uFF0F\u5C0F\u7EA2\u4E66 @\u662F\u4F69\u4F69\u9E2D",
+    openHint: "\u9002\u5408\u6E05\u6668\u6216\u4E0B\u5348\u6162\u901B",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2026/07/04/2073224944440758273_share.html?t=1783130336831",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u5468\u672B\u4E0B\u73ED\u76F4\u5954\u4E50\u5C71\u4E28\u6765\u4E50\u5C71\u901B\u5403\u5403\u5403\u5403\u5403\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-dongdajie",
+    name: "\u4E1C\u5927\u8857\u7F8E\u98DF\u8857",
+    county: "shizhong",
+    area: "\u4E1C\u5927\u8857",
+    kind: "\u901B",
+    category: "\u7F8E\u98DF\u8857",
+    desc: "\u4E00\u6761\u8857\u96C6\u9F50\u94B5\u94B5\u9E21\u3001\u8DF7\u811A\u725B\u8089\u3001\u70E7\u9EA6\u3001\u751C\u76AE\u9E2D\u3001\u86CB\u70D8\u7CD5\uFF0C\u9002\u5408\u300C\u626B\u8857\u5F0F\u300D\u5403\u6CD5\u3002",
+    tags: [
+      "\u7F8E\u98DF\u8857",
+      "\u626B\u8857",
+      "\u5C0F\u5403",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u514D\u8D39",
+      "\u6392\u961F",
+      "\u8001\u5B57\u53F7"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\u5C40\u9010\u5E97\u6E05\u5355\u6240\u5728\u8857\u533A",
+    openHint: "\u4E00\u8857\u5403\u592A\u591A\u5BB9\u6613\u6491\uFF0C\u5EFA\u8BAE\u5206\u4E24\u4E09\u7AD9",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650544659&idx=1&sn=a83ea323f77c9402ec8eeb2487d972df&chksm=bf616c206cd7f9fca7153fcd6a2ba295f6c8581a38465d02fd91c6d1ac7e2ba1bbeeeecb472f#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E00\u5230\u996D\u70B9\u5C31\u6392\u961F\uFF01\u6DF1\u85CF\u5728 gai \u5934\u5DF7\u5C3E\u7684\u4E50\u5C71\u7F8E\u98DF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-xiaogongzui",
+    name: "\u8096\u516C\u5634\u57CE\u5E02\u9633\u53F0",
+    county: "shizhong",
+    area: "\u8096\u516C\u5634\u5E7F\u573A",
+    kind: "\u62CD",
+    category: "\u6C5F\u666F",
+    desc: "\u5CB7\u6C5F\u3001\u9752\u8863\u6C5F\u3001\u5927\u6E21\u6CB3\u4E09\u6C5F\u6C47\u6D41\u5904\uFF0C\u9694\u6C5F\u53EF\u671B\u5927\u4F5B\u5168\u8C8C\uFF1B\u53CC\u8282\u671F\u95F4\u6709\u706F\u5149\u79C0\u3001\u5DDD\u5267\u53D8\u8138\u4E0E NPC \u5FEB\u95EA\u3002",
+    tags: [
+      "\u6C5F\u666F",
+      "\u591C\u666F",
+      "\u62CD\u7167",
+      "\u51FA\u7247",
+      "\u514D\u8D39",
+      "\u53D1\u5446",
+      "\u53D8\u8138",
+      "\u65E5\u843D",
+      "\u6162\u6E38"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 60,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u6708\u6EE1\u4E09\u6C5F\u300D\u6E38\u56ED\u4F1A\u4E3E\u529E\u5730",
+    openHint: "\u6C5F\u98CE\u5927\uFF0C\u508D\u665A\u5E26\u4EF6\u5916\u5957",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5OTY2MTM4Mw==&mid=2650993715&idx=1&sn=017c3a273ac452b5ca821d67274a6c57&chksm=bd6547afebfb2cd326ac5c156e7428c401a4234febb8f342465885bd5f2f10fa3b5e2c05c688#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u65C5\u300A\u4E2D\u79CB\u56FD\u5E86\u600E\u4E48\u73A9\uFF1F\u5E02\u4E2D\u533A\u6587\u65C5\u6D3B\u52A8\u5168\u653B\u7565\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiadingfang",
+    name: "\u5609\u5B9A\u574A",
+    county: "shizhong",
+    area: "\u9F99\u6CD3\u8DEF 1866 \u53F7",
+    kind: "\u901B",
+    category: "\u4E34\u6C5F\u53E4\u8857",
+    desc: "\u901A\u5F80\u5927\u4F5B\u666F\u533A\u7684\u4E34\u6C5F\u53E4\u8857\uFF0C\u5168\u957F 500 \u4F59\u7C73\uFF0C\u514D\u8D39\u5F00\u653E\uFF0C\u8336\u9986\u9152\u697C\u4E0E\u5C0F\u5403\u96C6\u4E2D\u3002",
+    tags: [
+      "\u53E4\u8857",
+      "\u4E34\u6C5F",
+      "\u62CD\u7167",
+      "\u8336\u9986",
+      "\u591C\u6E38",
+      "\u514D\u8D39",
+      "\u6162\u6E38",
+      "\u7B2C\u4E00\u6B21\u6765"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 75,
+    budget: 0,
+    tier: "official",
+    heat: "\u56DB\u5DDD\u53D1\u5E03\xB7\u4E50\u5C71\u5B98\u65B9\u63A8\u8350\u4E24\u65E5\u6E38\u7AD9\u70B9",
+    openHint: "\u767D\u5929\u504F\u5B89\u9759\uFF0C\u665A\u4E0A\u66F4\u6709\u6C1B\u56F4",
+    effort: "\u8F7B\u677E",
+    source: "https://appweb.scpublic.cn/news/wx/detail?newsid=857873",
+    sourceName: "\u56DB\u5DDD\u53D1\u5E03\u300A\u4E24\u5929\u4E00\u591C\u7684\u4E50\u5C71\u4E4B\u65C5\u600E\u4E48\u5B89\u6392\uFF1F\u300B\uFF08\u56FE\u6E90\uFF1A\u4E50\u5C71\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-laoxiaoding",
+    name: "\u8001\u9704\u9876",
+    county: "shizhong",
+    area: "\u6708\u54A1\u5858\u8857\u8001\u9704\u9876",
+    kind: "\u62CD",
+    category: "\u767B\u9AD8",
+    desc: "\u5317\u5468\u8D77\u4FBF\u6709\u5BAB\u89C2\u697C\u9601\uFF0C\u767B\u9876\u53EF\u4FEF\u77B0\u4E50\u5C71\u5168\u57CE\u3001\u8FDC\u671B\u5927\u4F5B\uFF0C\u514D\u8D39\u5F00\u653E\u3002",
+    tags: [
+      "\u767B\u9AD8",
+      "\u4FEF\u77B0",
+      "\u62CD\u7167",
+      "\u514D\u8D39",
+      "\u5B89\u9759",
+      "\u65E5\u843D",
+      "\u722C\u5761",
+      "Citywalk"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 60,
+    budget: 0,
+    tier: "official",
+    heat: "\u56DB\u5DDD\u53D1\u5E03\xB7\u4E50\u5C71\u5B98\u65B9\u63A8\u8350\u4E24\u65E5\u6E38\u7AD9\u70B9",
+    openHint: "\u6709\u5761\u9053\u53F0\u9636\uFF0C\u7A7F\u8212\u670D\u7684\u978B",
+    effort: "\u722C\u5761",
+    source: "https://appweb.scpublic.cn/news/wx/detail?newsid=857873",
+    sourceName: "\u56DB\u5DDD\u53D1\u5E03\u300A\u4E24\u5929\u4E00\u591C\u7684\u4E50\u5C71\u4E4B\u65C5\u600E\u4E48\u5B89\u6392\uFF1F\u300B\uFF08\u56FE\u6E90\uFF1A\u4E50\u5C71\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-wenmiao",
+    name: "\u4E50\u5C71\u6587\u5E99",
+    county: "shizhong",
+    area: "\u6708\u54A1\u5858\u8857 66 \u53F7",
+    kind: "\u5B66",
+    category: "\u6587\u5E99",
+    desc: "\u4F9D\u5C71\u800C\u5EFA\u7684\u53E4\u5EFA\u7B51\u7FA4\uFF0C\u7559\u5B58\u6B66\u5927\u897F\u8FC1\u6587\u8109\uFF1B\u8282\u5E86\u5F00\u653E\u624B\u5DE5\u6708\u997C\u3001\u56FD\u98CE\u56E2\u6247\u3001\u53E4\u98CE\u9999\u56CA DIY\u3002",
+    tags: [
+      "\u53E4\u5EFA",
+      "\u6587\u8109",
+      "\u624B\u4F5C",
+      "DIY",
+      "\u4EB2\u5B50",
+      "\u514D\u8D39",
+      "\u5B89\u9759",
+      "\u7814\u5B66"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 75,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u5E99\u8DA3\u6A2A\u751F\u300D\u624B\u4F5C\u6D3B\u52A8\u4E3E\u529E\u5730",
+    openHint: "\u624B\u4F5C\u591A\u4E3A\u8282\u5E86\u9650\u5B9A\uFF0C\u5E73\u65E5\u4EE5\u53C2\u89C2\u4E3A\u4E3B",
+    effort: "\u9002\u4E2D",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5OTY2MTM4Mw==&mid=2650993715&idx=1&sn=017c3a273ac452b5ca821d67274a6c57&chksm=bd6547afebfb2cd326ac5c156e7428c401a4234febb8f342465885bd5f2f10fa3b5e2c05c688#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u65C5\u300A\u4E2D\u79CB\u56FD\u5E86\u600E\u4E48\u73A9\uFF1F\u5E02\u4E2D\u533A\u6587\u65C5\u6D3B\u52A8\u5168\u653B\u7565\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiadingshuguan",
+    name: "\u5609\u5B9A\u4E66\u9986",
+    county: "shizhong",
+    area: "\u53EE\u549A\u8857 130 \u53F7",
+    kind: "\u5B66",
+    category: "\u4E66\u5E97",
+    desc: "\u767E\u5E74\u8001\u5EFA\u7B51\u4FEE\u65E7\u5982\u6545\uFF0C\u65E0\u9700\u9884\u7EA6\uFF0C\u901B\u7D2F\u4E86\u8FDB\u53BB\u7FFB\u51E0\u9875\u5730\u65B9\u5FD7\uFF1B\u8282\u5E86\u6709\u98DE\u82B1\u4EE4\u3001\u8BD7\u8BCD\u95EE\u7B54\u4E0E\u56FD\u98CE\u96C5\u4E50\u3002",
+    tags: [
+      "\u4E66\u5E97",
+      "\u5B89\u9759",
+      "\u514D\u8D39",
+      "\u5730\u65B9\u5FD7",
+      "\u98DE\u82B1\u4EE4",
+      "\u56FD\u98CE",
+      "\u72EC\u5904",
+      "\u6162\u6E38",
+      "\u907F\u6652"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 50,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u8BD7\u548F\u5609\u5DDE\u300D\u8BD7\u8BCD\u4F1A\u4E3E\u529E\u5730",
+    openHint: "\u8282\u5E86\u6D3B\u52A8\u6709\u65F6\u95F4\u6BB5\uFF0C\u5E73\u65E5\u4EE5\u9605\u8BFB\u4E3A\u4E3B",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5OTY2MTM4Mw==&mid=2650993715&idx=1&sn=017c3a273ac452b5ca821d67274a6c57&chksm=bd6547afebfb2cd326ac5c156e7428c401a4234febb8f342465885bd5f2f10fa3b5e2c05c688#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u65C5\u300A\u4E2D\u79CB\u56FD\u5E86\u600E\u4E48\u73A9\uFF1F\u5E02\u4E2D\u533A\u6587\u65C5\u6D3B\u52A8\u5168\u653B\u7565\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-suji-night",
+    name: "\u82CF\u7A3D\u591C\u6E38 \xB7 \u975E\u9057\u6253\u94C1\u82B1",
+    county: "shizhong",
+    area: "\u82CF\u7A3D\u53E4\u9547 \xB7 \u5CE8\u7709\u6CB3",
+    kind: "\u591C",
+    category: "\u591C\u6E38",
+    desc: "\u4EE5\u300C\u975E\u9057\u6D3B\u5316\uFF0B\u6F6E\u6D41\u8868\u8FBE\uFF0B\u6C89\u6D78\u4F53\u9A8C\u300D\u4E3A\u6838\u5FC3\u7684\u591C\u6E38\uFF0C\u52A8\u7EBF\u4ECE\u5510\u77F3\u6865\u7801\u5934\u5230\u53E4\u620F\u53F0\uFF0C\u542B\u6253\u94C1\u82B1\u3001\u6C34\u5E55\u5149\u5F71\u4E0E\u56FD\u6F6E\u6F14\u827A\u3002",
+    tags: [
+      "\u591C\u6E38",
+      "\u6253\u94C1\u82B1",
+      "\u975E\u9057",
+      "\u56FD\u6F6E",
+      "\u62CD\u7167",
+      "\u51FA\u7247",
+      "\u53E4\u9547",
+      "\u6C89\u6D78",
+      "\u670B\u53CB\u805A\u4F1A"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 120,
+    budget: 0,
+    tier: "media",
+    heat: "\u56DB\u5DDD\u7ECF\u6D4E\u7F51\u62A5\u9053\xB7\u6587\u65C5\u591C\u6E38\u65B0\u6807\u6746",
+    openHint: "\u591A\u4E3A\u8282\u5E86\u6863\u671F\uFF0C\u51FA\u53D1\u524D\u67E5\u4E3B\u529E\u65B9\u6700\u65B0\u516C\u544A",
+    effort: "\u9002\u4E2D",
+    source: "https://www.scjjrb.com/2026/05/02/99463024.html",
+    sourceName: "\u56DB\u5DDD\u7ECF\u6D4E\u7F51\u300A\u591C\u6E38\u82CF\u7A3D\u300CC \u4F4D\u300D\u51FA\u5708\uFF0C\u6210\u4E3A\u6587\u65C5\u591C\u6E38\u65B0\u6807\u6746\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiulongxiang",
+    name: "\u5E02\u4E95\u5DF7 \xB7 \u4E5D\u9F99\u5DF7",
+    county: "shizhong",
+    area: "\u4E0A\u4E2D\u987A\u7247\u533A\u5185",
+    kind: "\u62CD",
+    category: "\u8001\u5DF7",
+    desc: "\u9752\u7816\u7070\u74E6\u7684\u8001\u57CE\u5DF7\u5B50\uFF0C\u5B98\u65B9\u653B\u7565\u7279\u522B\u63D0\u5230\u9002\u5408\u642D\u914D\u6C11\u56FD\u98CE\u6216\u65D7\u888D\u3001\u914D\u4E00\u628A\u6CB9\u7EB8\u4F1E\u3002",
+    tags: [
+      "\u62CD\u7167",
+      "\u51FA\u7247",
+      "\u6C49\u670D",
+      "\u65D7\u888D",
+      "\u8001\u5DF7",
+      "\u514D\u8D39",
+      "\u5B89\u9759",
+      "\u5E02\u4E95",
+      "Citywalk"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 45,
+    budget: 0,
+    tier: "official",
+    heat: "\u56DB\u5DDD\u53D1\u5E03\xB7\u56FE\u6E90\u4E50\u5C71\u6587\u65C5\u660E\u786E\u63A8\u8350\u62CD\u7167",
+    openHint: "\u5DF7\u7A84\uFF0C\u907F\u8BA9\u5C45\u6C11",
+    effort: "\u8F7B\u677E",
+    source: "https://appweb.scpublic.cn/news/wx/detail?newsid=857873",
+    sourceName: "\u56DB\u5DDD\u53D1\u5E03\u300A\u4E24\u5929\u4E00\u591C\u7684\u4E50\u5C71\u4E4B\u65C5\u600E\u4E48\u5B89\u6392\uFF1F\u300B\uFF08\u56FE\u6E90\uFF1A\u4E50\u5C71\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-chengqiang",
+    name: "\u5609\u5DDE\u53E4\u57CE\u5899\u6842\u82B1\u697C\u6BB5",
+    county: "shizhong",
+    area: "\u6842\u82B1\u697C \xB7 \u62F1\u5BB8\u95E8",
+    kind: "\u901B",
+    category: "\u53E4\u57CE\u5899",
+    desc: "\u660E\u4EE3\u57CE\u5899\u7BAD\u579B\u4E0E\u7EA2\u7802\u5CA9\u77F3\u9636\uFF0C\u6CBF\u9014\u53EF\u8D70\u5230\u9F99\u795E\u7960\uFF0C\u542C\u8D75\u6631\u65A9\u86DF\u6CBB\u6C34\u4F20\u8BF4\u3002",
+    tags: [
+      "\u53E4\u57CE\u5899",
+      "\u6587\u53F2",
+      "\u62CD\u7167",
+      "\u514D\u8D39",
+      "\u5B89\u9759",
+      "Citywalk",
+      "\u7814\u5B66"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 60,
+    budget: 0,
+    tier: "media",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u53E4\u57CE\u6F2B\u6B65\u4F53\u9A8C\u6E38\u300D\u6CBF\u7EBF",
+    openHint: "\u53F0\u9636\u8F83\u591A",
+    effort: "\u9002\u4E2D",
+    source: "http://mp.weixin.qq.com/s?__biz=MzI1MzU3MjY0NA==&mid=2247583826&idx=1&sn=9f9902571c2f70d0cb4bd529bdc9a674&chksm=e81921b9fe35618ea77505098bf52750702d36ec28da68c8c51ce1dbd738d6a0e8710cb44cfc#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u5316\u4F53\u80B2\u548C\u65C5\u6E38\u5C40\u300A\u5E02\u4E2D\u533A 3 \u6761\u5468\u672B\u7CBE\u54C1\u7EBF\u8DEF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-lvxins",
+    name: "\u5609\u5DDE\u7EFF\u5FC3\u516C\u56ED",
+    county: "shizhong",
+    area: "\u7EFF\u5FC3\u516C\u56ED",
+    kind: "\u901B",
+    category: "\u516C\u56ED",
+    desc: "\u57CE\u5E02\u7EFF\u80BA\uFF0C\u5341\u91CC\u7EFF\u5ECA\u9002\u5408\u5F92\u6B65\u9A91\u884C\uFF0C\u5B98\u65B9 3 \u6761\u7EBF\u8DEF\u91CC\u7684\u300C\u5438\u6C27\u6563\u5FC3\u300D\u6BB5\u3002",
+    tags: [
+      "\u516C\u56ED",
+      "\u514D\u8D39",
+      "\u9A91\u884C",
+      "\u5F92\u6B65",
+      "\u5B89\u9759",
+      "\u4EB2\u5B50",
+      "\u907F\u4EBA\u6F6E",
+      "\u8FD0\u52A8"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u4E50\u4EAB\u5C71\u6C34\u6237\u5916\u6E38\u300D\u63A8\u8350",
+    openHint: "\u9762\u79EF\u5927\uFF0C\u9009\u4E00\u6BB5\u8D70\u5C31\u597D",
+    effort: "\u9002\u4E2D",
+    source: "http://mp.weixin.qq.com/s?__biz=MzI1MzU3MjY0NA==&mid=2247583826&idx=1&sn=9f9902571c2f70d0cb4bd529bdc9a674&chksm=e81921b9fe35618ea77505098bf52750702d36ec28da68c8c51ce1dbd738d6a0e8710cb44cfc#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u5316\u4F53\u80B2\u548C\u65C5\u6E38\u5C40\u300A\u5E02\u4E2D\u533A 3 \u6761\u5468\u672B\u7CBE\u54C1\u7EBF\u8DEF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-jiazhouzhangjuan",
+    name: "\u5609\u5DDE\u957F\u5377",
+    county: "shizhong",
+    area: "\u5609\u5DDE\u957F\u5377",
+    kind: "\u901B",
+    category: "\u6587\u521B\u8857\u533A",
+    desc: "\u5E02\u4E2D\u533A\u5B98\u65B9\u4E16\u9057\u7EBF\u8DEF\u91CC\u7684\u4E00\u7AD9\uFF0C\u4E0E\u5609\u5B9A\u574A\u8FDE\u6210\u4E34\u6C5F\u6F2B\u6B65\u52A8\u7EBF\uFF0C\u805A\u96C6\u672C\u5730\u98CE\u5473\u4E0E\u6587\u521B\u5C0F\u5E97\u3002",
+    tags: [
+      "\u6587\u521B",
+      "\u53E4\u8857",
+      "\u5C0F\u5403",
+      "\u62CD\u7167",
+      "\u514D\u8D39",
+      "\u4F34\u624B\u793C",
+      "\u4E34\u6C5F"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 60,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u4E16\u754C\u9057\u4EA7\u63FD\u80DC\u6E38\u300D\u7AD9\u70B9",
+    openHint: "\u4E0E\u5609\u5B9A\u574A\u53EF\u8FDE\u7740\u8D70",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MzI1MzU3MjY0NA==&mid=2247583826&idx=1&sn=9f9902571c2f70d0cb4bd529bdc9a674&chksm=e81921b9fe35618ea77505098bf52750702d36ec28da68c8c51ce1dbd738d6a0e8710cb44cfc#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u5316\u4F53\u80B2\u548C\u65C5\u6E38\u5C40\u300A\u5E02\u4E2D\u533A 3 \u6761\u5468\u672B\u7CBE\u54C1\u7EBF\u8DEF\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-dongpolou",
+    name: "\u4E1C\u5761\u697C\u300C\u5357\u5B89\u6C49\u5883\xB7\u51CC\u4E91\u5165\u68A6\u300D",
+    county: "shizhong",
+    area: "\u4E50\u5C71\u5927\u4F5B\u666F\u533A\u4E1C\u5761\u697C",
+    kind: "\u5B66",
+    category: "\u6C89\u6D78\u5C55\u6F14",
+    desc: "\u4EE5\u4E1C\u6C49\u5357\u5B89\u6587\u5316\u4E0E\u9EBB\u6D69\u5D16\u5893\u753B\u50CF\u77F3\u4E3A\u5E95\uFF0C\u6C49\u9619\u8FCE\u5BBE\u3001\u53E4\u4E50\u3001\u745E\u517D NPC\u3001\u4F20\u7EDF\u624B\u4F5C\u4E0E\u9752\u94DC\u7948\u798F\u3002",
+    tags: [
+      "\u6C49\u670D",
+      "\u56FD\u98CE",
+      "\u624B\u4F5C",
+      "\u6C89\u6D78",
+      "\u975E\u9057",
+      "\u4EB2\u5B50",
+      "\u62CD\u7167",
+      "\u51FA\u7247"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u53CC\u8282\u91CD\u70B9\u6D3B\u52A8",
+    openHint: "\u8282\u5E86\u6863\u671F\u6D3B\u52A8\uFF0C\u9700\u67E5\u6700\u65B0\u516C\u544A",
+    effort: "\u9002\u4E2D",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5OTY2MTM4Mw==&mid=2650993715&idx=1&sn=017c3a273ac452b5ca821d67274a6c57&chksm=bd6547afebfb2cd326ac5c156e7428c401a4234febb8f342465885bd5f2f10fa3b5e2c05c688#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u65C5\u300A\u4E2D\u79CB\u56FD\u5E86\u600E\u4E48\u73A9\uFF1F\u5E02\u4E2D\u533A\u6587\u65C5\u6D3B\u52A8\u5168\u653B\u7565\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-shihao",
+    name: "\u4E16\u8C6A\u5E7F\u573A\u5546\u5708",
+    county: "shizhong",
+    area: "\u4E16\u8C6A\u5E7F\u573A \xB7 \u51E4\u6D32\u8DEF",
+    kind: "\u901B",
+    category: "\u5546\u5708",
+    desc: "\u5E02\u4E2D\u533A\u5546\u5708\u4FC3\u6D88\u8D39\u8054\u52A8\u70B9\u4E4B\u4E00\uFF0C\u5468\u8FB9\u805A\u96C6\u706B\u9505\u3001\u751C\u54C1\u3001\u6CB9\u70B8\u4E0E\u5496\u5561\u5C0F\u5E97\uFF0C\u9002\u5408\u5E74\u8F7B\u4EBA\u901B\u8857\u540E\u5403\u996D\u3002",
+    tags: [
+      "\u5546\u5708",
+      "\u5E74\u8F7B\u4EBA",
+      "\u5496\u5561",
+      "\u751C\u54C1",
+      "\u591C\u5BB5",
+      "\u907F\u6652",
+      "\u907F\u96E8",
+      "\u670B\u53CB\u805A\u4F1A",
+      "\u8D2D\u7269"
+    ],
+    slots: [
+      "afternoon",
+      "evening"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u91D1\u79CB\u949C\u60E0\xB7\u5168\u57CE\u5546\u5708\u4FC3\u6D88\u8D39\u300D\u70B9\u4F4D",
+    openHint: "\u5546\u5708\u5E97\u94FA\u6D41\u52A8\u5FEB\uFF0C\u5177\u4F53\u95E8\u5E97\u4EE5\u73B0\u573A\u4E3A\u51C6",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5OTY2MTM4Mw==&mid=2650993715&idx=1&sn=017c3a273ac452b5ca821d67274a6c57&chksm=bd6547afebfb2cd326ac5c156e7428c401a4234febb8f342465885bd5f2f10fa3b5e2c05c688#rd",
+    sourceName: "\u4E50\u5C71\u5E02\u5E02\u4E2D\u533A\u6587\u65C5\u300A\u4E2D\u79CB\u56FD\u5E86\u600E\u4E48\u73A9\uFF1F\u5E02\u4E2D\u533A\u6587\u65C5\u6D3B\u52A8\u5168\u653B\u7565\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-qiaoqiaonong",
+    name: "\u8DF7\u811A\u725B\u8089\u975E\u9057\u9986",
+    county: "shizhong",
+    area: "\u82CF\u7A3D\u53E4\u9547",
+    kind: "\u5B66",
+    category: "\u975E\u9057\u9986",
+    desc: "\u5148\u4E86\u89E3\u8DF7\u811A\u725B\u8089\u7684\u524D\u4E16\u4ECA\u751F\uFF0C\u518D\u53BB\u8001\u5E97\u559D\u6C64\u5403\u8089\uFF0C\u662F\u5B98\u65B9\u300C\u8857\u5DF7\u5BFB\u5473\u300D\u73A9\u6CD5\u7684\u5F00\u573A\u3002",
+    tags: [
+      "\u975E\u9057",
+      "\u7814\u5B66",
+      "\u514D\u8D39",
+      "\u5BA4\u5185",
+      "\u907F\u6652",
+      "\u4EB2\u5B50",
+      "\u6587\u53F2"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 40,
+    budget: 0,
+    tier: "media",
+    heat: "\u5E02\u4E2D\u533A\u6587\u65C5\u300C\u8857\u5DF7\u5BFB\u5473\xB7\u5E02\u4E95\u751F\u9999\u300D\u73A9\u6CD5\u9996\u7AD9",
+    openHint: "\u4E0E\u82CF\u7A3D\u53E4\u9547\u8001\u5E97\u8FDE\u7740\u5B89\u6392\u66F4\u987A",
+    effort: "\u8F7B\u677E",
+    source: "https://finance.sina.com.cn/wm/2026-11-07/doc-inixxqmw4755567.shtml",
+    sourceName: "\u65B0\u6D6A\u8D22\u7ECF\u300A\u4E50\u5C71\u6F14\u5531\u4F1A\u4E13\u5C5E\u798F\u5229 \xB7 \u8857\u5DF7\u5BFB\u5473\u73A9\u6CD5\u300B\uFF08\u8F6C\u8F7D\u5E02\u4E2D\u533A\u6587\u65C5\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-zenganyi",
+    name: "\u66FE\u5B89\u9038\u83DC\u5E02\u706B\u9505\uFF08\u4E16\u8C6A\u5E7F\u573A\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u4E16\u8C6A\u835F \xB7 \u51E4\u6D32\u8DEF",
+    kind: "\u5403",
+    category: "\u706B\u9505",
+    desc: "\u5F00\u653E\u5F0F\u81EA\u9009\u51B0\u67DC\u3001\u79F0\u91CD\u81EA\u9009\u7684\u83DC\u5E02\u706B\u9505\uFF0C\u7F51\u53CB\u79F0 88 \u5143\u53CC\u4EBA\u9910\u5206\u91CF\u8DB3\u3002",
+    tags: [
+      "\u706B\u9505",
+      "\u5E74\u8F7B\u4EBA",
+      "\u5B66\u751F\u515A",
+      "\u7701\u94B1",
+      "\u670B\u53CB\u805A\u4F1A",
+      "\u5546\u5708",
+      "\u591C\u5BB5",
+      "\u8FA3"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 90,
+    budget: 60,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u63A2\u5E97\xB7\u5B66\u751F\u515A\u6295\u7A3F\uFF08\u4EF7\u683C\u4E0E\u8425\u4E1A\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u4EF7\u683C\u6765\u81EA\u7F51\u53CB\u6295\u7A3F\uFF0C\u975E\u672C\u7AD9\u5B9E\u6D4B",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7618429947590099497",
+    sourceName: "\u7F51\u53CB\u63A2\u5E97\u300A\u4E50\u5C71\u79C1\u85CF 88 \u5143\u5403\u5230\u6491\u7684 3 \u5BB6\u5B9D\u85CF\u5E97\u300B\uFF08\u5B66\u751F\u515A\u6295\u7A3F\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-shiguang",
+    name: "\u62FE\u5149\u751C\u54C1\u81EA\u52A9\uFF08\u4E16\u8C6A\u5E7F\u573A\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u4E16\u8C6A\u5E7F\u573A",
+    kind: "\u5403",
+    category: "\u751C\u54C1",
+    desc: "\u610F\u9762\u3001\u5C0F\u98DF\u3001\u86CB\u631E\u4E0E\u8292\u679C\u7CFB\u5217\u751C\u54C1\u81EA\u52A9\uFF0C\u7F51\u53CB\u79F0\u9002\u5408\u5973\u751F\u805A\u4F1A\u4E0E\u4E0B\u5348\u8336\u3001\u62CD\u7167\u3002",
+    tags: [
+      "\u751C\u54C1",
+      "\u81EA\u52A9",
+      "\u4E0B\u5348\u8336",
+      "\u62CD\u7167",
+      "\u51FA\u7247",
+      "\u5973\u751F\u805A\u4F1A",
+      "\u5546\u5708",
+      "\u907F\u6652"
+    ],
+    slots: [
+      "afternoon"
+    ],
+    minutes: 70,
+    budget: 45,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u63A2\u5E97\xB7\u5B66\u751F\u515A\u6295\u7A3F\uFF08\u4EF7\u683C\u4E0E\u8425\u4E1A\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u81EA\u52A9\u54C1\u7C7B\u4F1A\u53D8\uFF0C\u4EE5\u73B0\u573A\u4E3A\u51C6",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7618429947590099497",
+    sourceName: "\u7F51\u53CB\u63A2\u5E97\u300A\u4E50\u5C71\u79C1\u85CF 88 \u5143\u5403\u5230\u6491\u7684 3 \u5BB6\u5B9D\u85CF\u5E97\u300B\uFF08\u5B66\u751F\u515A\u6295\u7A3F\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-diaosi",
+    name: "\u5C4C\u4E1D\u6CB9\u70B8\uFF08\u4E50\u5C71\u4E16\u8C6A\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u51E4\u6D32\u8DEF 1761 \u53F7 1 \u697C",
+    kind: "\u5403",
+    category: "\u6CB9\u70B8\u4E32\u4E32",
+    desc: "\u7F51\u53CB\u79F0\u8425\u4E1A\u5230\u51CC\u6668\u4E94\u70B9\u3001\u5916\u6446\u53EF\u5E26\u5BA0\u7269\uFF0C\u6728\u59DC\u5B50\u98CE\u5473\u70B8\u7269\u4E0E 1L \u7279\u8C03\u996E\u54C1\u662F\u7279\u8272\u3002",
+    tags: [
+      "\u6CB9\u70B8",
+      "\u591C\u5BB5",
+      "\u6DF1\u591C",
+      "\u5BA0\u7269\u53CB\u597D",
+      "\u5E74\u8F7B\u4EBA",
+      "\u6728\u59DC\u5B50",
+      "\u5546\u5708",
+      "\u8FA3"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 60,
+    budget: 35,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u591A\u5BB6\u63A2\u5E97\u63D0\u53CA\uFF08\u8425\u4E1A\u65F6\u95F4\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u8425\u4E1A\u65F6\u95F4\u4E0E\u5BA0\u7269\u533A\u57DF\u4EE5\u5E97\u5BB6\u5F53\u65E5\u89C4\u5B9A\u4E3A\u51C6",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7660337220905157160",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u4E50\u5C71\u6CB9\u70B8\u6DF1\u5EA6\u76D8\u70B9\uFF0C\u56DB\u5BB6\u98CE\u683C\u8FE5\u5F02\u7684\u5B9D\u85CF\u5E97\u94FA\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-changyao",
+    name: "\u957F\u836F\u597D\u8FD0\u6CB9\u70B8\uFF08\u957F\u836F\u519C\u8D38\u5E02\u573A\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u957F\u9752\u8DEF\u957F\u836F\u519C\u8D38\u5E02\u573A",
+    kind: "\u5403",
+    category: "\u6CB9\u70B8\u4E32\u4E32",
+    desc: "\u8001\u724C\u5364\u6CB9\u70B8\u4E32\uFF0C\u4E94\u82B1\u8089\u3001\u9E2D\u820C\u3001\u5E7F\u5473\u9999\u80A0\u662F\u62DB\u724C\uFF0C\u7F51\u53CB\u79F0\u996D\u70B9\u6613\u552E\u7A7A\u3002",
+    tags: [
+      "\u6CB9\u70B8",
+      "\u8001\u5E97",
+      "\u672C\u5730\u4EBA",
+      "\u591C\u5BB5",
+      "\u5E02\u4E95",
+      "\u4FBF\u5B9C",
+      "\u8FA3"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 55,
+    budget: 40,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u672C\u5730\u53E3\u7891\u7EBF\u7D22\uFF08\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u85CF\u5728\u519C\u8D38\u5E02\u573A\u91CC\uFF0C\u7559\u610F\u627E\u95E8\u9762",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7660337220905157160",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u4E50\u5C71\u6CB9\u70B8\u6DF1\u5EA6\u76D8\u70B9\uFF0C\u56DB\u5BB6\u98CE\u683C\u8FE5\u5F02\u7684\u5B9D\u85CF\u5E97\u94FA\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-qunying",
+    name: "\u7FA4\u82F1\u6CB9\u70B8\uFF08\u5C45\u7AF9\u8857\u5E97\uFF09",
+    county: "shizhong",
+    area: "\u5C45\u7AF9\u8857",
+    kind: "\u5403",
+    category: "\u6CB9\u70B8\u4E32\u4E32",
+    desc: "\u8001\u57CE\u5C0F\u5DF7\u591C\u5BB5\u5E97\uFF0C\u7F51\u53CB\u79F0\u53EA\u5356\u5F53\u65E5\u73B0\u7A7F\u98DF\u6750\u3001\u8106\u9E2D\u80A0\u5FC5\u70B9\uFF0C\u4E0D\u505A\u7EBF\u4E0A\u5BA3\u4F20\u3002",
+    tags: [
+      "\u6CB9\u70B8",
+      "\u591C\u5BB5",
+      "\u5C0F\u4F17",
+      "\u672C\u5730\u4EBA",
+      "\u5E02\u4E95",
+      "\u8FA3",
+      "\u907F\u4EBA\u6F6E"
+    ],
+    slots: [
+      "evening"
+    ],
+    minutes: 55,
+    budget: 40,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u5C0F\u4F17\u7EBF\u7D22\uFF08\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u5E97\u9762\u5C0F\u3001\u65E0\u5916\u5356",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7660337220905157160",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u4E50\u5C71\u6CB9\u70B8\u6DF1\u5EA6\u76D8\u70B9\uFF0C\u56DB\u5BB6\u98CE\u683C\u8FE5\u5F02\u7684\u5B9D\u85CF\u5E97\u94FA\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-e-men",
+    name: "\u7684\u4EEC\u7684\u70E7\u9E45\u996D\u5E97",
+    county: "shizhong",
+    area: "\u5E02\u4E2D\u533A\u9E64\u7FD4\u8DEF",
+    kind: "\u5403",
+    category: "\u6B63\u9910",
+    desc: "\u7F51\u53CB\u79F0\u70E7\u9E45\u7096\u5F97\u8F6F\u70C2\u3001\u91CF\u5927\u7BA1\u9971\uFF0C\u9002\u5408\u4E24\u4EBA\u70B9\u4E00\u4EFD\u9505\u3002",
+    tags: [
+      "\u70E7\u9E45",
+      "\u6B63\u9910",
+      "\u7701\u94B1",
+      "\u670B\u53CB\u805A\u4F1A",
+      "\u5B66\u751F\u515A"
+    ],
+    slots: [
+      "noon",
+      "evening"
+    ],
+    minutes: 60,
+    budget: 45,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u63A2\u5E97\xB7\u5B66\u751F\u515A\u6295\u7A3F\uFF08\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u4EF7\u683C\u6765\u81EA\u7F51\u53CB\u6295\u7A3F",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7618429947590099497",
+    sourceName: "\u7F51\u53CB\u63A2\u5E97\u300A\u4E50\u5C71\u79C1\u85CF 88 \u5143\u5403\u5230\u6491\u7684 3 \u5BB6\u5B9D\u85CF\u5E97\u300B\uFF08\u5B66\u751F\u515A\u6295\u7A3F\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-shejianshang",
+    name: "\u820C\u5C16\u4E0A\u7684\u738B\u5BB6",
+    county: "shizhong",
+    area: "\u5609\u5174\u8DEF",
+    kind: "\u5403",
+    category: "\u751C\u54C1",
+    desc: "\u7F51\u53CB\u79F0\u4E00\u5BB6\u5E97\u91CC\u80FD\u5403\u5230\u7EF5\u7EF5\u51B0\u3001\u624B\u5DE5\u51B0\u7C89\u3001\u51C9\u7CD5\u3001\u897F\u7C73\u9732\u7B49\u591A\u79CD\u4E50\u5C71\u5C0F\u5403\u3002",
+    tags: [
+      "\u751C\u54C1",
+      "\u7EF5\u7EF5\u51B0",
+      "\u51B0\u7C89",
+      "\u5C0F\u5403",
+      "\u4E00\u7AD9\u5F0F",
+      "\u4FBF\u5B9C",
+      "\u51FA\u7247"
+    ],
+    slots: [
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 35,
+    budget: 25,
+    tier: "ugc",
+    heat: "\u7F51\u53CB\u6574\u7406\xB7\u5609\u5174\u8DEF\u63A8\u8350\uFF08\u5F85\u6838\u5B9E\uFF09",
+    openHint: "\u54C1\u7C7B\u591A\uFF0C\u9002\u5408\u4E0D\u60F3\u591A\u8DD1\u51E0\u5BB6",
+    effort: "\u8F7B\u677E",
+    source: "https://m.toutiao.com/article/7675393761244987955",
+    sourceName: "\u7F51\u53CB\u6574\u7406\u300A\u53E4\u57CE\u7F8E\u98DF\u4F53\u9A8C\u6E38\uFF1A\u94BB\u8FDB\u8857\u5DF7\uFF0C\u5403\u900F\u4E50\u5C71\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-dubaniang",
+    name: "\u675C\u516B\u5B43\u53F6\u513F\u7C91",
+    county: "qianwei",
+    area: "\u6E05\u6EAA\u9547\u6B63\u5317\u8857 51 \u53F7",
+    kind: "\u5403",
+    category: "\u53F6\u513F\u7C91",
+    desc: "\u6E05\u6EAA\u53E4\u9547\u7F8E\u98DF\u540D\u7247\u4E4B\u4E00\uFF0C\u53EF\u4E0E\u8001\u8857\u6F2B\u6E38\u8FDE\u5728\u4E00\u8D77\u3002",
+    tags: [
+      "\u53F6\u513F\u7C91",
+      "\u53E4\u9547",
+      "\u65E9\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u6253\u5305"
+    ],
+    slots: [
+      "morning",
+      "noon"
+    ],
+    minutes: 25,
+    budget: 12,
+    tier: "media",
+    heat: "\u4E50\u5C71\u65B0\u95FB\u7F51\xB7\u728D\u4E3A\u7F8E\u98DF\u63A8\u8350",
+    openHint: "\u5728\u6E05\u6EAA\u53E4\u9547\u5185\uFF0C\u4E0E\u8001\u8857\u4E00\u8D77\u901B",
+    effort: "\u8F7B\u677E",
+    source: "https://rmt.leshan.cn/html/a1100/2025/02/28/1895449814233985025_share.html?t=1740747563034",
+    sourceName: "\u4E50\u5C71\u65B0\u95FB\u7F51\u300A\u6625\u65E5\u63A8\u8350\u6E38\uFF5C\u728D\u4E3A\uFF0C\u503C\u5F97\u53BB\u7684\u5C0F\u57CE\uFF01\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-lijia",
+    name: "\u674E\u5BB6\u53F6\u513F\u7C91",
+    county: "jiajiang",
+    area: "\u6F39\u57CE\u8857\u9053\u897F\u8857 23 \u53F7",
+    kind: "\u5403",
+    category: "\u53F6\u513F\u7C91",
+    desc: "\u4E50\u5C71\u6587\u65C5\u63A8\u8350\u7684\u5939\u6C5F\u65E9\u9910\uFF0C\u914D\u8C46\u8150\u4E73\u6216\u4E00\u7897\u8C46\u8150\u8111\u6B63\u597D\u3002",
+    tags: [
+      "\u53F6\u513F\u7C91",
+      "\u65E9\u9910",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u6253\u5305"
+    ],
+    slots: [
+      "morning"
+    ],
+    minutes: 25,
+    budget: 12,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\xB7\u53F6\u513F\u7C91\u5730\u56FE",
+    openHint: "\u53EF\u4E0E\u5939\u6C5F\u7AF9\u7EB8\u3001\u5E74\u753B\u975E\u9057\u4F53\u9A8C\u8FDE\u6210\u534A\u65E5",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    sourceName: "\u4E50\u5C71\u6587\u65C5\u300A\u751C\u54B8\u53CC\u4FEE\uFF0C\u4E00\u53E3\u7206\u6CB9\uFF01\u4E50\u5C71\u5403\u8D27\u5B89\u5229\u7684\u53F6\u513F\u7C91\u5730\u56FE\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-liuge",
+    name: "\u516D\u54E5\u53F6\u513F\u7C91",
+    county: "wutongqiao",
+    area: "\u4E2D\u5FC3\u8857 663 \u53F7",
+    kind: "\u5403",
+    category: "\u53F6\u513F\u7C91",
+    desc: "\u5357\u74DC\u76AE\u3001\u751C\u76AE\u54B8\u5FC3\u7B49\u53E3\u5473\u8F83\u591A\uFF0C\u662F\u4E94\u901A\u6865\u300C\u76D0\u4E61\uFF0B\u897F\u575D\u300D\u5473\u89C9\u7EBF\u7684\u5F00\u573A\u3002",
+    tags: [
+      "\u53F6\u513F\u7C91",
+      "\u65E9\u9910",
+      "\u53E3\u5473\u591A",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C",
+      "\u6253\u5305"
+    ],
+    slots: [
+      "morning"
+    ],
+    minutes: 25,
+    budget: 12,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\xB7\u53F6\u513F\u7C91\u5730\u56FE",
+    openHint: "\u65E9\u4E0A\u73B0\u505A",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    sourceName: "\u4E50\u5C71\u6587\u65C5\u300A\u751C\u54B8\u53CC\u4FEE\uFF0C\u4E00\u53E3\u7206\u6CB9\uFF01\u4E50\u5C71\u5403\u8D27\u5B89\u5229\u7684\u53F6\u513F\u7C91\u5730\u56FE\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-qiupao",
+    name: "\u90B1\u6CE1\u7C91\u3001\u53F6\u513F\u7C91",
+    county: "shawan",
+    area: "\u6CAB\u6C34\u8857 171 \u53F7",
+    kind: "\u5403",
+    category: "\u7CD5\u70B9",
+    desc: "\u6C99\u6E7E\u8001\u5B57\u53F7\u5730\u65B9\u5C0F\u5403\uFF0C\u53EF\u4E0E\u90ED\u6CAB\u82E5\u6545\u91CC\u3001\u798F\u7984\u8C46\u82B1\u8FDE\u6210\u4E00\u6761\u7EBF\u3002",
+    tags: [
+      "\u6CE1\u7C91",
+      "\u53F6\u513F\u7C91",
+      "\u65E9\u9910",
+      "\u8001\u5B57\u53F7",
+      "\u672C\u5730\u4EBA",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "morning"
+    ],
+    minutes: 25,
+    budget: 12,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\xB7\u53F6\u513F\u7C91\u5730\u56FE",
+    openHint: "\u65E9\u5E02\u6700\u70ED\u95F9",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    sourceName: "\u4E50\u5C71\u6587\u65C5\u300A\u751C\u54B8\u53CC\u4FEE\uFF0C\u4E00\u53E3\u7206\u6CB9\uFF01\u4E50\u5C71\u5403\u8D27\u5B89\u5229\u7684\u53F6\u513F\u7C91\u5730\u56FE\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-tianyi",
+    name: "\u5929\u4E00\u5BB6\u53F6\u513F\u7C91\u603B\u6C47",
+    county: "emeishan",
+    area: "\u4E66\u9662\u8857 110 \u53F7",
+    kind: "\u5403",
+    category: "\u53F6\u513F\u7C91",
+    desc: "\u54B8\u9985\u82BD\u83DC\u8089\u9985\u8F83\u53D7\u63A8\u8350\uFF0C\u4E0A\u5C71\u524D\u5E26\u51E0\u53EA\u4F5C\u8865\u7ED9\u3002",
+    tags: [
+      "\u53F6\u513F\u7C91",
+      "\u767B\u5C71\u8865\u7ED9",
+      "\u65E9\u9910",
+      "\u6253\u5305",
+      "\u4FBF\u5B9C"
+    ],
+    slots: [
+      "morning"
+    ],
+    minutes: 20,
+    budget: 12,
+    tier: "official",
+    heat: "\u4E50\u5C71\u6587\u65C5\xB7\u53F6\u513F\u7C91\u5730\u56FE",
+    openHint: "\u767B\u5C71\u5F53\u5929\u5B9C\u5C11\u6C64\u6C34",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650552619&idx=1&sn=c435c613ced3ca2e6707cb593a852ce9&chksm=bf3d5d5ffa9095acb6dc2a5b165e7c32e1b5aaed9feed031991cf35e0f2fb32c52cb95ef0a26#rd",
+    sourceName: "\u4E50\u5C71\u6587\u65C5\u300A\u751C\u54B8\u53CC\u4FEE\uFF0C\u4E00\u53E3\u7206\u6CB9\uFF01\u4E50\u5C71\u5403\u8D27\u5B89\u5229\u7684\u53F6\u513F\u7C91\u5730\u56FE\u300B",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u5B9E\u9645\u4EE5\u73B0\u573A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-scenic-leshan-buddha",
+    name: "\u4E50\u5C71\u5927\u4F5B\u666F\u533A",
+    county: "shizhong",
+    area: "\u51CC\u4E91\u5C71 \xB7 \u4E09\u6C5F\u6C47\u6D41\u5904",
+    kind: "\u901B",
+    category: "\u4E16\u754C\u9057\u4EA7",
+    desc: "\u4E16\u754C\u6700\u5927\u77F3\u523B\u5F25\u52D2\u5750\u50CF\uFF0C\u901A\u9AD871\u7C73",
+    tags: [
+      "\u4E16\u754C\u9057\u4EA7",
+      "\u540D\u80DC",
+      "\u666F\u70B9",
+      "\u53E4\u8FF9",
+      "\u6587\u53F2",
+      "\u6C5F\u666F",
+      "\u62CD\u7167",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u6392\u961F"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon"
+    ],
+    minutes: 150,
+    budget: 80,
+    tier: "official",
+    heat: "\u5E73\u53F0\u8D44\u6E90\u5E93\u5DF2\u6EAF\u6E90\u666F\u533A\u6761\u76EE\uFF08\u975E\u63A2\u5E97\u7EBF\u7D22\uFF09",
+    openHint: "\u4E5D\u66F2\u6808\u9053\u53F0\u9636\u8F83\u591A\uFF0C\u8282\u5047\u65E5\u6392\u961F\uFF1B80 \u5143\u4E3A\u666F\u533A\u516C\u793A\u95E8\u7968\u4F30\u7B97\uFF0C\u6E38\u8239\u53E6\u8BA1",
+    effort: "\u9002\u4E2D",
+    source: "https://www.leshan.gov.cn/lsswszf/lsly/718267390505029.html",
+    sourceName: "\u4E50\u5C71\u5E02\u4EBA\u6C11\u653F\u5E9C\u300A\u4E50\u5C71\u65C5\u6E38 \xB7 \u666F\u533A\u4ECB\u7ECD\u300B",
+    image: "/images/buddha2.jpg",
+    imageNote: "\u914D\u56FE\u6765\u6E90\u89C1\u51FA\u5904\u94FE\u63A5\uFF08\u56FE\u7247\u4E0E\u6761\u76EE\u7684\u5BF9\u5E94\u5173\u7CFB\u5C1A\u672A\u9010\u5F20\u4EBA\u5DE5\u590D\u6838\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u95E8\u7968\u6309\u666F\u533A\u516C\u793A\u4EF7\u4F30\u7B97\uFF0C\u5B9E\u9645\u4EE5\u73B0\u573A\u516C\u793A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-scenic-emeishan",
+    name: "\u5CE8\u7709\u5C71\u98CE\u666F\u540D\u80DC\u533A",
+    county: "emeishan",
+    area: "\u5CE8\u7709\u5C71\u5E02 \xB7 \u9EC4\u6E7E\u6E38\u5BA2\u4E2D\u5FC3",
+    kind: "\u901B",
+    category: "\u4E16\u754C\u9057\u4EA7",
+    desc: "\u4E16\u754C\u6587\u5316\u4E0E\u81EA\u7136\u53CC\u91CD\u9057\u4EA7\uFF0C\u4E2D\u56FD\u56DB\u5927\u4F5B\u6559\u540D\u5C71\u4E4B\u4E00",
+    tags: [
+      "\u4E16\u754C\u9057\u4EA7",
+      "\u540D\u80DC",
+      "\u666F\u70B9",
+      "\u767B\u9AD8",
+      "\u6587\u53F2",
+      "\u81EA\u7136",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u722C\u5761",
+      "\u62CD\u7167"
+    ],
+    slots: [
+      "morning",
+      "afternoon"
+    ],
+    minutes: 300,
+    budget: 160,
+    tier: "official",
+    heat: "\u5E73\u53F0\u8D44\u6E90\u5E93\u5DF2\u6EAF\u6E90\u666F\u533A\u6761\u76EE\uFF08\u975E\u63A2\u5E97\u7EBF\u7D22\uFF09",
+    openHint: "\u81F3\u5C11\u8981\u7559\u4E00\u6574\u5929\uFF0C\u534A\u65E5\uFF0F\u4E24\u5C0F\u65F6\u7684\u65B9\u6848\u4E0D\u4F1A\u6392\u5B83\uFF1B160 \u5143\u4E3A\u65FA\u5B63\u516C\u793A\u95E8\u7968\u4F30\u7B97",
+    effort: "\u722C\u5761",
+    source: "http://www.ems517.com/",
+    sourceName: "\u5CE8\u7709\u5C71\u98CE\u666F\u540D\u80DC\u533A\u5B98\u65B9\u7F51\u7AD9",
+    image: "/images/emeishan.jpg",
+    imageNote: "\u914D\u56FE\u6765\u6E90\u89C1\u51FA\u5904\u94FE\u63A5\uFF08\u56FE\u7247\u4E0E\u6761\u76EE\u7684\u5BF9\u5E94\u5173\u7CFB\u5C1A\u672A\u9010\u5F20\u4EBA\u5DE5\u590D\u6838\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u95E8\u7968\u6309\u666F\u533A\u516C\u793A\u4EF7\u4F30\u7B97\uFF0C\u5B9E\u9645\u4EE5\u73B0\u573A\u516C\u793A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-scenic-dongfang",
+    name: "\u4E1C\u65B9\u4F5B\u90FD",
+    county: "shizhong",
+    area: "\u51CC\u4E91\u5C71 \xB7 \u4E1C\u65B9\u4F5B\u90FD",
+    kind: "\u901B",
+    category: "\u4EBA\u6587\u53E4\u8FF9",
+    desc: "\u5927\u578B\u77F3\u7A9F\u4F5B\u50CF\u7FA4\uFF0C\u835F\u8403\u4E09\u5343\u4F59\u5C0A\u4F5B\u50CF",
+    tags: [
+      "\u540D\u80DC",
+      "\u666F\u70B9",
+      "\u6587\u53F2",
+      "\u62CD\u7167",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u5BA4\u5185"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon"
+    ],
+    minutes: 90,
+    budget: 80,
+    tier: "official",
+    heat: "\u5E73\u53F0\u8D44\u6E90\u5E93\u5DF2\u6EAF\u6E90\u666F\u533A\u6761\u76EE\uFF08\u975E\u63A2\u5E97\u7EBF\u7D22\uFF09",
+    openHint: "\u4E0E\u5927\u4F5B\u666F\u533A\u76F8\u90BB\uFF0C\u53EF\u8FDE\u7740\u8D70\uFF1B80 \u5143\u4E3A\u516C\u793A\u95E8\u7968\u4F30\u7B97",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E50\u5C71\u666F\u533A\u63A8\u4ECB\u300B",
+    image: "/images/dongfang.jpg",
+    imageNote: "\u914D\u56FE\u6765\u6E90\u89C1\u51FA\u5904\u94FE\u63A5\uFF08\u56FE\u7247\u4E0E\u6761\u76EE\u7684\u5BF9\u5E94\u5173\u7CFB\u5C1A\u672A\u9010\u5F20\u4EBA\u5DE5\u590D\u6838\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u95E8\u7968\u6309\u666F\u533A\u516C\u793A\u4EF7\u4F30\u7B97\uFF0C\u5B9E\u9645\u4EE5\u73B0\u573A\u516C\u793A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-scenic-wumu-bowuguan",
+    name: "\u4E4C\u6728\u6587\u5316\u535A\u89C8\u82D1",
+    county: "shizhong",
+    area: "\u82CF\u7A3D \xB7 \u4E4C\u6728\u6587\u5316\u535A\u89C8\u82D1",
+    kind: "\u901B",
+    category: "\u4E3B\u9898\u5C55\u9986",
+    desc: "\u4E4C\u6728\u96D5\u523B\u827A\u672F\u4E13\u9898\u535A\u7269\u9986\uFF0C\u56FD\u5BB6\u6587\u5316\u4EA7\u4E1A\u793A\u8303\u57FA\u5730",
+    tags: [
+      "\u540D\u80DC",
+      "\u666F\u70B9",
+      "\u6587\u53F2",
+      "\u6587\u521B",
+      "\u5BA4\u5185",
+      "\u4EB2\u5B50",
+      "\u907F\u6652"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon"
+    ],
+    minutes: 90,
+    budget: 90,
+    tier: "official",
+    heat: "\u5E73\u53F0\u8D44\u6E90\u5E93\u5DF2\u6EAF\u6E90\u666F\u533A\u6761\u76EE\uFF08\u975E\u63A2\u5E97\u7EBF\u7D22\uFF09",
+    openHint: "\u5BA4\u5185\u5C55\u9986\uFF0C\u96E8\u5929\u4E5F\u80FD\u53BB\uFF1B90 \u5143\u4E3A\u516C\u793A\u95E8\u7968\u4F30\u7B97",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E50\u5C71\u666F\u533A\u63A8\u4ECB\u300B",
+    image: "/images/wumu-bowuguan.jpg",
+    imageNote: "\u914D\u56FE\u6765\u6E90\u89C1\u51FA\u5904\u94FE\u63A5\uFF08\u56FE\u7247\u4E0E\u6761\u76EE\u7684\u5BF9\u5E94\u5173\u7CFB\u5C1A\u672A\u9010\u5F20\u4EBA\u5DE5\u590D\u6838\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u95E8\u7968\u6309\u666F\u533A\u516C\u793A\u4EF7\u4F30\u7B97\uFF0C\u5B9E\u9645\u4EE5\u73B0\u573A\u516C\u793A\u4E3A\u51C6\u3002"
+  },
+  {
+    id: "ps-scenic-suji",
+    name: "\u82CF\u7A3D\u53E4\u9547",
+    county: "shizhong",
+    area: "\u82CF\u7A3D\u53E4\u9547 \xB7 \u5CE8\u7709\u6CB3\u7554",
+    kind: "\u901B",
+    category: "\u53E4\u9547\u53E4\u8857",
+    desc: "1400\u4F59\u5E74\u53E4\u9547\uFF0C\u8DF7\u811A\u725B\u8089\u53D1\u6E90\u5730\uFF0C\u5609\u5DDE\u7B2C\u4E00\u9547",
+    tags: [
+      "\u53E4\u9547",
+      "\u540D\u80DC",
+      "\u666F\u70B9",
+      "\u6587\u53F2",
+      "\u975E\u9057",
+      "\u514D\u8D39",
+      "Citywalk",
+      "\u7B2C\u4E00\u6B21\u6765",
+      "\u62CD\u7167"
+    ],
+    slots: [
+      "morning",
+      "noon",
+      "afternoon",
+      "evening"
+    ],
+    minutes: 90,
+    budget: 0,
+    tier: "official",
+    heat: "\u5E73\u53F0\u8D44\u6E90\u5E93\u5DF2\u6EAF\u6E90\u666F\u533A\u6761\u76EE\uFF08\u975E\u63A2\u5E97\u7EBF\u7D22\uFF09",
+    openHint: "\u53E4\u9547\u514D\u8D39\u5F00\u653E\uFF0C\u8DF7\u811A\u725B\u8089\u8001\u5E97\u4E0E\u975E\u9057\u9986\u53EF\u4EE5\u8FDE\u7740\u901B",
+    effort: "\u8F7B\u677E",
+    source: "http://mp.weixin.qq.com/s?__biz=MjM5MDE2NDgyMw==&mid=2650482772&idx=1&sn=0d3413499940ce3fbe496c2a05fc6983",
+    sourceName: "\u4E50\u5C71\u5E02\u6587\u5316\u5E7F\u64AD\u7535\u89C6\u548C\u65C5\u6E38\u5C40\u300A\u4E50\u5C71\u666F\u533A\u63A8\u4ECB\u300B",
+    image: "/images/suji.jpg",
+    imageNote: "\u914D\u56FE\u6765\u6E90\u89C1\u51FA\u5904\u94FE\u63A5\uFF08\u56FE\u7247\u4E0E\u6761\u76EE\u7684\u5BF9\u5E94\u5173\u7CFB\u5C1A\u672A\u9010\u5F20\u4EBA\u5DE5\u590D\u6838\uFF09",
+    type: "planSpot",
+    estimateNote: "\u7528\u65F6\u4E0E\u4EBA\u5747\u82B1\u8D39\u5747\u4E3A\u89C4\u5212\u4F30\u7B97\uFF0C\u975E\u5B9E\u6D4B\uFF1B\u95E8\u7968\u6309\u666F\u533A\u516C\u793A\u4EF7\u4F30\u7B97\uFF0C\u5B9E\u9645\u4EE5\u73B0\u573A\u516C\u793A\u4E3A\u51C6\u3002"
+  }
+];
+
+// src/data/counties.json
+var counties_default = [
+  {
+    id: "shizhong",
+    name: "\u5E02\u4E2D\u533A",
+    intro: "\u4E50\u5C71\u4E2D\u5FC3\u57CE\u533A\uFF0C\u5609\u5DDE\u5E9C\u6CBB\u6240\u5728\u5730\uFF0C\u4E09\u6C5F\u6C47\u6D41\u5904\u3002\u4E50\u5C71\u5927\u4F5B\u6240\u5728\u5730\uFF0C\u6709\u8001\u9704\u9876\u53E4\u5EFA\u7FA4\u3001\u4E50\u5C71\u6587\u5E99\uFF08\u6B66\u6C49\u5927\u5B66\u897F\u8FC1\u65E7\u5740\uFF09\u3002",
+    history: "\u5317\u5468\u8BBE\u5609\u5DDE\uFF0C\u6E05\u4EE3\u4E3A\u5609\u5B9A\u5E9C\u6CBB\u3002\u6C11\u56FD\u53CA\u4ECA\u4E3A\u4E50\u5C71\u5E02\u4E2D\u5FC3\u3002",
+    notables: [],
+    tags: [
+      "\u5927\u4F5B",
+      "\u4E09\u6C5F\u6C47\u6D41",
+      "\u8001\u9704\u9876"
+    ],
+    lat: 29.5521,
+    lng: 103.7656,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "shawan",
+    name: "\u6C99\u6E7E\u533A",
+    intro: "\u53E4\u79F0'\u5357\u9675'\uFF0C\u5F97\u540D\u4E8E\u5357\u5B8B\u8BD7\u4EBA\u8303\u6210\u5927'\u7075\u5C71\u79C0\u6C34\uFF0C\u6C99\u5CB8\u6E7E\u73AF'\u4E4B\u8A89\u3002\u5730\u5904\u5927\u6E21\u6CB3\u4E0B\u6E38\u3001\u5927\u51C9\u5C71\u4E0E\u56DB\u5DDD\u76C6\u5730\u8FC7\u6E21\u5730\u5E26\uFF0C\u5730\u8C8C\u5448'\u4E5D\u5206\u5C71\u4E18\u4E00\u5206\u575D\uFF0C\u4E00\u6761\u5927\u6CB3\u7ED5\u57CE\u8FC7'\u3002\u662F\u6587\u5B66\u5DE8\u5320\u90ED\u6CAB\u82E5\u7684\u6545\u4E61\uFF0C\u4E5F\u662F'\u94DC\u6CB3\u6587\u5316'\u7684\u53D1\u7965\u5730\u4E4B\u4E00\u3002",
+    history: "\u59CB\u5EFA\u5236\u4E8E\u5510\u5929\u5B9D\u5143\u5E74\uFF08742 \u5E74\uFF09\u3002\u897F\u6C49\u9093\u901A\u66FE\u5728\u6B64\u5F00\u94DC\u77FF\u94F8\u5E01\uFF0C\u5927\u6E21\u6CB3\u6C99\u6E7E\u6BB5\u6545\u6709'\u94DC\u6CB3'\u4E4B\u79F0\u3002\u6E05\u521D\u4E3A\u62B5\u5FA1\u8D77\u4E49\u519B\u4FEE\u7B51'\u4E09\u5CE8\u7B2C\u4E00\u5BE8'\uFF0C\u4ECA\u5BE8\u95E8\u5BE8\u5899\u72B9\u5B58\u3002\u6210\u6606\u94C1\u8DEF\u7A7F\u5883\u8BBE\u8F78\u6EAA\u7AD9\uFF0C\u5EFA\u5F90\u6587\u79D1\u70C8\u58EB\u7EAA\u5FF5\u7891\u4EE5\u5FD7\u7B51\u8DEF\u727A\u7272\u8005\u3002",
+    notables: [
+      "\u90ED\u6CAB\u82E5\uFF08\u6587\u5B66\u5BB6\u3001\u5386\u53F2\u5B66\u5BB6\uFF09",
+      "\u9093\u901A\uFF08\u897F\u6C49\u94DC\u5C71\u94F8\u94B1\uFF09"
+    ],
+    tags: [
+      "\u90ED\u6CAB\u82E5\u6545\u91CC",
+      "\u94DC\u6CB3\u6587\u5316",
+      "\u6210\u6606\u94C1\u8DEF\u7EA2\u8272\u5370\u8BB0",
+      "\u7F8E\u5973\u5CF0\u56FD\u5BB6\u68EE\u6797\u516C\u56ED",
+      "\u5927\u6E21\u6CB3\u56FD\u5BB6\u6E7F\u5730\u516C\u56ED"
+    ],
+    lat: 29.4047,
+    lng: 103.5468,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "wutongqiao",
+    name: "\u4E94\u901A\u6865\u533A",
+    intro: "\u5343\u5E74\u76D0\u4E61\uFF0C\u5DDD\u5357\u76D0\u4E1A\u91CD\u9547\uFF0C\u9F0E\u76DB\u65F6\u76D0\u4EA7\u91CF\u5360\u56DB\u5DDD\u56DB\u6210\u3002\u6709\u76D0\u6587\u5316\u535A\u7269\u9986\u3001\u897F\u575D\u53E4\u9547\uFF08\u897F\u575D\u8C46\u8150\uFF09\uFF0C\u6BCF\u5E74\u4E94\u6708\u9F99\u821F\u4F1A\u3002",
+    history: "\u6E05\u4EE3\u4E3A\u5DDD\u5357\u76D0\u4E1A\u6C34\u8FD0\u67A2\u7EBD\uFF0C\u82B1\u76D0\u8857\u3001\u8001\u8679\u6865\u4E3A\u76D0\u8FD0\u7E41\u76DB\u89C1\u8BC1\u3002",
+    notables: [],
+    tags: [
+      "\u76D0\u6587\u5316",
+      "\u9F99\u821F\u4F1A",
+      "\u897F\u575D\u8C46\u8150"
+    ],
+    lat: 29.4035,
+    lng: 103.8226,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "jinkouhe",
+    name: "\u91D1\u53E3\u6CB3\u533A",
+    intro: "\u5730\u5904\u56DB\u5DDD\u897F\u5357\u5C0F\u51C9\u5C71\u8179\u5730\uFF0C\u4E0E\u4E50\u5C71\u3001\u96C5\u5B89\u3001\u7709\u5C71\u3001\u51C9\u5C71\u56DB\u5E02\u5DDE\u4EA4\u754C\uFF0C\u5E45\u5458\u9762\u79EF 598 \u5E73\u65B9\u516C\u91CC\uFF0C\u5C71\u5730\u8986\u76D6\u7387 99%\u3002\u5883\u5185\u6709\u88AB\u300A\u4E2D\u56FD\u56FD\u5BB6\u5730\u7406\u300B\u8BC4\u4E3A'\u4E2D\u56FD\u6700\u7F8E\u5341\u5927\u5CE1\u8C37\u4E4B\u4E00'\u7684\u5927\u6E21\u6CB3\u91D1\u53E3\u5927\u5CE1\u8C37\uFF0C\u4EE5\u53CA\u6D77\u62D4 3236 \u7C73\u3001\u88AB\u8A89\u4E3A'\u4E16\u754C\u6700\u9AD8\u5B64\u5CF0\u72B6\u5E73\u9876\u5C71'\u7684\u5927\u74E6\u5C71\u3002",
+    history: "1978 \u5E74\u4ECE\u5CE8\u8FB9\u53BF\u5212\u51FA\u6210\u7ACB\u53BF\u7EA7\u5DE5\u519C\u793A\u8303\u533A\uFF0C\u56E0\u4E09\u7EBF\u5EFA\u8BBE\u800C\u8BBE\u533A\uFF0C\u662F\u4EAB\u53D7\u5C11\u6570\u6C11\u65CF\u81EA\u6CBB\u53BF\u5F85\u9047\u7684\u53BF\u7EA7\u533A\uFF0C\u4ECA\u5B58\u7EA2\u534E\u7406\u53D1\u9986\u7B49 59 \u5904\u4E09\u7EBF\u5EFA\u8BBE\u9057\u5740\u3002\u6210\u6606\u94C1\u8DEF\u7A7F\u5883\u800C\u8FC7\uFF0C\u5883\u5185\u6709\u5173\u6751\u575D'\u6D1E\u4E2D\u706B\u8F66\u7AD9'\u4E0E\u5168\u56FD\u552F\u4E00\u4EE5\u94C1\u9053\u5175\u4E3A\u7EAA\u5FF5\u4E3B\u9898\u7684\u94C1\u9053\u5175\u535A\u7269\u9986\u3002",
+    notables: [
+      "\u5415\u6B63\u64CD\uFF08\u4E3A\u94C1\u9053\u5175\u535A\u7269\u9986\u9898\u5199\u9986\u540D\uFF09"
+    ],
+    tags: [
+      "\u5927\u6E21\u6CB3\u91D1\u53E3\u5927\u5CE1\u8C37",
+      "\u5927\u74E6\u5C71",
+      "\u4E09\u7EBF\u5EFA\u8BBE\u9057\u5740",
+      "\u94C1\u9053\u5175\u535A\u7269\u9986",
+      "\u591A\u6C11\u65CF\u5171\u878D"
+    ],
+    lat: 29.2447,
+    lng: 103.0737,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "qianwei",
+    name: "\u728D\u4E3A\u53BF",
+    intro: "\u728D\u4E3A\u662F\u4F60\u7684\u4E3B\u573A\u3002\u6587\u5E99\uFF08\u5168\u56FD\u7B2C\u56DB\uFF09\u3001\u5609\u9633\u5C0F\u706B\u8F66\uFF08\u4E16\u754C\u552F\u4E00\u8FD0\u884C\u7A84\u8F68\u84B8\u6C7D\uFF09\u3001\u7F57\u57CE\u53E4\u9547\uFF08\u8239\u5F62\u8857\uFF09\u3001\u6E05\u6EAA\u53E4\u9547\u3001\u686B\u6924\u6E56\u3001\u6587\u5CF0\u5854\u3002",
+    history: "\u5510\u6C38\u5FBD\u5143\u5E74\u6E05\u6EAA\u7F6E\u9547\uFF0C\u660E\u6D2A\u6B66\u56DB\u5E74\u6587\u5E99\u91CD\u5EFA\uFF0C\u5B8B\u5143\u660E360\u5E74\u6E05\u6EAA\u4E3A\u53BF\u6CBB\u3002",
+    notables: [],
+    tags: [
+      "\u6587\u5E99",
+      "\u5C0F\u706B\u8F66",
+      "\u7F57\u57CE\u53E4\u9547"
+    ],
+    lat: 29.2036,
+    lng: 103.9578,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "jingyan",
+    name: "\u4E95\u7814\u53BF",
+    intro: "\u5730\u5904\u56DB\u5DDD\u76C6\u5730\u897F\u5357\u90E8\u3001\u4E50\u5C71\u4E1C\u90E8\u95E8\u6237\u533A\uFF0C\u8F96\u533A\u9762\u79EF 840 \u5E73\u65B9\u516C\u91CC\uFF0C\u603B\u4EBA\u53E3 36.69 \u4E07\u3002\u81EA\u968B\u5F00\u7687\u5341\u4E00\u5E74\uFF08591 \u5E74\uFF09\u7F6E\u53BF\uFF0C\u662F\u4E16\u754C\u8FD1\u4EE3\u6DF1\u4E95\u6280\u672F\u5148\u6CB3'\u5353\u7B52\u4E95'\u53D1\u7965\u5730\u3001'\u4E9A\u6D32\u7B2C\u4E00\u9F99'\u9A6C\u95E8\u6EAA\u6050\u9F99\u53D1\u6398\u5730\uFF0C\u6709'\u72B6\u5143\u5BB0\u76F8\u3001\u7406\u5B66\u540D\u81E3'\u4E4B\u5730\u7684\u7F8E\u8A89\uFF0C2024 \u5E74\u5165\u9009\u7701\u7EA7\u5730\u540D\u4FDD\u62A4\u540D\u5F55'\u5343\u5E74\u53E4\u53BF'\u3002",
+    history: "\u6C49\u6B66\u9633\u5730\uFF0C\u5317\u671D\u897F\u9B4F\u7F6E\u84B2\u4EAD\u53BF\uFF0C\u968B\u5F00\u7687\u5341\u4E00\u5E74\uFF08591 \u5E74\uFF09\u5E9F\u84B2\u4EAD\u6539\u7F6E\u4E95\u7814\u53BF\uFF0C\u56E0\u5883\u5185\u76D0\u4E95\u4EA7\u76D0\u6D01\u767D\u7CBE\u7EC6\u7814\u51C0\u800C\u5F97\u540D\u3002\u5143\u81F3\u5143\u4E8C\u5341\u5E74\uFF081283 \u5E74\uFF09\u5E76\u5165\u4EC1\u5BFF\uFF0C\u660E\u6D2A\u6B66\u516D\u5E74\uFF081373 \u5E74\uFF09\u590D\u7F6E\u30021950 \u5E74\u7531\u8D44\u4E2D\u4E13\u533A\u5212\u5C5E\u4E50\u5C71\u4E13\u533A\uFF0C\u4ECA\u5C5E\u4E50\u5C71\u5E02\u3002\u5B8B\u660E\u6E05\u4E09\u4EE3\u5171\u5B55\u80B2 1 \u540D\u72B6\u5143\u30014 \u4F4D\u5BB0\u76F8\u300190 \u540D\u8FDB\u58EB\u3002",
+    notables: [
+      "\u4F55\u6817\uFF08\u5317\u5B8B\u72B6\u5143\uFF09",
+      "\u5ED6\u5E73\uFF08\u7ECF\u5B66\u5927\u5E08\uFF09",
+      "\u718A\u514B\u6B66\uFF08\u8F9B\u4EA5\u5143\u52CB\uFF09"
+    ],
+    tags: [
+      "\u5343\u5E74\u53E4\u53BF",
+      "\u5353\u7B52\u4E95\u53D1\u7965\u5730",
+      "\u4E2D\u56FD\u519C\u6C11\u753B\u4E4B\u4E61",
+      "\u9A6C\u95E8\u6EAA\u9F99\u53D1\u6398\u5730",
+      "\u4E2D\u56FD\u6A58\u4E61"
+    ],
+    lat: 29.4462,
+    lng: 104.1899,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "jiajiang",
+    name: "\u5939\u6C5F\u53BF",
+    intro: "\u4E2D\u56FD\u4E66\u753B\u7EB8\u4E4B\u4E61\u3002\u5939\u6C5F\u7AF9\u7EB8\u5236\u4F5C\u6280\u827A\u3001\u5939\u6C5F\u5E74\u753B\u4E24\u9879\u56FD\u5BB6\u7EA7\u975E\u9057\uFF0C\u4E1C\u98CE\u5830\u4E3A\u4E16\u754C\u704C\u6E89\u5DE5\u7A0B\u9057\u4EA7\uFF0C\u5343\u4F5B\u5CA9\u4E3A\u56FD\u4FDD\u3002",
+    history: "\u7AF9\u7EB8\u59CB\u4E8E\u5510\u3001\u5174\u4E8E\u660E\u3001\u76DB\u4E8E\u6E05\uFF0C\u5EB7\u4E7E\u8D21\u7EB8\uFF1B\u660E\u4EE3\u4E2D\u53F6\u51FA\u73B0\u5E74\u753B\u4F5C\u574A\u3002",
+    notables: [],
+    tags: [
+      "\u7AF9\u7EB8",
+      "\u5E74\u753B",
+      "\u4E1C\u98CE\u5830"
+    ],
+    lat: 29.7457,
+    lng: 103.5798,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "muchuan",
+    name: "\u6C90\u5DDD\u53BF",
+    intro: "\u5357\u65B9\u4E1D\u7EF8\u4E4B\u8DEF\u6C90\u6E90\u5DDD\u9053\u5FC5\u7ECF\u8282\u70B9\uFF0C\u8349\u9F99\u4E4B\u4E61\u3002\u56FD\u5BB6\u7EA7\u975E\u9057\u6C90\u5DDD\u8349\u9F99\uFF0C\u7BAD\u677F\u53E4\u9547\uFF08\u4E2D\u56FD\u4F20\u7EDF\u6751\u843D\uFF09\uFF0C\u51E4\u6751\u5343\u4F5B\u5D16\uFF0C\u6843\u6E90\u5C71\u5C45\u3002",
+    history: "\u5510\u5B8B\u8BBE\u6C90\u6E90\u9547\u3001\u6C90\u5DDD\u5BE8\uFF0C\u5143\u660E\u6E05\u6C90\u5DDD\u957F\u5B98\u53F8\u6CBB\u7406\u3002",
+    notables: [],
+    tags: [
+      "\u8349\u9F99",
+      "\u7BAD\u677F\u53E4\u9547",
+      "\u8336\u9A6C\u53E4\u9053"
+    ],
+    lat: 28.9562,
+    lng: 103.9289,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "ebian",
+    name: "\u5CE8\u8FB9\u5F5D\u65CF\u81EA\u6CBB\u53BF",
+    intro: "\u5F5D\u8BED\u79F0'\u4F73\u652F\u4F9D\u8FBE'\uFF0C\u610F\u4E3A'\u4E1D\u7EF8\u4E4B\u6CB3'\u3002\u5730\u5904\u897F\u5357\u5C0F\u51C9\u5C71\u533A\uFF0C\u5E45\u5458\u9762\u79EF 2382 \u5E73\u65B9\u516C\u91CC\uFF0C\u68EE\u6797\u8986\u76D6\u7387 76.6%\uFF0C\u5C45\u5168\u7701\u7B2C\u4E00\uFF0C2016 \u5E74\u5217\u5165\u56FD\u5BB6\u91CD\u70B9\u751F\u6001\u529F\u80FD\u533A\u3002\u662F\u5F5D\u65CF\u7F8E\u795E'\u7518\u5AEB\u963F\u599E'\u6545\u91CC\u3001\u5C0F\u51C9\u5C71\u5F5D\u65CF\u6587\u5316\u53D1\u7965\u5730\uFF0C\u4E5F\u662F\u8DDD\u79BB\u6210\u90FD\u6700\u8FD1\u7684\u5F5D\u65CF\u6587\u5316\u5C55\u793A\u7A97\u53E3\u3002",
+    history: "\u79E6\u65F6\u96B6\u5C5E\u8700\u90E1\uFF0C\u6C49\u65F6\u5C5E\u728D\u4E3A\u90E1\uFF0C\u6E05\u7F6E\u5CE8\u8FB9\u5385\uFF0C1914 \u5E74\u6539\u4E3A\u5CE8\u8FB9\u53BF\uFF0C1949 \u5E74 12 \u6708\u5CE8\u8FB9\u89E3\u653E\uFF0C1984 \u5E74\u6210\u7ACB\u5CE8\u8FB9\u5F5D\u65CF\u81EA\u6CBB\u53BF\u3002\u5883\u5185 19 \u4E2A\u6C11\u65CF\u76F8\u6FE1\u4EE5\u6CAB\uFF0C\u5F5D\u6C49\u6587\u5316\u4EA4\u878D\u5171\u751F\u3002",
+    notables: [
+      "\u7518\u5AEB\u963F\u599E\uFF08\u4F20\u8BF4\u4E2D\u7684\u5F5D\u65CF\u7F8E\u795E\uFF09",
+      "\u963F\u8D6B\u79C0\u679D\uFF08\u5C0F\u51C9\u5C71\u5F5D\u65CF\u523A\u7EE3\u7701\u7EA7\u4F20\u627F\u4EBA\uFF09"
+    ],
+    tags: [
+      "\u5C0F\u51C9\u5C71\u5F5D\u65CF\u6587\u5316\u53D1\u7965\u5730",
+      "\u7518\u5AEB\u963F\u599E\u6545\u91CC",
+      "\u9ED1\u7AF9\u6C9F",
+      "\u56FD\u5BB6\u91CD\u70B9\u751F\u6001\u529F\u80FD\u533A",
+      "\u68EE\u6797\u8986\u76D6\u7387\u5168\u7701\u7B2C\u4E00"
+    ],
+    lat: 29.2908,
+    lng: 103.2614,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "mabian",
+    name: "\u9A6C\u8FB9\u5F5D\u65CF\u81EA\u6CBB\u53BF",
+    intro: "\u9A6C\u8FB9\u5F5D\u65CF\u81EA\u6CBB\u53BF\u4F4D\u4E8E\u4E50\u5C71\u5E02\u5357\u90E8\u3001\u5C0F\u51C9\u5C71\u4E1C\u9E93\uFF0C\u4E1C\u90BB\u6C90\u5DDD\uFF0C\u5317\u63A5\u5CE8\u8FB9\uFF0C\u897F\u5357\u4E0E\u51C9\u5C71\u5F5D\u65CF\u81EA\u6CBB\u5DDE\u96F7\u6CE2\u3001\u7F8E\u59D1\u63A5\u58E4\uFF0C\u662F\u4E50\u5C71\u5E02\u552F\u4E00\u7684\u5F5D\u65CF\u81EA\u6CBB\u53BF\uFF0C\u4E5F\u662F\u5C0F\u51C9\u5C71\u5F5D\u65CF\u6587\u5316\u7684\u91CD\u8981\u8179\u5730\u3002\u5883\u5185\u5C71\u9AD8\u8C37\u6DF1\u3001\u68EE\u6797\u5E7F\u5E03\uFF0C\u62E5\u6709\u5927\u98CE\u9876\u56FD\u5BB6\u7EA7\u81EA\u7136\u4FDD\u62A4\u533A\uFF1B\u8336\u3001\u7AF9\u3001\u78F7\u77FF\u4E0E\u6C34\u7535\u8D44\u6E90\u4E30\u5BCC\uFF0C\u9A6C\u8FB9\u7EFF\u8336\u3001\u835E\u575D\u8D21\u8336\u4E45\u8D1F\u76DB\u540D\u3002",
+    history: "\u5143\u5927\u5FB7\u4E8C\u5E74\uFF081298\u5E74\uFF09\u4ECA\u9A6C\u8FB9\u4E00\u5E26\u5C5E\u9A6C\u6E56\u8DEF\u8F96\u5883\u3002\u660E\u4E07\u5386\u5341\u4E03\u5E74\uFF081589\u5E74\uFF09\u660E\u5EF7\u8BBE\u5B89\u8FB9\u5385\u3001\u5EFA\u201C\u9A6C\u8FB9\u8425\u201D\u620D\u5B88\u8FB9\u5730\uFF0C\u201C\u9A6C\u8FB9\u201D\u4E4B\u540D\u7531\u6B64\u800C\u6765\u3002\u6E05\u96CD\u6B63\u4E94\u5E74\uFF081727\u5E74\uFF09\u5C5E\u5C4F\u5C71\u53BF\uFF0C\u4E7E\u9686\u4E8C\u5341\u4E5D\u5E74\uFF081764\u5E74\uFF09\u5206\u5C4F\u5C71\u7F6E\u9A6C\u8FB9\u5385\uFF0C\u9A6C\u8FB9\u59CB\u6709\u72EC\u7ACB\u5EFA\u5236\u3002\u6C11\u56FD\u4E09\u5E74\uFF081914\u5E74\uFF09\u6539\u9A6C\u8FB9\u5385\u4E3A\u9A6C\u8FB9\u53BF\u30021984\u5E7410\u67081\u65E5\uFF0C\u9A6C\u8FB9\u5F5D\u65CF\u81EA\u6CBB\u53BF\u6B63\u5F0F\u6210\u7ACB\u3002",
+    notables: [
+      "\u8D3A\u660C\u7FA4",
+      "\u4E54\u8FDB\u53CC\u6885"
+    ],
+    tags: [
+      "\u5927\u98CE\u9876",
+      "\u5F5D\u65CF",
+      "\u706B\u628A\u8282",
+      "\u5F5D\u65CF\u6587\u5316",
+      "\u5C0F\u51C9\u5C71",
+      "\u8336\u9A6C\u53E4\u9053",
+      "\u5927\u718A\u732B\u6816\u606F\u5730"
+    ],
+    lat: 28.8387,
+    lng: 103.5356,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  },
+  {
+    id: "emeishan",
+    name: "\u5CE8\u7709\u5C71\u5E02",
+    intro: "\u4E16\u754C\u6587\u5316\u4E0E\u81EA\u7136\u53CC\u9057\u4EA7\u5CE8\u7709\u5C71\u6240\u5728\u5730\uFF0C\u666E\u8D24\u83E9\u8428\u9053\u573A\uFF0C\u4E2D\u56FD\u4F5B\u6559\u56DB\u5927\u540D\u5C71\u4E4B\u4E00\u3002\u5CE8\u7709\u6B66\u672F\u4E0E\u5C11\u6797\u6B66\u5F53\u5E76\u79F0\u4E09\u5927\u6D41\u6D3E\uFF0C\u5CE8\u7709\u96EA\u82BD\u5510\u4EE3\u8D21\u8336\u3002",
+    history: "\u4E1C\u6C49\u521D\u5EFA\u4F5B\u5BFA\uFF0C\u5510\u5B8B\u5174\u76DB\uFF0C\u660E\u6E05\u9F0E\u76DB\u30021996\u5E74\u5217\u5165\u4E16\u754C\u53CC\u9057\u4EA7\u3002",
+    notables: [],
+    tags: [
+      "\u5CE8\u7709\u5C71",
+      "\u4F5B\u6559",
+      "\u5CE8\u7709\u6B66\u672F"
+    ],
+    lat: 29.6001,
+    lng: 103.4858,
+    source: "https://www.scsqw.cn/scdqs/sxdq/lss/",
+    sourceName: "\u56DB\u5DDD\u7701\u60C5\u7F51\xB7\u4E50\u5C71\u5E02\u60C5\uFF08\u5E02\u53BF\u5EFA\u5236\u4E0E\u6982\u51B5\uFF09"
+  }
+];
+
+// src/utils/dailyBoard.js
+var SCENIC2 = Array.isArray(scenic_default) ? scenic_default : [];
+var SPOTS = Array.isArray(plan_spots_default) ? plan_spots_default : [];
+var FOODS2 = Array.isArray(foods_default) ? foods_default : [];
+var pad2 = (n) => String(n).padStart(2, "0");
+var dateKey2 = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+var seedOf2 = (d) => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+function rng2(seed) {
+  let a = seed >>> 0;
+  return function next() {
+    a = a + 1831565813 >>> 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+var countyName = (id) => counties_default.find((c) => c.id === id)?.name || "\u4E50\u5C71";
+var CORE_SCENIC2 = /* @__PURE__ */ new Set([
+  "leshan-buddha",
+  "emeishan",
+  "suji",
+  "dongfang",
+  "lvxin",
+  "shuifo",
+  "wumu-bowuguan"
+]);
+var CORE_CATEGORY = ["\u94B5\u94B5\u9E21", "\u8DF7\u811A\u725B\u8089", "\u751C\u76AE\u9E2D", "\u8C46\u8150\u8111", "\u70E7\u9EA6", "\u51B0\u7C89", "\u86CB\u70D8\u7CD5", "\u53F6\u513F\u7C91"];
+var CATEGORY_IMAGE = {
+  \u94B5\u94B5\u9E21: "bobo",
+  \u751C\u76AE\u9E2D: "duck",
+  \u8DF7\u811A\u725B\u8089: "beef",
+  \u8C46\u8150\u8111: "doufunao",
+  \u53F6\u513F\u7C91: "yeba",
+  \u86CB\u70D8\u7CD5: "yeba",
+  \u7CD5\u70B9: "yeba",
+  \u51B0\u7C89: "doufunao",
+  \u751C\u54C1: "yeba",
+  \u70E7\u9EA6: "baizai",
+  \u9762\u9986: "malatang",
+  \u6284\u624B: "malatang",
+  \u5DDD\u83DC: "haishi-beef",
+  \u6B63\u9910: "haishi-beef",
+  \u706B\u9505: "malatang",
+  \u6CB9\u70B8\u4E32\u4E32: "malatang",
+  \u4E32\u4E32: "malatang",
+  \u571F\u7279\u4EA7: "mabian-chayuan",
+  \u5C0F\u5403: "yeba"
+};
+var foodImage = (category) => {
+  const key = Object.keys(CATEGORY_IMAGE).find((k) => String(category || "").includes(k));
+  const id = key ? CATEGORY_IMAGE[key] : null;
+  const found = id && FOODS2.find((f) => f.image?.includes(`/${id}.`) || f.id === id);
+  return found?.image || (id ? `/images/${id}.jpg` : "");
+};
+function spotPool(date) {
+  const out = [];
+  for (const s of SCENIC2) {
+    if (!s.image || !s.source) continue;
+    const fit = seasonFitOf("scenic", s.id, date);
+    if (fit.fit === "off") continue;
+    out.push({
+      key: `scenic:${s.id}`,
+      type: "scenic",
+      id: s.id,
+      name: s.name,
+      county: s.county,
+      countyName: countyName(s.county),
+      meta: s.category || "\u666F\u533A",
+      area: s.area || "",
+      image: s.image,
+      imageNote: s.imageNote || "",
+      desc: s.highlight || s.desc || "",
+      source: s.source,
+      sourceName: s.sourceName || "",
+      href: `/spot/scenic/${s.id}`,
+      seasonNote: fit.fit === "good" && fit.blooming?.length ? `\u5F53\u5B63\uFF1A${fit.blooming.map((b) => b.flower).join("\u3001")}` : ""
+    });
+  }
+  return out;
+}
+function shopPool() {
+  return SPOTS.filter(
+    (x) => (x.kind === "\u5403" || x.kind === "\u4E70") && x.tier !== "ugc" && x.name && x.area && x.source && x.desc
+  ).map((x) => ({
+    key: `planSpot:${x.id}`,
+    type: "planSpot",
+    id: x.id,
+    name: x.name,
+    county: x.county,
+    countyName: countyName(x.county),
+    meta: x.category || "\u672C\u5730\u5C0F\u5E97",
+    area: x.area,
+    budget: x.budget ? `\u4EBA\u5747\u7EA6 \xA5${x.budget}\uFF08\u4F30\u7B97\uFF09` : "\u4EBA\u5747\u4EE5\u73B0\u573A\u4E3A\u51C6",
+    image: foodImage(x.category),
+    imageNote: "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u94FA\u4FE1\u606F\u89C1\u51FA\u5904",
+    desc: x.desc,
+    openHint: x.openHint || "",
+    source: x.source,
+    sourceName: x.sourceName || "",
+    href: `/spot/planSpot/${x.id}`
+  })).filter((x) => x.image);
+}
+var shuffled = (list, random) => {
+  const a = [...list];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+};
+function diversify(pool, n, random, field) {
+  const sorted = shuffled(pool, random);
+  const out = [];
+  const used = /* @__PURE__ */ new Set();
+  for (const x of sorted) {
+    const k = x[field];
+    if (used.has(k)) continue;
+    out.push(x);
+    used.add(k);
+    if (out.length >= n) break;
+  }
+  if (out.length < n) {
+    for (const x of sorted) {
+      if (out.some((y) => y.key === x.key)) continue;
+      out.push(x);
+      if (out.length >= n) break;
+    }
+  }
+  return out;
+}
+function layeredPick(pool, corePool, n, guaranteed, random, field) {
+  const picked = diversify(corePool, guaranteed, random, field);
+  const usedKey = new Set(picked.map((x) => x.key));
+  const usedField = new Set(picked.map((x) => x[field]));
+  for (const x of shuffled(pool, random)) {
+    if (picked.length >= n) break;
+    if (usedKey.has(x.key) || usedField.has(x[field])) continue;
+    picked.push(x);
+    usedKey.add(x.key);
+    usedField.add(x[field]);
+  }
+  return picked;
+}
+function dailyBoard(dateInput = /* @__PURE__ */ new Date()) {
+  const date = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
+  const seed = seedOf2(date);
+  const spotAll = spotPool(date);
+  const shopAll = shopPool();
+  const spotCore = spotAll.filter((x) => CORE_SCENIC2.has(x.id));
+  const shopCore = shopAll.filter((x) => CORE_CATEGORY.some((k) => x.meta.includes(k)));
+  const spots = layeredPick(spotAll, spotCore, 3, 1, rng2(seed + 101), "county");
+  const shops = layeredPick(shopAll, shopCore, 4, 2, rng2(seed + 211), "meta");
+  const season = seasonByMonth(date);
+  const checks = [
+    { label: "\u51FA\u5904\u9F50\u5168", ok: [...spots, ...shops].every((x) => x.source) },
+    { label: "\u914D\u56FE\u6807\u6CE8\u5408\u89C4", ok: shops.every((x) => /示意|非该店实拍/.test(x.imageNote)) },
+    { label: "\u6253\u5361\u5730\u4E0D\u91CD\u590D", ok: new Set(spots.map((x) => x.id)).size === spots.length },
+    { label: "\u5C0F\u5E97\u4E0D\u91CD\u590D", ok: new Set(shops.map((x) => x.id)).size === shops.length }
+  ];
+  return {
+    date: dateKey2(date),
+    weekday: ["\u5468\u65E5", "\u5468\u4E00", "\u5468\u4E8C", "\u5468\u4E09", "\u5468\u56DB", "\u5468\u4E94", "\u5468\u516D"][date.getDay()],
+    season,
+    seasonName: seasonMeta(season)?.name || "",
+    spots,
+    shops,
+    checks
+  };
+}
+function tomorrowBoardHint(dateInput = /* @__PURE__ */ new Date()) {
+  const d = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
+  d.setDate(d.getDate() + 1);
+  const b = dailyBoard(d);
+  return [b.spots[0]?.name, b.shops[0]?.name].filter(Boolean).join(" \xB7 ");
+}
 export {
+  dailyBoard,
   dailyPicks,
+  tomorrowBoardHint,
   tomorrowHint
 };

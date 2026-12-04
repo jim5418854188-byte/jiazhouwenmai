@@ -6,8 +6,7 @@ import counties from '../data/counties.json'
 import routes from '../data/routes.json'
 import { useCatalog } from '../api/catalog'
 import SeasonFall from '../components/SeasonFall'
-import DailyRecommend from '../components/DailyRecommend'
-import DailyNews from '../components/DailyNews'
+import DailyBoard from '../components/DailyBoard'
 import './HomeMobile.css'
 
 // 手机端只留一条示例问题（放在检索框下面，够用又不占屏）
@@ -120,8 +119,7 @@ export default function HomeMobile() {
 
       {/* 今日推荐：按日期种子选，景点/风味/路线各一，每天自动更换 */}
       <section className="hm-section">
-        <DailyRecommend />
-        <DailyNews limit={3} />
+        <DailyBoard />
       </section>
 
       {/* 共建入口：首页即可达，不单列导航 */}

@@ -218,6 +218,26 @@ app.get('/api/daily-picks', async (req, res) => {
 })
 
 // 官方动态：只返回标题+链接+来源，前端外链跳原文
+// 今日乐山清单：一批打卡地 + 一批小店（每天 06:30 服务端更新，前端同源兜底）
+app.get('/api/daily-board', async (req, res) => {
+  try {
+    const nowD = new Date()
+    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || ''))
+      ? String(req.query.date)
+      : `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
+    const rec = await prisma.dailyPickRecord.findUnique({ where: { date } })
+    if (rec?.board) {
+      return res.json({ source: 'cloud', generatedBy: rec.generatedBy, updatedAt: rec.updatedAt, board: JSON.parse(rec.board) })
+    }
+    // 现场算一份（与前端同源），不留空给用户
+    const payload = buildPickPayload(`${date}T12:00:00`)
+    return res.json({ source: 'server-live', board: payload.board })
+  } catch (e) {
+    console.error('[daily-board]', e)
+    res.status(500).json({ error: '今日清单生成失败' })
+  }
+})
+
 app.get('/api/daily-news', async (req, res) => {
   try {
     const limit = Math.min(Math.max(parseInt(req.query.limit, 10) || 6, 1), 20)

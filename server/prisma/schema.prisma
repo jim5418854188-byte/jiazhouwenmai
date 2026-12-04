@@ -307,6 +307,7 @@ model DailyNews {
 model DailyPickRecord {
   date      String   @id // YYYY-MM-DD
   payload   String   // JSON：与前端 dailyPicks() 输出同构
+  board     String   @default("") // JSON：今日乐山清单（打卡地+小店），与 dailyBoard() 同构
   checks    String   @default("[]")
   generatedBy String @default("job") // job | admin | boot
   createdAt DateTime @default(now())

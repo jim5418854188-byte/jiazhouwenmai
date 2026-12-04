@@ -19,7 +19,7 @@ import fs from 'node:fs'
 import path from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
-import { dailyPicks } from './daily-picks.bundled.mjs'
+import { dailyPicks, dailyBoard } from './daily-picks.bundled.mjs'
 
 const prisma = new PrismaClient()
 const __dirname = path.dirname(fileURLToPath(import.meta.url))
@@ -158,7 +158,8 @@ export function buildPickPayload(dateInput) {
     : dateInput
       ? new Date(`${String(dateInput).slice(0, 10)}T12:00:00`)
       : new Date()
-  return dailyPicks(d) // 与前端同源算法，输出结构一致
+  // dailyPicks / dailyBoard 与前端同源算法，输出结构完全一致
+  return { ...dailyPicks(d), board: dailyBoard(d) }
 }
 
 export async function genPicks({ trigger = 'job', dateInput } = {}) {
@@ -168,9 +169,11 @@ export async function genPicks({ trigger = 'job', dateInput } = {}) {
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error(`genPicks 得到非法日期: ${date}`)
   }
+  const board = payload.board
   const data = {
     date,
     payload: JSON.stringify(payload),
+    board: JSON.stringify(board || {}),
     checks: JSON.stringify(payload.checks || []),
     generatedBy: trigger,
   }
