@@ -171,7 +171,22 @@
 }
 .ap-check { margin-left: auto; color: var(--primary); flex: none; }
 
-/* 手机端面板：与屏边保持 12px，避免贴边 */
+/* 手机端面板：不再相对顶栏里的小圆钮 right:0 向左展开——
+   小钮离屏幕右边约 96px（旁边还有头像与三横线），268px 一展开
+   在窄屏上左边缘就会跑出屏幕、把「明亮」「已固定」等字裁掉。
+   改成相对视口定位的浮层：贴顶栏下方、左右各留 12px，任何宽度都完整。 */
 @media (max-width: 900px) {
-  .ap-pop { width: min(268px, calc(100vw - 24px)); }
+  .ap-pop {
+    position: fixed;
+    top: 62px;
+    left: 12px;
+    right: 12px;
+    width: auto;
+    max-height: min(66vh, 520px);
+    z-index: 322;
+  }
+  @keyframes ap-in {
+    from { opacity: 0; transform: translateY(-6px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 }
