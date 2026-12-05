@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client'
 import './index.css'
 import App from './App.jsx'
 import { startAppearanceClock } from './utils/season'
+import { installViewportLock } from './utils/lockViewport'
 // v4 统一设计系统：放在页面 CSS 之后，统一字体/间距/卡片/按钮；
 // 不定义任何颜色，全部引用 index.css 的冷暖主题变量。
 import './styles/design-system.css'
@@ -27,6 +28,9 @@ import './styles/modes.css'
 
 // 自动模式心跳：每分钟核对钟点/月份，该换明暗就换、该换季就换（只装一次）。
 startAppearanceClock()
+
+// 手机端锁定视口缩放：防止双指放大后内容撑宽被裁切（地图/画布手势放行，只装一次）。
+installViewportLock()
 
 createRoot(document.getElementById('root')).render(
   <StrictMode>

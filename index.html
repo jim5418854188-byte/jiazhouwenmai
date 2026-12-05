@@ -4,7 +4,9 @@
     <meta charset="UTF-8" />
     <link rel="icon" href="/favicon.ico" />
     <link rel="apple-touch-icon" href="/favicon.png" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <!-- 手机端固定视口：禁止双指/双击放大，避免放大后内容撑宽、左右被裁切、产生横向滑动。
+         iOS Safari 10+ 会忽略 user-scalable=no，另有手势事件兜底（见 utils/lockViewport.js）。 -->
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
     <!-- 入口页绝不缓存：手机浏览器（尤其微信 WKWebView）缓存住旧 index.html 时，
          即使服务器已换新版 JS/CSS，仍会去加载被移走的旧资源，表现为「页面还是老样子 / 划不动」。 -->
     <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
