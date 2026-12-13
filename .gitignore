@@ -72,3 +72,9 @@ public/images/_watermark_originals/
 # 双端逐页截图（本地验收存证，体积大不入库；报告 JSON 保留）
 docs/shots-*/**/*.png
 docs/shots-*/*.png
+docs/shots-v8/*-D
+
+# 本地临时验证产物 / QA token（不入库）
+.qa_token
+docs/snow-test.html
+scripts/.dryrun-extract.mjs
