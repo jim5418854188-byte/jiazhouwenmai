@@ -2,17 +2,17 @@ import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import {
-  Sparkles, WandSparkles, ChevronDown, ChevronUp, ArrowRight, ArrowLeft, RotateCcw,
+  WandSparkles, ChevronDown, ChevronUp, ArrowRight, RotateCcw,
   Printer, Share2, CalendarPlus, Check, MapPin, ExternalLink, Clock3,
   Wallet, ShieldCheck, Store, Bot, X, SlidersHorizontal, Bell, CalendarDays,
 } from 'lucide-react'
-import GoBack from '../components/GoBack'
+import { RolePicker, RoleResults } from '../components/PlanRoles'
 import {
   OPTION_GROUPS, PROMPTS, parseBrief, buildPlan, planToTripRefs,
 } from '../utils/planEngine'
 import { addToTrip, inTrip } from '../utils/trip'
 import { detailPath } from '../utils/spotDetail'
-import { polishPlan, planAIStatus } from '../utils/planAI'
+import { polishPlan } from '../utils/planAI'
 import { fetchApprovedShops } from '../api/planShops'
 import './PlanPage.css'
 
@@ -25,6 +25,7 @@ const dayFromNow = (n) => {
 }
 
 const TIER = {
+  study: { label: '研学档案', cls: 'official' },
   official: { label: '官方出处', cls: 'official' },
   media: { label: '媒体报道', cls: 'media' },
   community: { label: '共建已核实', cls: 'community' },
@@ -50,7 +51,7 @@ function shareSvg(plan) {
   <line x1="90" y1="285" x2="1110" y2="285" stroke="#d9c4a3" stroke-width="2"/>
   ${lines}
   <line x1="90" y1="630" x2="1110" y2="630" stroke="#d9c4a3" stroke-width="2"/>
-  <text x="90" y="668" font-size="17" fill="#8b7a6b">共 ${plan.stops.length} 站 · 人均估算 ${plan.summary.totalBudget} 元 · 用时与花费均为规划估算，非实测</text>
+  <text x="90" y="668" font-size="17" fill="#8b7a6b">共 ${plan.stops.length} 站 · ${plan.summary.budgetLabel} · 用时与花费均为规划估算，非实测</text>
   <text x="1110" y="668" text-anchor="end" font-size="18" fill="#b23a26">嘉州文脉</text>
 </svg>`
 }
@@ -67,8 +68,7 @@ function downloadShare(plan) {
   setTimeout(() => URL.revokeObjectURL(url), 1500)
 }
 
-export default function PlanPage() {
-  const [text, setText] = useState('')
+export default function PlanPanel({ text, setText, aiReady }) {
   // 出行日期：营业时间、闭馆日、花季都按这一天判断，默认今天
   const [planDate, setPlanDate] = useState(() => ymd(new Date()))
   const dateTouched = useRef(false)
@@ -77,11 +77,12 @@ export default function PlanPage() {
   const [optionsOpen, setOptionsOpen] = useState(false)
   const [dismissed, setDismissed] = useState([])
   const [plan, setPlan] = useState(null)
+  const [roleIds, setRoleIds] = useState(['planner', 'teacher'])
+  const revision = useRef(0)
   const [brief, setBrief] = useState(null)
   const [shops, setShops] = useState([])
   const [shopSource, setShopSource] = useState('local')
   const [shopTotal, setShopTotal] = useState(0)
-  const [aiReady, setAiReady] = useState(false)
   const [aiLoading, setAiLoading] = useState(false)
   const [aiNote, setAiNote] = useState('')
   const [tripVersion, setTripVersion] = useState(0)
@@ -97,7 +98,6 @@ export default function PlanPage() {
       setShopSource(r?.source || 'local')
       setShopTotal(Number(r?.localTotal) || 0)
     }).catch(() => { if (alive) setShops([]) })
-    planAIStatus().then((v) => { if (alive) setAiReady(!!v) }).catch(() => {})
     return () => { alive = false }
   }, [])
 
@@ -122,7 +122,7 @@ export default function PlanPage() {
     const b = parseBrief(text, selections, { includeUgc, exclude, date: planDate })
     const p = buildPlan(b, { shops })
     setBrief(b)
-    setPlan(p)
+    setPlan({ ...p, roleIds, revision: ++revision.current })
     setAiNote('')
     if (scroll) setTimeout(() => resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 90)
   }
@@ -139,7 +139,7 @@ export default function PlanPage() {
     setDismissed(next)
     const b = parseBrief(text, selections, { includeUgc, exclude: next, date: planDate })
     setBrief(b)
-    setPlan(buildPlan(b, { shops }))
+    setPlan({ ...buildPlan(b, { shops }), roleIds, revision: ++revision.current })
     setAiNote('')
   }
 
@@ -150,7 +150,7 @@ export default function PlanPage() {
 
   const addOne = (s) => {
     const ref = {
-      type: 'planSpot', id: s.spot.id, name: s.spot.name,
+      type: s.spot.type || 'planSpot', id: s.spot.id, name: s.spot.name,
       county: s.spot.county, typeName: '活化点位',
     }
     if (inTrip(ref)) return setToast('这一站已经在「我的行程」里了')
@@ -183,9 +183,11 @@ export default function PlanPage() {
     setAiNote('')
     try {
       const next = await polishPlan(plan)
+      if (revision.current !== plan.revision) return
       setPlan(next)
       setAiNote('AI 已润色措辞；站点、时间、出处仍全部来自本地已核实数据。')
     } catch (e) {
+      if (revision.current !== plan.revision) return
       setAiNote(`AI 暂时没接上（${e?.message || '模型不可用'}），已完整保留规则版方案。`)
     } finally {
       setAiLoading(false)
@@ -198,17 +200,9 @@ export default function PlanPage() {
   }
 
   return (
-    <main className="pv pl-page" data-trip-version={tripVersion}>
+    <div className="pl-page" data-trip-version={tripVersion}>
       <div className="pl-wrap">
-        <GoBack to="/study" className="pl-back"><ArrowLeft size={15} /> 返回上一步</GoBack>
-
-        <header className="pl-hero">
-          <h2 className="pv-sec">活化方案 · 一句话生成</h2>
-          <p className="pv-sub">
-            不用按模板填空。想吃什么、想拍什么、几点要走、和谁一起、不想排多久的队——写成一句话就行。
-            下面的选择栏<strong>一个都可以不点</strong>，我们不替你设边界。
-          </p>
-        </header>
+        <p className="pv-sub">写下出行想法，选择需要的专业角色。生成后可按角色查看、下载或转发方案。</p>
 
         {/* ① 自由输入为主 */}
         <section className="pv-plan-hero pl-input">
@@ -274,6 +268,7 @@ export default function PlanPage() {
             <Link to="/shops">去逛好店 / 提交一家 <ArrowRight size={13} /></Link>
           </div>
 
+          <RolePicker selected={roleIds} onChange={setRoleIds} />
           <div className="pl-generate-row">
             <label className="pl-switch">
               <input type="checkbox" checked={includeUgc} onChange={(e) => setIncludeUgc(e.target.checked)} />
@@ -342,15 +337,18 @@ export default function PlanPage() {
           <section className="pl-result" ref={resultRef}>
             <motion.div className="pv-panel pl-result-card" initial={{ opacity: 0, y: 18 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.45 }}>
               <div className="pl-result-head">
-                <div className="pl-kicker"><ShieldCheck size={14} /> 专属于你的活化方案 · 已核对出处</div>
+                <div className="pl-kicker"><ShieldCheck size={14} /> {plan.stops.length ? '活化方案 · 附站点出处' : '当前条件下暂无合适站点，请调整时段或预算'}</div>
                 <h2>{plan.title}{plan.aiPolished && <span className="pl-ai-badge">AI 润色</span>}</h2>
                 <p>{plan.subtitle}</p>
                 <div className="pl-stat-row">
                   <span><MapPin size={14} /> {plan.summary.county} · {plan.summary.areas.length} 片动线</span>
                   <span><Clock3 size={14} /> {plan.stops.length} 站 · 收尾约 {plan.summary.endAt}</span>
-                  <span><Wallet size={14} /> 人均估算 ¥{plan.summary.totalBudget}</span>
+                  <span><Wallet size={14} /> {plan.summary.budgetLabel}</span>
                 </div>
               </div>
+
+              {plan.stops.length > 0 && plan.roleIds.length > 0 &&
+                <RoleResults key={plan.revision} plan={plan} date={planDate} ready={aiReady} />}
 
               <div className="pl-understand">
                 <div className="pl-understand-head">
@@ -395,7 +393,7 @@ export default function PlanPage() {
               <div className="pl-timeline">
                 {plan.stops.map((s, i) => {
                   const tier = TIER[s.spot.tier] || TIER.media
-                  const ref = { type: 'planSpot', id: s.spot.id }
+                  const ref = { type: s.spot.type || 'planSpot', id: s.spot.id }
                   const added = inTrip(ref)
                   return (
                     <div className="pl-stop" key={`${s.id}-${i}`}>
@@ -406,19 +404,20 @@ export default function PlanPage() {
                       <div className="pl-stop-body">
                         <div className="pl-stop-head">
                           <span className="pl-slot">{s.slotLabel}</span>
-                          <h4><Link to={detailPath('planSpot', s.spot.id)}>{s.spot.name}</Link></h4>
+                          <h4><Link to={detailPath(ref.type, ref.id)}>{s.spot.name}</Link></h4>
                           {s.intentLabel && <span className="pl-intent-tag">留给「{s.intentLabel}」</span>}
                           <span className={'pl-tier ' + tier.cls}>{tier.label}</span>
                         </div>
                         <div className="pl-stop-meta">
-                          {s.spot.category} · {s.spot.area} · 约 {s.minutes} 分钟 · 人均约 ¥{s.spot.budget} · {s.spot.effort || '轻松'}
+                          {s.spot.category} · {s.spot.area} · 约 {s.minutes} 分钟 · {s.spot.budget == null ? '费用待核实' : '人均约 ¥' + s.spot.budget} · {s.spot.effort || '轻松'}
                         </div>
                         <p className="pl-stop-reason">{s.reason}{s.aiReason && <em> · AI 润色</em>}</p>
                         <div className="pl-stop-tags">
                           {(s.spot.tags || []).slice(0, 5).map((t) => <span key={t}>{t}</span>)}
                         </div>
                         <div className="pl-stop-ops">
-                          <Link to={detailPath('planSpot', s.spot.id)}>点位档案 <ArrowRight size={12} /></Link>
+                          <Link to={detailPath(ref.type, ref.id)}>点位档案 <ArrowRight size={12} /></Link>
+                          {s.spot.routeId && <Link to={'/study?route=' + s.spot.routeId}>查看研学导航 <ArrowRight size={12} /></Link>}
                           {s.spot.source && (
                             <a href={s.spot.source} target="_blank" rel="noreferrer">
                               出处：{s.spot.sourceName || '查看原始资料'} <ExternalLink size={12} />
@@ -447,7 +446,7 @@ export default function PlanPage() {
 
               {aiNote && <div className="pl-ai-note"><Bot size={15} /> {aiNote}</div>}
 
-              <div className="pl-ops">
+              {plan.stops.length > 0 && <div className="pl-ops">
                 <button type="button" className="pv-btn p" onClick={addAll}><CalendarPlus size={16} /> 整单加入我的行程</button>
                 <Link to="/profile" className="pl-ghost pl-ops-link"><Bell size={16} /> 去我的主页看行程</Link>
                 <button type="button" className="pv-btn g sm" onClick={doAI} disabled={aiLoading}>
@@ -456,9 +455,9 @@ export default function PlanPage() {
                 <button type="button" className="pv-btn g sm" onClick={doPrint}><Printer size={16} /> 打印 / 存 PDF</button>
                 <button type="button" className="pv-btn g sm" onClick={() => downloadShare(plan)}><Share2 size={16} /> 生成分享卡</button>
                 <button type="button" className="pv-btn g sm" onClick={() => runGenerate()}><RotateCcw size={16} /> 换一版</button>
-              </div>
+              </div>}
               <p className="pl-footnote">
-                方案由本地已溯源数据生成，不联网抓取、不编造店名与坐标；用时与花费均为规划估算，非实测。
+                站点和出处来自本地收录资料，专业角色提供创意建议。用时与花费均为估算，出发前请核实。
                 本页为文化体验建议，非商业推荐，平台与店家无广告合作。
               </p>
             </motion.div>
@@ -466,6 +465,6 @@ export default function PlanPage() {
         )}
       </div>
       {toast && <div className="pl-toast"><Check size={15} /> {toast}</div>}
-    </main>
+    </div>
   )
 }

@@ -552,8 +552,8 @@
 .sp-print-cover, .sp-print-sign { display: none; }
 
 @media (max-width: 1080px) {
-  .sp-layout { grid-template-columns: 1fr; }
-  .sp-side { position: static; }
+  .sp-layout { grid-template-columns: minmax(0, 1fr); }
+  .sp-side { position: static; min-width: 0; }
   .sp-route-list { max-height: none; flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
   .sp-route { min-width: 232px; }
   .sp-hero { grid-template-columns: 1fr; }
@@ -565,6 +565,7 @@
   .sp-head-meta span { font-size: 10.5px; padding: 4px 10px; }
   .sp-tools { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .sp-tools .pv-btn { width: 100%; justify-content: center; }
+  .sp-tools .pv-btn:first-child { grid-column: 1 / -1; }
   .sp-side { padding: 14px; border-radius: 16px; }
   .sp-route { min-width: 210px; padding: 8px; }
   .sp-route-thumb { width: 62px; height: 62px; }

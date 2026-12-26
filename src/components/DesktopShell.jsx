@@ -1,11 +1,9 @@
 import { NavLink, Link, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { Stamp, ShieldCheck, ChevronDown, Search } from 'lucide-react'
-import AIWidget from './AIWidget'
 import AppearanceSwitch from './AppearanceSwitch'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl } from '../api/client'
-import { readTrip } from '../utils/trip'
 import './Layout.css'
 
 // 桌面门户顶栏：纯文字横排（无胶囊），激活项文字提亮 + 短下划线
@@ -15,10 +13,8 @@ const navItems = [
   { to: '/library', label: '资源库' },
   { to: '/study', label: '研学' },
   { to: '/ai', label: '智能体' },
-  { to: '/plan', label: '活化方案' },
   { to: '/shops', label: '好店' },
   { to: '/timeline', label: '通史' },
-  { to: '/fengwu', label: '风物志' },
   { to: '/contribute', label: '共建' },
   { to: '/circle', label: '研学圈' },
 ]
@@ -28,13 +24,12 @@ const adminNavItems = [
   { to: '/admin/review', label: '线索审核', icon: Stamp },
 ]
 
-export default function DesktopShell({ children }) {
+export default function DesktopShell({ tripCount }) {
   const [name, setName] = useState('')
   const [showSeal, setShowSeal] = useState(false)
   const [sealOpen, setSealOpen] = useState(false)
   // 菜单「开在哪一页」：换页自动收起，无需在 effect 里 setState
   const [adminPath, setAdminPath] = useState('')
-  const [tripCount, setTripCount] = useState(() => readTrip().length)
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
 
@@ -42,17 +37,6 @@ export default function DesktopShell({ children }) {
   const adminOpen = adminPath === location.pathname
   const openAdmin = (v) => setAdminPath(v ? location.pathname : '')
 
-  useEffect(() => {
-    const sync = () => setTripCount(readTrip().length)
-    window.addEventListener('jz-trip-change', sync)
-    window.addEventListener('storage', sync)
-    window.addEventListener('focus', sync)
-    return () => {
-      window.removeEventListener('jz-trip-change', sync)
-      window.removeEventListener('storage', sync)
-      window.removeEventListener('focus', sync)
-    }
-  }, [])
   useEffect(() => {
     const onKey = (e) => { if (e.key === 'Escape') setAdminPath('') }
     window.addEventListener('keydown', onKey)
@@ -169,27 +153,27 @@ export default function DesktopShell({ children }) {
           </div>
         </div>
       </header>
-
-      <main className="main">{children}</main>
-
-      <footer className="footer">
-        <div className="container">
-          <p>嘉州文脉 · 乐山乡土文化智能数字地图平台</p>
-          <div className="footer-links">
-            <Link to="/library">分类资源库</Link>
-            <Link to="/contribute">文脉共建</Link>
-            <Link to="/study">乡土研学</Link>
-            <Link to="/search">全域检索</Link>
-            <Link to="/admin">编辑部入口</Link>
-          </div>
-          <p className="footer-dim">
-            内容以《乐山市志》及各区县地方志、官方非遗资料为准 · AI 输出为辅助解读
-          </p>
-        </div>
-      </footer>
-
-      <AIWidget />
       {showSeal && <div className="seal-stamp">印</div>}
     </>
+  )
+}
+
+export function DesktopFooter() {
+  return (
+    <footer className="footer">
+      <div className="container">
+        <p>嘉州文脉 · 乐山乡土文化智能数字地图平台</p>
+        <div className="footer-links">
+          <Link to="/library">分类资源库</Link>
+          <Link to="/contribute">文脉共建</Link>
+          <Link to="/study">乡土研学</Link>
+          <Link to="/search">全域检索</Link>
+          <Link to="/admin">编辑部入口</Link>
+        </div>
+        <p className="footer-dim">
+          内容以《乐山市志》及各区县地方志、官方非遗资料为准 · AI 输出为辅助解读
+        </p>
+      </div>
+    </footer>
   )
 }

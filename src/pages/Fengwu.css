@@ -1,6 +1,6 @@
 /* 嘉州风物志 —— 对齐比赛预览版：左图右文篇章 + 卡片墙 */
 
-.fengwu { padding-bottom: 72px; }
+.fengwu { max-width: 1140px; margin: 0 auto; }
 
 /* ---------- 篇章 ---------- */
 .fw-chapter {
@@ -176,7 +176,7 @@
   color: var(--primary);
   opacity: 0.85;
 }
-.fw-more-foot { display: flex; justify-content: center; margin-top: 26px; }
+.fw-more-foot { display: flex; flex-wrap: wrap; gap: 12px; justify-content: center; margin-top: 26px; }
 
 /* ---------- 响应式 ---------- */
 @media (max-width: 1000px) {
@@ -189,7 +189,6 @@
   .fw-more-grid.pv-cards { grid-template-columns: repeat(2, 1fr); gap: 14px; }
 }
 @media (max-width: 700px) {
-  .fengwu { padding-bottom: calc(84px + env(safe-area-inset-bottom)); }
   .fw-chapter { margin-bottom: 18px; }
   .fw-figure,
   .fw-photo { min-height: 200px; max-height: 240px; }

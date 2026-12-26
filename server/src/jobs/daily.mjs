@@ -1,10 +1,11 @@
 // ============================================================
 // 每日更新任务（服务端）
 //
-// 每天做两件事：
+// 每日工作：
 //   1) fetchNews  —— 从官方白名单站点抓公告/动态（只存标题+链接+来源，
 //                     不镜像正文，前端外链跳转原文，规避版权与失真）
-//   2) genPicks   —— 用与前端完全同源的算法（dailyPicks bundle）生成
+//   2) refreshDirectory —— 同步指定乐山美食指南中的门店名称与地址
+//   3) genPicks   —— 用与前端完全同源的算法（dailyPicks bundle）生成
 //                     当日「每日三选」，存入 DailyPickRecord 供前端取用
 //
 // 合规铁律（与项目约定一致）：
@@ -15,15 +16,14 @@
 // 调度：startDailyClock 每天 06:30 触发一次；服务启动时若当日推荐缺失
 //       会补跑（ensureToday）；管理员可通过接口手动触发。
 // ============================================================
-import fs from 'node:fs'
-import path from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { PrismaClient } from '@prisma/client'
-import { dailyPicks, dailyBoard } from './daily-picks.bundled.mjs'
+import { dailyPicks, dailyBoard, boardBatch } from './daily-picks.bundled.mjs'
 import { boardWithDiscoveries, startDiscoverClock } from './discover.mjs'
+import { refreshDirectory } from './food-directory.mjs'
+import { cleanExpired, leshanDay as ymd } from '../food.mjs'
 
+const FOOD_VERSION = 5
 const prisma = new PrismaClient()
-const __dirname = path.dirname(fileURLToPath(import.meta.url))
 
 // ---------- 源白名单 ----------
 export const SOURCES = [
@@ -154,33 +154,33 @@ export async function fetchNews({ trigger = 'job' } = {}) {
 
 // ---------- 任务 2：生成每日三选 ----------
 export function buildPickPayload(dateInput) {
-  const d = dateInput instanceof Date
-    ? dateInput
-    : dateInput
-      ? new Date(`${String(dateInput).slice(0, 10)}T12:00:00`)
-      : new Date()
+  const day = typeof dateInput === 'string' ? dateInput.slice(0, 10) : ymd(dateInput)
+  const d = new Date(day + 'T12:00:00')
   // dailyPicks / dailyBoard 与前端同源算法，输出结构完全一致
   return { ...dailyPicks(d), board: dailyBoard(d) }
 }
 
 export async function genPicks({ trigger = 'job', dateInput } = {}) {
   const payload = buildPickPayload(dateInput)
-  // 清单用「已审核的新发现 + 静态池」同源算法；三选仍走原逻辑
+  // 候选队列只保留在服务端快照中，公开的每日三选和任务记录只带首批。
+  let board
   try {
-    payload.board = await boardWithDiscoveries(dateInput)
+    board = await boardWithDiscoveries(payload.date, { keepReserve: true })
+    board.foodVersion = FOOD_VERSION
   } catch (e) {
     console.error('[daily] 新发现注入失败，回退静态清单:', e.message)
+    board = dailyBoard(payload.date, { keepReserve: true })
   }
+  payload.board = boardBatch(board)
   const date = payload.date
   // 防护：日期非法（如上游时钟异常）绝不能污染推荐表
   if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
     throw new Error(`genPicks 得到非法日期: ${date}`)
   }
-  const board = payload.board
   const data = {
     date,
     payload: JSON.stringify(payload),
-    board: JSON.stringify(board || {}),
+    board: JSON.stringify(board),
     checks: JSON.stringify(payload.checks || []),
     generatedBy: trigger,
   }
@@ -194,14 +194,23 @@ export async function genPicks({ trigger = 'job', dateInput } = {}) {
 }
 
 // ---------- 总任务与调度 ----------
-const ymd = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
 
 export async function runDailyJob({ trigger = 'job' } = {}) {
+  await cleanExpired(prisma)
   const run = await prisma.jobRun.create({
     data: { name: 'daily-refresh', ok: false, detail: JSON.stringify({ trigger, sources: SOURCES.length }) },
   })
   const steps = {}
   let ok = true
+  if (process.env.DISCOVERY_AUTO !== '0' || trigger === 'admin') {
+    try {
+      steps.directory = await refreshDirectory({ db: prisma, trigger })
+      if (steps.directory.ok === false) ok = false
+    } catch {
+      steps.directory = { error: '公开餐饮名录暂时无法同步' }
+      ok = false
+    }
+  }
   try {
     steps.news = await fetchNews({ trigger })
   } catch (e) {
@@ -222,31 +231,53 @@ export async function runDailyJob({ trigger = 'job' } = {}) {
 }
 
 /** 启动兜底：当日推荐缺失时立即生成（离线/抓取失败也照样有推荐） */
+let generating
 export async function ensureToday() {
-  const today = ymd(new Date())
-  const has = await prisma.dailyPickRecord.findUnique({ where: { date: today } })
-  if (has) return null
-  return genPicks({ trigger: 'boot' })
+  const today = ymd()
+  const record = await prisma.dailyPickRecord.findUnique({ where: { date: today } })
+  if (record?.board) {
+    try { if (JSON.parse(record.board).foodVersion === FOOD_VERSION) return record } catch { /* 重建旧版清单 */ }
+  }
+  if (!generating) {
+    generating = genPicks({ trigger: 'boot', dateInput: today }).finally(() => { generating = null })
+  }
+  await generating
+  return prisma.dailyPickRecord.findUnique({ where: { date: today } })
 }
 
 let clockStarted = false
 let lastDay = ''
+
+function pastRefreshTime(now) {
+  const local = new Date(+now + 8 * 3600000)
+  return local.getUTCHours() * 60 + local.getUTCMinutes() >= 390
+}
+
+// 新安装无需等到第二天。同步在后台进行，外部来源不可用时首页仍可打开。
+export async function seedDirectory({ now = new Date(), read } = {}) {
+  if (process.env.DISCOVERY_AUTO === '0') return
+  const previous = await prisma.jobRun.findFirst({ where: { name: 'food-directory', ok: true }, select: { id: true } })
+  if (previous) return
+  const trigger = pastRefreshTime(now) ? 'clock' : 'initial'
+  const report = await refreshDirectory({ db: prisma, trigger, read, today: ymd(now) })
+  if (report.added) await genPicks({ trigger: 'directory' })
+  return report
+}
 
 /** 每天 06:30 触发当日任务；每分钟看表，当天只触发一次 */
 export function startDailyClock() {
   if (clockStarted) return
   clockStarted = true
   startDiscoverClock()
+  seedDirectory().catch(() => console.error('[daily] 首次同步餐饮名录失败，保留现有清单'))
   setInterval(() => {
     const now = new Date()
     const day = ymd(now)
-    const past = now.getHours() > 6 || (now.getHours() === 6 && now.getMinutes() >= 30)
-    if (past && lastDay !== day) {
+    if (pastRefreshTime(now) && lastDay !== day) {
       lastDay = day
       runDailyJob({ trigger: 'clock' }).catch((e) => console.error('[daily] clock job failed:', e))
     }
   }, 60 * 1000)
-  // 补一次跨天触发机会
 }
 
 /** 管理端状态：最近任务 + 今日推荐 + 最新动态数 */

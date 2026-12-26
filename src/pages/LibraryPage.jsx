@@ -1,10 +1,12 @@
 import { useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
-import { ExternalLink, ArrowUpDown } from 'lucide-react'
+import { ExternalLink, ArrowUpDown, Library, BookOpen } from 'lucide-react'
 import counties from '../data/counties.json'
 import { useCatalog } from '../api/catalog'
 import { historyKey } from '../utils/historyDetail'
 import { figureImageStyle, figureImageBadge } from '../utils/figureImage'
+import SectionHeader from '../components/SectionHeader'
+import Fengwu, { FengwuShelf } from './Fengwu'
 import './LibraryPage.css'
 
 const countyNameOf = (id) => counties.find((c) => c.id === id)?.name || '乐山'
@@ -94,7 +96,8 @@ export default function LibraryPage() {
   const [scenic] = useCatalog('scenic')
   const [foods] = useCatalog('foods')
   const [routes] = useCatalog('routes')
-  const DATA = { relics, heritage, figures, customs, timeline, scenic, foods, routes }
+  const DATA = useMemo(() => ({ relics, heritage, figures, customs, timeline, scenic, foods, routes }),
+    [relics, heritage, figures, customs, timeline, scenic, foods, routes])
 
   const cat = CATS.find((c) => c.id === type)
   const total = CATS.reduce((sum, c) => sum + DATA[c.id].length, 0)
@@ -127,9 +130,28 @@ export default function LibraryPage() {
   const titleOf = (x) => (cat.title ? cat.title(x) : x.name)
   const srcOf = (x) => (x.source && String(x.source).startsWith('http') ? x.source : '')
 
+  const reading = params.get('view') === 'fengwu'
+  const filters = new URLSearchParams(params)
+  filters.delete('view')
+  const catalogUrl = '/library' + (filters.size ? '?' + filters : '')
+  filters.set('view', 'fengwu')
+  const readerUrl = '/library?' + filters
+  const header = <SectionHeader title="资源库" count={total} views={[
+    { to: catalogUrl, label: '分类资源', icon: Library, active: !reading },
+    { to: readerUrl, label: '风物志', icon: BookOpen, active: reading },
+  ]} />
+
+  if (reading) return (
+    <div className="pv">
+      {header}
+      <Fengwu catalogUrl={catalogUrl} />
+    </div>
+  )
+
   return (
     <div className="pv">
-      <h2 className="pv-sec">资源库 · {total} 条真实条目</h2>
+      {header}
+      <FengwuShelf readerUrl={readerUrl} />
       <p className="pv-sub">
         每条都带公开出处链接与真实配图；无实拍的用带出处示意图并明确标注，绝不把插画称作史料照片。
         想按关键词查请用 <Link to="/search" className="lb-inline-link">全域检索</Link>。

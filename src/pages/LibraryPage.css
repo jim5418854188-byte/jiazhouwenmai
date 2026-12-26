@@ -80,3 +80,34 @@
   .lb-sel { padding: 6px 10px; }
   .lb-sel select { max-width: 108px; }
 }
+
+/* 风物志首屏，保持原资源库的分类和筛选可见。 */
+.fw-shelf { display: grid; grid-template-columns: 146px minmax(0,1fr); gap: 14px; align-items: center; margin: 14px 0 18px; padding: 10px 10px 10px 20px; border: 1px solid var(--border); border-radius: 18px; background: var(--bg-card); }
+.fw-shelf header h3 { margin: 0 0 5px; font: 600 19px var(--serif); color: var(--text); letter-spacing: .1em; }
+.fw-shelf header a, .fw-shelf header div, .fw-shelf header button { display: inline-flex; align-items: center; color: var(--primary); font: 12px var(--sans); text-decoration: none; }
+.fw-shelf header div { display: flex; margin-top: 15px; gap: 10px; color: var(--text-dim); }
+.fw-shelf header button { justify-content: center; width: 29px; height: 29px; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: transparent; cursor: pointer; }
+.fw-shelf header button:hover { background: var(--primary-soft); }
+.fw-shelf-row { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 10px; }
+.fw-shelf-row a { position: relative; isolation: isolate; overflow: hidden; border-radius: 12px; padding: 14px 16px; height: clamp(118px,10vw,148px); display: flex; flex-direction: column; justify-content: end; background: #243a46; text-decoration: none; color: white; }
+.fw-shelf-row img, .fw-shelf-row a::after { content: ''; position: absolute; inset: 0; height: 100%; width: 100%; object-fit: cover; z-index: -2; }
+.fw-shelf-row a::after { z-index: -1; background: linear-gradient(180deg, transparent 15%, rgba(15,26,33,.82)); }
+.fw-shelf-row strong { font: 600 18px/1.5 var(--serif); letter-spacing: .04em; }
+.fw-shelf-row small { font: 12px/1.5 var(--sans); opacity: .9; }
+@media (prefers-reduced-motion:no-preference) {
+  .fw-shelf-row img { transition: transform .35s ease; }
+  .fw-shelf-row a:hover img { transform: scale(1.05); }
+}
+@media (max-width: 850px) {
+  .fw-shelf { grid-template-columns: minmax(0,1fr); padding: 10px; gap: 9px; }
+  .fw-shelf header { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .fw-shelf header h3 { font-size: 16px; margin: 0; }
+  .fw-shelf header div { margin: 0 0 0 auto; gap: 6px; }
+  .fw-shelf-row { gap: 6px; }
+  .fw-shelf-row a { padding: 10px; }
+}
+@media (max-width: 580px) {
+  .fw-shelf-row a { height: 98px; padding: 7px; border-radius: 8px; }
+  .fw-shelf-row strong { font-size: 13px; letter-spacing: 0; }
+  .fw-shelf-row small, .fw-shelf header div span { display: none; }
+}

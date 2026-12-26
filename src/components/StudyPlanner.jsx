@@ -7,6 +7,8 @@ import themes from '../data/study-themes.json'
 import themeSpots from '../data/theme-spots.json'
 import counties from '../data/counties.json'
 import { addToTrip, inTrip, removeFromTrip } from '../utils/trip'
+import { courseTimeline, modeLabel } from '../utils/studyNavigation'
+import StudyNavigation from './StudyNavigation'
 import './StudyPlanner.css'
 
 const TIME_OPTIONS = [
@@ -17,13 +19,15 @@ const TIME_OPTIONS = [
 
 // 不同类型点位的参考停留时长（非实测，用于行程估算）
 const DURATION = { 景点: 90, 商家: 45, 风味: 30, 人物: 45 }
+const spotKey = (spot) => spot.type + ':' + spot.id
 
 export default function StudyPlanner({ open, onClose, initialRoute }) {
   const [routeId, setRouteId] = useState(initialRoute || routes[0].id)
   const [timeId, setTimeId] = useState('day')
   const [themeId, setThemeId] = useState('')
-  const [picked, setPicked] = useState([])       // 路线站点模式下存 order；主题模式下存 spot key
-  const [pickedSpots, setPickedSpots] = useState([]) // 主题模式选中的 spot id
+  const [picked, setPicked] = useState([])
+  const [pickedSpots, setPickedSpots] = useState([]) // 不同类别可能使用同一 ID
+  const [schedule, setSchedule] = useState(null)
   const [tripTick, setTripTick] = useState(0)     // 触发行程按钮重渲染
   const [built, setBuilt] = useState(false)
 
@@ -50,17 +54,14 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
 
   const spotCount = themeSpotsByCounty.reduce((n, g) => n + g.items.length, 0)
 
-  // 路线模式时长
-  const routeMinutes = picked.reduce(
-    (n, order) => n + (stops.find((s) => s.order === order)?.minutes || 0), 0
-  )
-  // 主题模式时长
-  const spotMinutes = pickedSpots.reduce((n, id) => {
-    const s = themeSpots.find((x) => x.id === id)
-    return n + (s ? (DURATION[s.kind] || 45) : 0)
-  }, 0)
-
-  const totalMinutes = themeId ? spotMinutes : routeMinutes
+  const selectedStops = useMemo(() => themeId
+    ? pickedSpots.map((id) => themeSpots.find((s) => spotKey(s) === id)).filter(Boolean)
+      .map((s) => ({ key: spotKey(s), name: s.name, desc: s.desc, minutes: DURATION[s.kind] || 45 }))
+    : route.stops.filter((s) => picked.includes(s.order))
+      .map((s) => ({ key: s.order, name: s.name, desc: s.task, minutes: s.minutes })), [themeId, pickedSpots, route, picked])
+  const includeTravel = built && schedule?.complete
+  const stayMinutes = selectedStops.reduce((minutes, s) => minutes + s.minutes, 0)
+  const totalMinutes = stayMinutes + (includeTravel ? schedule.minutes : 0)
   const overload = totalMinutes > budget
 
   const toggleStop = (order) => {
@@ -86,30 +87,8 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
     }
   }
 
-  // 生成行程时间轴
-  const timeline = useMemo(() => {
-    let cursor = 9 * 60
-    const hh = (m) => `${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`
-    if (themeId) {
-      return pickedSpots.map((id) => {
-        const s = themeSpots.find((x) => x.id === id)
-        if (!s) return null
-        const start = cursor
-        const dur = DURATION[s.kind] || 45
-        cursor += dur + 20
-        return { key: s.id, name: s.name, desc: s.desc, start: hh(start), end: hh(cursor - 20) }
-      }).filter(Boolean)
-    }
-    return [...picked].sort((a, b) => a - b).map((order) => {
-      const s = stops.find((x) => x.order === order)
-      if (!s) return null
-      const start = cursor
-      cursor += (s.minutes || 0) + 20
-      return { key: s.order, name: s.name, desc: s.task, start: hh(start), end: hh(cursor - 20) }
-    }).filter(Boolean)
-  }, [picked, pickedSpots, stops, themeId])
-
-  const canBuild = themeId ? pickedSpots.length > 0 : picked.length > 0
+  const timeline = built ? courseTimeline(selectedStops, schedule) : []
+  const canBuild = selectedStops.length > 0
 
   return (
     <AnimatePresence>
@@ -180,12 +159,12 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
                       <h4 className="spl-group-title">{g.name} <span>{g.items.length} 处</span></h4>
                       <div className="spl-spot-list">
                         {g.items.map((s) => {
-                          const on = pickedSpots.includes(s.id)
+                          const on = pickedSpots.includes(spotKey(s))
                           const inTripNow = inTrip({ type: s.type, id: s.id })
                           void tripTick
                           return (
-                            <div className={'spl-spot' + (on ? ' on' : '')} key={s.id}>
-                              <button className="spl-spot-main" onClick={() => toggleSpot(s.id)}>
+                            <div className={'spl-spot' + (on ? ' on' : '')} key={spotKey(s)}>
+                              <button className="spl-spot-main" onClick={() => toggleSpot(spotKey(s))}>
                                 <span className={'spl-kind kind-' + s.kind}>{s.kind}</span>
                                 <span className="spl-spot-name">{s.name}</span>
                                 <span className="spl-spot-dur"><Clock size={11} /> {DURATION[s.kind] || 45}分</span>
@@ -242,13 +221,13 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
             {/* 时长条 */}
             <div className={'spl-budget' + (overload ? ' over' : '')}>
               <div className="spl-budget-top">
-                <span><Clock size={13} /> 预计用时 {totalMinutes} 分钟 / 预算 {budget} 分钟</span>
-                <span>{overload ? '超出预算，建议减少点位' : '时间合适'}</span>
+                <span><Clock size={13} /> {includeTravel ? '含站间交通' : '仅研学停留'} {totalMinutes} 分钟 / 预算 {budget} 分钟</span>
+                <span>{overload ? '超出预算，建议减少点位' : includeTravel ? '时间合适' : '未计交通'}</span>
               </div>
               <div className="spl-budget-track"><div style={{ width: Math.min(100, Math.round(totalMinutes / budget * 100)) + '%' }} /></div>
             </div>
 
-            <button className="spl-build" disabled={!canBuild} onClick={() => setBuilt(true)}>
+            <button className="spl-build" disabled={!canBuild} onClick={() => { if (!built) setSchedule(null); setBuilt(true) }}>
               <RouteIcon size={16} /> 生成行程表
             </button>
 
@@ -259,6 +238,8 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
                   <h3>{themeId ? theme.name + ' · 我的行程' : route.countyName + ' · 我的研学行程'}</h3>
                   <button className="spl-print" onClick={() => window.print()}><Printer size={14} /> 打印带走</button>
                 </div>
+                <StudyNavigation stops={selectedStops} routeId={themeId ? undefined : routeId}
+                  themeId={themeId || undefined} onSchedule={setSchedule} openOnMount />
                 <div className="spl-timeline">
                   {timeline.map((s, i) => (
                     <div className="spl-tl-item" key={s.key}>
@@ -266,12 +247,14 @@ export default function StudyPlanner({ open, onClose, initialRoute }) {
                       <div className="spl-tl-dot" />
                       <div className="spl-tl-body">
                         <strong>{i + 1}. {s.name}</strong>
+                        {i > 0 && <p>{s.travel == null ? '站间用时待定' : s.travel === 0 ? '同一到访点'
+                          : '从上一站' + modeLabel(schedule.mode) + '约 ' + s.travel + ' 分钟'}</p>}
                         {s.desc && <p>{s.desc}</p>}
                       </div>
                     </div>
                   ))}
                 </div>
-                <p className="spl-disclaimer">行程按所选点位与参考停留时长自动编排（景点约90分/商家约45分/风味约30分），站间预留20分钟，均为估算、非实测，实际以现场为准。所有点位与出处可在详情核对。</p>
+                <p className="spl-disclaimer">按 09:00 到达首站编排，停留时长为教学建议。站间交通采用高德规划用时，逐段向上取整到分钟。缺少路线时，后续时间待定。出发前请核对开放时间和实际路况。</p>
               </motion.div>
             )}
           </motion.div>

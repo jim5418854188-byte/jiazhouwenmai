@@ -1510,7 +1510,6 @@
       "name": "乐山文庙",
       "kind": "文庙",
       "openDays": [
-        1,
         2,
         3,
         4,
@@ -1521,7 +1520,7 @@
       "open": "09:00",
       "close": "17:00",
       "lastEntry": "17:00",
-      "closedDays": [],
+      "closedDays": [1],
       "seasonal": [],
       "verified": true,
       "source": "https://www.sctv.com/news/2093159447004119041",

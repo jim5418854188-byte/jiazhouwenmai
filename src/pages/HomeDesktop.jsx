@@ -81,7 +81,7 @@ export default function Home() {
               <Link to="/map" className="pv-btn pv-btn-primary">
                 <Map size={17} /> 开始逛地图 <ChevronRight size={16} />
               </Link>
-              <Link to="/plan" className="pv-btn pv-btn-ghost">
+              <Link to="/ai?view=plan" className="pv-btn pv-btn-ghost">
                 <Sparkles size={17} /> 一句话生成活化方案
               </Link>
             </motion.div>

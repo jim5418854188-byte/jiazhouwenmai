@@ -1,15 +1,13 @@
 import { NavLink, Link, useNavigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import {
-  Stamp, ShieldCheck, Menu, X, Compass, Sparkles, Users, Library, Search,
+  Stamp, ShieldCheck, Menu, X, Users, Library, Search,
   ScrollText, Store, PenLine, LogOut,
   Home as HomeIcon, Map as MapIcon, GraduationCap, Bot, User,
 } from 'lucide-react'
-import AIWidget from './AIWidget'
 import AppearanceSwitch from './AppearanceSwitch'
 import { useAuth } from '../context/AuthContext'
 import { assetUrl } from '../api/client'
-import { readTrip } from '../utils/trip'
 import './MobileShell.css'
 
 // 手机底部固定 5 Tab：预览版 mobile.html 的 5 入口
@@ -24,8 +22,6 @@ const tabPaths = new Set(bottomTabs.map((t) => t.to))
 
 // 底部 Tab 以外的全部入口，收进顶栏右上角的「三横线」菜单
 const menuItems = [
-  { to: '/fengwu', label: '风物志', icon: Compass },
-  { to: '/plan', label: '活化方案', icon: Sparkles },
   { to: '/circle', label: '研学圈', icon: Users },
   { to: '/library', label: '资源库', icon: Library },
   { to: '/search', label: '全域检索', icon: Search },
@@ -39,10 +35,9 @@ const adminItems = [
   { to: '/admin/review', label: '线索审核', icon: Stamp },
 ]
 
-export default function MobileShell({ children }) {
+export default function MobileShell({ tripCount }) {
   // 记住"菜单是在哪个路径下打开的"：换页后自动收起，不额外跑 effect
   const [menuPath, setMenuPath] = useState(null)
-  const [tripCount, setTripCount] = useState(() => readTrip().length)
   const navigate = useNavigate()
   const location = useLocation()
   const { session, openEntrance, logout } = useAuth()
@@ -52,17 +47,6 @@ export default function MobileShell({ children }) {
   const closeMenu = () => setMenuPath(null)
   const toggleMenu = () => setMenuPath(menuOpen ? null : location.pathname)
 
-  useEffect(() => {
-    const sync = () => setTripCount(readTrip().length)
-    window.addEventListener('jz-trip-change', sync)
-    window.addEventListener('storage', sync)
-    window.addEventListener('focus', sync)
-    return () => {
-      window.removeEventListener('jz-trip-change', sync)
-      window.removeEventListener('storage', sync)
-      window.removeEventListener('focus', sync)
-    }
-  }, [])
   // 菜单打开时锁背景滚动
   useEffect(() => {
     if (!menuOpen) return
@@ -154,24 +138,23 @@ export default function MobileShell({ children }) {
           </div>
         </div>
       </header>
-
-      <main className="main m-main">{children}</main>
-
-      {/* 手机底部固定 5 Tab */}
-      <nav className="m-tabbar" aria-label="底部导航">
-        {bottomTabs.map(({ to, label, ic, end }) => (
-          <NavLink key={to} to={to} end={end}
-            className={({ isActive }) => 'm-tab' + (isActive ? ' active' : '')}>
-            <span className="m-tab-ic" aria-hidden="true">{ic}</span>
-            <span>{label}</span>
-            {to === '/profile' && tripCount > 0 && (
-              <span className="m-strip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
-            )}
-          </NavLink>
-        ))}
-      </nav>
-
-      <AIWidget />
     </>
+  )
+}
+
+export function MobileTabs({ tripCount }) {
+  return (
+    <nav className="m-tabbar" aria-label="底部导航">
+      {bottomTabs.map(({ to, label, ic, end }) => (
+        <NavLink key={to} to={to} end={end}
+          className={({ isActive }) => 'm-tab' + (isActive ? ' active' : '')}>
+          <span className="m-tab-ic" aria-hidden="true">{ic}</span>
+          <span>{label}</span>
+          {to === '/profile' && tripCount > 0 && (
+            <span className="m-strip-badge">{tripCount > 9 ? '9+' : tripCount}</span>
+          )}
+        </NavLink>
+      ))}
+    </nav>
   )
 }

@@ -16,7 +16,8 @@ const ENTRY = path.join(ROOT, 'scripts/.daily-bundle-entry.mjs')
 // 聚合入口：把两个算法导出到同一个 bundle
 fs.writeFileSync(ENTRY, [
   "export { dailyPicks, tomorrowHint } from '../src/utils/dailyPicks.js'",
-  "export { dailyBoard, tomorrowBoardHint } from '../src/utils/dailyBoard.js'",
+  "export { DAILY_SHOPS, dailyBoard, boardBatch, tomorrowBoardHint, restaurantCounties, illustration } from '../src/utils/dailyBoard.js'",
+  "export { adcodeMap } from '../src/data/leshanRegions.js'",
   '',
 ].join('\n'))
 

@@ -7,6 +7,9 @@ import planSpots from '../data/plan-spots.json'
 import optionsData from '../data/plan-options.json'
 import counties from '../data/counties.json'
 import scenicList from '../data/scenic.json'
+import routes from '../data/routes.json'
+import relics from '../data/relics.json'
+import heritage from '../data/heritage.json'
 import { seasonFitOf, getHours, windowOf } from './hours'
 
 export const OPTION_GROUPS = optionsData.groups || []
@@ -18,6 +21,24 @@ export const BASE_SPOTS = Array.isArray(planSpots) ? planSpots : []
 const SCENIC_BY_NAME = new Map(
   (Array.isArray(scenicList) ? scenicList : []).map((s) => [s.name, s.id]),
 )
+
+// 研学站保留原始档案的类型、编号和课程时长。非遗是学习主题，不代表现场可预约的商家。
+const studyCatalog = { relics, heritage, scenic: scenicList }
+const studySpots = routes.flatMap((route) => route.stops.flatMap((stop) => {
+  const doc = studyCatalog[stop.refType]?.find((item) => item.id === stop.refId)
+  if (!doc?.source || doc.county !== route.county || /未对外开放|暂停开放|禁止进入/.test(doc.ticket)) return []
+  if (BASE_SPOTS.some((spot) => spot.name === doc.name || spot.name === doc.name + '景区')) return []
+  const craft = stop.refType === 'heritage'
+  return [{
+    id: doc.id, type: stop.refType, county: route.county, area: countyName(route.county), name: doc.name,
+    kind: craft ? '学' : '逛', category: craft ? '非遗研学' : stop.refType === 'scenic' ? '研学景点' : '文物考察',
+    tags: ['研学', '文史', craft ? '非遗' : '景点', ...(/造纸|抄纸|木版|编织|扎制/.test(stop.task) ? ['手作'] : [])],
+    slots: ['morning', 'noon', 'afternoon'], minutes: stop.minutes, budget: null, tier: 'study',
+    effort: /登山|登高|爬坡|峨眉山 |美女峰/.test(doc.name + ' ' + stop.task) ? '爬坡' : '体力要求待确认',
+    desc: stop.task, openHint: '研学建议：' + stop.task, source: doc.source, sourceName: doc.name + '档案',
+    routeId: route.id, order: stop.order,
+  }]
+}))
 
 const CN = { 零: 0, 一: 1, 二: 2, 两: 2, 三: 3, 四: 4, 五: 5, 六: 6, 七: 7, 八: 8, 九: 9, 十: 10, 百: 100 }
 
@@ -127,8 +148,8 @@ const INTENT_BY_ID = Object.fromEntries(INTENTS.map((i) => [i.id, i]))
 
 const DURATION_RULES = [
   { re: /两\s*个?\s*小时|2\s*小时|一个?多小时/, minutes: 120, label: '两小时以内' },
-  { re: /半\s*天|一\s*上午|一\s*下午/, minutes: 240, label: '半天' },
-  { re: /一\s*整?\s*天|全\s*天|一天一夜/, minutes: 480, label: '一整天' },
+  { re: /半\s*[天日]|一\s*上午|一\s*下午/, minutes: 240, label: '半天' },
+  { re: /一\s*整?\s*天|全\s*天|一天一夜|一日游/, minutes: 480, label: '一整天' },
   { re: /两\s*天|双休|周末两天/, minutes: 960, label: '两天' },
   { re: /慢悠悠|慢慢来|不赶|放空|悠闲/, minutes: 420, label: '慢节奏' },
   { re: /只玩晚上|晚上才|夜猫子|夜里出发/, minutes: 240, label: '只玩晚上', slots: ['evening'] },
@@ -137,7 +158,7 @@ const DURATION_RULES = [
 const COMPANY_RULES = [
   { re: /一个人|独自|独处|自己一个人/, label: '一个人', tags: ['独处', '安静'] },
   { re: /两个人|二人|情侣|约会|对象|女朋友|男朋友|带对象/, label: '两个人', tags: ['浪漫', '拍照'] },
-  { re: /带娃|带小孩|带孩子|亲子|小朋友|带父母|带爸妈|一家人/, label: '带家人', tags: ['亲子', '安静'] },
+  { re: /带娃|带小孩|带孩子|亲子|小朋友|带父母|带爸妈|带老人|一家人/, label: '带家人', tags: ['亲子', '安静'] },
   { re: /一群|朋友|室友|同学|闺蜜|兄弟|团建/, label: '一群朋友', tags: ['朋友聚会', '热闹'] },
   { re: /学生党|学生|穷游/, label: '学生党', tags: ['省钱', '学生党'] },
 ]
@@ -148,6 +169,8 @@ const COUNTY_ALIAS = {
   峨眉: 'emeishan', 峨眉山: 'emeishan', 犍为: 'qianwei', 夹江: 'jiajiang',
   五通桥: 'wutongqiao', 沙湾: 'shawan', 井研: 'jingyan', 沐川: 'muchuan',
   峨边: 'ebian', 马边: 'mabian', 金口河: 'jinkouhe',
+  嘉阳: 'qianwei', 罗城: 'qianwei', 清溪古镇: 'qianwei', 牛华: 'wutongqiao', 西坝: 'wutongqiao',
+  黑竹沟: 'ebian', 乐山大佛: 'shizhong', 郭沫若故居: 'shawan', 东风堰: 'jiajiang',
 }
 
 const SELECTED = (groups, id, optId) => {
@@ -254,7 +277,7 @@ export function parseBrief(freeText, selections = {}, flags = {}) {
     if (KEY_LABEL[key] && !understood.includes(KEY_LABEL[key])) understood.push(KEY_LABEL[key])
   }
   // 口语里的时段偏好（软）：只影响从几点开始排，不硬过滤点位
-  if (/晚上|夜里|傍晚|入夜|夜生活/.test(clean)) constraints.preferSlots = ['evening']
+  if (/晚上|夜里|傍晚|入夜|夜生活|夜宵|夜游|夜景|晚饭|晚餐/.test(clean)) constraints.preferSlots = ['evening']
   else if (/下午|午后/.test(clean)) constraints.preferSlots = ['afternoon', 'evening']
   else if (/中午|午间|午饭/.test(clean)) constraints.preferSlots = ['noon', 'afternoon']
   else if (/早上|上午|清晨|一早/.test(clean)) constraints.preferSlots = ['morning', 'noon']
@@ -304,11 +327,12 @@ export function parseBrief(freeText, selections = {}, flags = {}) {
     const t = toClock(withSuffix[1].replace(/\s/g, ''), '')
     if (t != null) clockHit = { t, text: withSuffix[0].replace(/\s/g, '') }
   }
-  if (clockHit && /(高铁|火车|动车|车站|机场|飞机|集合|开会|上车|赶车|发车|到站|回程|大巴|客车)/.test(clean)) {
+  if (clockHit && /(高铁|火车|动车|车站|机场|飞机|集合|开会|上车|赶车|发车|到站|回程|大巴|客车|结束|收尾|之前|以前)/.test(clean)) {
     constraints.deadline = { minutes: clockHit.t, text: clockHit.text, note: '需要在此时前结束' }
     understood.push(`${clockHit.text} 前要收尾`)
     clean = clean.replace(clockHit.text, ' ')
   } else if (clockHit) {
+    constraints.startAt = clockHit.t
     understood.push(`${clockHit.text} 出发`)
   }
 
@@ -323,7 +347,7 @@ export function parseBrief(freeText, selections = {}, flags = {}) {
 
   // 7) 区县 / 片区
   for (const [alias, id] of Object.entries(COUNTY_ALIAS)) {
-    if (!clean.includes(alias)) continue
+    if (!raw.includes(alias) || exclude.includes(countyName(id) + '一带')) continue
     constraints.county = id
     understood.push(`${countyName(id)}一带`)
     break
@@ -399,7 +423,7 @@ export function shopsAsSpots(shops = []) {
     }))
 }
 
-const TIER_SCORE = { official: 3, media: 1.5, community: 2.5, ugc: -2 }
+const TIER_SCORE = { official: 3, media: 1.5, community: 2.5, ugc: -2, study: 3 }
 const AREA_WORDS = ['世豪', '东大街', '箱箱街', '较场坝', '上中顺', '肖公嘴', '张公桥', '嘉兴路', '苏稽', '嘉定坊', '老霄顶', '文庙', '绿心', '婺嫣街']
 
 function scoreSpot(spot, brief, maxMinutes = 0) {
@@ -409,6 +433,8 @@ function scoreSpot(spot, brief, maxMinutes = 0) {
 
   // 硬排除：明确忌口、超时段、超预算、默认不进池的探店线索
   if (spot.tier === 'ugc' && !c.includeUgc) return null
+  if (c.county && spot.county !== c.county) return null
+  if (brief.understood.includes('这趟不安排吃的') && spot.kind === '吃') return null
   // 时长对不上就别硬塞：两小时的行程不该排一座要爬一整天的山，
   // 也不该把 150 分钟的大佛塞进 120 分钟的方案里（时间一致才算「人性化」）。
   if (maxMinutes > 0 && Number(spot.minutes || 45) > Math.max(90, Math.floor(maxMinutes * 0.75))) return null
@@ -422,6 +448,14 @@ function scoreSpot(spot, brief, maxMinutes = 0) {
   if (c.slots && !c.slots.some((s) => (spot.slots || []).includes(s))) return null
 
   let score = TIER_SCORE[spot.tier] ?? 0
+  const shortName = spot.name.split(/[（·]/)[0].replace(/制作技艺$|风景名胜区$|景区$/, '')
+  if (shortName.length >= 3 && brief.raw.includes(shortName)) score += 32
+  if (spot.tier === 'study') {
+    if (/研学|亲子|非遗|体验|手作/.test(brief.raw)) score += 7
+    if (spot.id === 'jiajiang-zhuzhi' && /造纸|竹纸|抄纸/.test(brief.raw)) score += 20
+    if (spot.kind === '学' && /亲子|孩子|带娃|手作/.test(brief.raw)) score += 5
+    score -= spot.order / 10
+  }
   const hits = []
   const primary = brief.primaryTags || []
   for (const w of brief.wantTags) {
@@ -439,7 +473,7 @@ function scoreSpot(spot, brief, maxMinutes = 0) {
   if (brief.wantTags.includes('安静') && tags.some((t) => ['热闹', '夜市', '朋友聚会', '排队'].includes(t))) score -= 5
   if (brief.wantTags.includes('江景') && tags.includes('江景')) score += 8
   // 明确「不吃辣」：重口品类即使没打辣标签也往后排
-  if (brief.hardAvoid.includes('辣') && /钵钵鸡|火锅|串串|油炸|红油|麻辣/.test(hay)) score -= 12
+  if (brief.hardAvoid.includes('辣') && spot.kind === '吃' && /钵钵鸡|火锅|串串|红油|麻辣/.test(hay)) return null
   if (c.county) {
     if (spot.county === c.county) score += 5
     else score -= 7
@@ -504,7 +538,7 @@ function slotReason(spot, hits, brief, prev, intentId, index) {
   } else if (first) {
     lead.push(`你对「${first}」有感觉，这里正对得上`)
   }
-  if (sameArea) lead.push('和上一站同一片，走几步就到，不用折返')
+  if (sameArea && !spot.routeId && !prev.spot.routeId) lead.push('和上一站在同一片区')
   else if (prev && !it) lead.push('顺着动线往下走')
   const tail = String(spot.openHint || spot.desc || '').replace(/[。；，]\s*$/, '')
   return lead.length ? `${lead.join('；')}。${tail}。` : `${tail}。`
@@ -516,7 +550,8 @@ function slotReason(spot, hits, brief, prev, intentId, index) {
 export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
   const c = brief.constraints
   const planDate = c.date instanceof Date && !Number.isNaN(c.date.getTime()) ? c.date : new Date()
-  const rawPool = [...BASE_SPOTS, ...shopsAsSpots(shops), ...(Array.isArray(extraSpots) ? extraSpots : [])]
+  const localStudy = c.county ? studySpots.filter((s) => s.county === c.county) : []
+  const rawPool = [...BASE_SPOTS, ...localStudy, ...shopsAsSpots(shops), ...(Array.isArray(extraSpots) ? extraSpots : [])]
 
   // 时令硬约束：花海型点位在非花期直接不排。
   // 例：嘉州绿心公园的海棠在 2–4 月，嘉阳的油菜花在 1–3 月——
@@ -534,7 +569,7 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
   // 已核实开放的时段才做硬约束（未核实的估算时段只展示、不拦人）
   const openWindow = (spot) => {
     const sid = SCENIC_BY_NAME.get(spot.name)
-    const h = getHours('planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
+    const h = getHours(spot.type || 'planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
     if (!h || !h.verified) return null
     return windowOf(h, planDate)
   }
@@ -545,7 +580,7 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
   // 当天是否闭馆 / 这个时段来不来得及
   const closedToday = (spot) => {
     const sid = SCENIC_BY_NAME.get(spot.name)
-    const h = getHours('planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
+    const h = getHours(spot.type || 'planSpot', spot.id) || (sid ? getHours('scenic', sid) : null)
     if (!h || !h.verified) return false
     const wd = planDate.getDay() === 0 ? 7 : planDate.getDay()
     return Array.isArray(h.closedDays) && h.closedDays.includes(wd)
@@ -567,26 +602,25 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
     ? 9 * 60
     : preferFirst === 'evening' ? 18 * 60 : preferFirst === 'afternoon' ? 14 * 60 : 11 * 60 + 30
   let available = Math.max(90, Math.min(c.minutes || 240, 960))
+  if (c.startAt != null) dayStart = c.startAt
   let endAt = dayStart + available
   if (c.deadline) {
-    const deadline = Math.max(9 * 60 + 90, Math.min(c.deadline.minutes, 23 * 60))
-    available = Math.max(90, Math.min(available, deadline - 9 * 60))
+    const deadline = Math.min(c.deadline.minutes, 23 * 60)
+    available = Math.max(0, Math.min(available, deadline - 9 * 60))
     dayStart = Math.max(9 * 60, deadline - available)
     endAt = deadline
   }
   // 赶车是硬约束：末站必须提前 20 分钟收尾。
-  // 没有硬约束时，站点按「上午 / 午间 / 午后 / 夜里」自然铺开，中间留自由时间：
-  // available 是有效游玩时长，不等于必须几点收工，别把四站硬挤进 9:00–13:00。
+  // 明确说了半天、几小时就按经过时间限制，不能把午餐和晚餐都塞进上午的行程。
   const hasDeadline = !!c.deadline
-  const hardEnd = hasDeadline ? endAt - 20 : Math.max(endAt + 45, 22 * 60)
-  const slotCeil = hasDeadline ? hardEnd : 22 * 60
-  let slots = SLOT_DEFS.filter((s) => s.start >= dayStart - 30 && s.start < slotCeil)
+  const hardEnd = Math.min(22 * 60, hasDeadline ? endAt - 20 : endAt)
+  const slotCeil = hardEnd
+  let slots = SLOT_DEFS.filter((s, n) => (SLOT_DEFS[n + 1]?.start ?? 1440) > dayStart && s.start < slotCeil)
   if (c.slots) slots = slots.filter((s) => c.slots.includes(s.id))
-  if (!slots.length) slots = SLOT_DEFS.filter((s) => s.start >= dayStart - 30).slice(0, 1)
-  if (!slots.length) slots = SLOT_DEFS.slice(0, 1)
 
-  const capacity = Math.max(2, Math.min(8, Math.round(available / 55)))
-  const perSlot = Math.max(1, Math.ceil(capacity / slots.length)) + (available > 420 ? 1 : 0)
+  const studyDay = /研学|亲子|孩子|带娃|老人/.test(brief.raw)
+  const capacity = Math.max(2, Math.min(8, Math.round(available / (studyDay ? 105 : 70))))
+  const perSlot = Math.max(1, Math.ceil(capacity / Math.max(1, slots.length))) + (available > 420 ? 1 : 0)
   const scored = pool.map((s) => scoreSpot(s, brief, available)).filter(Boolean).sort((a, b) => b.score - a.score)
   const primary = brief.primaryTags || []
   const parsedIntents = Array.isArray(brief.intents) ? brief.intents : []
@@ -634,7 +668,8 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
     return !used.has(x.spot.id)
       && (x.spot.slots || []).includes(def.id)
       && (catCount[x.spot.category] || 0) < catLimit
-      && (def.start + mins) <= hardEnd
+      && (arrive + mins) <= hardEnd
+      && (c.budget == null || stops.reduce((sum, s) => sum + (s.spot.budget || 0), 0) + (x.spot.budget || 0) <= c.budget)
       // 当天闭馆、或到站时还没开门 / 已经关门，就别排（仅对已核实时段生效）
       && !closedToday(x.spot)
       && windowFits(x.spot, arrive, mins)
@@ -691,7 +726,7 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
         picked = { x: same || group[0], id: need.id }
         break
       }
-      if (picked) best = picked.x
+      if (picked && picked.x.score >= candidates[0].score - 20) best = picked.x
       // 配额已满：剩下的按分数自由补位，前面的动线/主题判断照常生效
       if (!stops.some((s) => s.spot.kind === '吃') && def.id === 'evening' && !picked) {
         const food = candidates.find((x) => x.spot.kind === '吃')
@@ -715,29 +750,17 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
         reason: slotReason(best.spot, best.hits, brief, prev, iid, stops.length),
         hits: best.hits,
       })
-      cursor = start + mins + 15
+      cursor = start + mins + (best.spot.routeId ? 30 : 15)
       used.add(best.spot.id)
       catCount[best.spot.category] = (catCount[best.spot.category] || 0) + 1
       prev = best
     }
   }
 
-  // 兜底：极端约束下至少给两站，不让结果空白
-  if (stops.length < 2) {
-    for (const x of scored) {
-      if (used.has(x.spot.id)) continue
-      const start = dayStart + stops.length * 70
-      stops.push({
-        id: x.spot.id, slot: 'any', slotLabel: '顺路', time: `${hhmm(start)}–${hhmm(start + Number(x.spot.minutes || 45))}`,
-        start, minutes: Number(x.spot.minutes || 45), spot: x.spot,
-        reason: slotReason(x.spot, x.hits, brief, null, null, stops.length), hits: x.hits,
-      })
-      used.add(x.spot.id)
-      if (stops.length >= 2) break
-    }
-  }
-
   const totalBudget = stops.reduce((n, s) => n + Number(s.spot.budget || 0), 0)
+  const unknownCost = stops.some((s) => s.spot.budget == null)
+  const budgetLabel = !stops.length || (unknownCost && !totalBudget) ? '费用待核实'
+    : (unknownCost ? '已知部分人均约 ¥' : '人均估算 ¥') + totalBudget
   const areas = [...new Set(stops.map((s) => s.spot.area))]
   const tierCount = stops.reduce((m, s) => (m[s.spot.tier] = (m[s.spot.tier] || 0) + 1, m), {})
 
@@ -768,9 +791,8 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
     const m = planDate.getMonth() + 1
     warnings.unshift(`${m} 月不在花期，已避开「${seasonBlocked.slice(0, 3).map((x) => x.name).join('、')}」。${seasonBlocked[0]?.detail || ''}；专程看花的话，换个季节来更值。`)
   }
-  if (!hasDeadline) {
-    warnings.unshift('站点按上午到夜里分散安排，中间留了吃饭、休息和自由活动的空档；「半日 / 一日」指有效游玩时长，不是必须几点收工。')
-  }
+  if (tierCount.study) warnings.unshift('研学站为建议活动，费用未计入预算。出发前请确认场地、预约方式和实际交通时间。')
+  if (!stops.length) warnings.unshift('当前区县、时段或预算下没有可排入的站点，请调整条件再生成。')
   if (intentMix.length >= 2) {
     warnings.unshift(`你一次说了 ${intentMix.length} 件事，已分别留站位：${intentMix.map((i) => `${i.verb} ${i.count} 站`).join('、')}。`)
   } else if (intentMix.length === 1) {
@@ -808,8 +830,9 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
     stops,
     summary: {
       label,
+      budgetLabel,
       available,
-      endAt: stops.length ? hhmm(stops[stops.length - 1].start + stops[stops.length - 1].minutes) : hhmm(endAt),
+      endAt: stops.length ? hhmm(stops[stops.length - 1].start + stops[stops.length - 1].minutes) : '待安排',
       totalMinutes: stops.reduce((n, s) => n + s.minutes, 0),
       totalBudget,
       areas,
@@ -827,7 +850,7 @@ export function buildPlan(brief, { shops = [], extraSpots = [] } = {}) {
 /** 方案转成「我的行程」可接收的引用 */
 export function planToTripRefs(plan) {
   return (plan?.stops || []).map((s) => ({
-    type: 'planSpot',
+    type: s.spot.type || 'planSpot',
     id: s.spot.id,
     name: s.spot.name,
     county: s.spot.county,

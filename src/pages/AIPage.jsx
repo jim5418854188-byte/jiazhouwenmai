@@ -5,52 +5,35 @@ import {
   Send, Settings, X, Bot, ExternalLink, ChevronRight, Sparkles,
   MapPin, ScrollText, Route, ListChecks, Plus, Check, Trash2, BookOpen,
 } from 'lucide-react'
-import { agents, AGENT_ORDER, normalizeAgentId, buildSystemPrompt, localReply } from '../utils/agents'
-import { search, findDoc, refreshCommunityDocs, isLocalQuestion, resolveQuestion } from '../utils/knowledge'
-import { chatLLM, fetchAIStatus } from '../utils/llm'
+import { agents, AGENT_ORDER } from '../utils/agents'
+import { refPath } from '../utils/agentChat'
+import { useAgentChat } from '../hooks/useAgentChat'
 import { readTrip, addToTrip, removeFromTrip, inTrip, clearTrip, canAddToTrip } from '../utils/trip'
 import { detailPath } from '../utils/spotDetail'
 import RichText from '../components/RichText'
+import SectionHeader from '../components/SectionHeader'
+import PlanPanel from './PlanPage'
 import './AIPage.css'
-
-function welcomeMsg(agent) {
-  return {
-    role: 'assistant',
-    agent: agent.id,
-    text: `你好，我是「${agent.name}」。${agent.desc}。你可以直接提问，或点上方示例问题。`,
-    refs: [],
-  }
-}
-
-const OUT_OF_DOMAIN = '这个问题超出了我的乐山本地资料范围。你可以问我乐山的历史、非遗、景点、小吃或研学路线。'
 
 export default function AIPage() {
   const location = useLocation()
-  const initAgentId = normalizeAgentId(location.state?.agent)
-  const [agentId, setAgentId] = useState(initAgentId)
-  const [context, setContext] = useState(location.state?.context || null)
-  const [messages, setMessages] = useState(() => {
-    const c = location.state?.context
-    const base = welcomeMsg(agents[initAgentId])
-    if (!c) return [base]
-    return [base, {
-      role: 'assistant',
-      agent: initAgentId,
-      text: `已绑定上下文「${c.name}」。接下来你的提问会优先以这条地方志资料为依据作答；点上方"解除绑定"可恢复自由提问。`,
-      refs: [],
-    }]
-  })
-  const [input, setInput] = useState('')
-  const [loading, setLoading] = useState(false)
+  const planning = new URLSearchParams(location.search).get('view') === 'plan'
+  // 首次打开方案才加载店铺，之后保留草稿、生成结果和进行中的角色任务。
+  const [planOpened, setPlanOpened] = useState(planning)
+  if (planning && !planOpened) setPlanOpened(true)
+  const [planText, setPlanText] = useState('')
+  const {
+    agent, agentId, messages, input, setInput, loading, handleSend, switchAgent, resetChat,
+    context, setContext, aiStatus, refreshStatus, preview,
+  } = useAgentChat(location.state)
   const [showSettings, setShowSettings] = useState(false)
   const [showTrip, setShowTrip] = useState(false)
   const [trip, setTrip] = useState(() => readTrip())
-  const [aiStatus, setAiStatus] = useState({ configured: false, model: '' })
   const scrollRef = useRef(null)
 
-  const agent = agents[agentId]
-
-  useEffect(() => { fetchAIStatus().then(setAiStatus) }, [])
+  const lastReply = messages.at(-1)
+  const prompt = input.trim() || lastReply?.resolved || context?.name
+  const combined = [planText.trim(), prompt].filter(Boolean).join('\n')
 
   useEffect(() => {
     const sync = () => setTrip(readTrip())
@@ -70,110 +53,45 @@ export default function AIPage() {
 
   useEffect(() => {
     if (scrollRef.current) scrollRef.current.scrollTop = scrollRef.current.scrollHeight
-  }, [messages, loading])
+  }, [messages, loading, planning, preview])
 
   useEffect(() => {
-    const st = location.state || {}
-    if (st.question) {
-      window.history.replaceState({}, document.title)
-      handleSend(st.question, normalizeAgentId(st.agent))
-    }
+    // 等开发模式的首次挂载检查完成，确保从档案进入只发出一次请求。
+    const question = location.state?.question
+    if (!question && !location.state?.thread) return
+    const timer = setTimeout(() => {
+      window.history.replaceState({ ...window.history.state, usr: null }, document.title)
+      if (question) void handleSend(question)
+    }, 0)
+    return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [])
 
-  const switchAgent = (id) => {
-    if (id === agentId) return
-    setAgentId(id)
-    setMessages([welcomeMsg(agents[id])])
-  }
-
-  async function handleSend(raw, agentOverride) {
-    const question = (typeof raw === 'string' ? raw : input).trim()
-    if (!question || loading) return
-    const active = agentOverride || agent
-    setInput('')
-
-    const userMsg = { role: 'user', text: question }
-    const history = [...messages, userMsg]
-    setMessages(history)
-    setLoading(true)
-
-    await refreshCommunityDocs()
-    const resolved = resolveQuestion(question, messages)
-    let refs = search(resolved, active.id === 'qa' ? 6 : 4, messages)
-    const pinned = context ? findDoc(context.type, context.id) : null
-    if (pinned) {
-      refs = [pinned, ...refs.filter((d) => !(d.type === pinned.type && d.id === pinned.id))]
-        .slice(0, active.id === 'qa' ? 6 : 4)
-    }
-
-    if (!pinned && !isLocalQuestion(question, refs, messages)) {
-      setMessages((prev) => [...prev, {
-        role: 'assistant', agent: active.id, text: OUT_OF_DOMAIN, refs: [], outOfDomain: true,
-      }])
-      setLoading(false)
-      return
-    }
-
-    try {
-      if (aiStatus.configured) {
-        const convo = messages
-          .filter((m) => m.text && !m.outOfDomain)
-          .slice(-8)
-          .map((m) => ({ role: m.role === 'user' ? 'user' : 'assistant', content: m.text }))
-        const llmMessages = [
-          { role: 'system', content: buildSystemPrompt(active, refs) },
-          ...convo,
-          { role: 'user', content: question },
-        ]
-        const text = await chatLLM(llmMessages)
-        setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text, refs }])
-      } else {
-        const result = localReply(active, refs, question)
-        setMessages((prev) => [...prev, { role: 'assistant', agent: active.id, text: result.text, refs: result.refs }])
-      }
-    } catch (e) {
-      const result = localReply(active, refs, question)
-      setMessages((prev) => [...prev, {
-        role: 'assistant', agent: active.id,
-        text: `（智能服务暂不可用，已切换为本地知识库模式）\n${result.text}`,
-        refs: result.refs,
-      }])
-    } finally {
-      setLoading(false)
-    }
-  }
-
-  const renderRef = (r) => {
-    const key = `${r.type}-${r.id}`
-    const inner = (<><span className="ai-ref-type">{r.typeName}</span>{r.name}</>)
-    if (r.type === 'relics' || r.type === 'heritage') {
-      return <Link key={key} to={`/detail/${r.type}/${r.id}`} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
-    }
-    if (r.type === 'scenic' || r.type === 'foods' || r.type === 'foodGuide') {
-      return <Link key={key} to={detailPath(r.type, r.id)} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
-    }
-    if (r.type === 'figures') {
-      return <Link key={key} to={`/spot/figures/${r.id}`} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
-    }
-    if (r.type === 'routes') {
-      return <Link key={key} to="/study" className="ai-ref">{inner} <ChevronRight size={11} /></Link>
-    }
-    return <a key={key} href={r.source} target="_blank" rel="noreferrer" className="ai-ref">{inner} <ExternalLink size={11} /></a>
+  const renderRef = (r, index) => {
+    const key = r.type + '-' + r.id
+    const url = refPath(r)
+    const inner = <><span className="ai-ref-type">[{index + 1}] {r.typeName}</span>{r.name}</>
+    return url.startsWith('/')
+      ? <Link key={key} to={url} className="ai-ref">{inner} <ChevronRight size={11} /></Link>
+      : <a key={key} href={url} target="_blank" rel="noreferrer" className="ai-ref">{inner} <ExternalLink size={11} /></a>
   }
 
   return (
     <div className="pv">
-      <h2 className="pv-sec">文脉智能体 · 多角色 RAG</h2>
+      <SectionHeader title="文脉智能体" views={[
+        { to: '/ai', label: '智能问答', icon: Bot, active: !planning },
+        { to: '/ai?view=plan', label: '活化方案', icon: Sparkles, active: planning },
+      ]} />
+      <div hidden={planning}>
       <p className="pv-sub">
-        只回答乐山相关文化问题，无权威来源即拒答。依据本地地方志与权威资料作答，每条答案都能点开看出处。
+        可以接着上一句追问。回答中的编号对应下方档案，想实地走一趟，也可以把问题带入活化方案。
       </p>
 
       <div className="ai-values">
         <span><MapPin size={13} /> 只答乐山</span>
         <span><ScrollText size={13} /> 有据可查</span>
-        <span><Route size={13} /> 直达本站</span>
-        <span className="ai-values-tip">通用 AI 什么都答一点；这里只在「乐山乡土文化」这件事上答得更准</span>
+        <span><Route size={13} /> 可加入行程</span>
+        {(messages.length > 1 || context) && <button type="button" className="ai-reset" onClick={resetChat}>新对话</button>}
       </div>
 
       <div className="pv-ai-layout">
@@ -196,7 +114,7 @@ export default function AIPage() {
             </div>
           )}
 
-          <div className="ai-messages" ref={scrollRef}>
+          <div className="ai-messages" ref={scrollRef} role="log" aria-label="问答记录">
             <AnimatePresence initial={false}>
               {messages.map((m, i) => (
                 <motion.div
@@ -207,6 +125,9 @@ export default function AIPage() {
                   transition={{ duration: 0.3 }}
                 >
                   <div className={`pv-msg ${m.role === 'user' ? 'u' : 'a'}`}>
+                    {(m.mode === 'local' || m.mode === 'fallback') && <small className="ai-source-note">
+                      {m.mode === 'fallback' ? '本轮使用档案摘录，模型未返回可核对的答案' : '本地档案摘录'}
+                    </small>}
                     <p className="ai-bubble-text"><RichText text={m.text} /></p>
                     {m.refs && m.refs.length > 0 && (
                       <div className="ai-refs">
@@ -247,17 +168,37 @@ export default function AIPage() {
 
             {loading && (
               <div className="ai-msg is-bot">
-                <div className="pv-msg a ai-typing"><span /><span /><span /></div>
+                <div className="pv-msg a" role="status">
+                  <div className="ai-typing"><span /><span /><span />{preview ? '正在核对资料，先看一段摘录' : '正在查找资料'}</div>
+                  {preview && <p className="ai-preview"><b>{preview.name}</b> · {preview.text}</p>}
+                </div>
               </div>
             )}
           </div>
 
+          {!loading && lastReply?.suggestions?.length > 0 && (
+            <div className="ai-follow" aria-label="接着问">
+              {lastReply.suggestions.map((q) => (
+                <button type="button" key={q} onClick={() => handleSend(q)}>{q}</button>
+              ))}
+            </div>
+          )}
+          {prompt && !planText.includes(prompt) && combined.length <= 500 && (
+            <Link className="ai-to-plan" to="/ai?view=plan" onClick={() => {
+              setPlanText(combined)
+              window.scrollTo(0, 0)
+            }}>
+              <Sparkles size={14} />
+              {planText.trim() ? '追加到方案草稿' : '带入活化方案'}
+              <ChevronRight size={14} />
+            </Link>
+          )}
           <div className="ai-input">
             <input
               value={input}
               placeholder={`向「${agent.name}」提问，回车发送……`}
               onChange={(e) => setInput(e.target.value)}
-              onKeyDown={(e) => e.key === 'Enter' && handleSend()}
+              onKeyDown={(e) => e.key === 'Enter' && !e.nativeEvent.isComposing && handleSend()}
               disabled={loading}
             />
             <button onClick={() => handleSend()} disabled={loading || !input.trim()} aria-label="发送">
@@ -267,7 +208,7 @@ export default function AIPage() {
         </div>
 
         <aside className="pv-role-panel">
-          <h3 className="role-panel-title">两个专业角色</h3>
+          <h3 className="role-panel-title">问答角色</h3>
           {AGENT_ORDER.map((id) => {
             const a = agents[id]
             const Icon = a.icon
@@ -297,12 +238,16 @@ export default function AIPage() {
           </div>
 
           <div className="pv-srcbox">
-            技术：检索增强（RAG）+ 服务端代理调用大模型，无需用户填写密钥；
-            无密钥或离线时自动降级为本地检索，路演断网也能演示。
+            档案信息以原始出处为准。票价、营业和开放情况请以当天公告为准。
             <br />
             当前状态：{aiStatus.configured ? `已就绪 · ${aiStatus.model || '服务端模型'}` : '本地知识库模式'}
           </div>
         </aside>
+      </div>
+
+      </div>
+      <div hidden={!planning}>
+        {planOpened && <PlanPanel text={planText} setText={setPlanText} aiReady={aiStatus.configured} />}
       </div>
 
       {/* 运行状态 */}
@@ -339,7 +284,7 @@ export default function AIPage() {
                   ? '回答由服务端大模型结合本地资料生成，覆盖乐山文史、非遗、美食与研学；其他城市或无关问题会被婉拒。'
                   : '当前由本地知识库作答：检索到资料时摘录重点，检索不到时如实说明，不会编造。'}
               </p>
-              <button className="ai-modal-save" onClick={() => { fetchAIStatus().then(setAiStatus); setShowSettings(false) }}>知道了</button>
+              <button className="ai-modal-save" onClick={() => { refreshStatus(); setShowSettings(false) }}>知道了</button>
             </motion.div>
           </motion.div>
         )}

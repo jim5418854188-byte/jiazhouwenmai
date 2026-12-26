@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import GoBack from '../components/GoBack'
+import AreaNavigation from '../components/AreaNavigation'
 import {
   ArrowLeft, MapPin, Navigation, ExternalLink, Sparkles,
   Plus, Check, BookOpen, FileSearch, Clock, Leaf,
@@ -123,6 +124,7 @@ export default function SpotDetailPage() {
               </li>
             )}
           </ul>
+          {spot.type !== 'figures' && <AreaNavigation key={spot.id} item={spot} county={county} />}
           {hours && (
             <p className={'spd-hours-note' + (hours.verified ? '' : ' unverified')}>
               {hours.note || '时段以现场公示为准'}

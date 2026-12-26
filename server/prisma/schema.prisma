@@ -316,9 +316,20 @@ model DailyPickRecord {
   @@map("daily_pick_records")
 }
 
-// Discovery：智能体每周从官方媒体新发现的小店 / 打卡点候选
-// 流程：每周任务抓白名单源 → 模型只抽取「店名+地址+品类+一句原文事实」→ 硬校验 → pending
-//       管理员审核通过后 status=passed，才会进入 dailyBoard 推荐池。
+// 近七天站内「想吃」。不存浏览器的原始标识、IP 和定位。
+model FoodInterest {
+  shopKey     String
+  visitorHash String
+  createdAt   DateTime @default(now())
+
+  @@id([shopKey, visitorHash])
+  @@index([createdAt])
+  @@map("food_interests")
+}
+
+// Discovery：每日官方媒体候选及编辑提交的探店线索
+// 流程：提取店名、地址、品类等事实 → 硬校验 → pending
+//       普通线索审核通过为 passed，单独白名单的公开地址名录为 listed，可撤下。
 // 合规：不镜像正文，只存店名/地址等事实字段 + 原文链接；抖音/小红书原帖不抓。
 model Discovery {
   id           String   @id @default(uuid())
@@ -338,7 +349,7 @@ model Discovery {
   imageFrom    String   @default("") // official | platform-repost | none
   imageNote    String   @default("") // 前台标注文案
   discoveredAt DateTime @default(now()) // 智能体发现时间
-  status       String   @default("pending") // pending | passed | rejected
+  status       String   @default("pending") // pending | passed | listed | rejected
   reviewNote   String   @default("")
   reviewerId   String?
   reviewedAt   DateTime?

@@ -203,8 +203,9 @@
 }
 .hm-sec-head span { font-size: var(--fs-xs); color: var(--text-faint); }
 
-/* 圆形图标 12 宫格 */
+/* 圆形图标入口 */
 .hm-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+.hm-grid-item:nth-last-child(-n+2) { grid-column: span 2; flex-direction: row; justify-content: center; }
 .hm-grid-item {
   display: flex;
   flex-direction: column;

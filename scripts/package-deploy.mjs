@@ -255,6 +255,9 @@ HOST=0.0.0.0
 NODE_ENV=production
 STATIC_DIR=C:/inetpub/wwwroot/jiazhou-wenmai/release
 
+# 可选，研学导航和今日去吃共用的高德 Web 服务密钥，仅在服务端填写
+AMAP_WEB_KEY=
+
 # 首次 db:seed 创建唯一超级管理员时使用；登录后请立即在后台修改口令
 SUPER_ADMIN_USERNAME="<你的超管账号（手机号）>"
 SUPER_ADMIN_PASSWORD="<自己设定一个足够强的口令>"

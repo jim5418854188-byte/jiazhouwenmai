@@ -306,7 +306,7 @@ export default function ShopDirectoryPage() {
           </div>
           <div className="sd-head-ops">
             <button type="button" className="sd-primary" onClick={() => setOpen(true)}><Send size={16} /> 我的店也想被看见</button>
-            <Link to="/plan" className="sd-secondary">让 AI 排一条吃逛路线 <ArrowRight size={14} /></Link>
+            <Link to="/ai?view=plan" className="sd-secondary">让 AI 排一条吃逛路线 <ArrowRight size={14} /></Link>
           </div>
         </div>
       </header>

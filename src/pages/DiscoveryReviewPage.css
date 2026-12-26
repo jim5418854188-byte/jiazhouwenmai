@@ -16,8 +16,12 @@
 .dvr-stats { display: flex; gap: 20px; flex-wrap: wrap; margin: 18px 0 14px; }
 .dvr-stats span { font-size: 12px; color: var(--text-dim); }
 .dvr-stats b { font-size: 18px; color: var(--primary); margin-right: 3px; }
+.dvr-run { font-size: 12px; color: var(--text-dim); line-height: 1.8; }
+.dvr-run summary { cursor: pointer; }
+.dvr-run span { display: inline-block; padding-right: 14px; }
+.dvr > .food-lead { margin: 14px 0; }
 
-.dvr-tabs { display: flex; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
+.dvr-tabs { display: flex; flex-wrap: wrap; gap: 6px; border-bottom: 1px solid var(--border); margin-bottom: 14px; }
 .dvr-tabs button {
   cursor: pointer; border: 0; background: transparent; color: var(--text-dim);
   font-size: 13px; padding: 9px 14px; border-bottom: 2px solid transparent;
@@ -47,6 +51,7 @@
 .dvr-status { font-size: 10px; padding: 2px 7px; border-radius: 999px; }
 .dvr-status.pending { background: var(--bg-inset); color: var(--text-dim); }
 .dvr-status.passed { background: var(--ok-soft); color: var(--ok); }
+.dvr-status.listed { background: var(--primary-soft); color: var(--primary); }
 .dvr-status.rejected { background: var(--bg-inset); color: var(--text-faint); }
 .dvr-meta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 7px; }
 .dvr-meta span { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; color: var(--text-dim); }

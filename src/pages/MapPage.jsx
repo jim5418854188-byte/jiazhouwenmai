@@ -4,6 +4,7 @@ import { MapContainer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { Search, ChevronRight, RotateCcw, X } from 'lucide-react'
 import counties from '../data/counties.json'
+import { adcodeMap } from '../data/leshanRegions'
 import geojson from '../data/leshan-bound.json'
 import customs from '../data/customs.json'
 import timeline from '../data/timeline.json'
@@ -11,11 +12,6 @@ import { useCatalog } from '../api/catalog'
 import 'leaflet/dist/leaflet.css'
 import './MapPage.css'
 
-const adcodeMap = {
-  shizhong: 511102, shawan: 511111, wutongqiao: 511112, jinkouhe: 511113,
-  qianwei: 511123, jingyan: 511124, jiajiang: 511126, muchuan: 511129,
-  ebian: 511132, mabian: 511133, emeishan: 511181,
-}
 const adcodeToId = Object.fromEntries(Object.entries(adcodeMap).map(([k, v]) => [v, k]))
 
 function makeDot(color, size = 20) {

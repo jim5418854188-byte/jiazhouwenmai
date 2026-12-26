@@ -77,7 +77,7 @@ function TripSection({ trip, reminder }) {
     <section id="pf-trip" className="pv-panel pf-trip">
       <div className="pf-trip-head">
         <h3><CalendarPlus size={17} /> 我的行程 <span className="pf-trip-count">{trip.length} 站</span></h3>
-        <Link to="/plan">去做一版方案 <ArrowRight size={13} /></Link>
+        <Link to="/ai?view=plan">去做一版方案 <ArrowRight size={13} /></Link>
       </div>
       <p className="pf-trip-tip">
         {state.fresh > 0 && <span className="pf-trip-fresh">刚刚加入 {state.fresh} 站 · </span>}
@@ -88,7 +88,7 @@ function TripSection({ trip, reminder }) {
         <div className="pf-trip-empty">
           <CalendarPlus size={26} />
           <p>还没有收进任何点位</p>
-          <Link to="/plan">去生成一版活化方案 <ArrowRight size={13} /></Link>
+          <Link to="/ai?view=plan">去生成一版活化方案 <ArrowRight size={13} /></Link>
         </div>
       ) : (
         <>

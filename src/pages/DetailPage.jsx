@@ -1,6 +1,7 @@
 import { useParams, Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
 import GoBack from '../components/GoBack'
+import AreaNavigation from '../components/AreaNavigation'
 import {
   ArrowLeft, MapPin, Navigation, BookOpen, User, ExternalLink,
   Sparkles, Landmark, ChevronRight, FileSearch,
@@ -66,9 +67,10 @@ export default function DetailPage() {
             <h3>档案信息</h3>
             <ul>
               <li><MapPin size={15} /> <span>所属区县</span><b>{county.name}</b></li>
-              <li><Navigation size={15} /> <span>坐标</span><b>{item.lat.toFixed(4)}, {item.lng.toFixed(4)}</b></li>
+              <li><Navigation size={15} /> <span>参考坐标</span><b>{item.lat.toFixed(4)}, {item.lng.toFixed(4)}</b></li>
               <li><Landmark size={15} /> <span>级别</span><b className="dt-card-level">{item.level.split('（')[0]}</b></li>
             </ul>
+            <AreaNavigation key={item.id} item={item} county={county} />
             <a className="dt-source" href={item.source} target="_blank" rel="noreferrer">
               <ExternalLink size={15} /> 查看原始资料来源
             </a>

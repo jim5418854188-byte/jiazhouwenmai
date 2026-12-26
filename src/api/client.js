@@ -24,7 +24,7 @@ export function clearToken() {
   setToken('')
 }
 
-async function req(method, path, body, auth) {
+async function req(method, path, body, auth, signal) {
   const headers = { 'Content-Type': 'application/json' }
   if (auth) {
     const t = getToken()
@@ -35,6 +35,7 @@ async function req(method, path, body, auth) {
     res = await fetch(BASE + path, {
       method,
       headers,
+      signal,
       body: body ? JSON.stringify(body) : undefined,
     })
   } catch {
@@ -49,8 +50,8 @@ async function req(method, path, body, auth) {
 }
 
 export const api = {
-  get: (path, auth = false) => req('GET', path, null, auth),
-  post: (path, body, auth = false) => req('POST', path, body, auth),
+  get: (path, auth = false, signal) => req('GET', path, null, auth, signal),
+  post: (path, body, auth = false, signal) => req('POST', path, body, auth, signal),
   patch: (path, body, auth = false) => req('PATCH', path, body, auth),
   del: (path, auth = false) => req('DELETE', path, null, auth),
 }
@@ -119,7 +120,11 @@ export const reviews = {
 // 每日更新：云端每日三选 + 官方动态 + 智能体新发现（接口异常一律回退本地，不阻塞页面）
 export const daily = {
   picks: (date) => api.get(`/api/daily-picks${date ? `?date=${date}` : ''}`),
-  board: (date) => api.get(`/api/daily-board${date ? `?date=${date}` : ''}`),
+  board: (date, signal, batch = 0) => {
+    const params = new URLSearchParams({ batch })
+    if (date) params.set('date', date)
+    return api.get(`/api/daily-board?${params}`, false, signal)
+  },
   news: (limit = 6) => api.get(`/api/daily-news?limit=${limit}`),
   discoveries: (limit = 12) => api.get(`/api/discoveries?limit=${limit}`),
 }

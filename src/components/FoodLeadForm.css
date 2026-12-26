@@ -1,0 +1,17 @@
+.food-lead { color: var(--text); border-top: 1px dashed var(--border); margin-top: 12px; padding-top: 12px; font-size: 13px; }
+.food-lead > summary { cursor: pointer; display: flex; align-items: center; gap: 6px; color: var(--primary); font-weight: 600; width: fit-content; }
+.food-lead > summary::-webkit-details-marker { display: none; }
+.food-lead[open] > summary svg { transform: rotate(45deg); }
+.food-lead form { background: var(--bg-inset); margin-top: 12px; padding: 16px; border-radius: 12px; display: grid; gap: 12px; grid-template-columns: repeat(3,minmax(0,1fr)); }
+.food-lead label { display: grid; font-size: 12px; gap: 6px; min-width: 0; }
+.food-lead input, .food-lead select { color: var(--text); background-color: var(--bg-card); font: inherit; padding: 9px 10px; border: 1px solid var(--border); border-radius: 6px; width: 100%; min-width: 0; box-sizing: border-box; }
+.food-lead .lead-wide { grid-column: span 2; }
+.food-lead .lead-note, .food-lead .lead-bottom { grid-column: 1/-1; font-size: 12px; line-height: 1.65; color: var(--text-dim); }
+.food-lead .lead-bottom { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+.food-lead .lead-bottom button { padding: 8px 18px; border-radius: 8px; color: var(--primary-fg, white); background: var(--primary); border: none; cursor: pointer; font: inherit; }
+.food-lead [role=alert] { color: var(--cinnabar); }
+@media (max-width: 700px) {
+  .food-lead form { grid-template-columns: repeat(2,minmax(0,1fr)); padding: 12px; }
+  .food-lead input, .food-lead select { font-size: 16px; }
+  .food-lead .lead-name, .food-lead .lead-date { grid-column: 1/-1; }
+}

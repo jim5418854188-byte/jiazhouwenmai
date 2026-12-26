@@ -12,16 +12,14 @@ import './HomeMobile.css'
 // 手机端只留一条示例问题（放在检索框下面，够用又不占屏）
 const exampleQuestion = '犍为文庙和其他文庙有什么不一样？'
 
-// 手机 12 宫格：预览版 mobile.html 的全功能入口
+// 手机首页快捷入口
 const quickEntries = [
   { ic: '◎', title: '数字地图', to: '/map' },
   { ic: '▤', title: '资源库', to: '/library' },
   { ic: '◉', title: '乡土研学', to: '/study' },
   { ic: '✦', title: '智能体', to: '/ai' },
-  { ic: '✎', title: '活化方案', to: '/plan' },
   { ic: '⌂', title: '嘉州好店', to: '/shops' },
   { ic: '◈', title: '嘉州通史', to: '/timeline' },
-  { ic: '⚑', title: '风物志', to: '/fengwu' },
   { ic: '◇', title: '全域检索', to: '/search' },
   { ic: '☷', title: '研学圈', to: '/circle' },
   { ic: '✉', title: '文脉共建', to: '/contribute' },
@@ -99,12 +97,12 @@ export default function HomeMobile() {
           </p>
           <div className="hm-actions">
             <Link to="/map" className="hm-btn hm-btn-primary">开始逛地图 <ChevronRight size={15} /></Link>
-            <Link to="/plan" className="hm-btn hm-btn-ghost"><Sparkles size={15} /> 一句话生成方案</Link>
+            <Link to="/ai?view=plan" className="hm-btn hm-btn-ghost"><Sparkles size={15} /> 一句话生成方案</Link>
           </div>
         </motion.div>
       </section>
 
-      {/* 12 宫格圆形图标入口 */}
+      {/* 圆形图标入口 */}
       <section className="hm-section">
         <div className="hm-sec-head"><b>全部功能</b><span>一图纵览 · 点选即达</span></div>
         <div className="hm-grid">

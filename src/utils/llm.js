@@ -4,11 +4,14 @@
 // 前端不再持有任何密钥，访客开箱即用。
 // ============================================================
 
-export async function chatLLM(messages) {
-  const res = await fetch('/api/ai/chat', {
+import { apiUrl } from '../api/client'
+
+export async function chatLLM(messages, signal, purpose) {
+  const res = await fetch(apiUrl('/api/ai/chat'), {
     method: 'POST',
+    signal,
     headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ messages }),
+    body: JSON.stringify({ messages, purpose }),
   })
 
   let data = {}
@@ -25,7 +28,7 @@ export async function chatLLM(messages) {
 // 探测后端是否已配置模型（设置弹窗显示状态；失败静默当作未配置）
 export async function fetchAIStatus() {
   try {
-    const res = await fetch('/api/ai/status')
+    const res = await fetch(apiUrl('/api/ai/status'), { signal: AbortSignal.timeout(4000) })
     if (!res.ok) return { configured: false, model: '' }
     return await res.json()
   } catch {

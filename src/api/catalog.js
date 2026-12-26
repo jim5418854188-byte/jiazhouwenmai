@@ -33,9 +33,9 @@ export function localCatalog(type) {
 }
 
 // 异步取数：后端优先，失败回退本地 JSON
-export async function fetchCatalog(type) {
+export async function fetchCatalog(type, signal) {
   try {
-    const data = await api.get('/api/' + type)
+    const data = await api.get('/api/' + type, false, signal)
     if (Array.isArray(data) && data.length) return data
     return localCatalog(type)
   } catch {

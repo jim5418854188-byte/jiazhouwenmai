@@ -3,7 +3,7 @@
 // 候选集由 planEngine 锁死；模型返回的字段经过白名单校验后才会合并。
 // 无 key / 限流 / 域外 / 格式错误 一律自动降级回纯规则版，离线也能演示。
 // ============================================================
-import { chatLLM, fetchAIStatus } from './llm'
+import { chatLLM } from './llm'
 import { planForAI } from './planEngine'
 
 const SYSTEM = `你是「嘉州文脉」平台的乐山乡土文化旅行编辑，只做文案润色。
@@ -84,13 +84,4 @@ export async function polishPlan(plan) {
   const next = applyAIWording(plan, parsed)
   if (!next) throw new Error('模型返回内容不可用，已保留规则版')
   return next
-}
-
-export async function planAIStatus() {
-  try {
-    const s = await fetchAIStatus()
-    return !!(s && s.configured)
-  } catch {
-    return false
-  }
 }

@@ -11,7 +11,6 @@ import SpotDetailPage from './pages/SpotDetailPage'
 import HistoryDetailPage from './pages/HistoryDetailPage'
 import AIPage from './pages/AIPage'
 import TimelinePage from './pages/TimelinePage'
-import Fengwu from './pages/Fengwu'
 import StudyPage from './pages/StudyPage'
 import SearchPage from './pages/SearchPage'
 import LibraryPage from './pages/LibraryPage'
@@ -23,7 +22,6 @@ import AdminGate from './components/AdminGate'
 import ProfilePage from './pages/ProfilePage'
 import CirclePage from './pages/CirclePage'
 import ShopDirectoryPage from './pages/ShopDirectoryPage'
-import PlanPage from './pages/PlanPage'
 
 // 名人谱已并入资源库「历史人物」类目；老链接按意图重定向，不丢深链
 function FiguresRedirect() {
@@ -42,12 +40,12 @@ export default function App() {
         <Layout>
           <Routes>
             <Route path="/" element={<Home />} />
-            <Route path="/fengwu" element={<Fengwu />} />
+            <Route path="/fengwu" element={<Navigate to="/library?view=fengwu" replace />} />
             {/* 嘉州畅游已并入资源库的景点/美食类目，老链接转到这里避免死链 */}
             <Route path="/travel" element={<Navigate to="/library?type=scenic" replace />} />
             <Route path="/map" element={<MapPage />} />
             <Route path="/study" element={<StudyPage />} />
-            <Route path="/plan" element={<PlanPage />} />
+            <Route path="/plan" element={<Navigate to="/ai?view=plan" replace />} />
             <Route path="/search" element={<SearchPage />} />
             <Route path="/library" element={<LibraryPage />} />
             <Route path="/figures" element={<FiguresRedirect />} />

@@ -1,12 +1,12 @@
 import { useState, useEffect, useMemo, useCallback, useRef } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
-import { MapContainer, GeoJSON, Marker, Popup, Polyline, useMap } from 'react-leaflet'
+import { MapContainer, GeoJSON, Marker, Popup, useMap } from 'react-leaflet'
 import L from 'leaflet'
 import { motion } from 'framer-motion'
 import {
-  GraduationCap, MapPin, Clock, Users, Printer, ChevronRight,
+  MapPin, Clock, Users, Printer, ChevronRight,
   CheckCircle2, XCircle, RotateCcw, Target, Lightbulb, PenLine,
-  Route as RouteIcon, BookOpen, ExternalLink, Layers,
+  Route as RouteIcon, BookOpen, ExternalLink, Layers, Navigation,
   Share2, Award, Circle, QrCode, Shuffle, Trophy, X, Download, ClipboardList, Sparkles, Star,
 } from 'lucide-react'
 import QRCode from 'qrcode'
@@ -20,6 +20,7 @@ import StudyPoster from '../components/StudyPoster'
 import StudyPassport from '../components/StudyPassport'
 import StudyThemes from '../components/StudyThemes'
 import StudyPlanner from '../components/StudyPlanner'
+import StudyNavigation from '../components/StudyNavigation'
 import StudyCourseKit from '../components/StudyCourseKit'
 import RouteReviewSection from '../components/RouteReviewSection'
 import { markRouteDone, saveBestScore } from '../utils/studyProgress'
@@ -127,8 +128,12 @@ export default function StudyPage() {
   const [showPlanner, setShowPlanner] = useState(false)
   const [showCourseKit, setShowCourseKit] = useState(false)
   const qrRef = useRef(null)
+  const navRef = useRef(null)
 
   const route = useMemo(() => routes.find((r) => r.id === routeId), [routeId])
+  const navigationStops = useMemo(() => route.stops.map((s) => ({
+    key: s.order, name: s.name, minutes: s.minutes,
+  })), [route])
 
   // 市中心（市中区）坐标，作为"离家多远"的参照点
   const cityCenter = useMemo(() => {
@@ -205,6 +210,7 @@ export default function StudyPage() {
     setVisits(readVisits(id))
     const next = new URLSearchParams(params)
     next.set('route', id)
+    next.delete('nav')
     setParams(next, { replace: true })
   }, [params, setParams])
 
@@ -322,13 +328,16 @@ export default function StudyPage() {
         </div>
         {/* 研学深化工具入口 */}
         <div className="sp-tools">
+          <button className="pv-btn p xs" onClick={() => navRef.current?.focus()}>
+            <Navigation size={15} /> 高德导航
+          </button>
           <button className="pv-btn g xs" onClick={() => setShowPassport(true)}>
             <Award size={15} /> 研学护照
           </button>
           <button className="pv-btn g xs" onClick={() => setShowPlanner(true)}>
             <RouteIcon size={15} /> 行程规划
           </button>
-          <button className="pv-btn p xs" onClick={() => navigate('/plan')}>
+          <button className="pv-btn p xs" onClick={() => navigate('/ai?view=plan')}>
             <Sparkles size={15} /> 活化方案
           </button>
           <button className="pv-btn g xs" onClick={() => setShowCourseKit(true)}>
@@ -427,7 +436,7 @@ export default function StudyPage() {
                 <h2 className="pv-sec pv-sec-sm">{route.name}</h2>
                 <p className="pv-sub pv-sub-tight">{route.desc}</p>
                 <div className="sp-hero-tags">
-                  <span><Clock size={13} /> {route.duration} · 约 {totalMin} 分钟</span>
+                  <span><Clock size={13} /> {route.duration} · 停留约 {totalMin} 分钟</span>
                   <span><Users size={13} /> {route.grade}</span>
                   <span><MapPin size={13} /> {route.stops.length} 个站点</span>
                   <span><Layers size={13} /> {route.theme}</span>
@@ -452,9 +461,10 @@ export default function StudyPage() {
               </ul>
             </section>
 
-            {/* 路线地图 */}
+            {/* 研学导航不可用时，原始课程地图仅作教学参考。 */}
             <section className="pv-panel sp-map-sec">
-              <h3 className="sp-sec-title"><RouteIcon size={17} /> 路线走向</h3>
+              <StudyNavigation key={routeId} ref={navRef} routeId={routeId} stops={navigationStops} visits={visits}
+                openOnMount={params.get('nav') === '1'}>
               <div className="sp-map">
                 <MapContainer
                   center={[29.35, 103.72]}
@@ -469,10 +479,6 @@ export default function StudyPage() {
                   <GeoJSON
                     data={geojson}
                     style={() => ({ fillColor: '#6fa0a6', fillOpacity: 0.05, color: '#c9a961', weight: 1, opacity: 0.45 })}
-                  />
-                  <Polyline
-                    positions={route.stops.map((s) => [s.lat, s.lng])}
-                    pathOptions={{ color: '#c04a3e', weight: 3, opacity: 0.85, dashArray: '8 6' }}
                   />
                   {route.stops.map((s) => (
                     <Marker key={s.order} position={[s.lat, s.lng]} icon={makePin(s.order)}>
@@ -494,6 +500,7 @@ export default function StudyPage() {
                   <FitBounds stops={route.stops} />
                 </MapContainer>
               </div>
+              </StudyNavigation>
             </section>
 
             {/* 任务卡（可打印） */}
@@ -574,6 +581,9 @@ export default function StudyPage() {
                       <div className="sp-stop-head">
                         <h4>{s.name}</h4>
                         <span className="sp-stop-time"><Clock size={12} /> {s.minutes} 分钟</span>
+                        <button type="button" className="sp-stop-link sn-jump" onClick={() => navRef.current?.focus(s.order)}>
+                          <Navigation size={12} /> 查看导航
+                        </button>
                         <Link to={detailPath(s.refType, s.refId)} className="sp-stop-link">
                           档案 <ChevronRight size={12} />
                         </Link>
@@ -849,7 +859,7 @@ export default function StudyPage() {
 
       {/* 研学深化工具弹层 */}
       <StudyPassport open={showPassport} onClose={() => setShowPassport(false)} />
-      <StudyPlanner open={showPlanner} onClose={() => setShowPlanner(false)} initialRoute={routeId} />
+      <StudyPlanner key={routeId} open={showPlanner} onClose={() => setShowPlanner(false)} initialRoute={routeId} />
       <StudyCourseKit open={showCourseKit} onClose={() => setShowCourseKit(false)} route={route} countyName={countyName} />
     </div>
   )

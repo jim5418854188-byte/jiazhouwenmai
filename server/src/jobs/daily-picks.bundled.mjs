@@ -6664,6 +6664,25 @@ var FOODS2 = Array.isArray(foods_default) ? foods_default : [];
 var pad2 = (n) => String(n).padStart(2, "0");
 var dateKey2 = (d) => `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
 var seedOf2 = (d) => d.getFullYear() * 1e4 + (d.getMonth() + 1) * 100 + d.getDate();
+var DAY = 864e5;
+function leshanDay(value) {
+  if (typeof value === "string" && /^\d{4}-\d\d-\d\d(?:$|T)/.test(value) && !/(Z|[+-]\d\d:?\d\d)$/i.test(value)) {
+    const day = value.slice(0, 10);
+    const time2 = Date.parse(day);
+    return Number.isFinite(time2) && new Date(time2).toISOString().slice(0, 10) === day ? day : "";
+  }
+  const time = value ? new Date(value).getTime() : NaN;
+  return Number.isFinite(time) ? new Date(time + 8 * 36e5).toISOString().slice(0, 10) : "";
+}
+var normalizeKey = (s) => String(s || "").normalize("NFKC").replace(/[\s\p{P}]/gu, "").toLowerCase();
+var identity = (x) => `${normalizeKey(x.name)}|${normalizeKey(x.area)}`;
+function isWebLink(url) {
+  try {
+    return /^https?:$/.test(new URL(url).protocol);
+  } catch {
+    return false;
+  }
+}
 function rng2(seed) {
   let a = seed >>> 0;
   return function next() {
@@ -6674,6 +6693,7 @@ function rng2(seed) {
   };
 }
 var countyName = (id) => counties_default.find((c) => c.id === id)?.name || "\u4E50\u5C71";
+var restaurantCounties = Object.fromEntries(counties_default.map((c) => [c.name, c.id]));
 var CORE_SCENIC2 = /* @__PURE__ */ new Set([
   "leshan-buddha",
   "emeishan",
@@ -6684,33 +6704,54 @@ var CORE_SCENIC2 = /* @__PURE__ */ new Set([
   "wumu-bowuguan"
 ]);
 var CORE_CATEGORY = ["\u94B5\u94B5\u9E21", "\u8DF7\u811A\u725B\u8089", "\u751C\u76AE\u9E2D", "\u8C46\u8150\u8111", "\u70E7\u9EA6", "\u51B0\u7C89", "\u86CB\u70D8\u7CD5", "\u53F6\u513F\u7C91"];
-var CATEGORY_IMAGE = {
+var isCore = (x) => CORE_CATEGORY.some((k) => x.meta.includes(k));
+var FOOD_IDS = {
   \u94B5\u94B5\u9E21: "bobo",
-  \u751C\u76AE\u9E2D: "duck",
-  \u8DF7\u811A\u725B\u8089: "beef",
+  \u751C\u76AE\u9E2D: "tianpi",
+  \u8DF7\u811A\u725B\u8089: "qiaojiao",
   \u8C46\u8150\u8111: "doufunao",
   \u53F6\u513F\u7C91: "yeba",
-  \u86CB\u70D8\u7CD5: "yeba",
-  \u7CD5\u70B9: "yeba",
-  \u51B0\u7C89: "doufunao",
-  \u751C\u54C1: "yeba",
-  \u70E7\u9EA6: "baizai",
-  \u9762\u9986: "malatang",
-  \u6284\u624B: "malatang",
-  \u5DDD\u83DC: "haishi-beef",
-  \u6B63\u9910: "haishi-beef",
-  \u706B\u9505: "malatang",
-  \u6CB9\u70B8\u4E32\u4E32: "malatang",
-  \u4E32\u4E32: "malatang",
-  \u571F\u7279\u4EA7: "mabian-chayuan",
-  \u5C0F\u5403: "yeba"
+  \u6284\u624B: "mabian-chaoshou",
+  \u9EBB\u8FA3\u70EB: "niuhua",
+  \u897F\u575D\u8C46\u8150: "xiba"
 };
-var foodImage = (category) => {
-  const key = Object.keys(CATEGORY_IMAGE).find((k) => String(category || "").includes(k));
-  const id = key ? CATEGORY_IMAGE[key] : null;
-  const found = id && FOODS2.find((f) => f.image?.includes(`/${id}.`) || f.id === id);
-  return found?.image || (id ? `/images/${id}.jpg` : "");
-};
+function illustration(category) {
+  const item = FOODS2.find((f) => f.id === FOOD_IDS[category]);
+  return {
+    image: item?.image || "/images/food-placeholder.svg",
+    imageNote: item?.image ? "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD" : "\u9910\u996E\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD",
+    imageAdopted: false
+  };
+}
+var DISHES = [
+  "\u4E09\u725B\u86CB\u70D8\u7CD5",
+  "\u4E09\u9C9C\u51B0\u7C89",
+  "\u7EB8\u76AE\u7EAF\u8089\u70E7\u9EA6",
+  "\u80A5\u80A0\u8C46\u8150\u8111",
+  "\u6CE1\u6912\u8E44\u82B1\u9762",
+  "\u7EA2\u6C64\u9762",
+  "\u8106\u81CA\u8840\u65FA",
+  "\u6842\u4E0B\u96EA\u82B1\u51B0",
+  "\u9ED1\u8C46\u82B1",
+  "\u85FF\u9999\u5473\u8F6F\u70E7\u9C7C",
+  "\u624B\u5DE5\u7C97\u7CAE\u51C9\u7CD5",
+  "\u539F\u6C64\u6284\u624B",
+  "\u7FFB\u7802\u7EA2\u7CD6\u51C9\u7CD5",
+  "\u82B1\u5F0F\u51B0\u7C89",
+  "\u7EA2\u7CD6\u997C",
+  "\u8C46\u8150\u5E72",
+  "\u6CE1\u7C91",
+  "\u6CB9\u70B8\u4E32\u4E32",
+  ...CORE_CATEGORY
+];
+var dishOf = (x) => DISHES.find((dish) => x.name.includes(dish) || x.desc?.includes(dish)) || "";
+function verifiedHours(id, date) {
+  const entry = getHours("planSpot", id);
+  if (!entry?.verified) return "";
+  if (entry.closedDays?.includes(date.getDay() || 7)) return "\u4ECA\u65E5\u4F11\u606F";
+  const { open, close } = windowOf(entry, date);
+  return open && close ? `${open}\u2013${close}` : "";
+}
 function spotPool(date) {
   const out = [];
   for (const s of SCENIC2) {
@@ -6737,9 +6778,9 @@ function spotPool(date) {
   }
   return out;
 }
-function shopPool() {
+function shopPool(date) {
   return SPOTS.filter(
-    (x) => (x.kind === "\u5403" || x.kind === "\u4E70") && x.tier !== "ugc" && x.name && x.area && x.source && x.desc
+    (x) => x.kind === "\u5403" && ["official", "media"].includes(x.tier) && x.name && x.area && isWebLink(x.source) && x.desc
   ).map((x) => ({
     key: `planSpot:${x.id}`,
     type: "planSpot",
@@ -6747,50 +6788,113 @@ function shopPool() {
     name: x.name,
     county: x.county,
     countyName: countyName(x.county),
-    meta: x.category || "\u672C\u5730\u5C0F\u5E97",
+    meta: x.category || "\u672C\u5730\u9910\u996E",
     area: x.area,
     budget: x.budget ? `\u4EBA\u5747\u7EA6 \xA5${x.budget}\uFF08\u4F30\u7B97\uFF09` : "\u4EBA\u5747\u4EE5\u73B0\u573A\u4E3A\u51C6",
-    image: foodImage(x.category),
-    imageNote: "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u94FA\u4FE1\u606F\u89C1\u51FA\u5904",
+    ...illustration(x.category),
     desc: x.desc,
+    dish: dishOf(x),
+    hours: verifiedHours(x.id, date),
     openHint: x.openHint || "",
     source: x.source,
     sourceName: x.sourceName || "",
     href: `/spot/planSpot/${x.id}`,
     fresh: false
-  })).filter((x) => x.image);
+  })).filter((x) => x.hours !== "\u4ECA\u65E5\u4F11\u606F");
 }
-function discoveryPool(list) {
-  return (Array.isArray(list) ? list : []).map((x) => {
-    const adopted = /^https?:\/\//.test(x.imageUrl || "") && x.imageApproved !== false;
-    const image = adopted ? x.imageUrl : foodImage(x.category || x.meta);
-    if (!image) return null;
-    const county = x.county || "shizhong";
-    return {
-      key: x.key || `discovery:${x.id}`,
+function discoveryPool(list, today) {
+  const age = (value) => (today - Date.parse(leshanDay(value))) / DAY;
+  const out = [];
+  for (const x of Array.isArray(list) ? list : []) {
+    if (!x?.id || x.kind !== "\u5403" || x.status && x.status !== "passed") continue;
+    if (!normalizeKey(x.name) || !normalizeKey(x.area) || !isWebLink(x.source)) continue;
+    const days = age(x.reviewedAt || x.discoveredAt);
+    const articleAge = age(x.publishedAt || x.discoveredAt || x.reviewedAt);
+    if (!(days >= 0 && days < 180 && articleAge >= 0 && articleAge < 180)) continue;
+    if (x.discoveredAt && !(age(x.discoveredAt) >= 0)) continue;
+    const adopted = x.imageApproved === true && isWebLink(x.imageUrl) && !!x.imageNote?.trim();
+    out.push({
+      key: `discovery:${x.id}`,
       type: "discovery",
       id: x.id,
       name: x.name,
-      county,
-      countyName: countyName(county),
-      meta: x.category || "\u65B0\u6536\u5F55\u5C0F\u5E97",
-      area: x.area || "",
+      county: x.county || "",
+      countyName: countyName(x.county),
+      meta: x.category || "\u672C\u5730\u9910\u996E",
+      area: x.area,
       budget: "\u4EBA\u5747\u4EE5\u73B0\u573A\u4E3A\u51C6",
-      image,
-      imageNote: adopted ? x.imageNote || "\u539F\u6587\u914D\u56FE\uFF0C\u7ECF\u7BA1\u7406\u5458\u6838\u5BF9\u91C7\u7EB3\uFF1B\u5E97\u94FA\u4FE1\u606F\u89C1\u51FA\u5904\u539F\u6587" : "\u54C1\u7C7B\u793A\u610F\u56FE\uFF0C\u975E\u8BE5\u5E97\u5B9E\u62CD\uFF1B\u5E97\u540D\u4E0E\u5730\u5740\u89C1\u51FA\u5904\u539F\u6587",
-      imageAdopted: adopted,
-      imageApproved: adopted,
-      desc: x.desc || "\u667A\u80FD\u4F53\u4ECE\u5B98\u65B9\u5A92\u4F53\u65B0\u53D1\u73B0\uFF0C\u7BA1\u7406\u5458\u5DF2\u5BA1\u6838\u5165\u5E93",
+      ...adopted ? { image: x.imageUrl, imageNote: x.imageNote, imageAdopted: true } : illustration(x.category),
+      desc: x.desc || "",
+      dish: dishOf(x),
+      hours: "",
+      openHint: "",
       source: x.source,
-      sourceName: x.sourceName || "\u4E50\u5C71\u65B0\u95FB\u7F51",
+      sourceName: x.sourceName || new URL(x.source).hostname,
       href: x.source,
-      // 新发现外链原文，不进本地详情页（本地库暂无该店档案）
-      fresh: true,
+      fresh: days < 7,
+      reviewedAt: x.reviewedAt || "",
       discoveredAt: x.discoveredAt || "",
       publishedAt: x.publishedAt || ""
-    };
-  }).filter((x) => x && x.source && x.name && x.image);
+    });
+  }
+  return out.sort((a, b) => age(a.reviewedAt || a.discoveredAt) - age(b.reviewedAt || b.discoveredAt) || a.key.localeCompare(b.key, "en"));
 }
+function directoryPool(list, date) {
+  const items = [];
+  for (const row of Array.isArray(list) ? list : []) {
+    if (row?.status !== "listed" || row.kind !== "\u5403" || !row.name || !row.area || !row.id) continue;
+    if (!/^https:\/\/(?:www\.henglvwang\.cn\/information\/zuixinyaowen\/20\d\d\/\d{4}\/\d+\.html|rmt\.leshan\.cn\/html\/a1100\/2025\/11\/14\/1989155856939991042_share\.html)$/.test(row.source)) continue;
+    const day = leshanDay(row.publishedAt);
+    if (!day || day > date || !row.county || !Object.values(restaurantCounties).includes(row.county)) continue;
+    const category = row.category || "\u672C\u5730\u9910\u996E";
+    items.push({
+      key: "discovery:" + row.id,
+      type: "directory",
+      id: row.id,
+      name: row.name,
+      area: row.area,
+      county: row.county,
+      countyName: countyName(row.county),
+      meta: category,
+      ...illustration(category),
+      budget: "",
+      hours: "",
+      dish: dishOf(row),
+      fresh: false,
+      desc: day.slice(0, 4) + " \u5E74" + row.sourceName + "\u7F8E\u98DF\u6307\u5357\u6536\u5F55\uFF0C\u51FA\u53D1\u524D\u8BF7\u786E\u8BA4\u8425\u4E1A\u60C5\u51B5\u3002",
+      source: row.source,
+      sourceName: row.sourceName,
+      href: row.source,
+      publishedAt: day
+    });
+  }
+  return items;
+}
+function mergeShops(base, discoveries, trends) {
+  const byShop = new Map(base.map((x) => [identity(x), x]));
+  for (const item of discoveries) {
+    const key = identity(item);
+    const shop = byShop.get(key);
+    if (!shop) {
+      byShop.set(key, item);
+      continue;
+    }
+    shop.aliases ??= [];
+    shop.aliases.push(item.key);
+    if (item.type === "directory" || shop.type === "discovery" || shop.aliases.length > 1) continue;
+    for (const field of ["source", "sourceName", "fresh", "reviewedAt", "discoveredAt", "publishedAt"]) {
+      shop[field] = item[field];
+    }
+    if (item.imageAdopted) {
+      shop.image = item.image;
+      shop.imageNote = item.imageNote;
+      shop.imageAdopted = true;
+    }
+  }
+  return [...byShop.values()].map((shop) => ({ ...shop, trendCount: interestCount(shop, trends) }));
+}
+var shopKeys = (shop) => [shop.key, ...shop.aliases || []];
+var interestCount = (shop, trends) => Math.max(0, ...shopKeys(shop).map((key) => Number.isSafeInteger(trends?.[key]) ? trends[key] : 0));
 var shuffled = (list, random) => {
   const a = [...list];
   for (let i = a.length - 1; i > 0; i--) {
@@ -6832,54 +6936,182 @@ function layeredPick(pool, corePool, n, guaranteed, random, field) {
   }
   return picked;
 }
+var DAILY_SHOPS = 8;
+function rotation(pool, day) {
+  const grouped = /* @__PURE__ */ new Map();
+  for (const x of pool) {
+    if (!grouped.has(x.meta)) grouped.set(x.meta, []);
+    grouped.get(x.meta).push(x);
+  }
+  const groups = [...grouped.values()].sort((a, b) => Number(isCore(b[0])) - Number(isCore(a[0])) || b.length - a.length);
+  const lanes = Array.from({ length: DAILY_SHOPS / 2 }, () => []);
+  const size = Math.ceil(pool.length / lanes.length);
+  for (const [i, group] of groups.entries()) {
+    const lane = lanes.find((a) => a.length + group.length <= size);
+    const items = shuffled(group, rng2(1301 + i));
+    if (lane) lane.push(...items);
+    else for (const item of items) lanes.find((a) => a.length < size).push(item);
+  }
+  const first = [], second = [];
+  for (const [i, lane] of lanes.entries()) {
+    if (lane.length === 0) continue;
+    const index = ((day + i) % lane.length + lane.length) % lane.length;
+    first.push(lane[index]);
+    if (lane.length > 1) second.push(lane[(index + Math.floor(lane.length / 2)) % lane.length]);
+  }
+  const lineup = [...first, ...second];
+  const backup = shuffled(pool.filter((x) => !lineup.includes(x)), rng2(day));
+  return [...lineup, ...backup];
+}
+var TREND_THRESHOLD = 3;
+function selectShops(pool, day, recent) {
+  const history = /* @__PURE__ */ new Map();
+  if (Array.isArray(recent)) {
+    recent.slice(0, 6).forEach((keys, i) => {
+      if (Array.isArray(keys)) {
+        for (const key of keys) if (!history.has(key)) history.set(key, i + 1);
+      }
+    });
+  }
+  const age = (x) => Math.min(...shopKeys(x).map((key) => history.get(key) || 7));
+  const order = rotation(pool, day).sort((a, b) => age(b) - age(a));
+  const picks = [];
+  const unused = (x) => age(x) === 7 && !picks.includes(x);
+  const popular = order.filter((x) => unused(x) && x.trendCount >= TREND_THRESHOLD).sort((a, b) => b.trendCount - a.trendCount)[0];
+  if (popular) picks.push(popular);
+  const fresh = order.find((x) => unused(x) && x.fresh);
+  if (fresh) picks.push(fresh);
+  const queue = [...picks, ...order.filter((x) => !picks.includes(x))];
+  const first = queue.splice(0, DAILY_SHOPS);
+  const rest = [];
+  while (queue.length) {
+    const types = /* @__PURE__ */ new Set();
+    for (let i = 0; i < DAILY_SHOPS && queue.length; i++) {
+      const index = queue.findIndex((s) => !types.has(s.meta));
+      const [shop] = queue.splice(Math.max(0, index), 1);
+      types.add(shop.meta);
+      rest.push(shop);
+    }
+  }
+  return [...first, ...rest];
+}
+function explain(shops) {
+  const mark = (badge, test) => {
+    const shop = shops.find((s) => !s.badge && test(s));
+    if (shop) shop.badge = badge;
+  };
+  const peak = Math.max(TREND_THRESHOLD, ...shops.map((s) => s.trendCount));
+  mark("\u7AD9\u5185\u4EBA\u6C14", (s) => s.trendCount === peak);
+  mark("\u672C\u5468\u65B0\u6536\u5F55", (s) => s.fresh);
+  mark("\u5609\u5DDE\u8001\u5473", (s) => /老字号|百年老店|[二三四五六七八九]十多?年|1[89]\d\d\s*年/.test(s.name + s.desc));
+  mark("\u5730\u65B9\u62DB\u724C", isCore);
+  mark("\u5B9E\u60E0\u4E4B\u9009", (s) => /¥(?:[1-9]|1\d|20)（估算）/.test(s.budget));
+  for (const shop of shops) {
+    shop.badge ||= shop.meta;
+    const text = shop.desc.trim().split(/[。！？]/)[0];
+    shop.reason = text.length > 38 ? text.slice(0, 37) + "\u2026" : text || `${shop.area}\u7684${shop.meta}`;
+  }
+}
 function dailyBoard(dateInput = /* @__PURE__ */ new Date(), extra = {}) {
-  const date = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
+  const key = leshanDay(dateInput);
+  if (!key) throw new RangeError("\u6E05\u5355\u65E5\u671F\u65E0\u6548");
+  const date = /* @__PURE__ */ new Date(`${key}T12:00:00`);
   const seed = seedOf2(date);
   const spotAll = spotPool(date);
-  const freshAll = discoveryPool(extra.discovered);
-  const freshKeys = new Set(freshAll.map((x) => `${normalizeKey(x.name)}|${normalizeKey(x.area)}`));
-  const shopAll = [
-    ...freshAll,
-    ...shopPool().filter((x) => !freshKeys.has(`${normalizeKey(x.name)}|${normalizeKey(x.area)}`))
-  ];
   const spotCore = spotAll.filter((x) => CORE_SCENIC2.has(x.id));
-  const shopCore = shopAll.filter((x) => CORE_CATEGORY.some((k) => x.meta.includes(k)));
   const spots = layeredPick(spotAll, spotCore, 3, 1, rng2(seed + 101), "county");
-  const shops = layeredPick(shopAll, shopCore, 4, 2, rng2(seed + 211), "meta");
-  if (freshAll.length && !shops.some((x) => x.fresh)) {
-    const idx = shops.findIndex((x) => !CORE_CATEGORY.some((k) => x.meta.includes(k)));
-    const fallback = freshAll[(seed + 7) % freshAll.length];
-    if (fallback && idx >= 0) shops[idx] = fallback;
-  }
+  const today = Date.parse(key);
+  const discoveries = discoveryPool(extra.discovered, today);
+  const pool = mergeShops(shopPool(date), [...discoveries, ...directoryPool(extra.directory, key)], extra.trends);
+  const queue = selectShops(pool, today / DAY, extra.recent);
   const season = seasonByMonth(date);
-  const checks = [
-    { label: "\u51FA\u5904\u9F50\u5168", ok: [...spots, ...shops].every((x) => x.source) },
-    { label: "\u914D\u56FE\u6807\u6CE8\u5408\u89C4", ok: shops.every((x) => /示意|非该店实拍/.test(x.imageNote)) },
-    { label: "\u6253\u5361\u5730\u4E0D\u91CD\u590D", ok: new Set(spots.map((x) => x.id)).size === spots.length },
-    { label: "\u5C0F\u5E97\u4E0D\u91CD\u590D", ok: new Set(shops.map((x) => x.id)).size === shops.length },
-    { label: "\u65B0\u53D1\u73B0\u5DF2\u5BA1\u6838", ok: shops.every((x) => !x.fresh || x.sourceName && x.publishedAt !== void 0) }
-  ];
-  return {
+  const base = {
     date: dateKey2(date),
     weekday: ["\u5468\u65E5", "\u5468\u4E00", "\u5468\u4E8C", "\u5468\u4E09", "\u5468\u56DB", "\u5468\u4E94", "\u5468\u516D"][date.getDay()],
     season,
     seasonName: seasonMeta(season)?.name || "",
     spots,
-    shops,
-    checks,
-    freshCount: freshAll.length
+    shops: queue.slice(0, DAILY_SHOPS),
+    reserve: queue.slice(DAILY_SHOPS),
+    freshCount: pool.filter((x) => x.fresh).length,
+    directoryCount: pool.filter((x) => x.type === "directory").length
   };
+  if (extra.keepReserve) return base;
+  return boardBatch(base, extra.batch);
 }
-var normalizeKey = (s) => String(s || "").replace(/[\s（）()·、，,。.：:；;"'“”‘’]/g, "").toLowerCase();
+function batchShops(queue, batch, date) {
+  const size = queue.length;
+  if (size <= DAILY_SHOPS) return queue;
+  const start = batch * DAILY_SHOPS;
+  const width = Math.max(1, Math.min(5, size - 2 * DAILY_SHOPS + 1));
+  const result = [];
+  for (let pos = start; pos < start + DAILY_SHOPS; ) {
+    const round = Math.floor(pos / size);
+    const offset = pos % size;
+    const from = offset - offset % width;
+    const group = queue.slice(from, from + width);
+    const order = round ? shuffled(group, rng2(Date.parse(date) / DAY + round * 997 + from)) : group;
+    const part = order.slice(offset - from, offset - from + DAILY_SHOPS - result.length);
+    result.push(...part);
+    pos += part.length;
+  }
+  return result;
+}
+function boardBatch({ reserve = [], ...base }, batch = 0, trends) {
+  if (!Number.isSafeInteger(batch) || batch < 0 || batch > 999999) throw new RangeError("\u6E05\u5355\u6279\u6B21\u65E0\u6548");
+  const { spots } = base;
+  const pool = [...base.shops, ...reserve];
+  const selected = batchShops(pool, batch, base.date);
+  if (batch > 0 && pool.length > DAILY_SHOPS) {
+    const previous = new Set(batchShops(pool, batch - 1, base.date).map((s) => s.meta));
+    const left = pool.length - batch * DAILY_SHOPS % pool.length;
+    const current = selected.splice(0, left);
+    current.sort((a, b) => Number(previous.has(a.meta)) - Number(previous.has(b.meta)));
+    selected.unshift(...current);
+  }
+  const shops = selected.map((shop) => ({
+    ...shop,
+    badge: "",
+    trendCount: trends ? interestCount(shop, trends) : shop.trendCount
+  }));
+  explain(shops);
+  const checks = [
+    { label: "\u51FA\u5904\u9F50\u5168", ok: [...spots, ...shops].every((x) => isWebLink(x.source)) },
+    { label: "\u914D\u56FE\u6807\u6CE8\u5408\u89C4", ok: shops.every((x) => x.imageAdopted ? isWebLink(x.image) && !!x.imageNote : /示意|非该店实拍/.test(x.imageNote)) },
+    { label: "\u6253\u5361\u5730\u4E0D\u91CD\u590D", ok: new Set(spots.map((x) => x.id)).size === spots.length },
+    { label: "\u5C0F\u5E97\u4E0D\u91CD\u590D", ok: new Set(shops.map(identity)).size === shops.length },
+    { label: "\u65B0\u53D1\u73B0\u5DF2\u5BA1\u6838", ok: shops.every((x) => !x.fresh || !!(x.sourceName && (x.reviewedAt || x.discoveredAt))) }
+  ];
+  return { ...base, shops, checks, batch, poolSize: pool.length };
+}
 function tomorrowBoardHint(dateInput = /* @__PURE__ */ new Date()) {
-  const d = dateInput instanceof Date ? new Date(dateInput) : /* @__PURE__ */ new Date(`${String(dateInput).slice(0, 10)}T12:00:00`);
-  d.setDate(d.getDate() + 1);
-  const b = dailyBoard(d);
+  const tomorrow = new Date(Date.parse(leshanDay(dateInput)) + DAY).toISOString().slice(0, 10);
+  const b = dailyBoard(tomorrow);
   return [b.spots[0]?.name, b.shops[0]?.name].filter(Boolean).join(" \xB7 ");
 }
+
+// src/data/leshanRegions.js
+var adcodeMap = {
+  shizhong: 511102,
+  shawan: 511111,
+  wutongqiao: 511112,
+  jinkouhe: 511113,
+  qianwei: 511123,
+  jingyan: 511124,
+  jiajiang: 511126,
+  muchuan: 511129,
+  ebian: 511132,
+  mabian: 511133,
+  emeishan: 511181
+};
 export {
+  DAILY_SHOPS,
+  adcodeMap,
+  boardBatch,
   dailyBoard,
   dailyPicks,
+  illustration,
+  restaurantCounties,
   tomorrowBoardHint,
   tomorrowHint
 };

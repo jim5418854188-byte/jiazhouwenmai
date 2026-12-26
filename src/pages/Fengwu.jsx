@@ -1,6 +1,7 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { motion } from 'framer-motion'
-import { ChevronRight, MapPin, CalendarDays, Quote } from 'lucide-react'
+import { ChevronLeft, ChevronRight, MapPin, CalendarDays, Quote } from 'lucide-react'
 import './Fengwu.css'
 
 // mode: photo=整图卡片 / cut=抠图透明底 / blur=整图虚化
@@ -134,15 +135,47 @@ const moreSpots = [
   },
 ]
 
-export default function Fengwu() {
+const highlights = [
+  ...chapters.map((c) => ({ ...c, caption: c.subtitle })),
+  ...moreSpots.map((s) => ({ ...s, caption: s.tag, title: s.name, to: '/detail/' + s.type + '/' + s.id })),
+]
+
+export function FengwuShelf({ readerUrl }) {
+  const [page, setPage] = useState(0)
+  const pages = Math.ceil(highlights.length / 3)
+  const start = Math.min(page * 3, highlights.length - 3)
   return (
-    <div className="fengwu pv">
+    <section className="fw-shelf" aria-label="风物志精选">
+      <header>
+        <h3>嘉州风物志</h3>
+        <Link to={readerUrl}>读完整风物志 <ChevronRight size={13} /></Link>
+        <div>
+          <button type="button" aria-label="上一组风物" onClick={() => setPage((page + pages - 1) % pages)}><ChevronLeft size={16} /></button>
+          <span>{page + 1} / {pages}</span>
+          <button type="button" aria-label="下一组风物" onClick={() => setPage((page + 1) % pages)}><ChevronRight size={16} /></button>
+        </div>
+      </header>
+      <div className="fw-shelf-row" aria-live="polite">
+        {highlights.slice(start, start + 3).map((c) => (
+          <Link key={c.id} to={c.to}>
+            <img src={c.image} alt="" />
+            <strong>{c.title}</strong><small>{c.caption}</small>
+          </Link>
+        ))}
+      </div>
+    </section>
+  )
+}
+
+export default function Fengwu({ catalogUrl }) {
+  return (
+    <div className="fengwu">
       <motion.div
         initial={{ opacity: 0, y: 16 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.6 }}
       >
-        <h2 className="pv-sec">嘉州风物志 · 三章山水</h2>
+        <h3 className="pv-sec pv-sec-sm">嘉州风物志 · 三章山水</h3>
         <p className="pv-sub">
           佛是一座山，火车穿云过，彝家灯火明。三章长卷写乐山最具代表性的山水人文，
           每章的关键数据都可对照公开资料，点「进入详细档案」看完整条目与出处。
@@ -254,6 +287,9 @@ export default function Fengwu() {
           viewport={{ once: true }}
           transition={{ duration: 0.6 }}
         >
+          <Link to={catalogUrl} className="pv-btn p" onClick={() => window.scrollTo(0, 0)}>
+            返回分类资源
+          </Link>
           <Link to="/map" className="pv-btn g">
             进入乐山文化地图 <ChevronRight size={15} />
           </Link>

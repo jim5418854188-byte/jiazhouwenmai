@@ -1,10 +1,11 @@
-// 智能体新发现审核台：每周任务从官方媒体抓到的新店候选，审核通过才进首页清单
+// 官方新闻与社区探店线索共用审核队列。
 import { useEffect, useState } from 'react'
 import {
   Sparkles, ShieldCheck, CheckCircle2, XCircle, RefreshCw,
   ExternalLink, Clock, MapPin, AlertTriangle, Image as ImageIcon, X,
 } from 'lucide-react'
 import { api } from '../api/client'
+import FoodLeadForm from '../components/FoodLeadForm'
 import counties from '../data/counties.json'
 import './DiscoveryReviewPage.css'
 
@@ -19,30 +20,45 @@ const fmt = (iso) => {
 const TABS = [
   { id: 'pending', label: '待审核' },
   { id: 'passed', label: '已通过' },
+  { id: 'listed', label: '自动收录' },
   { id: 'rejected', label: '已驳回' },
 ]
 
 export default function DiscoveryReviewPage() {
   const [tab, setTab] = useState('pending')
   const [rows, setRows] = useState([])
-  const [stats, setStats] = useState({ pending: 0, passed: 0, rejected: 0 })
+  const [stats, setStats] = useState({ pending: 0, passed: 0, listed: 0, rejected: 0 })
   const [loading, setLoading] = useState(true)
   const [busy, setBusy] = useState('')
   const [err, setErr] = useState('')
+  const [lastRun, setLastRun] = useState(null)
+  const [directory, setDirectory] = useState(null)
+  const [version, setVersion] = useState(0)
 
-  const load = () => {
+  const load = (target = tab) => {
     setLoading(true)
     setErr('')
-    api.get(`/api/admin/discoveries?status=${tab}`, true)
+    setTab(target)
+    setVersion((v) => v + 1)
+  }
+  useEffect(() => {
+    const controller = new AbortController()
+    const { signal } = controller
+    api.get(`/api/admin/discoveries?status=${tab}`, true, signal)
       .then((d) => {
+        if (signal.aborted) return
         if (!Array.isArray(d.data)) throw new Error('数据格式异常')
         setRows(d.data)
-        setStats({ pending: d.pending || 0, passed: d.passed || 0, rejected: d.rejected || 0 })
+        setLastRun(d.runs?.[0] || null)
+        setDirectory(d.directory || null)
+        setStats({ pending: d.pending || 0, passed: d.passed || 0, listed: d.listed || 0, rejected: d.rejected || 0 })
       })
-      .catch((e) => setErr(e.message || '加载失败'))
-      .finally(() => setLoading(false))
-  }
-  useEffect(load, [tab])
+      .catch((e) => {
+        if (!signal.aborted) { setRows([]); setErr(e.message || '加载失败') }
+      })
+      .finally(() => { if (!signal.aborted) setLoading(false) })
+    return () => controller.abort()
+  }, [tab, version])
 
   const [imagePicker, setImagePicker] = useState(null) // { id, images, loading }
 
@@ -50,7 +66,7 @@ export default function DiscoveryReviewPage() {
     setImagePicker({ id: row.id, images: [], loading: true, name: row.name })
     try {
       const d = await api.get(`/api/admin/discoveries/${row.id}/images`, true)
-      setImagePicker({ id: row.id, images: Array.isArray(d.data) ? d.data : [], loading: false, name: row.name })
+      setImagePicker({ id: row.id, images: (d.data || []).filter((x) => x.from === 'official'), loading: false, name: row.name })
     } catch (e) {
       setImagePicker({ id: row.id, images: [], loading: false, name: row.name, err: e.message })
     }
@@ -59,14 +75,7 @@ export default function DiscoveryReviewPage() {
   const adoptImage = async (img) => {
     setBusy('img-' + imagePicker.id)
     try {
-      await api.patch(`/api/admin/discoveries/${imagePicker.id}/image`, {
-        imageUrl: img.url,
-        imageAlt: img.alt,
-        imageFrom: img.from,
-        imageNote: img.from === 'platform-repost'
-          ? '原文为平台用户转载图，管理员已看图核对采纳；非本平台拍摄'
-          : '官方媒体原文配图，管理员已看图核对采纳',
-      }, true)
+      await api.patch(`/api/admin/discoveries/${imagePicker.id}/image`, { imageUrl: img.url }, true)
       setImagePicker(null)
       load()
     } catch (e) {
@@ -102,9 +111,10 @@ export default function DiscoveryReviewPage() {
   const refresh = async () => {
     setBusy('refresh')
     try {
-      await api.post('/api/admin/discover/refresh', {}, true)
-      setTab('pending')
-      load()
+      const response = await api.post('/api/admin/discover/refresh', {}, true)
+      const target = response.directory?.added ? 'listed' : 'pending'
+      load(target)
+      if (!response.ok) setErr('本次采集未完成，请查看来源状态。已有推荐不受影响。')
     } catch (e) {
       setErr(e.message || '触发失败')
     } finally {
@@ -116,9 +126,9 @@ export default function DiscoveryReviewPage() {
     <div className="dvr">
       <div className="dvr-head">
         <div>
-          <span className="dvr-kicker"><Sparkles size={13} /> 智能体每周自动发现</span>
+          <span className="dvr-kicker"><Sparkles size={13} /> 今日去吃 · 每日发现</span>
           <h1>新发现审核</h1>
-          <p>每周一从乐山官方媒体抓取最新报道，只提取原文里逐字出现的店名与地址；通过审核后才会进入首页「今日乐山清单」。</p>
+          <p>每天 06:00 查找本地报道，06:30 同步公开美食名录。普通报道和社区投稿须核实后通过。名录中的门店可在「自动收录」中核对和撤下。</p>
         </div>
         <button className="dvr-refresh" onClick={refresh} disabled={busy === 'refresh'}>
           <RefreshCw size={14} className={busy === 'refresh' ? 'spin' : ''} />
@@ -128,13 +138,39 @@ export default function DiscoveryReviewPage() {
 
       <div className="dvr-stats">
         <span><b>{stats.pending}</b> 待审核</span>
-        <span><b>{stats.passed}</b> 已进推荐池</span>
+        <span><b>{stats.passed}</b> 已通过</span>
+        <span><b>{stats.listed}</b> 自动收录</span>
         <span><b>{stats.rejected}</b> 已驳回</span>
       </div>
 
+      {lastRun && (
+        <details className="dvr-run">
+          <summary>上次采集 {fmt(lastRun.startedAt)} · {lastRun.finishedAt ? lastRun.ok ? '已完成' : '未完成' : '采集中'}
+            {lastRun.finishedAt && ` · ${lastRun.detail?.articles || 0} 篇候选报道 · 新增 ${lastRun.detail?.added || 0} 条待审`}
+          </summary>
+          {Array.isArray(lastRun.detail?.sources) && lastRun.detail.sources.map((s) => (
+            <span key={s.source}>{s.source} · {s.ok ? (s.found || 0) + ' 篇' : '暂不可用'}</span>
+          ))}
+        </details>
+      )}
+      {directory && (
+        <details className="dvr-run">
+          <summary>名录同步 {fmt(directory.startedAt)} · {directory.finishedAt ? directory.ok ? '已完成' : '部分来源不可用' : '同步中'}
+            {directory.finishedAt && ` · 找到 ${directory.detail?.found || 0} 条 · 跳过重复 ${directory.detail?.duplicates || 0} 条 · 新增 ${directory.detail?.added || 0} 家`}
+          </summary>
+          {Array.isArray(directory.detail?.sources) && directory.detail.sources.map((item) => (
+            <span key={item.url}>
+              <a href={item.url} target="_blank" rel="noreferrer">
+                {item.url.includes('rmt.leshan.cn') ? '沙湾发布' : '恒旅网'} · {item.failed ? '暂不可用' : item.count + ' 条'} ↗
+              </a>
+            </span>
+          ))}
+        </details>
+      )}
+      <FoodLeadForm onSubmitted={() => load('pending')} />
       <div className="dvr-tabs">
         {TABS.map((t) => (
-          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => setTab(t.id)}>{t.label}</button>
+          <button key={t.id} className={tab === t.id ? 'on' : ''} onClick={() => load(t.id)}>{t.label}</button>
         ))}
       </div>
 
@@ -145,12 +181,12 @@ export default function DiscoveryReviewPage() {
         <div className="dvr-empty">
           <InboxIcon />
           <p>这一栏暂时没有条目</p>
-          <span>每周一自动运行；也可以点上方「立即发现一次」手动触发。</span>
+          <span>可以手动发现，也可以添加一条探店线索。</span>
         </div>
       )}
 
       <div className="dvr-list">
-        {rows.map((r) => (
+        {!loading && rows.map((r) => (
           <article key={r.id} className="dvr-card">
             <div className="dvr-main">
               <div className="dvr-title">
@@ -158,7 +194,7 @@ export default function DiscoveryReviewPage() {
                 <span className="dvr-kind">{r.kind}</span>
                 {r.category && <span className="dvr-cat">{r.category}</span>}
                 <span className={'dvr-status ' + r.status}>
-                  {r.status === 'passed' ? '已通过' : r.status === 'rejected' ? '已驳回' : '待审核'}
+                  {TABS.find((t) => t.id === r.status)?.label}
                 </span>
               </div>
               <div className="dvr-meta">
@@ -166,30 +202,30 @@ export default function DiscoveryReviewPage() {
                 <span><Clock size={12} /> 原文 {r.publishedAt || '未标注'} · 发现 {fmt(r.discoveredAt)}</span>
               </div>
               {r.desc && <p className="dvr-desc">{r.desc}</p>}
-              <div className="dvr-img-status">
-                {r.imageNote ? (
+              {r.canSelectImage && <div className="dvr-img-status">
+                {r.imageNote?.includes('管理员已看图核对采纳') ? (
                   <span className="dvr-img-on">
                     <ImageIcon size={12} /> 已采纳原文配图（{r.imageFrom === 'platform-repost' ? '平台转载图' : '官方配图'}）
                     <button onClick={() => openImages(r)}>更换</button>
                   </span>
                 ) : (
                   <span className="dvr-img-off">
-                    <ImageIcon size={12} /> 暂无实拍 · 前台用品类示意图
+                    <ImageIcon size={12} /> 尚未采纳原文配图
                     <button onClick={() => openImages(r)}>从原文选图</button>
                   </span>
                 )}
-              </div>
+              </div>}
               <a className="dvr-source" href={r.source} target="_blank" rel="noreferrer">
-                查看原文出处 <ExternalLink size={11} />
+                {r.sourceName} · 查看原文 <ExternalLink size={11} />
               </a>
             </div>
-            {r.status === 'pending' && (
+            {r.status !== 'rejected' && (
               <div className="dvr-actions">
-                <button className="dvr-pass" onClick={() => review(r.id, 'passed')} disabled={!!busy}>
+                {r.status === 'pending' && <button className="dvr-pass" onClick={() => review(r.id, 'passed')} disabled={!!busy || r.kind !== '吃' || !r.area} title={r.kind !== '吃' ? '今日去吃仅收录餐饮店' : '核实店名和地址后通过'}>
                   <CheckCircle2 size={14} /> {busy === r.id + 'passed' ? '处理中' : '通过'}
-                </button>
+                </button>}
                 <button className="dvr-reject" onClick={() => review(r.id, 'rejected')} disabled={!!busy}>
-                  <XCircle size={14} /> 驳回
+                  <XCircle size={14} /> {r.status === 'pending' ? '驳回' : '撤下'}
                 </button>
               </div>
             )}
@@ -205,13 +241,13 @@ export default function DiscoveryReviewPage() {
               <button onClick={() => setImagePicker(null)}><X size={16} /></button>
             </div>
             <p className="dvr-modal-tip">
-              这些是原文里的图片直链。请点开大图确认拍的是不是这家店——只有你点「采纳」的图才会进前台；
-              平台用户转载图需自行判断授权风险，拿不准就留空用示意图。
+              请点开大图核对门店，仅采纳有权使用的原文配图。采纳的图片链接保留在门店资料中，
+              首页「今日去吃」统一显示品类简笔画。
             </p>
             {imagePicker.loading ? <div className="dvr-loading">正在读取原文图片…</div> : null}
             {imagePicker.err && <div className="dvr-err"><AlertTriangle size={14} /> {imagePicker.err}</div>}
             {!imagePicker.loading && !imagePicker.images.length && (
-              <p className="dvr-modal-empty">这篇原文没有可用的正文配图，保存后将使用品类示意图并明确标注。</p>
+              <p className="dvr-modal-empty">这篇原文没有可用的正文配图。</p>
             )}
             <div className="dvr-img-grid">
               {imagePicker.images.map((img) => (
@@ -227,13 +263,13 @@ export default function DiscoveryReviewPage() {
               ))}
             </div>
             <div className="dvr-modal-foot">
-              <button className="dvr-clear" onClick={clearImage}>清空配图（用示意图）</button>
+              <button className="dvr-clear" onClick={clearImage}>清空原文配图</button>
             </div>
           </div>
         </div>
       )}
 
-      <p className="dvr-foot"><ShieldCheck size={12} /> 合规：只存事实字段、原文链接与管理员采纳的图片直链，不镜像正文或图片文件；未采纳配图一律用品类示意图标明「非该店实拍」。</p>
+      <p className="dvr-foot"><ShieldCheck size={12} /> 仅保存门店信息、原文链接和管理员采纳的图片直链。首页「今日去吃」统一使用品类简笔画。</p>
     </div>
   )
 }

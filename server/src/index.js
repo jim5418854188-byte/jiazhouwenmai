@@ -12,10 +12,16 @@ import { PrismaClient } from '@prisma/client'
 import { signToken, authMiddleware, optionalAuth } from './middleware/auth.js'
 import multer from 'multer'
 import {
-  runDailyJob, ensureToday, startDailyClock, dailyStatus, buildPickPayload,
+  runDailyJob, ensureToday, startDailyClock, dailyStatus, buildPickPayload, genPicks,
 } from './jobs/daily.mjs'
+import { mountFoodBoard } from './food-routes.mjs'
+import { mountStudyNavigation } from './study-navigation.mjs'
+import { planStream } from './plan-stream.mjs'
+import { leshanDay } from './food.mjs'
+import { isDiscoveryURL, isRecentArticle, fetchDiscoveryPage, extractArticleImages } from './jobs/discovery-source.mjs'
+import { refreshDirectory } from './jobs/food-directory.mjs'
 import {
-  runDiscoverJob, discoverStatus, boardWithDiscoveries, extractArticleImages,
+  runDiscoverJob, discoverStatus,
   prisma as discoverPrisma,
 } from './jobs/discover.mjs'
 
@@ -202,9 +208,8 @@ app.get('/api/daily-picks', async (req, res) => {
     const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || '')) ? String(req.query.date) : null
     // 无 date 参数时优先查今天（本地时区，不能用 toISOString 的 UTC 日期）；
     // 没有（服务停摆/首次启动）现场算一份，绝不返回旧日期
-    const nowD = new Date()
-    const todayKey = date || `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
-    const rec = await prisma.dailyPickRecord.findUnique({ where: { date: todayKey } })
+    const todayKey = date || leshanDay()
+    const rec = todayKey === leshanDay() ? await ensureToday() : await prisma.dailyPickRecord.findUnique({ where: { date: todayKey } })
     if (rec) {
       return res.json({
         source: 'cloud',
@@ -221,35 +226,9 @@ app.get('/api/daily-picks', async (req, res) => {
   }
 })
 
-// 官方动态：只返回标题+链接+来源，前端外链跳原文
-// 今日乐山清单：一批打卡地 + 一批小店（每天 06:30 服务端更新，前端同源兜底）
-app.get('/api/daily-board', async (req, res) => {
-  try {
-    const nowD = new Date()
-    const date = /^\d{4}-\d{2}-\d{2}$/.test(String(req.query.date || ''))
-      ? String(req.query.date)
-      : `${nowD.getFullYear()}-${String(nowD.getMonth() + 1).padStart(2, '0')}-${String(nowD.getDate()).padStart(2, '0')}`
-    const rec = await prisma.dailyPickRecord.findUnique({ where: { date } })
-    if (rec?.board) {
-      const cached = JSON.parse(rec.board)
-      // 审核通过 / 配图采纳后 → 缓存失效，现场重算，让旅客立刻看到变化
-      const [liveCount, liveImages] = await Promise.all([
-        discoverPrisma.discovery.count({ where: { status: 'passed' } }),
-        discoverPrisma.discovery.count({ where: { status: 'passed', imageNote: { not: '' } } }),
-      ])
-      const cachedImages = (cached.shops || []).filter((s) => s.imageAdopted).length
-      if ((cached.freshCount || 0) === liveCount && cachedImages === liveImages) {
-        return res.json({ source: 'cloud', generatedBy: rec.generatedBy, updatedAt: rec.updatedAt, board: cached })
-      }
-    }
-    // 现场算一份（含已审核新发现），不留空给用户
-    const board = await boardWithDiscoveries(`${date}T12:00:00`)
-    return res.json({ source: 'server-live', board })
-  } catch (e) {
-    console.error('[daily-board]', e)
-    res.status(500).json({ error: '今日清单生成失败' })
-  }
-})
+// 今日清单、匿名「想吃」、即时商户查询和探店线索。
+mountFoodBoard(app, prisma)
+mountStudyNavigation(app)
 
 // 智能体新发现：公开只读「已审核通过」的条目，前端可显示「本周新收录」角标
 app.get('/api/discoveries', async (req, res) => {
@@ -279,13 +258,15 @@ app.get('/api/discoveries', async (req, res) => {
 app.get('/api/admin/discoveries', authMiddleware, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
   try {
-    const status = ['pending', 'passed', 'rejected'].includes(req.query.status) ? req.query.status : 'pending'
+    const status = ['pending', 'passed', 'listed', 'rejected'].includes(req.query.status) ? req.query.status : 'pending'
     const rows = await discoverPrisma.discovery.findMany({
       where: { status },
       orderBy: { discoveredAt: 'desc' },
-      take: 100,
+      take: status === 'listed' ? 600 : 100,
     })
-    res.json({ ok: true, data: rows, ...(await discoverStatus()) })
+    res.json({ ok: true, data: rows.map((row) => ({
+      ...row, canSelectImage: row.status !== 'listed' && isDiscoveryURL(row.source),
+    })), ...(await discoverStatus()) })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
@@ -297,11 +278,8 @@ app.get('/api/admin/discoveries/:id/images', authMiddleware, async (req, res) =>
   try {
     const row = await discoverPrisma.discovery.findUnique({ where: { id: req.params.id } })
     if (!row) return res.status(404).json({ error: '条目不存在' })
-    if (!/^https?:\/\//.test(row.source)) return res.json({ ok: true, data: [] })
-    const html = await fetch(row.source, {
-      headers: { 'User-Agent': 'Mozilla/5.0 JiazhouWenmai/1.0' },
-      signal: AbortSignal.timeout(15000),
-    }).then((r) => r.text())
+    if (!isDiscoveryURL(row.source)) return res.json({ ok: true, data: [] })
+    const html = await fetchDiscoveryPage(row.source)
     res.json({ ok: true, data: extractArticleImages(html, row.source) })
   } catch (e) {
     res.status(500).json({ error: String(e) })
@@ -314,15 +292,19 @@ app.patch('/api/admin/discoveries/:id/image', authMiddleware, async (req, res) =
   const body = req.body || {}
   if (!body.imageUrl && body.imageUrl !== '') return res.status(400).json({ error: '缺少 imageUrl' })
   try {
-    const row = await discoverPrisma.discovery.update({
-      where: { id: req.params.id },
-      data: {
-        imageUrl: String(body.imageUrl).slice(0, 500),
-        imageAlt: String(body.imageAlt || '').slice(0, 200),
-        imageFrom: String(body.imageFrom || 'official').slice(0, 30),
-        imageNote: String(body.imageNote || '').slice(0, 200),
-      },
-    })
+    const where = { id: req.params.id }
+    const existing = await discoverPrisma.discovery.findUnique({ where })
+    if (!existing) return res.status(404).json({ error: '条目不存在' })
+    let data = { imageUrl: '', imageAlt: '', imageFrom: 'none', imageNote: '' }
+    if (body.imageUrl) {
+      if (!isDiscoveryURL(existing.source)) return res.status(400).json({ error: '该来源不支持采图' })
+      const html = await fetchDiscoveryPage(existing.source)
+      const img = extractArticleImages(html, existing.source).find((x) => x.url === body.imageUrl && x.from === 'official')
+      if (!img) return res.status(400).json({ error: '请从官方原文配图中选择' })
+      data = { imageUrl: img.url, imageAlt: img.alt, imageFrom: img.from, imageNote: '官方媒体原文配图，管理员已看图核对采纳' }
+    }
+    const row = await discoverPrisma.discovery.update({ where, data })
+    if (row.status === 'passed') await genPicks({ trigger: 'discovery' })
     res.json({ ok: true, data: row })
   } catch (e) {
     res.status(500).json({ error: String(e) })
@@ -335,6 +317,13 @@ app.patch('/api/admin/discoveries/:id', authMiddleware, async (req, res) => {
   const status = String(req.body?.status || '')
   if (!['passed', 'rejected'].includes(status)) return res.status(400).json({ error: '状态只能是 passed / rejected' })
   try {
+    const candidate = await discoverPrisma.discovery.findUnique({ where: { id: req.params.id } })
+    if (!candidate) return res.status(404).json({ error: '线索不存在' })
+    if (status === 'passed' && (candidate.kind !== '吃' || !candidate.area
+      || !isRecentArticle(candidate.publishedAt || leshanDay(candidate.discoveredAt)))) {
+      return res.status(400).json({ error: '请确认是近 180 天有具体地址的餐饮线索' })
+    }
+    if (status === candidate.status) return res.json({ ok: true, data: candidate })
     const row = await discoverPrisma.discovery.update({
       where: { id: req.params.id },
       data: {
@@ -344,21 +333,21 @@ app.patch('/api/admin/discoveries/:id', authMiddleware, async (req, res) => {
         reviewedAt: new Date(),
       },
     })
-    if (status === 'passed') {
-      try { await genPicks({ trigger: 'discovery', dateInput: new Date() }) } catch { /* 下一次任务会重算 */ }
-    }
+    await genPicks({ trigger: 'discovery' })
     res.json({ ok: true, data: row })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
 })
 
-// 管理端：手动触发智能体发现（不必等到周一）
+// 管理端：手动触发一次发现
 app.post('/api/admin/discover/refresh', authMiddleware, async (req, res) => {
   if (req.user.role !== 'admin') return res.status(403).json({ error: '需要管理员权限' })
   try {
+    const directory = await refreshDirectory({ db: discoverPrisma, trigger: 'admin' })
+    if (directory.added) await genPicks({ trigger: 'directory' })
     const result = await runDiscoverJob({ trigger: 'admin' })
-    res.json({ ok: result.ok, result })
+    res.json({ ok: result.ok && directory.ok, result, directory })
   } catch (e) {
     res.status(500).json({ error: String(e) })
   }
@@ -404,6 +393,8 @@ const LESHAN_TERMS = [
   '文史', '民俗', '节庆', '研学', '路线', '传承人', '竹纸', '年画', '草龙', '美食',
   '跷脚牛肉', '甜皮鸭', '豆腐脑', '钵钵鸡', '叶儿粑', '郭沫若', '李调元', '张大千',
   '建制', '古地名', '区县', '景点', '景区', '门票', '一日游', '两日游',
+  '海通和尚', '海通禅师', '章仇兼琼', '韦皋', '金顶', '黑竹沟', '桫椤湖', '牛华', '张公桥',
+  '夹江纸乡', '活化方案', '大瓦山', '三江汇流', '凌云寺', '凌云山', '铁道兵博物馆',
 ]
 // 服务性问题（吃什么、去哪玩、推荐店铺）在乐山本地项目中默认按乐山理解，
 // 不再要求用户每句都写出"乐山"；明确指向外地时才拒绝。
@@ -414,8 +405,9 @@ const OTHER_PLACE_RE =
 
 function isLeshanQuestion(text, messages = []) {
   const q = String(text || '').toLowerCase()
+  // 先判断明确指向外地的请求，不能让“美食”“景点”等通用词抢先放行。
+  if (OTHER_PLACE_RE.test(q) && !/乐山|嘉州|峨眉|峨边|马边|犍为|井研|夹江|沐川|五通桥|沙湾|金口河|嘉阳|苏稽|牛华|成都战役首战遗址/.test(q)) return false
   if (LESHAN_TERMS.some((w) => q.includes(w.toLowerCase()))) return true
-  if (OTHER_PLACE_RE.test(text) && !LESHAN_TERMS.some((w) => q.includes(w.toLowerCase()))) return false
   if (LOCAL_SERVICE_RE.test(q)) return true
   // 承接上一轮的省略问法（"那吃的呢""再去哪里"），用非 system 的历史判断本地语境
   const prior = (Array.isArray(messages) ? messages : [])
@@ -469,6 +461,10 @@ app.post('/api/ai/chat', async (req, res) => {
   }))
   try {
     const base = (process.env.DEEPSEEK_BASE_URL || 'https://api.deepseek.com').replace(/\/$/, '')
+    const isChat = req.body?.purpose === 'agent-qa'
+    const useStream = (isChat || req.body?.purpose === 'plan-role') && new URL(base).origin === 'https://api.siliconflow.cn'
+    const closed = new AbortController()
+    res.once('close', () => closed.abort())
     const upstream = await fetch(base + '/chat/completions', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${key}` },
@@ -476,20 +472,26 @@ app.post('/api/ai/chat', async (req, res) => {
         model: process.env.DEEPSEEK_MODEL || 'deepseek-chat',
         messages: safeMessages,
         temperature: 0.3,
-        stream: false,
+        stream: useStream,
+        ...(useStream ? { enable_thinking: false, max_tokens: isChat ? 1200 : 1000 } : {}),
       }),
-      signal: AbortSignal.timeout(45_000),
+      signal: AbortSignal.any([closed.signal, AbortSignal.timeout(120_000)]),
     })
     if (!upstream.ok) {
-      let detail = ''
-      try { detail = (await upstream.json())?.error?.message || '' } catch { /* ignore */ }
-      console.error('[AI] 上游返回', upstream.status, detail)
+      await upstream.body?.cancel()
+      console.error('[AI] 上游返回', upstream.status)
+      if (upstream.status === 401) return res.status(502).json({ code: 'MODEL_AUTH', error: '模型服务鉴权未通过，请核对服务端模型配置' })
       return res.status(502).json({ error: `模型服务暂时不可用（${upstream.status}）` })
+    }
+    if (useStream && upstream.headers.get('content-type')?.includes('text/event-stream')) {
+      const text = await planStream(upstream.body)
+      return res.json({ text })
     }
     const data = await upstream.json()
     res.json({ text: data?.choices?.[0]?.message?.content || '' })
   } catch (e) {
-    console.error('[AI] 调用失败', e.message)
+    if (res.destroyed) return
+    console.error('[AI] 调用失败', e.name)
     res.status(502).json({ error: '模型调用失败，请稍后再试' })
   }
 })

@@ -3,20 +3,17 @@
 // 覆盖：多意图配额、时长硬约束、忌口/爬坡、赶车、预算、
 //       时令（冬天不排海棠）、闭馆日（周一不排乐山文庙）
 // 运行：node scripts/check-plan.mjs
-// 说明：用 esbuild 把引擎打成临时 bundle 再跑，避免给项目加运行时依赖。
-// ============================================================
-import { execFileSync } from 'node:child_process'
-import os from 'node:os'
-import path from 'node:path'
-import { pathToFileURL } from 'node:url'
+// 复用项目的 Vite 加载 JSON 和模块，无需下载测试依赖或写入临时文件。
+import { createServer } from 'vite'
+import counties from '../src/data/counties.json' with { type: 'json' }
 
-const out = path.join(os.tmpdir(), `jz-plan-check-${Date.now()}.mjs`)
-execFileSync(
-  'npx',
-  ['esbuild', 'src/utils/planEngine.js', '--bundle', '--format=esm', '--platform=node', `--outfile=${out}`, '--log-level=error'],
-  { stdio: 'inherit', shell: true },
-)
-const { parseBrief, buildPlan } = await import(pathToFileURL(out).href)
+const server = await createServer({
+  configFile: false, appType: 'custom', server: { middlewareMode: true, hmr: false, ws: false, watch: null },
+  optimizeDeps: { noDiscovery: true },
+})
+const { parseBrief, buildPlan, planToTripRefs } = await server.ssrLoadModule('/src/utils/planEngine.js')
+const { findDoc } = await server.ssrLoadModule('/src/utils/knowledge.js')
+await server.close()
 
 const run = (text, dateISO) => {
   const b = parseBrief(text, {}, { date: dateISO })
@@ -107,5 +104,21 @@ console.log('\n[10] 空输入也能出方案')
   check('有标题', !!plan.title)
 }
 
+console.log('\n[11] 按区县生成亲子半日研学')
+for (const county of counties) {
+  const { plan } = run('带孩子在' + county.name + '做半天研学', '2026-12-26')
+  const refs = planToTripRefs(plan)
+  check(county.name + ' 限区、限时并保留档案链接',
+    refs.length > 0 && refs.length <= 2 && endMin(plan) <= 13 * 60 &&
+    refs.every((ref) => ref.county === county.id && (ref.type === 'planSpot' || findDoc(ref.type, ref.id))) &&
+    !names(plan).some((name) => name.includes('自然保护区')), names(plan).join(','))
+}
+const paper = run('带孩子在夹江做半天造纸研学', '2026-12-26').plan
+check('指定造纸时保留竹纸档案', paper.stops[0].spot.id === 'jiajiang-zhuzhi')
+check('无价格依据时不能写成免费', paper.summary.budgetLabel === '费用待核实')
+const short = run('下午三点出发，到夹江玩两小时', '2026-12-26').plan
+check('按指定的起点和时长排站', short.stops.length > 0 && short.stops[0].start >= 900 && endMin(short) <= 1020)
+const dawn = run('上午九点十分赶车', '2026-12-26').plan
+check('没有有效窗口时不强行补站', dawn.stops.length === 0)
 console.log(`\n结果：${pass} 通过 / ${fail} 失败\n`)
 process.exit(fail ? 1 : 0)

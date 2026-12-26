@@ -1,11 +1,5 @@
 /* 活化方案 · 对齐比赛预览版（自由输入 + 宽标签可跳过 + 方案卡） */
 
-.pl-page { padding-top: 30px; }
-.pl-back { margin-bottom: 18px; }
-
-.pl-hero { margin-bottom: 4px; }
-.pl-hero .pv-sub strong { color: var(--primary); font-weight: 600; }
-
 /* ① 输入区 */
 .pl-step-head {
   display: flex;
@@ -125,7 +119,13 @@
 .pl-options-foot { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; margin-top: 20px; }
 
 /* ③ 方案卡 */
-.pl-result { margin-top: 22px; }
+.pl-result { margin-top: 22px; scroll-margin-top: 86px; }
+@media print {
+  .pl-print .pl-wrap > :not(.pl-result), .pl-print .pl-understand, .pl-print .pl-ops,
+  .pl-print .pl-stop-ops button, .pl-print .pl-ai-note { display: none !important; }
+  .pl-print .pl-result-card { box-shadow: none; border: 0; padding: 0; }
+  .pl-print .pl-stop { break-inside: avoid; }
+}
 .pl-result-card { padding: 26px; }
 .pl-result-head { margin-bottom: 18px; }
 .pl-kicker {
@@ -429,7 +429,6 @@
   .pl-page .pl-prompt-row .pl-prompt { width: 100%; }
 }
 @media (max-width: 700px) {
-  .pl-page { padding-top: 16px; }
   .pl-result-card { padding: 16px; }
   .pl-result-head h2 { font-size: 18px; }
   .pl-generate { margin-left: 0; width: 100%; justify-content: center; }
